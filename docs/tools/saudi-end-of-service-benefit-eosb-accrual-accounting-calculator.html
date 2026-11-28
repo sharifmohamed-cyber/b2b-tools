@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Saudi EOSB Accrual & Provision Calculator | حاسبة مخصص مكافأة نهاية الخدمة</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Cairo', 'sans-serif'],
+                        cairo: ['Cairo', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                            800: '#065f46',
+                            900: '#064e3b',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .rtl { direction: rtl; font-family: 'Cairo', sans-serif; }
+        .ltr { direction: ltr; font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col font-sans">
+
+    <!-- Top Sticky Promotion Bar -->
+    <div class="sticky top-0 z-50 bg-slate-900 text-white text-xs md:text-sm py-2.5 px-4 shadow-md border-b border-emerald-500/30">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+            <div class="flex items-center gap-2 text-center sm:text-left">
+                <span class="bg-emerald-600 text-white font-bold px-2 py-0.5 rounded text-[11px] uppercase tracking-wider">CFO & Auditor Ready</span>
+                <span class="text-slate-200" id="promo-text">Need a multi-employee automated provision ledger with IAS 19 actuarial schedules?</span>
+            </div>
+            <a href="https://gumroad.com" target="_blank" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold px-4 py-1 rounded transition duration-150 flex items-center gap-1 shadow">
+                <span id="promo-btn">Get Excel Master Template ($29)</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+            </a>
+        </div>
+    </div>
+
+    <!-- Main Navigation / Header -->
+    <header class="bg-white border-b border-slate-200 py-4 px-4 sm:px-8">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-extrabold text-xl shadow-md">
+                    EOS
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold text-slate-900 leading-tight" id="header-title">Saudi EOSB Provision & Accrual Calculator</h1>
+                    <p class="text-xs text-slate-500" id="header-sub">Compliant with Saudi Labor Law (Articles 84-88) & SOCPA / IFRS IAS 19 Baseline</p>
+                </div>
+            </div>
+            <button id="lang-toggle" onclick="toggleLanguage()" class="px-3 py-1.5 border border-slate-300 rounded-lg text-sm font-semibold text-slate-700 hover:bg-slate-100 transition">
+                العربية
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8 flex-grow w-full">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            
+            <!-- Calculator Input Form -->
+            <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
+                <h2 class="text-xl font-bold text-slate-900 mb-6 flex items-center gap-2 border-b pb-3 border-slate-100" id="form-header">
+                    <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
+                    <span>Employee & Accounting Parameters</span>
+                </h2>
+
+                <form id="eosb-form" class="space-y-5" onsubmit="event.preventDefault(); calculateProvision();">
+                    <!-- Wage Components -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1.5" id="lbl-basic-salary">Basic Monthly Salary (SAR)</label>
+                            <input type="number" id="basic-salary" value="8000" min="0" step="any" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-lg text-slate-900 focus:ring-2 focus:ring-emerald-500 focus:bg-white outline-none transition text-sm font-medium" oninput="calculateProvision()">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1.5" id="lbl-allowances">Fixed Monthly Allowances (SAR)</label>
+                            <input type="number" id="allowances" value="2500" min="0" step="any" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-lg text-slate-900 focus:ring-2 focus:ring-emerald-500 focus:bg-white outline-none transition text-sm font-medium" oninput="calculateProvision()">
+                            <span class="text-[11px] text-slate-400 mt-1 block" id="sub-allowances">Housing, transport, guaranteed fixed incentives</span>
+                        </div>
+                    </div>
+
+                    <!-- Tenure / Dates -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1.5" id="lbl-start-date">Employment Start Date</label>
+                            <input type="date" id="start-date" value="2021-01-01" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-lg text-slate-900 focus:ring-2 focus:ring-emerald-500 focus:bg-white outline-none transition text-sm" onchange="calculateProvision()">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1.5" id="lbl-eval-date">Accounting Evaluation Cutoff Date</label>
+                            <input type="date" id="eval-date" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-lg text-slate-900 focus:ring-2 focus:ring-emerald-500 focus:bg-white outline-none transition text-sm" onchange="calculateProvision()">
+                        </div>
+                    </div>
+
+                    <!-- Unpaid Leave / Leave Without Pay Days -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1.5" id="lbl-unpaid-days">Unpaid Leave / Suspended Days</label>
+                            <input type="number" id="unpaid-days" value="0" min="0" step="1" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-lg text-slate-900 focus:ring-2 focus:ring-emerald-500 focus:bg-white outline-none transition text-sm" oninput="calculateProvision()">
+                            <span class="text-[11px] text-slate-400 mt-1 block" id="sub-unpaid">Deducted from statutory service duration</span>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1.5" id="lbl-contract-type">Contract Type</label>
+                            <select id="contract-type" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-lg text-slate-900 focus:ring-2 focus:ring-emerald-500 focus:bg-white outline-none transition text-sm font-medium" onchange="calculateProvision()">
+                                <option value="unlimited" selected>Fixed-Term / Indefinite (Standard)</option>
+                                <option value="definite">Definite Contract (Fixed Term Expired)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Accounting Standard & Vesting Model -->
+                    <div class="border-t border-slate-100 pt-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1.5" id="lbl-valuation-basis">Provision Accounting Policy</label>
+                                <select id="provision-policy" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-lg text-slate-900 focus:ring-2 focus:ring-emerald-500 focus:bg-white outline-none transition text-sm font-medium" onchange="calculateProvision()">
+                                    <option value="statutory_full" selected>Full Statutory Obligation (100% Vesting / Termination by Co.)</option>
+                                    <option value="resignation_vested">Resignation Vesting Scale (Article 85 Vesting %)</option>
+                                    <option value="actuarial_expected">Expected Weighted Vesting (85% Probability Weight)</option>
+                                </select>
+                                <span class="text-[11px] text-slate-400 mt-1 block" id="sub-policy">Most SME auditors require 100% full statutory balance</span>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1.5" id="lbl-prior-provision">Prior Year Recorded Provision (SAR)</label>
+                                <input type="number" id="prior-provision" value="12000" min="0" step="any" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-lg text-slate-900 focus:ring-2 focus:ring-emerald-500 focus:bg-white outline-none transition text-sm" oninput="calculateProvision()">
+                                <span class="text-[11px] text-slate-400 mt-1 block" id="sub-prior">Balance carried forward from last audited year</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="pt-4 flex flex-wrap gap-3">
+                        <button type="button" onclick="exportCSV()" class="px-4 py-2 border border-slate-300 text-slate-700 rounded-lg text-sm font-semibold hover:bg-slate-50 transition flex items-center gap-2">
+                            <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                            <span id="btn-export-csv">Export CSV Breakdown</span>
+                        </button>
+                        <button type="button" onclick="window.print()" class="px-4 py-2 border border-slate-300 text-slate-700 rounded-lg text-sm font-semibold hover:bg-slate-50 transition flex items-center gap-2">
+                            <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                            <span id="btn-print">Print / PDF Sheet</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Results & Journal Entry Panel -->
+            <div class="lg:col-span-5 space-y-6">
+                <!-- Main Output Card -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-7 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-emerald-50 rounded-full blur-2xl -mr-10 -mt-10 pointer-events-none"></div>
+                    
+                    <h3 class="text-sm uppercase tracking-wider font-bold text-slate-400 mb-2" id="res-title">Required Cumulative Provision Balance</h3>
+                    <div class="flex items-baseline gap-2 mb-4">
+                        <span class="text-4xl font-extrabold text-slate-900 tracking-tight" id="out-cumulative-provision">SAR 0.00</span>
+                    </div>
+
+                    <!-- Metric Cards Grid -->
+                    <div class="grid grid-cols-2 gap-3 mb-6">
+                        <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-100">
+                            <span class="text-[11px] text-slate-500 block font-medium" id="res-tenure-label">Recognized Service Length</span>
+                            <span class="text-base font-bold text-slate-800" id="out-service-years">0.0 Years</span>
+                            <span class="text-[10px] text-slate-400 block" id="out-service-detail">(0 Yrs, 0 Mos, 0 Days)</span>
+                        </div>
+                        <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-100">
+                            <span class="text-[11px] text-slate-500 block font-medium" id="res-monthly-accrual-label">Current Monthly Accrual</span>
+                            <span class="text-base font-bold text-emerald-600" id="out-monthly-rate">SAR 0.00</span>
+                            <span class="text-[10px] text-slate-400 block" id="out-monthly-factor">0.50 mo / year basis</span>
+                        </div>
+                        <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-100">
+                            <span class="text-[11px] text-slate-500 block font-medium" id="res-pl-expense-label">P&L Expense Adjustment</span>
+                            <span class="text-base font-bold text-slate-800" id="out-pl-adjustment">SAR 0.00</span>
+                            <span class="text-[10px] text-slate-400 block" id="lbl-pl-sub">(Provision - Prior Balance)</span>
+                        </div>
+                        <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-100">
+                            <span class="text-[11px] text-slate-500 block font-medium" id="res-vesting-label">Vested Ratio</span>
+                            <span class="text-base font-bold text-slate-800" id="out-vesting-factor">100%</span>
+                            <span class="text-[10px] text-slate-400 block" id="lbl-vesting-sub">Accounting Recognition</span>
+                        </div>
+                    </div>
+
+                    <!-- General Ledger Journal Entry Section -->
+                    <div class="bg-slate-900 text-slate-100 rounded-xl p-4 text-xs font-mono mb-6 shadow-inner">
+                        <div class="text-slate-400 text-[11px] font-sans font-bold uppercase mb-2 border-b border-slate-800 pb-1 flex justify-between">
+                            <span id="journal-header">Suggested Standard Journal Entry</span>
+                            <span class="text-emerald-400">SOCPA / IFRS</span>
+                        </div>
+                        <div class="space-y-1.5 leading-relaxed">
+                            <div class="flex justify-between">
+                                <span class="text-emerald-300 font-semibold">Dr. End of Service Benefit Expense (P&L)</span>
+                                <span id="journal-dr">0.00</span>
+                            </div>
+                            <div class="flex justify-between pl-4">
+                                <span class="text-slate-300 font-semibold">Cr. EOSB Provision Liability (Balance Sheet)</span>
+                                <span id="journal-cr">0.00</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sticky Promo CTA Card -->
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4 flex flex-col gap-3">
+                        <div>
+                            <h4 class="text-sm font-bold text-emerald-950" id="cta-box-title">Automate 500+ Staff with Excel / VBA</h4>
+                            <p class="text-xs text-emerald-800 mt-1" id="cta-box-desc">Includes IAS 19 actuary tables, salary escalation forecasts, historical discount factors, and automated SOCPA balance reconciliations.</p>
+                        </div>
+                        <a href="https://gumroad.com" target="_blank" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-4 rounded-lg text-center text-xs tracking-wide shadow transition uppercase">
+                            Download Excel & VBA Model ($29)
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Official Disclaimer Callout -->
+                <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 text-xs text-amber-900 leading-relaxed">
+                    <div class="flex items-start gap-2">
+                        <svg class="w-4 h-4 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                        <div>
+                            <span class="font-bold block" id="disclaimer-title">Statutory & Accounting Compliance Disclaimer:</span>
+                            <p class="mt-1" id="disclaimer-body">Outputs calculated by this tool are operational estimates based on Saudi Labor Law Articles 84-88 and simplified IFRS accrual practices. For financial year-end statements, statutory audits, or entities subject to comprehensive IAS 19 Employee Benefits actuarial valuations, figures must be reviewed and certified by a qualified SOCPA actuary or chartered accountant.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Detailed SEO Guide & Regulatory Documentation -->
+        <article class="mt-12 bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-10 text-slate-700 text-sm leading-relaxed space-y-8">
+            <div>
+                <h2 class="text-2xl font-bold text-slate-900 mb-4" id="doc-title">Comprehensive Guide to Saudi End of Service Benefit (EOSB) Accounting & Statutory Provisions</h2>
+                <p class="text-slate-600 leading-relaxed mb-4" id="doc-p1">
+                    In the Kingdom of Saudi Arabia, managing human capital liabilities is both a statutory requirement under the Ministry of Human Resources and Social Development (MHRSD) and an essential financial reporting obligation overseen by the Saudi Organization for Chartered and Professional Accountants (SOCPA) under International Financial Reporting Standards (IFRS as endorsed in KSA).
+                </p>
+                <p class="text-slate-600 leading-relaxed" id="doc-p2">
+                    Unlike defined contribution pension schemes common in Western economies, the Saudi End of Service Award (مكافأة نهاية الخدمة) operates as a defined benefit plan governed principally by Articles 84, 85, 87, and 88 of Royal Decree No. M/51. For an entity operating in KSA, recording these expenses purely on a cash basis (when an employee leaves) violates accrual accounting under both SOCPA for SMEs and full IFRS (IAS 19). Companies must record a monthly accrual and annual liability provision representing the present value of accrued benefits.
+                </p>
+            </div>
+
+            <!-- Formula Breakdown -->
+            <div class="border-t border-slate-100 pt-6">
+                <h3 class="text-lg font-bold text-slate-900 mb-3" id="doc-h3-formula">Statutory Calculation Formulas (Saudi Labor Law Article 84)</h3>
+                <p class="text-slate-600 mb-4" id="doc-p3">
+                    The statutory gratuity liability accumulates continuously based on the employee's last drawn wage (Wage components defined under Article 2: Basic salary plus recurring, regular fixed allowances like housing and transportation):
+                </p>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs font-mono bg-slate-50 p-4 rounded-xl border border-slate-200 mb-4">
+                    <div class="bg-white p-3 rounded border border-slate-200 shadow-sm">
+                        <span class="text-emerald-700 font-bold block mb-1">Years 1 through 5 of Continuous Service:</span>
+                        <code>EOSB = (Last Gross Monthly Wage / 2) × (Tenure in Years)</code>
+                    </div>
+                    <div class="bg-white p-3 rounded border border-slate-200 shadow-sm">
+                        <span class="text-emerald-700 font-bold block mb-1">Beyond 5 Years of Continuous Service:</span>
+                        <code>EOSB = (Half Month Salary × 5) + (Full Month Gross Salary × (Tenure - 5))</code>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Accounting Policies: Termination vs Resignation vs IFRS -->
+            <div class="border-t border-slate-100 pt-6">
+                <h3 class="text-lg font-bold text-slate-900 mb-3" id="doc-h3-policies">Accounting Policies: Full Provision vs. Resignation Vesting</h3>
+                <p class="text-slate-600 mb-3" id="doc-p4">
+                    Under <strong>Article 85</strong>, if an employee resigns voluntarily, their statutory entitlement scales based on length of service:
+                </p>
+                <ul class="list-disc list-inside space-y-1 text-slate-600 ml-2 mb-4">
+                    <li><strong>Less than 2 years of service:</strong> Zero entitlement (0%).</li>
+                    <li><strong>Between 2 and 5 years of service:</strong> One-third (1/3 or 33.33%) of the statutory calculated benefit.</li>
+                    <li><strong>Between 5 and 10 years of service:</strong> Two-thirds (2/3 or 66.67%) of the statutory calculated benefit.</li>
+                    <li><strong>10 or more years of service:</strong> Full statutory entitlement (100%).</li>
+                </ul>
+                <p class="text-slate-600 mb-2">
+                    <strong>Auditor Best Practice:</strong> While some entities adjust their internal monthly provisions to reflect current resignation vesting tiers, external auditors in Saudi Arabia predominantly require companies that do not perform full actuarial valuations to accrue the <em>full Article 84 liability</em> (assuming termination by the employer). This conservative approach prevents catastrophic unprovided spikes in P&L expenses if an employee is made redundant or terminated under Article 77.
+                </p>
+            </div>
+
+            <!-- FAQs -->
+            <div class="border-t border-slate-100 pt-6">
+                <h3 class="text-lg font-bold text-slate-900 mb-4" id="doc-h3-faq">Frequently Asked Questions (FAQ)</h3>
+                <div class="space-y-4">
+                    <div class="border-b border-slate-100 pb-3">
+                        <h4 class="font-semibold text-slate-900 mb-1">Are sales commissions and overtime included in the EOSB wage baseline?</h4>
+                        <p class="text-xs text-slate-600">Only commissions that are fixed or guaranteed contracts are mandatorily included. Discretionary performance bonuses and fluctuating overtime are generally excluded unless stipulated as standard continuous remuneration in the Qiwa labor contract.</p>
+                    </div>
+                    <div class="border-b border-slate-100 pb-3">
+                        <h4 class="font-semibold text-slate-900 mb-1">How often should EOSB provisions be journalized?</h4>
+                        <p class="text-xs text-slate-600">Best-practice corporate accounting in Saudi Arabia requires recording EOSB monthly alongside the Wage Protection System (WPS) payroll run. This smooths company operational overhead throughout the twelve calendar months.</p>
+                    </div>
+                    <div class="border-b border-slate-100 pb-3">
+                        <h4 class="font-semibold text-slate-900 mb-1">When is a full IAS 19 actuarial valuation mandatory?</h4>
+                        <p class="text-xs text-slate-600">Entities listed on the Tadawul (Saudi Stock Exchange) or large non-SMEs applying full IFRS are required to conduct an actuarial valuation using the Projected Unit Credit (PUC) method, incorporating Saudi corporate bond yields, employee turnover assumptions, and salary inflation rates.</p>
+                    </div>
+                </div>
+            </div>
+        </article>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 mt-12 py-6 text-center text-xs text-slate-500">
+        <div class="max-w-7xl mx-auto px-4">
+            <p>&copy; <span id="year"></span> Saudi EOSB Accounting Engine. Built for Saudi SMEs, CFOs, & HR Professionals.</p>
+        </div>
+    </footer>
+
+    <!-- Core Calculator & Localization Logic -->
+    <script>
+        let currentLang = 'en';
+
+        // Set default evaluation date to today
+        document.addEventListener('DOMContentLoaded', () => {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('eval-date').value = today;
+            document.getElementById('year').textContent = new Date().getFullYear();
+            calculateProvision();
+        });
+
+        const i18n = {
+            en: {
+                toggleText: 'العربية',
+                promoText: 'Need a multi-employee automated provision ledger with IAS 19 actuarial schedules?',
+                promoBtn: 'Get Excel Master Template ($29)',
+                headerTitle: 'Saudi EOSB Provision & Accrual Calculator',
+                headerSub: 'Compliant with Saudi Labor Law (Articles 84-88) & SOCPA / IFRS IAS 19 Baseline',
+                formHeader: 'Employee & Accounting Parameters',
+                lblBasic: 'Basic Monthly Salary (SAR)',
+                lblAllowances: 'Fixed Monthly Allowances (SAR)',
+                subAllowances: 'Housing, transport, guaranteed fixed incentives',
+                lblStartDate: 'Employment Start Date',
+                lblEvalDate: 'Accounting Evaluation Cutoff Date',
+                lblUnpaid: 'Unpaid Leave / Suspended Days',
+                subUnpaid: 'Deducted from statutory service duration',
+                lblContract: 'Contract Type',
+                lblPolicy: 'Provision Accounting Policy',
+                subPolicy: 'Most SME auditors require 100% full statutory balance',
+                lblPrior: 'Prior Year Recorded Provision (SAR)',
+                subPrior: 'Balance carried forward from last audited year',
+                btnExport: 'Export CSV Breakdown',
+                btnPrint: 'Print / PDF Sheet',
+                resTitle: 'Required Cumulative Provision Balance',
+                resTenure: 'Recognized Service Length',
+                resMonthly: 'Current Monthly Accrual',
+                resPl: 'P&L Expense Adjustment',
+                resVesting: 'Vested Ratio',
+                journalHeader: 'Suggested Standard Journal Entry',
+                ctaTitle: 'Automate 500+ Staff with Excel / VBA',
+                ctaDesc: 'Includes IAS 19 actuary tables, salary escalation forecasts, historical discount factors, and automated SOCPA balance reconciliations.',
+                disclaimerTitle: 'Statutory & Accounting Compliance Disclaimer:',
+                disclaimerBody: 'Outputs calculated by this tool are operational estimates based on Saudi Labor Law Articles 84-88 and simplified IFRS accrual practices. For financial year-end statements, statutory audits, or entities subject to comprehensive IAS 19 Employee Benefits actuarial valuations, figures must be reviewed and certified by a qualified SOCPA actuary or chartered accountant.'
+            },
+            ar: {
+                toggleText: 'English',
+                promoText: 'هل تحتاج إلى نموذج إكسل مؤتمت لمخصصات نهاية الخدمة لجميع الموظفين وفق معيار IAS 19؟',
+                promoBtn: 'احصل على قالب الإكسل الاحترافي ($29)',
+                headerTitle: 'حاسبة مخصص مكافأة نهاية الخدمة المحاسبية بالسعودية',
+                headerSub: 'متوافق مع نظام العمل السعودي (المواد 84-88) ومعايير الهيئة السعودية للمحاسبين SOCPA / IFRS',
+                formHeader: 'بيانات الموظف والسياسة المحاسبية',
+                lblBasic: 'الراتب الأساسي الشهري (ريال)',
+                lblAllowances: 'البدلات الشهرية الثابتة (ريال)',
+                subAllowances: 'بدل سكن، بدل نقل، والبدلات الدورية الثابتة',
+                lblStartDate: 'تاريخ بداية العمل',
+                lblEvalDate: 'تاريخ إقفال التقييم المحاسبي',
+                lblUnpaid: 'أيام الإجازات غير مدفوعة الأجر',
+                subUnpaid: 'تُخصم من إجمالي فترة الخدمة النظامية',
+                lblContract: 'نوع العقد',
+                lblPolicy: 'سياسة احتساب المخصص المحاسبي',
+                subPolicy: 'يوصي أغلب المراجعين باحتساب التزام المخصص بنسبة 100%',
+                lblPrior: 'رصيد المخصص المرحل من العام السابق (ريال)',
+                subPrior: 'الرصيد الدفتري المعتمد في آخر ميزانية معتمدة',
+                btnExport: 'تصدير جدول البيانات CSV',
+                btnPrint: 'طباعة / حفظ PDF',
+                resTitle: 'رصيد المخصص التراكمي المطلوب',
+                resTenure: 'فترة الخدمة المحتسبة',
+                resMonthly: 'الاستحقاق الشهري الحالي',
+                resPl: 'تسوية مصروف الأرباح والخسائر',
+                resVesting: 'نسبة الاستحقاق الدفترية',
+                journalHeader: 'القيد المحاسبي النموذجي المقترح',
+                ctaTitle: 'أتمتة مخصصات أكثر من 500 موظف عبر الإكسل',
+                ctaDesc: 'يشمل جداول المعيار الدولي IAS 19، معدلات التضخم وزيادة الرواتب، وجداول التسوية الآلية المعتمدة لدى المراجع القانوني.',
+                disclaimerTitle: 'إخلاء مسؤولية نظامي ومحاسبي:',
+                disclaimerBody: 'النتائج المستخرجة هي تقديرات استرشادية مبنية على المواد 84-88 من نظام العمل السعودي ومبادئ الاستحقاق للمنشآت الصغيرة والمتوسطة. في حال إعداد القوائم المالية الختامية أو خضوع المنشأة للتقييم الاكتواري الكامل وفق معيار IAS 19، يجب مراجعة واعتماد المخصصات من قبل محاسب قانوني أو خبير اكتواري مرخص.'
+            }
+        };
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'en' ? 'ar' : 'en';
+            const html = document.documentElement;
+            const t = i18n[currentLang];
+
+            if (currentLang === 'ar') {
+                html.setAttribute('dir', 'rtl');
+                html.setAttribute('lang', 'ar');
+                document.body.classList.remove('ltr');
+                document.body.classList.add('rtl');
+            } else {
+                html.setAttribute('dir', 'ltr');
+                html.setAttribute('lang', 'en');
+                document.body.classList.remove('rtl');
+                document.body.classList.add('ltr');
+            }
+
+            document.getElementById('lang-toggle').innerText = t.toggleText;
+            document.getElementById('promo-text').innerText = t.promoText;
+            document.getElementById('promo-btn').innerText = t.promoBtn;
+            document.getElementById('header-title').innerText = t.headerTitle;
+            document.getElementById('header-sub').innerText = t.headerSub;
+            document.getElementById('form-header').children[1].innerText = t.formHeader;
+            document.getElementById('lbl-basic-salary').innerText = t.lblBasic;
+            document.getElementById('lbl-allowances').innerText = t.lblAllowances;
+            document.getElementById('sub-allowances').innerText = t.subAllowances;
+            document.getElementById('lbl-start-date').innerText = t.lblStartDate;
+            document.getElementById('lbl-eval-date').innerText = t.lblEvalDate;
+            document.getElementById('lbl-unpaid-days').innerText = t.lblUnpaid;
+            document.getElementById('sub-unpaid').innerText = t.subUnpaid;
+            document.getElementById('lbl-valuation-basis').innerText = t.lblPolicy;
+            document.getElementById('sub-policy').innerText = t.subPolicy;
+            document.getElementById('lbl-prior-provision').innerText = t.lblPrior;
+            document.getElementById('sub-prior').innerText = t.subPrior;
+            document.getElementById('btn-export-csv').innerText = t.btnExport;
+            document.getElementById('btn-print').innerText = t.btnPrint;
+            document.getElementById('res-title').innerText = t.resTitle;
+            document.getElementById('res-tenure-label').innerText = t.resTenure;
+            document.getElementById('res-monthly-accrual-label').innerText = t.resMonthly;
+            document.getElementById('res-pl-expense-label').innerText = t.resPl;
+            document.getElementById('res-vesting-label').innerText = t.resVesting;
+            document.getElementById('journal-header').innerText = t.journalHeader;
+            document.getElementById('cta-box-title').innerText = t.ctaTitle;
+            document.getElementById('cta-box-desc').innerText = t.ctaDesc;
+            document.getElementById('disclaimer-title').innerText = t.disclaimerTitle;
+            document.getElementById('disclaimer-body').innerText = t.disclaimerBody;
+
+            calculateProvision();
+        }
+
+        function formatCurrency(val) {
+            return 'SAR ' + Number(val).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        function calculateProvision() {
+            const basicSalary = parseFloat(document.getElementById('basic-salary').value) || 0;
+            const allowances = parseFloat(document.getElementById('allowances').value) || 0;
+            const totalWage = basicSalary + allowances;
+            
+            const startDateVal = document.getElementById('start-date').value;
+            const evalDateVal = document.getElementById('eval-date').value;
+            const unpaidDays = parseFloat(document.getElementById('unpaid-days').value) || 0;
+            const policy = document.getElementById('provision-policy').value;
+            const priorProvision = parseFloat(document.getElementById('prior-provision').value) || 0;
+
+            if (!startDateVal || !evalDateVal) return;
+
+            const start = new Date(startDateVal);
+            const evalDate = new Date(evalDateVal);
+
+            if (evalDate < start) {
+                document.getElementById('out-cumulative-provision').innerText = 'SAR 0.00';
+                document.getElementById('out-service-years').innerText = '0.0 Years';
+                return;
+            }
+
+            // Exact Days between dates
+            const diffTime = Math.abs(evalDate - start);
+            let totalNetDays = Math.max(0, Math.floor(diffTime / (1000 * 60 * 60 * 24)) - unpaidDays);
+            
+            const serviceYears = totalNetDays / 365.25;
+            const fullYears = Math.floor(totalNetDays / 365.25);
+            const remainingDays = totalNetDays % 365.25;
+            const months = Math.floor(remainingDays / 30.4375);
+            const days = Math.floor(remainingDays % 30.4375);
+
+            // Full Article 84 statutory amount calculation
+            let fullBenefit = 0;
+            if (serviceYears <= 5) {
+                fullBenefit = (totalWage * 0.5) * serviceYears;
+            } else {
+                const firstFive = (totalWage * 0.5) * 5;
+                const remainingService = serviceYears - 5;
+                fullBenefit = firstFive + (totalWage * remainingService);
+            }
+
+            // Determine Vesting Factor
+            let vestingFactor = 1.0;
+            if (policy === 'resignation_vested') {
+                if (serviceYears < 2) {
+                    vestingFactor = 0.0;
+                } else if (serviceYears < 5) {
+                    vestingFactor = 1 / 3;
+                } else if (serviceYears < 10) {
+                    vestingFactor = 2 / 3;
+                } else {
+                    vestingFactor = 1.0;
+                }
+            } else if (policy === 'actuarial_expected') {
+                // Blended turnover probability model for SMEs
+                if (serviceYears < 2) vestingFactor = 0.40;
+                else if (serviceYears < 5) vestingFactor = 0.70;
+                else if (serviceYears < 10) vestingFactor = 0.85;
+                else vestingFactor = 1.0;
+            } else {
+                vestingFactor = 1.0;
+            }
+
+            const finalProvision = fullBenefit * vestingFactor;
+            const plExpenseAdjustment = finalProvision - priorProvision;
+
+            // Monthly Accrual Rate (Rate per current month)
+            let monthlyRate = 0;
+            if (serviceYears < 5) {
+                monthlyRate = (totalWage * 0.5) / 12;
+                document.getElementById('out-monthly-factor').innerText = currentLang === 'en' ? '0.50 mo / year basis' : 'أساس نصف راتب / سنة';
+            } else {
+                monthlyRate = totalWage / 12;
+                document.getElementById('out-monthly-factor').innerText = currentLang === 'en' ? '1.00 mo / year basis' : 'أساس راتب كامل / سنة';
+            }
+
+            // Update UI
+            document.getElementById('out-cumulative-provision').innerText = formatCurrency(finalProvision);
+            document.getElementById('out-service-years').innerText = serviceYears.toFixed(2) + (currentLang === 'en' ? ' Years' : ' سنة');
+            document.getElementById('out-service-detail').innerText = `(${fullYears}Y, ${months}M, ${days}D)`;
+            document.getElementById('out-monthly-rate').innerText = formatCurrency(monthlyRate);
+            document.getElementById('out-pl-adjustment').innerText = formatCurrency(plExpenseAdjustment);
+            document.getElementById('out-vesting-factor').innerText = (vestingFactor * 100).toFixed(1) + '%';
+
+            // Journal entries
+            const formattedAdj = formatCurrency(Math.abs(plExpenseAdjustment));
+            if (plExpenseAdjustment >= 0) {
+                document.getElementById('journal-dr').innerText = formattedAdj;
+                document.getElementById('journal-cr').innerText = formattedAdj;
+            } else {
+                document.getElementById('journal-dr').innerText = `(${formattedAdj}) Reversal`;
+                document.getElementById('journal-cr').innerText = `(${formattedAdj}) Reversal`;
+            }
+
+            // Store state for CSV
+            window.lastCalculation = {
+                basicSalary,
+                allowances,
+                totalWage,
+                serviceYears: serviceYears.toFixed(2),
+                fullYears,
+                months,
+                days,
+                finalProvision: finalProvision.toFixed(2),
+                monthlyRate: monthlyRate.toFixed(2),
+                plExpenseAdjustment: plExpenseAdjustment.toFixed(2),
+                vestingPercent: (vestingFactor * 100).toFixed(1)
+            };
+        }
+
+        function exportCSV() {
+            if (!window.lastCalculation) return;
+            const d = window.lastCalculation;
+            const rows = [
+                ["Parameter", "Value"],
+                ["Basic Salary (SAR)", d.basicSalary],
+                ["Allowances (SAR)", d.allowances],
+                ["Total Monthly Wage (SAR)", d.totalWage],
+                ["Total Service Years", d.serviceYears],
+                ["Service Duration Detail", `${d.fullYears} Years, ${d.months} Months, ${d.days} Days`],
+                ["Recognized Vesting Percentage", `${d.vestingPercent}%`],
+                ["Monthly Accrual Expense Rate (SAR)", d.monthlyRate],
+                ["Total Balance Sheet Provision Required (SAR)", d.finalProvision],
+                ["Current Period P&L Adjustment (SAR)", d.plExpenseAdjustment]
+            ];
+
+            let csvContent = "data:text/csv;charset=utf-8," 
+                + rows.map(e => e.join(",")).join("\n");
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", `Saudi_EOSB_Provision_${new Date().toISOString().split('T')[0]}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+    </script>
+</body>
+</html>

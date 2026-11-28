@@ -390,5 +390,12 @@
     "title_ar": "حاسبة غرامات ومخالفات تفتيش العمل المحدثة - وزارة الموارد البشرية",
     "description_en": "Calculate official MHRSD labor inspection penalties and compliance violation fines across company tiers (A, B, C) under Saudi Labor Law updates.",
     "date": "2026-11-28"
+  },
+  {
+    "slug": "saudi-end-of-service-benefit-eosb-accrual-accounting-calculator",
+    "title_en": "Saudi IFRS/SOCPA End of Service Benefit (EOSB) Accrual & Provision Calculator",
+    "title_ar": "حاسبة مخصص مكافأة نهاية الخدمة وفق المعايير المحاسبية السعودية والدولية",
+    "description_en": "Accurately calculate Saudi monthly & annual EOSB accounting provisions under Saudi Labor Law & IFRS (IAS 19 / SOCPA) with vesting and discount rates.",
+    "date": "2026-11-28"
   }
 ]
