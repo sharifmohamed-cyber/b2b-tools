@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" class="h-full">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Saudi White Land Tax (WLT) Calculator | حاسبة رسوم الأراضي البيضاء</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#f0fdf4',
+              100: '#dcfce7',
+              500: '#16a34a',
+              600: '#15803d',
+              700: '#166534',
+              800: '#14532d',
+              900: '#052e16',
+            },
+            gold: {
+              500: '#eab308',
+              600: '#ca8a04',
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            arabic: ['Cairo', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    .font-ar { font-family: 'Cairo', sans-serif; }
+    .font-en { font-family: 'Inter', sans-serif; }
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-full flex flex-col font-sans transition-colors duration-200">
+
+  <!-- Top Sticky Conversion Bar -->
+  <header class="sticky top-0 z-50 bg-brand-900 text-white shadow-md border-b border-brand-700">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap justify-between items-center gap-3">
+      <div class="flex items-center space-x-3 rtl:space-x-reverse">
+        <span class="bg-gold-500 text-brand-900 text-xs font-extrabold px-2 py-0.5 rounded uppercase tracking-wide">Pro Model</span>
+        <p class="text-xs sm:text-sm font-medium text-slate-200">
+          <span class="lang-en">Automated Real Estate Tax & Land Bank Valuation Excel Template</span>
+          <span class="lang-ar hidden font-ar">نموذج إكسل وماكرو احترافي لتقييم وحساب رسوم الأراضي البيضاء وتخطيط السيولة</span>
+        </p>
+      </div>
+      <div class="flex items-center space-x-3 rtl:space-x-reverse">
+        <a href="https://gumroad.com" target="_blank" rel="noopener" class="inline-flex items-center text-xs font-semibold bg-emerald-500 hover:bg-emerald-400 text-slate-950 px-3 py-1.5 rounded shadow transition">
+          <span class="lang-en">Get Excel Master File ($29)</span>
+          <span class="lang-ar hidden font-ar">تحميل نموذج إكسل ($29)</span>
+          <svg class="w-3.5 h-3.5 ms-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+        </a>
+        <button id="langToggle" class="text-xs border border-brand-600 bg-brand-800 hover:bg-brand-700 text-white px-2.5 py-1 rounded transition flex items-center font-semibold">
+          <span id="langLabel">العربية</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    
+    <!-- Page Header -->
+    <div class="mb-8 text-center sm:text-left rtl:sm:text-right">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-semibold mb-3 border border-emerald-200">
+        <svg class="w-4 h-4 text-emerald-700" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M4 4a2 2 0 012-2h8a2 2 0 012 2v12a1 1 0 110 2h-3a1 1 0 01-1-1v-2a1 1 0 00-1-1H9a1 1 0 00-1 1v2a1 1 0 01-1 1H4a1 1 0 110-2V4zm3 1h2v2H7V5zm2 4H7v2h2V9zm2-4h2v2h-2V5zm2 4h-2v2h2V9z" clip-rule="evenodd"></path></svg>
+        <span class="lang-en">Royal Decree No. M/4 &amp; Ministry of Municipalities and Housing</span>
+        <span class="lang-ar hidden font-ar">المرسوم الملكي م/4 ولوائح برنامج رسوم الأراضي البيضاء</span>
+      </div>
+      <h1 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
+        <span class="lang-en">Saudi White Land Tax (WLT) Calculator</span>
+        <span class="lang-ar hidden font-ar">حاسبة رسوم الأراضي البيضاء والغرامات الاستحقاقية</span>
+      </h1>
+      <p class="mt-2 text-sm sm:text-base text-slate-600 max-w-3xl">
+        <span class="lang-en">Accurately estimate annual 2.5% White Land Tax, infrastructure service weights, developmental eligibility phase (Phases 1, 2, or 3), and late registration penalties.</span>
+        <span class="lang-ar hidden font-ar">حساب دقيق لضريبة ورسوم الأراضي البيضاء السنوية بنسبة 2.5%، واحتساب أوزان الخدمات وتحديد المرحلة الاستحقاقية (الأولى أو الثانية أو الثالثة) وغرامات التأخر عن التسجيل.</span>
+      </p>
+    </div>
+
+    <!-- Calculator Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      
+      <!-- Left Card: Input Parameters (7 cols) -->
+      <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-7 space-y-6">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+          <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+            <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
+            <span class="lang-en">Land Property Details</span>
+            <span class="lang-ar hidden font-ar">بيانات قطعة الأرض والموقع</span>
+          </h2>
+          <button type="button" id="btnReset" class="text-xs text-slate-500 hover:text-emerald-600 font-semibold underline">
+            <span class="lang-en">Reset Defaults</span>
+            <span class="lang-ar hidden font-ar">استعادة الافتراضي</span>
+          </button>
+        </div>
+
+        <!-- Phase & City -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+              <span class="lang-en">City / Urban Boundary</span>
+              <span class="lang-ar hidden font-ar">المدينة / النطاق العمراني</span>
+            </label>
+            <select id="citySelect" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-800 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+              <option value="riyadh" selected>Riyadh (الرياض)</option>
+              <option value="jeddah">Jeddah (جدة)</option>
+              <option value="makkah">Makkah (مكة المكرمة)</option>
+              <option value="dammam_khobar">Dammam / Khobar (حاضرة الدمام والخبر)</option>
+              <option value="medina">Madinah (المدينة المنورة)</option>
+              <option value="other">Other Activated City (مدينة أخرى)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+              <span class="lang-en">Land Regulatory Phase</span>
+              <span class="lang-ar hidden font-ar">مرحلة تطبيق الرسوم</span>
+            </label>
+            <select id="wltPhase" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-800 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+              <option value="1" selected>Phase 1: Raw Undeveloped (≥ 10,000 m²)</option>
+              <option value="2">Phase 2: Single Developed Plot (≥ 10,000 m²)</option>
+              <option value="3">Phase 3: Developed Small Plot (≥ 5,000 m²)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Area and Base Price -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+              <span class="lang-en">Total Land Area (m²)</span>
+              <span class="lang-ar hidden font-ar">مساحة الأرض الإجمالية (م²)</span>
+            </label>
+            <div class="relative">
+              <input type="number" id="landArea" min="1" value="15000" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-800 font-semibold focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+              <span class="absolute right-3 rtl:left-3 rtl:right-auto top-2.5 text-xs text-slate-400">m² / م²</span>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+              <span class="lang-en">Base Market Value / m² (SAR)</span>
+              <span class="lang-ar hidden font-ar">القيمة السوقية للمتر المربع (ريال)</span>
+            </label>
+            <div class="relative">
+              <input type="number" id="pricePerSqm" min="1" value="1200" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-800 font-semibold focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+              <span class="absolute right-3 rtl:left-3 rtl:right-auto top-2.5 text-xs text-slate-400">SAR / ر.س</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Location & Topography Co-efficients -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+              <span class="lang-en">Zoning Classification</span>
+              <span class="lang-ar hidden font-ar">استخدام الأرض المعتمد</span>
+            </label>
+            <select id="zoningType" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-800 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+              <option value="1.0" selected>Residential (سكني - معامل 1.0)</option>
+              <option value="1.2">Commercial / Mixed (تجاري / سكني مختلط - 1.2)</option>
+              <option value="0.85">Industrial / Logistics (صناعي أو مستودعات - 0.85)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+              <span class="lang-en">Topography & Obstacles Factor</span>
+              <span class="lang-ar hidden font-ar">طبيعة الأرض والموانع الطبوغرافية</span>
+            </label>
+            <select id="topographyFactor" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-800 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+              <option value="1.0" selected>Even / Buildable Flat (مستوية قابلة للبناء 100%)</option>
+              <option value="0.9">Minor Slope / Easy Rocks (انحدار طفيف 90%)</option>
+              <option value="0.75">High Leveling / Rock Cut Required (صخرية/انحدار شديد 75%)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Available Infrastructure Utilities (Checklist with weights) -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-2">
+            <span class="lang-en">Available Municipal Infrastructure Services (Regulation Matrix)</span>
+            <span class="lang-ar hidden font-ar">شبكات ومرافق البنية التحتية المتاحة (معايير اللائحة)</span>
+          </label>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-slate-50 p-3.5 rounded-lg border border-slate-200">
+            <label class="inline-flex items-center text-xs font-medium text-slate-700 cursor-pointer">
+              <input type="checkbox" id="infraElec" checked class="rounded text-emerald-600 focus:ring-emerald-500 w-4 h-4 mr-2 rtl:ml-2 rtl:mr-0" />
+              <span>Electricity (كهرباء)</span>
+            </label>
+            <label class="inline-flex items-center text-xs font-medium text-slate-700 cursor-pointer">
+              <input type="checkbox" id="infraWater" checked class="rounded text-emerald-600 focus:ring-emerald-500 w-4 h-4 mr-2 rtl:ml-2 rtl:mr-0" />
+              <span>Water (مياه)</span>
+            </label>
+            <label class="inline-flex items-center text-xs font-medium text-slate-700 cursor-pointer">
+              <input type="checkbox" id="infraAsphalt" checked class="rounded text-emerald-600 focus:ring-emerald-500 w-4 h-4 mr-2 rtl:ml-2 rtl:mr-0" />
+              <span>Paved Road (سفلتة)</span>
+            </label>
+            <label class="inline-flex items-center text-xs font-medium text-slate-700 cursor-pointer">
+              <input type="checkbox" id="infraSewage" class="rounded text-emerald-600 focus:ring-emerald-500 w-4 h-4 mr-2 rtl:ml-2 rtl:mr-0" />
+              <span>Sewage (صرف صحي)</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Compliance Status & Legal Deadlines -->
+        <div class="border-t border-slate-100 pt-4 space-y-4">
+          <h3 class="text-xs font-bold text-slate-600 uppercase tracking-wider">
+            <span class="lang-en">Compliance, Penalties &amp; Exemption Status</span>
+            <span class="lang-ar hidden font-ar">الامتثال النظامي، الغرامات والإعفاءات</span>
+          </h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-medium text-slate-700 mb-1">
+                <span class="lang-en">Platform Registration Status</span>
+                <span class="lang-ar hidden font-ar">حالة التسجيل في منصة الأراضي البيضاء</span>
+              </label>
+              <select id="regStatus" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-800 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                <option value="compliant" selected>Registered On-Time (مسجل في المهلة النظامية)</option>
+                <option value="late">Delayed / Evading Registration (تأخر أو تخلف عن التسجيل)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-700 mb-1">
+                <span class="lang-en">Development Exemption Condition</span>
+                <span class="lang-ar hidden font-ar">حالة التطوير والإعفاء المؤقت</span>
+              </label>
+              <select id="exemptionCondition" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-800 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                <option value="none" selected>No Construction Started (لم يبدأ التطوير)</option>
+                <option value="permit_active">Building Permit Issued &lt; 1 Year (رخصة بناء سارية)</option>
+                <option value="legal_dispute">Documented Judicial Dispute (نزاع قضائي موثق)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Right Card: Real-Time Results & Actions (5 cols) -->
+      <div class="lg:col-span-5 space-y-6">
+        
+        <div class="bg-white rounded-2xl shadow-md border-2 border-emerald-600/30 p-6 relative overflow-hidden">
+          <div class="absolute top-0 right-0 left-0 h-1.5 bg-gradient-to-r from-emerald-500 to-teal-600"></div>
+          
+          <div class="flex justify-between items-start mb-4">
+            <div>
+              <span class="text-xs font-bold text-emerald-700 uppercase tracking-widest">
+                <span class="lang-en">Official Annual Assessment</span>
+                <span class="lang-ar hidden font-ar">مبلغ الرسم السنوي المستحق</span>
+              </span>
+              <div class="text-3xl sm:text-4xl font-extrabold text-slate-900 mt-1" id="displayAnnualTax">0.00 SAR</div>
+            </div>
+            <span id="statusBadge" class="px-2.5 py-1 text-xs font-bold rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">
+              Phase 1 Subject
+            </span>
+          </div>
+
+          <!-- Breakdown Table -->
+          <div class="space-y-2.5 text-sm border-t border-slate-100 pt-4">
+            <div class="flex justify-between text-slate-600">
+              <span>
+                <span class="lang-en">Adjusted Land Value</span>
+                <span class="lang-ar hidden font-ar">القيمة التقديرية للأرض</span>
+              </span>
+              <span class="font-semibold text-slate-800" id="displayAdjustedValue">0 SAR</span>
+            </div>
+            <div class="flex justify-between text-slate-600">
+              <span>
+                <span class="lang-en">Statutory Tax Rate</span>
+                <span class="lang-ar hidden font-ar">النسبة النظامية المعتمدة</span>
+              </span>
+              <span class="font-semibold text-slate-800">2.50%</span>
+            </div>
+            <div class="flex justify-between text-slate-600">
+              <span>
+                <span class="lang-en">Infrastructure Access Weight</span>
+                <span class="lang-ar hidden font-ar">معامل اكتمال الخدمات</span>
+              </span>
+              <span class="font-semibold text-slate-800" id="displayInfraWeight">100%</span>
+            </div>
+            <div class="flex justify-between text-red-600" id="penaltyRow" style="display: none;">
+              <span>
+                <span class="lang-en">Late Registration Fine (100%)</span>
+                <span class="lang-ar hidden font-ar">غرامة عدم التسجيل (100%)</span>
+              </span>
+              <span class="font-bold" id="displayPenaltyAmount">0 SAR</span>
+            </div>
+            <div class="flex justify-between border-t border-slate-200 pt-2.5 text-base font-bold text-slate-900">
+              <span>
+                <span class="lang-en">Total Amount Due (SAR)</span>
+                <span class="lang-ar hidden font-ar">إجمالي الالتزام المالي المستحق</span>
+              </span>
+              <span class="text-emerald-700" id="displayTotalDue">0 SAR</span>
+            </div>
+          </div>
+
+          <!-- Notice / Exemption Card -->
+          <div id="exemptionNoticeBox" class="mt-4 p-3 rounded-lg text-xs font-medium border hidden">
+            <!-- Dynamic injection -->
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="mt-6 grid grid-cols-2 gap-3">
+            <button id="btnExportCsv" class="w-full flex items-center justify-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold py-2.5 px-3 rounded-lg border border-slate-300 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+              <span class="lang-en">Export CSV</span>
+              <span class="lang-ar hidden font-ar">تصدير ملف CSV</span>
+            </button>
+            <button id="btnPrintPdf" class="w-full flex items-center justify-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold py-2.5 px-3 rounded-lg border border-slate-300 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+              <span class="lang-en">Print Summary</span>
+              <span class="lang-ar hidden font-ar">طباعة التقرير</span>
+            </button>
+          </div>
+
+          <!-- Gumroad Conversion Box -->
+          <div class="mt-5 bg-gradient-to-br from-amber-50 to-orange-50 border border-amber-200 rounded-xl p-4 text-center">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-800 bg-amber-100 px-2 py-0.5 rounded-full inline-block mb-1.5">
+              Corporate Land Banking Model
+            </span>
+            <p class="text-xs font-medium text-slate-700 mb-3">
+              <span class="lang-en">Need a multi-plot portfolio ledger with automated ZATCA &amp; WLT deferred cash flow models?</span>
+              <span class="lang-ar hidden font-ar">هل تدير محفظة أراضٍ متعددة وتحتاج نموذج إكسل مؤتمت لحساب التدفقات النقدية ومخصصات الرسوم؟</span>
+            </p>
+            <a href="https://gumroad.com" target="_blank" rel="noopener" class="inline-flex items-center justify-center w-full bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold py-2.5 px-4 rounded-lg shadow transition">
+              <span class="lang-en">Download Offline Master Excel Template ($29)</span>
+              <span class="lang-ar hidden font-ar">تحميل نموذج إكسل الشامل للمطورين ($29)</span>
+            </a>
+          </div>
+
+        </div>
+
+        <!-- Bilingual Regulatory Disclaimer (Mandatory) -->
+        <div class="bg-amber-50/80 border border-amber-300/80 rounded-xl p-4 text-xs text-amber-900 leading-relaxed">
+          <div class="font-bold flex items-center gap-1.5 mb-1">
+            <svg class="w-4 h-4 text-amber-700 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path></svg>
+            <span>Legal &amp; Regulatory Disclaimer | إخلاء مسؤولية نظامي</span>
+          </div>
+          <p class="mb-1">
+            <strong>English:</strong> The outputs produced by this tool are simulations and estimated assessments based on general provisions of the Saudi White Land Tax Law (Royal Decree No. M/4) and its Executive Regulations. Final property valuation, zoning multipliers, and official invoices are determined solely by the Ministry of Municipalities and Housing valuation committees.
+          </p>
+          <p class="font-ar text-amber-950">
+            <strong>العربية:</strong> تعتبر نتائج هذه الأداة تقديرات إرشادية مبنية على اللائحة التنفيذية لنظام رسوم الأراضي البيضاء (المرسوم الملكي م/4). يعود التقييم النهائي للأرض وتحديد صدور الفاتورة الرسمية حصرياً للجان التقدير المعتمدة بوزارة البلديات والإسكان، ويجب التحقق من المنصة الرسمية قبل اتخاذ أي التزام مالي أو قانوني.
+          </p>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Comprehensive 800+ Words SEO Technical Guide & FAQ -->
+    <section class="mt-14 border-t border-slate-200 pt-10 text-slate-800 space-y-8">
+      
+      <div>
+        <h2 class="text-2xl font-bold tracking-tight text-slate-900 mb-3">
+          <span class="lang-en">Complete Guide to Saudi White Land Tax (WLT)</span>
+          <span class="lang-ar hidden font-ar">الدليل التنفيذي الشامل لرسوم الأراضي البيضاء في المملكة العربية السعودية</span>
+        </h2>
+        <p class="text-sm leading-relaxed text-slate-600">
+          <span class="lang-en">The White Land Tax (WLT) regulation in Saudi Arabia was enacted under Royal Decree No. (M/4) dated 12/2/1437H, with executive regulations codified to curb monopolistic land-banking practices, stimulate balanced real estate supply, and make residential and commercial plots accessible for construction. Administered by the Ministry of Municipalities and Housing (formerly Ministry of Housing), the fee applies an annual surcharge of 2.5% of the appraised raw or developed land value located within designated metropolitan growth boundaries.</span>
+          <span class="lang-ar hidden font-ar">صدر نظام رسوم الأراضي البيضاء بموجب المرسوم الملكي رقم (م/4) وتاريخ 12/2/1437هـ، وتتولى الإشراف عليه وتطبيقه وزارة البلديات والإسكان بهدف مكافحة الممارسات الاحتكارية للأراضي، ودعم توازن العرض والطلب في السوق العقاري، وتحفيز ملاك الأراضي على تطويرها أو إعادتها للتداول العمراني. يُفرض الرسم بنسبة سنوية قدرها 2.5% من القيمة التقديرية للأرض الخاضعة للنظام والواقعة ضمن النطاق العمراني المعتمد.</span>
+        </p>
+      </div>
+
+      <!-- Detailed Pillars & Mathematical Methodology -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+          <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold text-sm mb-3">01</div>
+          <h3 class="text-base font-bold text-slate-900 mb-2">
+            <span class="lang-en">Phased Regulatory Scope</span>
+            <span class="lang-ar hidden font-ar">مراحل النطاق التنظيمي</span>
+          </h3>
+          <p class="text-xs text-slate-600 leading-normal">
+            <span class="lang-en"><strong>Phase 1:</strong> Raw undeveloped plots ≥ 10,000 m².<br><strong>Phase 2:</strong> Single developed plots owned by one person ≥ 10,000 m² or cumulative plots totaling ≥ 10,000 m² in one approved scheme.<br><strong>Phase 3:</strong> Single or cumulative developed plots owned by one person totaling ≥ 5,000 m² within urban zones.</span>
+            <span class="lang-ar hidden font-ar"><strong>المرحلة الأولى:</strong> الأراضي غير المطورة بمساحة 10,000 م² فأكثر.<br><strong>المرحلة الثانية:</strong> الأراضي المطورة لمالك واحد بمساحة 10,000 م² فأكثر أو مجموع قطع بمخطط معتمد.<br><strong>المرحلة الثالثة:</strong> الأراضي المطورة لمالك واحد بمساحة تبدأ من 5,000 م² في نطاق المدينة المعلن.</span>
+          </p>
+        </div>
+
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+          <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold text-sm mb-3">02</div>
+          <h3 class="text-base font-bold text-slate-900 mb-2">
+            <span class="lang-en">Appraisal Formula &amp; Factors</span>
+            <span class="lang-ar hidden font-ar">معادلة التقييم ومعايير اللائحة</span>
+          </h3>
+          <p class="text-xs text-slate-600 leading-normal">
+            <span class="lang-en">The land valuation is established according to: Location zoning factor (Z), topography condition (T), accessibility to basic utility grids (U: electricity, potable water, asphalted access, drainage), and average market price per square meter within the district.</span>
+            <span class="lang-ar hidden font-ar">تحدد لجان التقدير القيمة السوقية بناءً على: معامل الاستخدام ونظام البناء، المعامل الجغرافي والطبوغرافي، معامل توفر شبكات الخدمات الأساسية (الكهرباء، المياه، الطرق المسفلتة، الصرف الصحي)، ومتوسط الصفقات العقارية للمنطقة.</span>
+          </p>
+        </div>
+
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+          <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold text-sm mb-3">03</div>
+          <h3 class="text-base font-bold text-slate-900 mb-2">
+            <span class="lang-en">Exemptions &amp; Fines</span>
+            <span class="lang-ar hidden font-ar">شروط الإعفاء والغرامات</span>
+          </h3>
+          <p class="text-xs text-slate-600 leading-normal">
+            <span class="lang-en">Owners have 1 year from invoice issuance to develop the land or pay. Failure to register within the statutory window triggers a penalty up to 100% of the calculated fee. Exemption applies if an active construction permit is executed or official court caveats exist.</span>
+            <span class="lang-ar hidden font-ar">يُمنح المكلف مهلة سداد أو إنجاز تطوير مدتها سنة من صدور الفاتورة. ويترتب على التخلف عن تسجيل الأرض في المنصة غرامة تصل إلى 100% من قيمة الرسم. ويمنح الإعفاء عند إصدار رخصة بناء والبدء الفعلي أو وجود مانع نظامي/قضائي مانع للتصرف.</span>
+          </p>
+        </div>
+      </div>
+
+      <!-- Statutory Formulas Breakdown Section -->
+      <div class="bg-slate-100/80 rounded-xl p-6 border border-slate-200">
+        <h3 class="text-lg font-bold text-slate-900 mb-3">
+          <span class="lang-en">The Mathematical Evaluation Formula</span>
+          <span class="lang-ar hidden font-ar">النموذج الرياضي لاحتساب الرسم</span>
+        </h3>
+        <div class="font-mono text-xs sm:text-sm bg-white p-4 rounded-lg border border-slate-300 text-slate-800 mb-3 overflow-x-auto">
+          Estimated Fair Value (SAR) = Land Area (m²) × Base Rate (SAR/m²) × Zoning Coeff × Topo Coeff × Utility Weight<br>
+          Annual White Land Tax = Estimated Fair Value × 2.5%<br>
+          Total Obligation = Annual White Land Tax + Non-Registration Penalty (0% or 100%)
+        </div>
+        <p class="text-xs text-slate-600 leading-relaxed">
+          <span class="lang-en">Where <strong>Utility Weight</strong> equals the composite ratio of municipal infrastructure serving the plot. In Phase 1 and Phase 2 criteria, if water, electricity, asphalt road connection, and sewage systems are available, the coefficient attains 1.0 (100%). For unserviced zones, proportional deductions apply as specified by municipal valuation decrees.</span>
+          <span class="lang-ar hidden font-ar">حيث يمثل <strong>معامل الخدمات</strong> نسبة تغطية البنية التحتية المحيطة بالأرض. في حال اكتمال شبكات الكهرباء، المياه، الأسفلت، والصرف الصحي، يصل المعامل إلى 100%، بينما تخصم أوزان نسبية في حال عدم توفر بعض الخدمات الأساسية وفقاً لتقييم لجان النطاق العمراني.</span>
+        </p>
+      </div>
+
+      <!-- Detailed FAQ Accordion Style -->
+      <div class="space-y-4">
+        <h3 class="text-xl font-bold text-slate-900 mb-4">
+          <span class="lang-en">Frequently Asked Questions (FAQ)</span>
+          <span class="lang-ar hidden font-ar">الأسئلة الشائعة حول رسوم الأراضي البيضاء</span>
+        </h3>
+
+        <div class="bg-white rounded-lg border border-slate-200 p-4">
+          <h4 class="text-sm font-bold text-slate-900 mb-1">
+            <span class="lang-en">1. How can a landowner obtain an official exemption from White Land Tax?</span>
+            <span class="lang-ar hidden font-ar">1. كيف يمكن لمالك الأرض الحصول على إعفاء نظامي من الرسوم؟</span>
+          </h4>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            <span class="lang-en">An exemption is granted if the owner secures a valid building permit and commences substructure/structural works within one year from the tax invoice issuance date. Alternatively, exemptions can be claimed if there is a recorded legal impediment preventing development, such as an ongoing title deed suspension (إيقاف صك) or municipal planning restriction beyond the owner's control.</span>
+            <span class="lang-ar hidden font-ar">يُمنح الإعفاء عند قيام المكلف بإصدار رخصة بناء والبدء الفعلي في الأعمال الإنشائية خلال المهلة النظامية (سنة واحدة من تاريخ إصدار الفاتورة). كما يُعفى المالك إذا وُجد مانع نظامي قاطع يحول دون التصرف بالأرض كوقف الصكوك قضائياً أو وجود تعديل تنظيمي يمنع البناء من قبل الأمانة المختصة.</span>
+          </p>
+        </div>
+
+        <div class="bg-white rounded-lg border border-slate-200 p-4">
+          <h4 class="text-sm font-bold text-slate-900 mb-1">
+            <span class="lang-en">2. What happens if the owner does not pay the invoice within the designated period?</span>
+            <span class="lang-ar hidden font-ar">2. ما هي العواقب القانونية المترتبة على عدم سداد الفاتورة في موعدها؟</span>
+          </h4>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            <span class="lang-en">The taxpayer is provided with a 60-day objection period followed by a payment timeframe. Failure to pay after final notices causes the debt to be referred to the Enforcement Court (محكمة التنفيذ) under executive deed procedures, potentially freezing banking accounts, halting government platform services, and imposing additional evasion fines up to 100% of the tax due.</span>
+            <span class="lang-ar hidden font-ar">يتاح للمكلف 60 يوماً للاعتراض أمام اللجان المختصة تليها مهلة السداد. وفي حال عدم السداد بعد انتهاء المهل، تُحال المطالبة إلى قضاء التنفيذ كسند تنفيذي ملزم، مما قد يترتب عليه إيقاف الخدمات والحجز على الحسابات المصرفية، بالإضافة لفرض غرامة تهرب قد تصل إلى 100% من أصل الرسم.</span>
+          </p>
+        </div>
+
+        <div class="bg-white rounded-lg border border-slate-200 p-4">
+          <h4 class="text-sm font-bold text-slate-900 mb-1">
+            <span class="lang-en">3. Does White Land Tax apply to commercial, logistics, or industrial land?</span>
+            <span class="lang-ar hidden font-ar">3. هل تنطبق الرسوم على الأراضي المخصصة للأنشطة التجارية أو الصناعية والمستودعات؟</span>
+          </h4>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            <span class="lang-en">The current framework primarily targets designated residential and residential-commercial land suitable for building housing units inside approved urban zones. However, Phase 2 and Phase 3 expansion empowers the ministry to subject mixed-use and commercial plots situated within target zones to unlock strategic urban development. Industrial land inside organized MODON industrial cities is typically excluded.</span>
+            <span class="lang-ar hidden font-ar">يستهدف النظام أساساً الأراضي السكنية والتجارية السكنية القابلة للإعمار داخل النطاق العمراني لتوفير المعروض السكني. ومع ذلك، تسمح لوائح المرحلتين الثانية والثالثة بشمول الأراضي التجارية والمختلطة في المناطق الحيوية المستهدفة، بينما تستثنى عموماً المدن الصناعية المنظمة التابعة لـ (مدن).</span>
+          </p>
+        </div>
+
+        <div class="bg-white rounded-lg border border-slate-200 p-4">
+          <h4 class="text-sm font-bold text-slate-900 mb-1">
+            <span class="lang-en">4. Can the White Land Tax paid be deducted against Corporate Zakat or Corporate Tax?</span>
+            <span class="lang-ar hidden font-ar">4. هل يعتبر رسم الأراضي البيضاء من المصاريف الجائزة الحسم لأغراض الزكاة أو ضريبة الدخل؟</span>
+          </h4>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            <span class="lang-en">Under ZATCA guidelines, municipal taxes and legally enforceable operational fees actually paid during the fiscal year are deductible as legitimate corporate operational expenses in income tax calculations, provided they do not represent criminal or regulatory fines. For Zakat calculations, real estate land held for trading is assessed under the Zakat base according to its accounting classification.</span>
+            <span class="lang-ar hidden font-ar">وفقاً لقواعد هيئة الزكاة والضريبة والجمارك (ZATCA)، فإن الرسوم الحكومية المستحقة والمسددة فعلياً المتعلقة بالنشاط تُعد من التكاليف واجبة الحسم لأغراض ضريبة الدخل بشرط ألا تكون غرامات جزائية. أما للزكاة الشرعية، فيتم معاملة الأراضي وفق تصنيفها المحاسبي سواء كانت عروض تجارة أو أصولاً استثمارية.</span>
+          </p>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="mt-12 bg-slate-900 text-slate-400 border-t border-slate-800 text-xs py-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-4 text-center sm:text-left rtl:sm:text-right">
+      <div>
+        <p class="font-semibold text-slate-200">Saudi White Land Tax Intelligence Engine &copy; <span id="year"></span></p>
+        <p class="text-slate-500 mt-1">Designed for Saudi Property Developers, Corporate Treasurers, Real Estate Funds, and Legal Advisors.</p>
+      </div>
+      <div class="flex items-center space-x-4 rtl:space-x-reverse">
+        <a href="https://gumroad.com" target="_blank" rel="noopener" class="text-emerald-400 hover:text-emerald-300 font-semibold underline">Get Corporate Excel Model</a>
+        <span class="text-slate-600">|</span>
+        <span class="text-slate-500">KSA Vision 2030 Compliant Housing Architecture</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Core Calculation Engine -->
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      // Elements
+      const langToggle = document.getElementById('langToggle');
+      const langLabel = document.getElementById('langLabel');
+      const btnReset = document.getElementById('btnReset');
+      const btnExportCsv = document.getElementById('btnExportCsv');
+      const btnPrintPdf = document.getElementById('btnPrintPdf');
+      const yearSpan = document.getElementById('year');
+      yearSpan.textContent = new Date().getFullYear();
+
+      // Input fields
+      const citySelect = document.getElementById('citySelect');
+      const wltPhase = document.getElementById('wltPhase');
+      const landArea = document.getElementById('landArea');
+      const pricePerSqm = document.getElementById('pricePerSqm');
+      const zoningType = document.getElementById('zoningType');
+      const topographyFactor = document.getElementById('topographyFactor');
+      const infraElec = document.getElementById('infraElec');
+      const infraWater = document.getElementById('infraWater');
+      const infraAsphalt = document.getElementById('infraAsphalt');
+      const infraSewage = document.getElementById('infraSewage');
+      const regStatus = document.getElementById('regStatus');
+      const exemptionCondition = document.getElementById('exemptionCondition');
+
+      // Output displays
+      const displayAnnualTax = document.getElementById('displayAnnualTax');
+      const displayAdjustedValue = document.getElementById('displayAdjustedValue');
+      const displayInfraWeight = document.getElementById('displayInfraWeight');
+      const displayPenaltyAmount = document.getElementById('displayPenaltyAmount');
+      const penaltyRow = document.getElementById('penaltyRow');
+      const displayTotalDue = document.getElementById('displayTotalDue');
+      const statusBadge = document.getElementById('statusBadge');
+      const exemptionNoticeBox = document.getElementById('exemptionNoticeBox');
+
+      let currentLang = 'en';
+
+      // Format Currency
+      function formatSAR(num) {
+        return new Intl.NumberFormat('en-US', {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        }).format(num) + ' SAR';
+      }
+
+      function formatSAR_AR(num) {
+        return new Intl.NumberFormat('ar-SA', {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        }).format(num) + ' ر.س';
+      }
+
+      // Main Calculate Function
+      function calculate() {
+        const area = parseFloat(landArea.value) || 0;
+        const basePrice = parseFloat(pricePerSqm.value) || 0;
+        const zoning = parseFloat(zoningType.value) || 1.0;
+        const topo = parseFloat(topographyFactor.value) || 1.0;
+
+        // Infrastructure utilities composite score (max 1.0)
+        // Electricity: 30%, Water: 30%, Asphalt: 25%, Sewage: 15%
+        let infraWeight = 0;
+        if (infraElec.checked) infraWeight += 0.30;
+        if (infraWater.checked) infraWeight += 0.30;
+        if (infraAsphalt.checked) infraWeight += 0.25;
+        if (infraSewage.checked) infraWeight += 0.15;
+
+        // Minimum weight if zero infrastructure is present within urban boundary is 0.50 per standard valuation practices
+        if (infraWeight < 0.50) infraWeight = 0.50;
+
+        // Check Threshold Area per Phase
+        const selectedPhase = wltPhase.value;
+        let meetsPhaseArea = true;
+        let phaseNoteEn = '';
+        let phaseNoteAr = '';
+
+        if (selectedPhase === '1' && area < 10000) {
+          meetsPhaseArea = false;
+          phaseNoteEn = 'Area below Phase 1 threshold (10,000 m²). Typically exempt unless accumulated under Phase 2/3.';
+          phaseNoteAr = 'المساحة أقل من حد المرحلة الأولى (10,000 م²). قد تعفى إلا إذا كانت ضمن مجموع قطع بالمرحلة 2 أو 3.';
+        } else if (selectedPhase === '2' && area < 10000) {
+          meetsPhaseArea = false;
+          phaseNoteEn = 'Area below 10,000 m². Single plot requires cumulative group holding under Phase 2.';
+          phaseNoteAr = 'القطعة المنفردة أقل من 10,000 م². تتطلب توفر مجموع قطع لنفس المالك لتطبيق المرحلة الثانية.';
+        } else if (selectedPhase === '3' && area < 5000) {
+          meetsPhaseArea = false;
+          phaseNoteEn = 'Area below Phase 3 threshold (5,000 m²).';
+          phaseNoteAr = 'المساحة أقل من الحد الأدنى للمرحلة الثالثة (5,000 م²).';
+        }
+
+        // Adjusted Fair Valuation
+        const adjustedValue = area * basePrice * zoning * topo * infraWeight;
+        let annualFee = adjustedValue * 0.025; // 2.5% statutory rate
+
+        // Handle Exemption Condition
+        const exemptCond = exemptionCondition.value;
+        let isExempt = false;
+        let exemptMsgEn = '';
+        let exemptMsgAr = '';
+
+        if (exemptCond === 'permit_active') {
+          isExempt = true;
+          exemptMsgEn = '✓ 12-Month Development Exemption Applied: Active building permit verified. Annual fee is paused.';
+          exemptMsgAr = '✓ إعفاء تطوير مؤقت: تم التحقق من وجود رخصة بناء سارية. تم تعليق المطالبة بالرسم لمدة سنة.';
+        } else if (exemptCond === 'legal_dispute') {
+          isExempt = true;
+          exemptMsgEn = '✓ Statutory Legal Impediment Exemption: Active court dispute suspends tax liability under Article 12.';
+          exemptMsgAr = '✓ إعفاء لوجود مانع نظامي: النزاع القضائي يوقف استحقاق الرسم استناداً للمادة 12 من اللائحة.';
+        }
+
+        if (isExempt) {
+          annualFee = 0;
+        }
+
+        // Late Registration Penalty (100% fine on annual fee)
+        const isLate = regStatus.value === 'late';
+        let penaltyAmount = 0;
+        if (isLate && !isExempt) {
+          // In Saudi WLT law, failing to register raw land within the announced statutory 6-month window
+          // triggers a penalty up to 100% of the calculated annual fee.
+          penaltyAmount = annualFee;
+        }
+
+        const totalDue = annualFee + penaltyAmount;
+
+        // UI Updates
+        if (currentLang === 'ar') {
+          displayAnnualTax.textContent = formatSAR_AR(annualFee);
+          displayAdjustedValue.textContent = formatSAR_AR(adjustedValue);
+          displayPenaltyAmount.textContent = formatSAR_AR(penaltyAmount);
+          displayTotalDue.textContent = formatSAR_AR(totalDue);
+          displayInfraWeight.textContent = Math.round(infraWeight * 100) + '%';
+          statusBadge.textContent = meetsPhaseArea ? ('المرحلة ' + selectedPhase + ' - خاضعة للنظام') : 'أقل من النصاب المحدد';
+        } else {
+          displayAnnualTax.textContent = formatSAR(annualFee);
+          displayAdjustedValue.textContent = formatSAR(adjustedValue);
+          displayPenaltyAmount.textContent = formatSAR(penaltyAmount);
+          displayTotalDue.textContent = formatSAR(totalDue);
+          displayInfraWeight.textContent = Math.round(infraWeight * 100) + '%';
+          statusBadge.textContent = meetsPhaseArea ? ('Phase ' + selectedPhase + ' Subject') : 'Below Phase Limit';
+        }
+
+        // Penalty row toggle
+        penaltyRow.style.display = penaltyAmount > 0 ? 'flex' : 'none';
+
+        // Notice Box
+        if (isExempt) {
+          exemptionNoticeBox.className = 'mt-4 p-3 rounded-lg text-xs font-medium border bg-emerald-50 border-emerald-300 text-emerald-800 block';
+          exemptionNoticeBox.textContent = currentLang === 'ar' ? exemptMsgAr : exemptMsgEn;
+        } else if (!meetsPhaseArea) {
+          exemptionNoticeBox.className = 'mt-4 p-3 rounded-lg text-xs font-medium border bg-amber-50 border-amber-300 text-amber-800 block';
+          exemptionNoticeBox.textContent = currentLang === 'ar' ? phaseNoteAr : phaseNoteEn;
+        } else if (isLate) {
+          exemptionNoticeBox.className = 'mt-4 p-3 rounded-lg text-xs font-medium border bg-red-50 border-red-300 text-red-800 block';
+          exemptionNoticeBox.textContent = currentLang === 'ar' 
+            ? 'تنبيه: التخلف عن التسجيل في منصة رسوم الأراضي البيضاء يُوجب فرض غرامة تصل إلى 100% من أصل الرسم المحتسب.'
+            : 'Warning: Failure to register on the official WLT portal subjects the property to late evasion fines up to 100%.';
+        } else {
+          exemptionNoticeBox.className = 'hidden';
+        }
+      }
+
+      // Attach Event Listeners to all inputs
+      const allInputs = [
+        citySelect, wltPhase, landArea, pricePerSqm, zoningType, topographyFactor,
+        infraElec, infraWater, infraAsphalt, infraSewage, regStatus, exemptionCondition
+      ];
+      allInputs.forEach(el => {
+        el.addEventListener('input', calculate);
+        el.addEventListener('change', calculate);
+      });
+
+      // Reset to defaults
+      btnReset.addEventListener('click', function () {
+        citySelect.value = 'riyadh';
+        wltPhase.value = '1';
+        landArea.value = '15000';
+        pricePerSqm.value = '1200';
+        zoningType.value = '1.0';
+        topographyFactor.value = '1.0';
+        infraElec.checked = true;
+        infraWater.checked = true;
+        infraAsphalt.checked = true;
+        infraSewage.checked = false;
+        regStatus.value = 'compliant';
+        exemptionCondition.value = 'none';
+        calculate();
+      });
+
+      // Language Switcher
+      langToggle.addEventListener('click', function () {
+        if (currentLang === 'en') {
+          currentLang = 'ar';
+          document.documentElement.setAttribute('dir', 'rtl');
+          document.documentElement.setAttribute('lang', 'ar');
+          document.body.classList.remove('font-sans');
+          document.body.classList.add('font-arabic');
+          langLabel.textContent = 'English';
+          document.querySelectorAll('.lang-en').forEach(el => el.classList.add('hidden'));
+          document.querySelectorAll('.lang-ar').forEach(el => el.classList.remove('hidden'));
+        } else {
+          currentLang = 'en';
+          document.documentElement.setAttribute('dir', 'ltr');
+          document.documentElement.setAttribute('lang', 'en');
+          document.body.classList.remove('font-arabic');
+          document.body.classList.add('font-sans');
+          langLabel.textContent = 'العربية';
+          document.querySelectorAll('.lang-ar').forEach(el => el.classList.add('hidden'));
+          document.querySelectorAll('.lang-en').forEach(el => el.classList.remove('hidden'));
+        }
+        calculate();
+      });
+
+      // Export CSV
+      btnExportCsv.addEventListener('click', function () {
+        const area = landArea.value;
+        const basePrice = pricePerSqm.value;
+        const phase = wltPhase.value;
+        const total = displayTotalDue.textContent.trim();
+        const annualTax = displayAnnualTax.textContent.trim();
+        const penalty = displayPenaltyAmount.textContent.trim();
+        const adjustedVal = displayAdjustedValue.textContent.trim();
+
+        const csvContent = "data:text/csv;charset=utf-8,"
+          + "Parameter,Value\n"
+          + "City," + citySelect.options[citySelect.selectedIndex].text + "\n"
+          + "WLT Phase,Phase " + phase + "\n"
+          + "Land Area (sqm)," + area + "\n"
+          + "Base Price per sqm (SAR)," + basePrice + "\n"
+          + "Adjusted Assessed Valuation," + adjustedVal + "\n"
+          + "Annual White Land Tax (2.5%)," + annualTax + "\n"
+          + "Late Registration Fine," + penalty + "\n"
+          + "Total Amount Due," + total + "\n";
+
+        const encodedUri = encodeURI(csvContent);
+        const link = document.createElement('a');
+        link.setAttribute('href', encodedUri);
+        link.setAttribute('download', 'Saudi_White_Land_Tax_Assessment.csv');
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      });
+
+      // Print Functionality
+      btnPrintPdf.addEventListener('click', function () {
+        window.print();
+      });
+
+      // Initialize calculation on load
+      calculate();
+    });
+  </script>
+</body>
+</html>

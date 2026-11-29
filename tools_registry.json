@@ -404,5 +404,12 @@
     "title_ar": "حاسبة رسوم برنامج كفالة وتكلفة تمويل المنشآت الصغيرة والمتوسطة",
     "description_en": "Calculate Saudi Kafalah SME loan guarantee fees, bank profit margins, monthly installments, and total debt costs under official Monshaat regulations.",
     "date": "2026-11-29"
+  },
+  {
+    "slug": "saudi-white-land-tax-wlt-calculator",
+    "title_en": "Saudi White Land Tax (WLT) Assessment & Exemption Calculator",
+    "title_ar": "حاسبة رسوم الأراضي البيضاء والغرامات والإعفاءات في السعودية",
+    "description_en": "Calculate Saudi White Land Tax (WLT) at 2.5%, assess Phase 1-3 eligibility, infrastructure weights, and late registration penalties under KSA regulations.",
+    "date": "2026-11-29"
   }
 ]
