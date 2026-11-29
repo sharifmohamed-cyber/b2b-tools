@@ -397,5 +397,12 @@
     "title_ar": "حاسبة مخصص مكافأة نهاية الخدمة وفق المعايير المحاسبية السعودية والدولية",
     "description_en": "Accurately calculate Saudi monthly & annual EOSB accounting provisions under Saudi Labor Law & IFRS (IAS 19 / SOCPA) with vesting and discount rates.",
     "date": "2026-11-28"
+  },
+  {
+    "slug": "saudi-kafalah-sme-loan-guarantee-calculator",
+    "title_en": "Saudi Kafalah SME Loan Guarantee & Financing Cost Calculator",
+    "title_ar": "حاسبة رسوم برنامج كفالة وتكلفة تمويل المنشآت الصغيرة والمتوسطة",
+    "description_en": "Calculate Saudi Kafalah SME loan guarantee fees, bank profit margins, monthly installments, and total debt costs under official Monshaat regulations.",
+    "date": "2026-11-29"
   }
 ]

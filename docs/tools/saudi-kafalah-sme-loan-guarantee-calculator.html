@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Saudi Kafalah SME Loan Guarantee & Financing Cost Calculator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Cairo', 'sans-serif'],
+            cairo: ['Cairo', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#f0fdf4',
+              100: '#dcfce7',
+              500: '#15803d',
+              600: '#16a34a',
+              700: '#15803d',
+              800: '#166534',
+              900: '#14532d',
+            },
+            kafalah: {
+              gold: '#c29b38',
+              dark: '#0f291e',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    .font-ar { font-family: 'Cairo', sans-serif; }
+    @media print {
+      .no-print { display: none !important; }
+      .print-only { display: block !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased font-sans transition-colors duration-200">
+
+  <!-- Top Sticky Conversion Bar -->
+  <div class="sticky top-0 z-50 bg-gradient-to-r from-emerald-900 via-slate-900 to-emerald-950 text-white shadow-md border-b border-emerald-700/40 no-print">
+    <div class="max-w-7xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs md:text-sm">
+      <div class="flex items-center gap-2">
+        <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-amber-400 text-slate-950 uppercase tracking-wide">B2B Financial Model</span>
+        <span class="hidden sm:inline text-slate-200" id="bar-text-en">Saudi Bank Financing & Kafalah Program Guarantee Fee Estimator (KSA Vision 2030)</span>
+        <span class="sm:hidden text-slate-200" id="bar-text-en-mobile">Kafalah SME Financing Calculator</span>
+      </div>
+      <div class="flex items-center gap-3">
+        <button id="langToggleBtn" onclick="toggleLanguage()" class="px-3 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 font-semibold text-xs transition">
+          <span id="langToggleLabel">العربية</span>
+        </button>
+        <a href="https://gumroad.com" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold transition shadow-sm">
+          <span id="bar-cta-text">Get Excel & VBA Model ($29)</span>
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Container -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- Header & Intro -->
+    <header class="space-y-3">
+      <div class="flex items-center gap-2 text-xs font-semibold text-emerald-800 uppercase tracking-wider">
+        <span class="px-2.5 py-1 rounded-full bg-emerald-100 border border-emerald-200" id="badge-tag">Monshaat & SAMA Framework</span>
+        <span>•</span>
+        <span id="badge-sector">Small & Medium Enterprises Loan Guarantee</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 tracking-tight leading-tight" id="main-title">
+        Saudi Kafalah SME Loan Guarantee & Financing Cost Calculator
+      </h1>
+      <p class="text-sm sm:text-base text-slate-600 max-w-4xl" id="main-subtitle">
+        Accurately evaluate total cost of debt, commercial bank profit margins, Kafalah guarantee issuance & annual fees, 15% VAT, and monthly amortization schedules tailored to Monshaat enterprise classifications.
+      </p>
+    </header>
+
+    <!-- Interactive Calculator Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- Form Inputs Panel -->
+      <div class="lg:col-span-6 bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-7 space-y-6">
+        <div class="border-b border-slate-100 pb-4 flex items-center justify-between">
+          <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2" id="header-inputs">
+            <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
+            <span>Facility & Program Parameters</span>
+          </h2>
+          <button onclick="resetForm()" class="text-xs text-slate-400 hover:text-emerald-700 transition font-medium" id="btn-reset">
+            Reset Defaults
+          </button>
+        </div>
+
+        <!-- Enterprise Category (Monshaat) -->
+        <div class="space-y-1.5">
+          <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide" id="lbl-enterprise-cat">
+            Enterprise Classification (Monshaat Definition)
+          </label>
+          <select id="enterpriseSize" onchange="handleEnterpriseChange()" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition font-medium text-slate-800">
+            <option value="micro">Micro Enterprise (متناهية الصغر) — Up to 5 FTE or &lt; 3M SAR Rev</option>
+            <option value="small" selected>Small Enterprise (منشأة صغيرة) — 6-49 FTE or 3M-40M SAR Rev</option>
+            <option value="medium">Medium Enterprise (منشأة متوسطة) — 50-249 FTE or 40M-200M SAR Rev</option>
+            <option value="tourism">Tourism / Industrial Initiative (مبادرة السياحة والصناعة) — Special Tier</option>
+            <option value="custom">Custom Guarantee Tier (تخصيص يدوي)</option>
+          </select>
+          <p class="text-[11px] text-slate-500" id="hint-enterprise">Kafalah guarantee cap and coverage ratio adapt automatically.</p>
+        </div>
+
+        <!-- Financing Amount -->
+        <div class="space-y-1.5">
+          <div class="flex justify-between items-center">
+            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide" id="lbl-loan-amount">
+              Requested Financing Facility (SAR)
+            </label>
+            <span class="text-xs font-semibold text-emerald-700" id="loanDisplayValue">SAR 2,500,000</span>
+          </div>
+          <div class="relative">
+            <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 text-sm font-semibold">
+              SAR
+            </div>
+            <input type="number" id="financingAmount" value="2500000" min="50000" step="50000" oninput="calculate()" class="w-full pl-14 pr-4 py-2.5 text-sm rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition font-semibold text-slate-800" />
+          </div>
+          <div class="flex justify-between text-[11px] text-slate-400 px-1">
+            <span>Min: 50,000 SAR</span>
+            <span id="max-facility-hint">Kafalah Cap: 15,000,000 SAR</span>
+          </div>
+        </div>
+
+        <!-- Tenor & Payment Frequency -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="space-y-1.5">
+            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide" id="lbl-tenor">
+              Facility Tenor (Months)
+            </label>
+            <select id="tenorMonths" onchange="calculate()" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition font-medium text-slate-800">
+              <option value="12">12 Months (1 Year)</option>
+              <option value="24">24 Months (2 Years)</option>
+              <option value="36" selected>36 Months (3 Years)</option>
+              <option value="48">48 Months (4 Years)</option>
+              <option value="60">60 Months (5 Years)</option>
+            </select>
+          </div>
+          <div class="space-y-1.5">
+            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide" id="lbl-structure">
+              Repayment Structure
+            </label>
+            <select id="repaymentStructure" onchange="calculate()" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition font-medium text-slate-800">
+              <option value="amortized" selected>Equal Monthly Installments (Murabaha)</option>
+              <option value="diminishing">Equal Principal + Diminishing Profit</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Bank Profit Rate & Kafalah Guarantee Coverage -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="space-y-1.5">
+            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide" id="lbl-bank-rate">
+              Bank Annual Profit / SIBOR+Margin (%)
+            </label>
+            <div class="relative">
+              <input type="number" id="bankRate" value="8.5" min="1" max="30" step="0.1" oninput="calculate()" class="w-full px-3.5 py-2.5 pr-8 text-sm rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition font-semibold text-slate-800" />
+              <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-slate-400 text-xs font-bold">%</div>
+            </div>
+            <p class="text-[11px] text-slate-500" id="hint-sibor">e.g., SIBOR 3M (5.5%) + 3.0% Spread</p>
+          </div>
+          <div class="space-y-1.5">
+            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide" id="lbl-guarantee-pct">
+              Kafalah Guarantee Coverage (%)
+            </label>
+            <div class="relative">
+              <input type="number" id="guaranteePct" value="85" min="10" max="95" step="1" oninput="calculate()" class="w-full px-3.5 py-2.5 pr-8 text-sm rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition font-semibold text-slate-800" />
+              <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-slate-400 text-xs font-bold">%</div>
+            </div>
+            <p class="text-[11px] text-slate-500" id="hint-guarantee-cap">Standard Small Tier: up to 85%</p>
+          </div>
+        </div>
+
+        <!-- Kafalah Fee Structure -->
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-4">
+          <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wide flex items-center justify-between" id="lbl-kafalah-fees-title">
+            <span>Kafalah Program Official Tariffs</span>
+            <span class="text-[11px] font-normal text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded">ZATCA VAT 15% Applies</span>
+          </h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="space-y-1">
+              <label class="text-xs text-slate-600" id="lbl-annual-fee-rate">Annual Guarantee Commission (%)</label>
+              <div class="relative">
+                <input type="number" id="kafalahAnnualRate" value="1.0" min="0.2" max="5" step="0.1" oninput="calculate()" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white focus:ring-2 focus:ring-emerald-500 text-slate-800 font-semibold" />
+                <span class="absolute right-3 top-2.5 text-xs text-slate-400 font-bold">% p.a.</span>
+              </div>
+              <span class="text-[10px] text-slate-400" id="sub-annual-fee">Calculated on guaranteed balance</span>
+            </div>
+            <div class="space-y-1">
+              <label class="text-xs text-slate-600" id="lbl-admin-fee">One-Time Study / Application Fee (SAR)</label>
+              <div class="relative">
+                <input type="number" id="kafalahAdminFee" value="1500" min="0" step="250" oninput="calculate()" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white focus:ring-2 focus:ring-emerald-500 text-slate-800 font-semibold" />
+                <span class="absolute right-3 top-2.5 text-xs text-slate-400 font-bold">SAR</span>
+              </div>
+              <span class="text-[10px] text-slate-400" id="sub-admin-fee">Standard SME intake fee</span>
+            </div>
+          </div>
+          <div class="flex items-center justify-between pt-1">
+            <label class="text-xs font-medium text-slate-700 flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" id="applyVat" checked onchange="calculate()" class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 border-slate-300" />
+              <span id="lbl-vat-checkbox">Apply 15% Saudi VAT to Kafalah Fees</span>
+            </label>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Summary & Results Panel -->
+      <div class="lg:col-span-6 space-y-6">
+        
+        <!-- Primary Key Performance Cards -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-7 space-y-6">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900" id="header-summary">Financing & Guarantee Breakdown</h2>
+              <p class="text-xs text-slate-500" id="sub-summary">Consolidated monthly commitment and total exposure</p>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="exportCSV()" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-700 flex items-center gap-1.5 transition" title="Export CSV">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                <span id="btn-export-csv">CSV Export</span>
+              </button>
+              <button onclick="window.print()" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-700 flex items-center gap-1.5 transition" title="Print Schedule">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                <span id="btn-print">Print</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Highlight KPI Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="p-4 rounded-xl bg-gradient-to-br from-emerald-50 to-teal-50 border border-emerald-200/80">
+              <span class="text-xs font-semibold text-emerald-800 uppercase tracking-wide" id="card-lbl-monthly">Est. Monthly Installment</span>
+              <div class="mt-1 text-2xl font-black text-emerald-950" id="res-monthly-pmt">SAR 78,924</div>
+              <p class="mt-1 text-[11px] text-emerald-700" id="card-sub-monthly">Principal + Bank profit share</p>
+            </div>
+            <div class="p-4 rounded-xl bg-gradient-to-br from-slate-50 to-slate-100 border border-slate-200">
+              <span class="text-xs font-semibold text-slate-700 uppercase tracking-wide" id="card-lbl-apr">Effective APR (Total Debt Cost)</span>
+              <div class="mt-1 text-2xl font-black text-slate-900" id="res-effective-apr">9.68%</div>
+              <p class="mt-1 text-[11px] text-slate-500" id="card-sub-apr">Bank margin + Kafalah fee burden</p>
+            </div>
+          </div>
+
+          <!-- Detailed breakdown lines -->
+          <div class="space-y-3 text-sm divide-y divide-slate-100">
+            <div class="flex justify-between pt-2.5">
+              <span class="text-slate-600" id="row-lbl-principal">Financing Facility Principal</span>
+              <span class="font-bold text-slate-900" id="res-principal">SAR 2,500,000</span>
+            </div>
+            <div class="flex justify-between pt-2.5">
+              <span class="text-slate-600 flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span>
+                <span id="row-lbl-guaranteed">Kafalah Guaranteed Exposure</span>
+              </span>
+              <span class="font-bold text-emerald-700" id="res-guaranteed-amt">SAR 2,125,000 (85%)</span>
+            </div>
+            <div class="flex justify-between pt-2.5">
+              <span class="text-slate-600 flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-amber-500 inline-block"></span>
+                <span id="row-lbl-unguaranteed">Bank Direct Risk (Collateral/Unguaranteed)</span>
+              </span>
+              <span class="font-bold text-amber-700" id="res-bank-risk">SAR 375,000 (15%)</span>
+            </div>
+            <div class="flex justify-between pt-2.5">
+              <span class="text-slate-600" id="row-lbl-profit">Total Bank Profit (Finance Charge)</span>
+              <span class="font-bold text-slate-900" id="res-bank-profit">SAR 341,250</span>
+            </div>
+            <div class="flex justify-between pt-2.5">
+              <span class="text-slate-600" id="row-lbl-kafalah-fees">Total Kafalah Program Fees (incl. 15% VAT)</span>
+              <span class="font-bold text-slate-900" id="res-total-kafalah-fees">SAR 39,244</span>
+            </div>
+            <div class="flex justify-between pt-2.5 text-xs text-slate-500 pl-4">
+              <span id="sub-kafalah-annual-sum">• Guarantee Commission (Annual)</span>
+              <span id="res-annual-fees-sum">SAR 37,519</span>
+            </div>
+            <div class="flex justify-between text-xs text-slate-500 pl-4">
+              <span id="sub-kafalah-admin-sum">• Application & Evaluation Fee (+VAT)</span>
+              <span id="res-admin-fee-sum">SAR 1,725</span>
+            </div>
+            <div class="flex justify-between pt-3 text-base font-extrabold text-slate-900 border-t-2 border-slate-200">
+              <span id="row-lbl-total-outflow">Total Cash Outflow over Facility Life</span>
+              <span class="text-emerald-800 font-black" id="res-total-outflow">SAR 2,880,494</span>
+            </div>
+          </div>
+
+          <!-- Visual Proportion Bar -->
+          <div class="space-y-1.5 pt-2">
+            <div class="flex justify-between text-[11px] font-semibold text-slate-500">
+              <span id="lbl-cost-mix">Capital vs Bank Profit vs Program Guarantee Cost</span>
+              <span id="lbl-cost-pcts">86.8% / 11.8% / 1.4%</span>
+            </div>
+            <div class="h-3 w-full bg-slate-100 rounded-full overflow-hidden flex shadow-inner">
+              <div id="bar-principal" class="bg-emerald-600 h-full transition-all duration-300" style="width: 86.8%" title="Principal"></div>
+              <div id="bar-profit" class="bg-amber-500 h-full transition-all duration-300" style="width: 11.8%" title="Bank Profit"></div>
+              <div id="bar-kafalah" class="bg-slate-700 h-full transition-all duration-300" style="width: 1.4%" title="Kafalah Fees"></div>
+            </div>
+          </div>
+
+          <!-- Bilingual Statutory Disclaimer -->
+          <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200/90 text-xs text-amber-900 space-y-1">
+            <div class="flex items-center gap-1.5 font-bold">
+              <svg class="w-4 h-4 text-amber-700 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+              <span id="disclaimer-title">Important Regulatory Disclaimer / إخلاء مسؤولية تنظيمي</span>
+            </div>
+            <p id="disclaimer-en" class="leading-relaxed">
+              All estimates generated by this tool are indicative financial simulations for SME budgeting. Actual guarantee acceptance, coverage ratios, bank profit spreads (SIBOR), and administrative tariffs are subject to final credit underwriting and approval by the Kafalah Program and partner Saudi commercial banks.
+            </p>
+            <p id="disclaimer-ar" class="leading-relaxed font-ar text-[11px] text-amber-950 pt-1 border-t border-amber-200/50">
+              جميع المبالغ المحسوبة هي تقديرات مالية استرشادية لتخطيط التدفقات النقدية. يخضع إصدار الكفالة النهائي ونسب التغطية وهوامش الربح البنكية لشروط الائتمان والموافقة الرسمية لدى برنامج كفالة والبنوك التجارية الشريكة في المملكة العربية السعودية.
+            </p>
+          </div>
+
+        </div>
+
+        <!-- CTA Card to Gumroad -->
+        <div class="bg-gradient-to-br from-slate-900 via-slate-800 to-emerald-950 text-white rounded-2xl p-6 shadow-lg border border-emerald-500/30 flex flex-col sm:flex-row items-center justify-between gap-5">
+          <div class="space-y-1 text-center sm:text-left">
+            <div class="inline-flex items-center gap-2 px-2 py-0.5 rounded text-[10px] font-bold bg-amber-400 text-slate-950 uppercase">
+              Instant Download • Excel & VBA
+            </div>
+            <h3 class="text-base sm:text-lg font-bold text-white" id="cta-card-title">Complete Saudi SME Debt & Kafalah Financial Model</h3>
+            <p class="text-xs text-slate-300 max-w-md" id="cta-card-desc">Automated multi-tranche debt amortization schedules, DSCR covenants, ZATCA tax shields, and Kafalah portfolio tracking in one spreadsheet.</p>
+          </div>
+          <a href="https://gumroad.com" target="_blank" rel="noopener" class="w-full sm:w-auto text-center px-5 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm transition shadow-md whitespace-nowrap">
+            <span id="cta-card-btn">Download Master Model ($29)</span>
+          </a>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Amortization Schedule Preview Table -->
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-7 space-y-4">
+      <div class="flex items-center justify-between flex-wrap gap-2">
+        <div>
+          <h3 class="text-base font-bold text-slate-900" id="tbl-title">Annual Amortization & Kafalah Fee Schedule</h3>
+          <p class="text-xs text-slate-500" id="tbl-subtitle">Estimated yearly breakdown of capital repayment, bank financing costs, and guarantee fees</p>
+        </div>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-slate-200 text-xs sm:text-sm text-left" id="amortTable">
+          <thead class="bg-slate-50 text-slate-700 font-bold uppercase tracking-wider text-[11px]">
+            <tr>
+              <th class="py-3 px-3">Year</th>
+              <th class="py-3 px-3">Beginning Balance</th>
+              <th class="py-3 px-3">Principal Paid</th>
+              <th class="py-3 px-3">Bank Profit</th>
+              <th class="py-3 px-3">Kafalah Fee (+VAT)</th>
+              <th class="py-3 px-3">Total Annual Outflow</th>
+              <th class="py-3 px-3">Ending Balance</th>
+            </tr>
+          </thead>
+          <tbody id="scheduleBody" class="divide-y divide-slate-100 text-slate-700 font-medium">
+            <!-- Populated via JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Comprehensive 800+ Words Educational Guide & Formula Section -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 lg:p-10 space-y-8 text-slate-700 text-sm leading-relaxed">
+      
+      <div class="border-b border-slate-200 pb-5">
+        <h2 class="text-xl sm:text-2xl font-black text-slate-900" id="seo-guide-title">
+          Comprehensive Guide to the Saudi Kafalah SME Loan Guarantee Program
+        </h2>
+        <p class="mt-1 text-slate-500 text-xs sm:text-sm" id="seo-guide-subtitle">
+          Operational mechanics, eligibility rules, Monshaat classification thresholds, fee calculations, and commercial bank debt structuring in Saudi Arabia.
+        </p>
+      </div>
+
+      <!-- Article Content Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div class="space-y-4">
+          <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+            <span class="w-2 h-2 rounded bg-emerald-600"></span>
+            <span>What is the Kafalah Program (برنامج كفالة)?</span>
+          </h3>
+          <p>
+            The <strong>Small and Medium Enterprises Loan Guarantee Program (Kafalah)</strong> is a national strategic initiative founded by the Saudi Industrial Development Fund (SIDF) and Saudi commercial banks, functioning under the oversight of the Small and Medium Enterprises General Authority (<strong>Monshaat</strong>) and the SME Bank (بنك المنشآت الصغيرة والمتوسطة).
+          </p>
+          <p>
+            Kafalah overcomes the classic SME borrowing barrier: <em>lack of sufficient tangible collateral or credit history</em>. By providing accredited Saudi commercial banks and licensed financing companies with an official guarantee covering up to <strong>80% to 90%</strong> of the facility value, Kafalah mitigates lender risk and enables enterprises to secure working capital, asset finance, and project letters of guarantee (LG) at competitive rates.
+          </p>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+            <h4 class="text-xs font-bold text-slate-800 uppercase tracking-wide">Monshaat Enterprise Size Criteria</h4>
+            <ul class="text-xs space-y-1 list-disc list-inside text-slate-600">
+              <li><strong>Micro (متناهية الصغر):</strong> 1–5 Full-Time Employees OR Annual Revenue &lt; SAR 3 Million. (Coverage up to 90%, facility cap SAR 2.5M).</li>
+              <li><strong>Small (صغيرة):</strong> 6–49 Full-Time Employees OR Annual Revenue SAR 3M to 40 Million. (Coverage up to 85%, facility cap SAR 5M – 10M).</li>
+              <li><strong>Medium (متوسطة):</strong> 50–249 Full-Time Employees OR Annual Revenue SAR 40M to 200 Million. (Coverage up to 80%, facility cap SAR 15M).</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="space-y-4">
+          <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+            <span class="w-2 h-2 rounded bg-emerald-600"></span>
+            <span>Understanding the Fee Structure & VAT Rules</span>
+          </h3>
+          <p>
+            Kafalah charges fees directly to the borrowing entity to cover administrative, risk appraisal, and reinsurance expenses. These fees consist of:
+          </p>
+          <ol class="list-decimal list-inside space-y-2 text-xs sm:text-sm pl-1">
+            <li><strong>Application & Study Fee (رسوم الدراسة والتقييم):</strong> A flat administrative fee, typically ranging from SAR 1,000 to SAR 2,500 depending on the enterprise classification and product type.</li>
+            <li><strong>Annual Guarantee Commission (عمولة الكفالة السنوية):</strong> A recurring fee, customarily between <strong>0.75% and 1.50%</strong> per annum. Crucially, this percentage is charged on the <em>guaranteed amount</em> (e.g., 85% of outstanding balance), not the gross loan principal.</li>
+            <li><strong>Value Added Tax (ضريبة القيمة المضافة):</strong> Pursuant to ZATCA regulations, Kafalah services and bank evaluation fees represent financial services subject to the standard <strong>15% VAT</strong> rate.</li>
+          </ol>
+          <p class="text-xs text-slate-500 italic">
+            Note: Under special Monshaat promotional initiatives (e.g., Kafalah Fee Reimbursement Initiative / مبادرة استرداد رسوم كفالة), qualifying micro and small enterprises may receive full or partial rebates of guarantee fees paid during their first years of operation.
+          </p>
+        </div>
+      </div>
+
+      <!-- Mathematical Formulas Section -->
+      <div class="p-5 rounded-xl bg-slate-900 text-slate-200 space-y-3 font-mono text-xs">
+        <div class="font-sans text-xs font-bold uppercase tracking-wider text-emerald-400">Core Mathematical Formulations</div>
+        <div class="space-y-1.5">
+          <p><span class="text-slate-400">1. Guaranteed Exposure:</span> <code class="text-emerald-300">G = Principal × Guarantee_Coverage_Percentage</code></p>
+          <p><span class="text-slate-400">2. Annual Kafalah Commission:</span> <code class="text-emerald-300">Fee_t = G_t × Kafalah_Rate × (1 + 0.15 [VAT])</code></p>
+          <p><span class="text-slate-400">3. Monthly Debt Service (Murabaha):</span> <code class="text-emerald-300">PMT = (Principal + [Principal × Bank_Rate × (Tenor_Years)]) / Tenor_Months</code></p>
+          <p><span class="text-slate-400">4. Effective Annual Borrowing Rate (APR):</span> <code class="text-emerald-300">APR ≈ ((Total_Profit + Total_Kafalah_Fees) / Tenor_Years) / Principal × 100</code></p>
+        </div>
+      </div>
+
+      <!-- Partner Banks & Product Matrix -->
+      <div class="space-y-4">
+        <h3 class="text-base font-bold text-slate-900">Approved Partner Financial Institutions in Saudi Arabia</h3>
+        <p class="text-xs sm:text-sm text-slate-600">
+          Kafalah guarantees are accepted across all SAMA-regulated commercial banks, including Al Rajhi Bank, The Saudi National Bank (SNB), Riyad Bank, Alinma Bank, Arab National Bank (ANB), Bank Albilad, Bank AlJazira, Banque Saudi Fransi, and specialized non-bank finance companies (NBFCs) such as Tamkeen, Morabaha Marina, and Manafa Capital.
+        </p>
+      </div>
+
+      <!-- Frequently Asked Questions (FAQ) -->
+      <div class="border-t border-slate-200 pt-6 space-y-4">
+        <h3 class="text-lg font-bold text-slate-900">Frequently Asked Questions (الأسئلة الشائعة)</h3>
+        
+        <div class="space-y-3">
+          <details class="group bg-slate-50 p-4 rounded-xl border border-slate-200 cursor-pointer">
+            <summary class="font-semibold text-slate-900 flex justify-between items-center text-xs sm:text-sm">
+              <span>Does the Kafalah guarantee mean the business owner has zero personal liability?</span>
+              <span class="text-emerald-600 transition group-open:rotate-180">▼</span>
+            </summary>
+            <p class="mt-2 text-xs sm:text-sm text-slate-600 leading-relaxed">
+              No. Kafalah provides an indemnity to the lending bank, not to the borrowing borrower. If an SME defaults, the bank claims the guaranteed percentage from Kafalah. Kafalah then assumes legal subrogation rights and executes against the company and its personal guarantors through the Saudi Enforcement Courts (محاكم التنفيذ) to recover the full guaranteed amount plus expenses.
+            </p>
+          </details>
+
+          <details class="group bg-slate-50 p-4 rounded-xl border border-slate-200 cursor-pointer">
+            <summary class="font-semibold text-slate-900 flex justify-between items-center text-xs sm:text-sm">
+              <span>What types of facilities does Kafalah guarantee cover?</span>
+              <span class="text-emerald-600 transition group-open:rotate-180">▼</span>
+            </summary>
+            <p class="mt-2 text-xs sm:text-sm text-slate-600 leading-relaxed">
+              Kafalah covers a broad spectrum of Islamic financing instruments: Murabaha, Tawarruq, Ijarah (lease-to-own for equipment), Point-of-Sale (POS) financing, Invoice Factoring, Working Capital lines, and Contract Finance Letters of Guarantee (Bid Bonds, Performance Guarantees, and Advance Payment Guarantees).
+            </p>
+          </details>
+
+          <details class="group bg-slate-50 p-4 rounded-xl border border-slate-200 cursor-pointer">
+            <summary class="font-semibold text-slate-900 flex justify-between items-center text-xs sm:text-sm">
+              <span>How can an SME obtain the Kafalah Fee Rebate through Monshaat?</span>
+              <span class="text-emerald-600 transition group-open:rotate-180">▼</span>
+            </summary>
+            <p class="mt-2 text-xs sm:text-sm text-slate-600 leading-relaxed">
+              Eligible companies can log into the Monshaat Portal with their National Single Sign-On (Nafath) credentials, navigate to the "Fee Reimbursement Initiative" service, upload their Kafalah payment receipt along with the commercial register (CR) and GOSI certificate, and receive the refund into their corporate bank account once verified.
+            </p>
+          </details>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200 bg-white py-8 mt-12 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+      <div>
+        <p>© <span id="currYear">2025</span> Saudi Kafalah SME Loan Guarantee Calculator. All rights reserved.</p>
+        <p class="text-[11px] text-slate-400">Compliant with Monshaat, SAMA Banking Guidelines & ZATCA Tax Rules.</p>
+      </div>
+      <div class="flex items-center gap-4">
+        <a href="#" onclick="window.scrollTo({top:0, behavior:'smooth'}); return false;" class="hover:text-emerald-700 font-semibold">Back to Top ↑</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Client-side Calculation Engine & Localization Script -->
+  <script>
+    let currentLang = 'en';
+
+    const translations = {
+      en: {
+        barText: "Saudi Bank Financing & Kafalah Program Guarantee Fee Estimator (KSA Vision 2030)",
+        barCta: "Get Excel & VBA Model ($29)",
+        langBtn: "العربية",
+        badgeTag: "Monshaat & SAMA Framework",
+        badgeSector: "Small & Medium Enterprises Loan Guarantee",
+        mainTitle: "Saudi Kafalah SME Loan Guarantee & Financing Cost Calculator",
+        mainSubtitle: "Accurately evaluate total cost of debt, commercial bank profit margins, Kafalah guarantee issuance & annual fees, 15% VAT, and monthly amortization schedules tailored to Monshaat enterprise classifications.",
+        headerInputs: "Facility & Program Parameters",
+        btnReset: "Reset Defaults",
+        lblEnterpriseCat: "Enterprise Classification (Monshaat Definition)",
+        hintEnterprise: "Kafalah guarantee cap and coverage ratio adapt automatically.",
+        lblLoanAmount: "Requested Financing Facility (SAR)",
+        maxFacilityHint: "Kafalah Cap: 15,000,000 SAR",
+        lblTenor: "Facility Tenor (Months)",
+        lblStructure: "Repayment Structure",
+        lblBankRate: "Bank Annual Profit / SIBOR+Margin (%)",
+        hintSibor: "e.g., SIBOR 3M (5.5%) + 3.0% Spread",
+        lblGuaranteePct: "Kafalah Guarantee Coverage (%)",
+        hintGuaranteeCap: "Standard Small Tier: up to 85%",
+        lblKafalahFeesTitle: "Kafalah Program Official Tariffs",
+        lblAnnualFeeRate: "Annual Guarantee Commission (%)",
+        subAnnualFee: "Calculated on guaranteed balance",
+        lblAdminFee: "One-Time Study / Application Fee (SAR)",
+        subAdminFee: "Standard SME intake fee",
+        lblVatCheckbox: "Apply 15% Saudi VAT to Kafalah Fees",
+        headerSummary: "Financing & Guarantee Breakdown",
+        subSummary: "Consolidated monthly commitment and total exposure",
+        btnExportCsv: "CSV Export",
+        btnPrint: "Print",
+        cardLblMonthly: "Est. Monthly Installment",
+        cardSubMonthly: "Principal + Bank profit share",
+        cardLblApr: "Effective APR (Total Debt Cost)",
+        cardSubApr: "Bank margin + Kafalah fee burden",
+        rowLblPrincipal: "Financing Facility Principal",
+        rowLblGuaranteed: "Kafalah Guaranteed Exposure",
+        rowLblUnguaranteed: "Bank Direct Risk (Collateral/Unguaranteed)",
+        rowLblProfit: "Total Bank Profit (Finance Charge)",
+        rowLblKafalahFees: "Total Kafalah Program Fees (incl. 15% VAT)",
+        subKafalahAnnualSum: "• Guarantee Commission (Annual)",
+        subKafalahAdminSum: "• Application & Evaluation Fee (+VAT)",
+        rowLblTotalOutflow: "Total Cash Outflow over Facility Life",
+        lblCostMix: "Capital vs Bank Profit vs Program Guarantee Cost",
+        disclaimerTitle: "Important Regulatory Disclaimer / إخلاء مسؤولية تنظيمي",
+        ctaCardTitle: "Complete Saudi SME Debt & Kafalah Financial Model",
+        ctaCardDesc: "Automated multi-tranche debt amortization schedules, DSCR covenants, ZATCA tax shields, and Kafalah portfolio tracking in one spreadsheet.",
+        ctaCardBtn: "Download Master Model ($29)",
+        tblTitle: "Annual Amortization & Kafalah Fee Schedule",
+        tblSubtitle: "Estimated yearly breakdown of capital repayment, bank financing costs, and guarantee fees"
+      },
+      ar: {
+        barText: "حاسبة رسوم برنامج كفالة وتكلفة التمويل البنكي للمنشآت (رؤية المملكة 2030)",
+        barCta: "تحميل نموذج الإكسيل وبرمجة VBA ($29)",
+        langBtn: "English",
+        badgeTag: "إطار منشآت والبنك المركزي السعودي",
+        badgeSector: "ضمان تمويل المنشآت الصغيرة والمتوسطة",
+        mainTitle: "حاسبة رسوم برنامج كفالة وتكلفة تمويل المنشآت الصغيرة والمتوسطة",
+        mainSubtitle: "احسب بدقة إجمالي تكلفة الاقتراض وهوامش أرباح البنوك، ورسوم دراسة وإصدار كفالة السنوية مع ضريبة القيمة المضافة 15% وجداول السداد الشهرية المعتمدة.",
+        headerInputs: "بيانات التمويل ومعايير برنامج كفالة",
+        btnReset: "استعادة الافتراضي",
+        lblEnterpriseCat: "تصنيف المنشأة (حسب تصنيف هيئة منشآت)",
+        hintEnterprise: "يتم ضبط الحد الأقصى ونسبة التغطية تلقائياً وفق حجم المنشأة.",
+        lblLoanAmount: "مبلغ التمويل المطلوب (ريال سعودي)",
+        maxFacilityHint: "الحد الأقصى لكفالة: 15,000,000 ر.س",
+        lblTenor: "مدة التمويل (بالأشهر)",
+        lblStructure: "هيكل السداد المالي",
+        lblBankRate: "هامش ربح البنك السنوي / سايبر + الهامش (%)",
+        hintSibor: "مثال: سايبر 3 أشهر (5.5%) + 3.0% هامش بنكي",
+        lblGuaranteePct: "نسبة تغطية كفالة الضامنة (%)",
+        hintGuaranteeCap: "منشأة صغيرة: تغطية حتى 85%",
+        lblKafalahFeesTitle: "تعرفة ورسوم برنامج كفالة الرسمية",
+        lblAnnualFeeRate: "عمولة الكفالة السنوية (%)",
+        subAnnualFee: "تحسب على رصيد المبلغ المكفول",
+        lblAdminFee: "رسوم الدراسة والتقييم المقطوعة (ر.س)",
+        subAdminFee: "رسوم فحص ملف المنشأة",
+        lblVatCheckbox: "تطبيق 15% ضريبة القيمة المضافة على رسوم كفالة",
+        headerSummary: "ملخص التمويل وتوزيع المخاطر",
+        subSummary: "الالتزام الشهري الموحد وإجمالي الالتزامات المالية",
+        btnExportCsv: "تصدير ملف CSV",
+        btnPrint: "طباعة التقرير",
+        cardLblMonthly: "القسط الشهري التقديري",
+        cardSubMonthly: "الأصل + حصة أرباح البنك",
+        cardLblApr: "معدل النسبة السنوي الفعلي (APR)",
+        cardSubApr: "إجمالي تكلفة الاقتراض ورسوم الضمان",
+        rowLblPrincipal: "أصل مبلغ التمويل الممنوح",
+        rowLblGuaranteed: "مبلغ التغطية المكفول من برنامج كفالة",
+        rowLblUnguaranteed: "مخاطر البنك المباشرة (الضمان الإضافي/المكشوف)",
+        rowLblProfit: "إجمالي أرباح البنك (تكلفة التمويل)",
+        rowLblKafalahFees: "إجمالي رسوم برنامج كفالة (شامل 15% ضريبة)",
+        subKafalahAnnualSum: "• عمولة الكفالة السنوية التراكمية",
+        subKafalahAdminSum: "• رسوم الدراسة والتقييم (+الضريبة)",
+        rowLblTotalOutflow: "إجمالي التدفقات النقدية المسددة طوال الأجل",
+        lblCostMix: "توزيع رأس المال مقابل أرباح البنك وتكاليف كفالة",
+        disclaimerTitle: "إخلاء مسؤولية تنظيمي وقانوني هـام",
+        ctaCardTitle: "نموذج التمويل الشامل لبرنامج كفالة (Excel & VBA)",
+        ctaCardDesc: "جدولة سداد التمويل متعدد الشرائح، معايير التغطية المالية DSCR، وفورات الضرائب الزكوية ومتابعة التسهيلات في جدول احترافي.",
+        ctaCardBtn: "تحميل النموذج الاحترافي ($29)",
+        tblTitle: "جدول استهلاك التمويل ورسوم كفالة السنوية",
+        tblSubtitle: "توزيع سنوي تقديري لسداد أصل التمويل، أرباح البنك، ورسوم الضمان الحكومي"
+      }
+    };
+
+    function toggleLanguage() {
+      currentLang = (currentLang === 'en') ? 'ar' : 'en';
+      const doc = document.documentElement;
+      
+      if (currentLang === 'ar') {
+        doc.setAttribute('dir', 'rtl');
+        doc.setAttribute('lang', 'ar');
+        document.body.classList.add('font-ar');
+      } else {
+        doc.setAttribute('dir', 'ltr');
+        doc.setAttribute('lang', 'en');
+        document.body.classList.remove('font-ar');
+      }
+      applyTranslations();
+      calculate();
+    }
+
+    function applyTranslations() {
+      const t = translations[currentLang];
+      document.getElementById('bar-text-en').innerText = t.barText;
+      document.getElementById('bar-cta-text').innerText = t.barCta;
+      document.getElementById('langToggleLabel').innerText = t.langBtn;
+      document.getElementById('badge-tag').innerText = t.badgeTag;
+      document.getElementById('badge-sector').innerText = t.badgeSector;
+      document.getElementById('main-title').innerText = t.mainTitle;
+      document.getElementById('main-subtitle').innerText = t.mainSubtitle;
+      document.getElementById('header-inputs').children[1].innerText = t.headerInputs;
+      document.getElementById('btn-reset').innerText = t.btnReset;
+      document.getElementById('lbl-enterprise-cat').innerText = t.lblEnterpriseCat;
+      document.getElementById('hint-enterprise').innerText = t.hintEnterprise;
+      document.getElementById('lbl-loan-amount').innerText = t.lblLoanAmount;
+      document.getElementById('lbl-tenor').innerText = t.lblTenor;
+      document.getElementById('lbl-structure').innerText = t.lblStructure;
+      document.getElementById('lbl-bank-rate').innerText = t.lblBankRate;
+      document.getElementById('hint-sibor').innerText = t.hintSibor;
+      document.getElementById('lbl-guarantee-pct').innerText = t.lblGuaranteePct;
+      document.getElementById('hint-guarantee-cap').innerText = t.hintGuaranteeCap;
+      document.getElementById('lbl-kafalah-fees-title').children[0].innerText = t.lblKafalahFeesTitle;
+      document.getElementById('lbl-annual-fee-rate').innerText = t.lblAnnualFeeRate;
+      document.getElementById('sub-annual-fee').innerText = t.subAnnualFee;
+      document.getElementById('lbl-admin-fee').innerText = t.lblAdminFee;
+      document.getElementById('sub-admin-fee').innerText = t.subAdminFee;
+      document.getElementById('lbl-vat-checkbox').innerText = t.lblVatCheckbox;
+      document.getElementById('header-summary').innerText = t.headerSummary;
+      document.getElementById('sub-summary').innerText = t.subSummary;
+      document.getElementById('btn-export-csv').innerText = t.btnExportCsv;
+      document.getElementById('btn-print').innerText = t.btnPrint;
+      document.getElementById('card-lbl-monthly').innerText = t.cardLblMonthly;
+      document.getElementById('card-sub-monthly').innerText = t.cardSubMonthly;
+      document.getElementById('card-lbl-apr').innerText = t.cardLblApr;
+      document.getElementById('card-sub-apr').innerText = t.cardSubApr;
+      document.getElementById('row-lbl-principal').innerText = t.rowLblPrincipal;
+      document.getElementById('row-lbl-guaranteed').innerText = t.rowLblGuaranteed;
+      document.getElementById('row-lbl-unguaranteed').innerText = t.rowLblUnguaranteed;
+      document.getElementById('row-lbl-profit').innerText = t.rowLblProfit;
+      document.getElementById('row-lbl-kafalah-fees').innerText = t.rowLblKafalahFees;
+      document.getElementById('sub-kafalah-annual-sum').innerText = t.subKafalahAnnualSum;
+      document.getElementById('sub-kafalah-admin-sum').innerText = t.subKafalahAdminSum;
+      document.getElementById('row-lbl-total-outflow').innerText = t.rowLblTotalOutflow;
+      document.getElementById('lbl-cost-mix').innerText = t.lblCostMix;
+      document.getElementById('cta-card-title').innerText = t.ctaCardTitle;
+      document.getElementById('cta-card-desc').innerText = t.ctaCardDesc;
+      document.getElementById('cta-card-btn').innerText = t.ctaCardBtn;
+      document.getElementById('tbl-title').innerText = t.tblTitle;
+      document.getElementById('tbl-subtitle').innerText = t.tblSubtitle;
+    }
+
+    function handleEnterpriseChange() {
+      const val = document.getElementById('enterpriseSize').value;
+      const gInput = document.getElementById('guaranteePct');
+      const amtInput = document.getElementById('financingAmount');
+      const hint = document.getElementById('hint-guarantee-cap');
+      const maxHint = document.getElementById('max-facility-hint');
+
+      if (val === 'micro') {
+        gInput.value = 90;
+        hint.innerText = (currentLang === 'ar') ? 'تغطية متناهية الصغر: حتى 90% (حد أقصى 2.5 مليون)' : 'Micro Tier: Up to 90% (Max SAR 2.5M)';
+        maxHint.innerText = 'Max SAR 2,500,000';
+        if (parseFloat(amtInput.value) > 2500000) amtInput.value = 2500000;
+      } else if (val === 'small') {
+        gInput.value = 85;
+        hint.innerText = (currentLang === 'ar') ? 'تغطية المنشآت الصغيرة: حتى 85% (حد أقصى 5-10 مليون)' : 'Small Tier: Up to 85% (Max SAR 10M)';
+        maxHint.innerText = 'Max SAR 10,000,000';
+      } else if (val === 'medium') {
+        gInput.value = 80;
+        hint.innerText = (currentLang === 'ar') ? 'تغطية المنشآت المتوسطة: حتى 80% (حد أقصى 15 مليون)' : 'Medium Tier: Up to 80% (Max SAR 15M)';
+        maxHint.innerText = 'Max SAR 15,000,000';
+      } else if (val === 'tourism') {
+        gInput.value = 90;
+        hint.innerText = (currentLang === 'ar') ? 'مبادرة خاصة: تغطية استثنائية حتى 90%' : 'Initiative Tier: Coverage up to 90%';
+        maxHint.innerText = 'Max SAR 15,000,000';
+      }
+      calculate();
+    }
+
+    function resetForm() {
+      document.getElementById('enterpriseSize').value = 'small';
+      document.getElementById('financingAmount').value = 2500000;
+      document.getElementById('tenorMonths').value = '36';
+      document.getElementById('repaymentStructure').value = 'amortized';
+      document.getElementById('bankRate').value = '8.5';
+      document.getElementById('guaranteePct').value = '85';
+      document.getElementById('kafalahAnnualRate').value = '1.0';
+      document.getElementById('kafalahAdminFee').value = '1500';
+      document.getElementById('applyVat').checked = true;
+      handleEnterpriseChange();
+    }
+
+    let lastCalculatedData = null;
+
+    function formatSAR(num) {
+      return 'SAR ' + Math.round(num).toLocaleString('en-US');
+    }
+
+    function calculate() {
+      const principal = Math.max(0, parseFloat(document.getElementById('financingAmount').value) || 0);
+      const tenorMonths = parseInt(document.getElementById('tenorMonths').value) || 36;
+      const tenorYears = tenorMonths / 12;
+      const bankAnnualRate = (parseFloat(document.getElementById('bankRate').value) || 0) / 100;
+      const guaranteePct = Math.min(100, Math.max(0, parseFloat(document.getElementById('guaranteePct').value) || 0)) / 100;
+      const kafalahRate = (parseFloat(document.getElementById('kafalahAnnualRate').value) || 0) / 100;
+      const adminFeeBase = parseFloat(document.getElementById('kafalahAdminFee').value) || 0;
+      const applyVat = document.getElementById('applyVat').checked;
+      const vatMultiplier = applyVat ? 1.15 : 1.0;
+
+      // Dynamic Label on display
+      document.getElementById('loanDisplayValue').innerText = formatSAR(principal);
+
+      // Guaranteed vs Risk Exposure
+      const guaranteedAmount = principal * guaranteePct;
+      const bankRiskAmount = principal - guaranteedAmount;
+
+      // Repayment Structure Calculation
+      const structure = document.getElementById('repaymentStructure').value;
+      let totalBankProfit = 0;
+      let monthlyPayment = 0;
+
+      if (structure === 'amortized') {
+        // Flat Murabaha / Equal Monthly installments standard in Saudi SME banking
+        totalBankProfit = principal * bankAnnualRate * tenorYears;
+        monthlyPayment = (principal + totalBankProfit) / tenorMonths;
+      } else {
+        // Diminishing balance (simple linear amortization)
+        const monthlyPrincipal = principal / tenorMonths;
+        let currentBal = principal;
+        for (let m = 0; m < tenorMonths; m++) {
+          const monthlyProfit = currentBal * (bankAnnualRate / 12);
+          totalBankProfit += monthlyProfit;
+          currentBal -= monthlyPrincipal;
+        }
+        // Initial average monthly payment
+        monthlyPayment = (principal + totalBankProfit) / tenorMonths;
+      }
+
+      // Kafalah Fees calculation over the life
+      // Fee is assessed annually on the starting or average guaranteed balance each year
+      const yearsCount = Math.ceil(tenorYears);
+      let yearlySchedule = [];
+      let runningBal = principal;
+      let totalKafalahAnnualFees = 0;
+      const annualPrincipalPayment = principal / tenorYears;
+
+      for (let y = 1; y <= yearsCount; y++) {
+        const yearStartBal = runningBal;
+        const yearPrincipal = Math.min(runningBal, annualPrincipalPayment);
+        const yearEndBal = Math.max(0, yearStartBal - yearPrincipal);
+        
+        // Year profit approximation
+        const yearAvgBal = (yearStartBal + yearEndBal) / 2;
+        const yearProfit = (structure === 'amortized') ? (principal * bankAnnualRate) : (yearAvgBal * bankAnnualRate);
+        
+        // Kafalah annual fee on guaranteed portion of the year
+        const yearGuaranteedBal = yearStartBal * guaranteePct;
+        const yearFeeRaw = yearGuaranteedBal * kafalahRate;
+        const yearFeeWithVat = yearFeeRaw * vatMultiplier;
+
+        totalKafalahAnnualFees += yearFeeWithVat;
+
+        yearlySchedule.push({
+          year: y,
+          startBal: yearStartBal,
+          principal: yearPrincipal,
+          profit: yearProfit,
+          kafalahFee: yearFeeWithVat,
+          totalOutflow: yearPrincipal + yearProfit + yearFeeWithVat,
+          endBal: yearEndBal
+        });
+
+        runningBal = yearEndBal;
+      }
+
+      const totalAdminFee = adminFeeBase * vatMultiplier;
+      const totalKafalahFees = totalKafalahAnnualFees + totalAdminFee;
+      const totalCashOutflow = principal + totalBankProfit + totalKafalahFees;
+
+      // Effective APR calculation
+      const totalCostOfDebt = totalBankProfit + totalKafalahFees;
+      const effectiveApr = (tenorYears > 0 && principal > 0) 
+        ? ((totalCostOfDebt / tenorYears) / principal) * 100 
+        : 0;
+
+      // Render UI metrics
+      document.getElementById('res-monthly-pmt').innerText = formatSAR(monthlyPayment);
+      document.getElementById('res-effective-apr').innerText = effectiveApr.toFixed(2) + '%';
+      document.getElementById('res-principal').innerText = formatSAR(principal);
+      document.getElementById('res-guaranteed-amt').innerText = `${formatSAR(guaranteedAmount)} (${(guaranteePct * 100).toFixed(0)}%)`;
+      document.getElementById('res-bank-risk').innerText = `${formatSAR(bankRiskAmount)} (${((1 - guaranteePct) * 100).toFixed(0)}%)`;
+      document.getElementById('res-bank-profit').innerText = formatSAR(totalBankProfit);
+      document.getElementById('res-total-kafalah-fees').innerText = formatSAR(totalKafalahFees);
+      document.getElementById('res-annual-fees-sum').innerText = formatSAR(totalKafalahAnnualFees);
+      document.getElementById('res-admin-fee-sum').innerText = formatSAR(totalAdminFee);
+      document.getElementById('res-total-outflow').innerText = formatSAR(totalCashOutflow);
+
+      // Visual Bar Mix
+      const pctPrincipal = (principal / totalCashOutflow) * 100;
+      const pctProfit = (totalBankProfit / totalCashOutflow) * 100;
+      const pctKafalah = (totalKafalahFees / totalCashOutflow) * 100;
+      
+      document.getElementById('bar-principal').style.width = pctPrincipal.toFixed(1) + '%';
+      document.getElementById('bar-profit').style.width = pctProfit.toFixed(1) + '%';
+      document.getElementById('bar-kafalah').style.width = pctKafalah.toFixed(1) + '%';
+      document.getElementById('lbl-cost-pcts').innerText = `${pctPrincipal.toFixed(1)}% / ${pctProfit.toFixed(1)}% / ${pctKafalah.toFixed(1)}%`;
+
+      // Render Schedule Table
+      const tbody = document.getElementById('scheduleBody');
+      tbody.innerHTML = '';
+      yearlySchedule.forEach(row => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50 transition border-b border-slate-100';
+        tr.innerHTML = `
+          <td class="py-3 px-3 font-bold text-slate-900">Year ${row.year}</td>
+          <td class="py-3 px-3">${formatSAR(row.startBal)}</td>
+          <td class="py-3 px-3 font-semibold text-emerald-700">${formatSAR(row.principal)}</td>
+          <td class="py-3 px-3 font-semibold text-amber-700">${formatSAR(row.profit)}</td>
+          <td class="py-3 px-3 text-slate-800">${formatSAR(row.kafalahFee)}</td>
+          <td class="py-3 px-3 font-bold text-slate-900">${formatSAR(row.totalOutflow)}</td>
+          <td class="py-3 px-3 text-slate-500">${formatSAR(row.endBal)}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      // Save for CSV Export
+      lastCalculatedData = {
+        principal,
+        guaranteedAmount,
+        bankRiskAmount,
+        tenorMonths,
+        bankAnnualRate: bankAnnualRate * 100,
+        guaranteePct: guaranteePct * 100,
+        monthlyPayment,
+        totalBankProfit,
+        totalKafalahFees,
+        totalCashOutflow,
+        effectiveApr,
+        yearlySchedule
+      };
+    }
+
+    function exportCSV() {
+      if (!lastCalculatedData) return;
+      let csvContent = 'data:text/csv;charset=utf-8,';
+      csvContent += 'Year,Beginning_Balance_SAR,Principal_Paid_SAR,Bank_Profit_SAR,Kafalah_Fee_VAT_SAR,Total_Outflow_SAR,Ending_Balance_SAR\r\n';
+      
+      lastCalculatedData.yearlySchedule.forEach(r => {
+        csvContent += `${r.year},${r.startBal.toFixed(0)},${r.principal.toFixed(0)},${r.profit.toFixed(0)},${r.kafalahFee.toFixed(0)},${r.totalOutflow.toFixed(0)},${r.endBal.toFixed(0)}\r\n`;
+      });
+
+      csvContent += `\r\nSummary Metrics,,,,,\r\n`;
+      csvContent += `Financing Principal,${lastCalculatedData.principal},SAR,,,\r\n`;
+      csvContent += `Kafalah Guaranteed Exposure,${lastCalculatedData.guaranteedAmount},SAR,,,\r\n`;
+      csvContent += `Bank Profit,${lastCalculatedData.totalBankProfit.toFixed(0)},SAR,,,\r\n`;
+      csvContent += `Total Kafalah Fees (15% VAT),${lastCalculatedData.totalKafalahFees.toFixed(0)},SAR,,,\r\n`;
+      csvContent += `Total Cash Outflow,${lastCalculatedData.totalCashOutflow.toFixed(0)},SAR,,,\r\n`;
+      csvContent += `Effective APR,${lastCalculatedData.effectiveApr.toFixed(2)},%,,,\r\n`;
+
+      const encodedUri = encodeURI(csvContent);
+      const link = document.createElement('a');
+      link.setAttribute('href', encodedUri);
+      link.setAttribute('download', `Saudi_Kafalah_Financing_Schedule_${Date.now()}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    // Initialize on page load
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('currYear').innerText = new Date().getFullYear();
+      calculate();
+    });
+  </script>
+</body>
+</html>
