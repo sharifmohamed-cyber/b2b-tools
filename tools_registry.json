@@ -411,5 +411,12 @@
     "title_ar": "حاسبة رسوم الأراضي البيضاء والغرامات والإعفاءات في السعودية",
     "description_en": "Calculate Saudi White Land Tax (WLT) at 2.5%, assess Phase 1-3 eligibility, infrastructure weights, and late registration penalties under KSA regulations.",
     "date": "2026-11-29"
+  },
+  {
+    "slug": "saudi-monshaat-sme-classification-and-subsidy-calculator",
+    "title_en": "Saudi Monshaat SME Classification & Subsidy Eligibility Calculator",
+    "title_ar": "حاسبة تصنيف المنشآت الصغرى والمتوسطة واستحقاق الدعم - منشآت",
+    "description_en": "Calculate your official Saudi Monshaat SME size classification, gov procurement preferences, HRDF subsidies, and annual SME cost savings instantly.",
+    "date": "2026-11-30"
   }
 ]

@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>حاسبة تصنيف المنشآت واستحقاق الدعم - Monshaat SME Classification Calculator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            emerald: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46',
+              900: '#064e3b',
+            },
+            amber: {
+              50: '#fffbeb',
+              500: '#f59e0b',
+              600: '#d97706',
+            }
+          },
+          fontFamily: {
+            sans: ['Cairo', 'Inter', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Cairo', 'Inter', sans-serif;
+    }
+    .lang-en [data-ar] { display: none !important; }
+    .lang-ar [data-en] { display: none !important; }
+    @media print {
+      .no-print { display: none !important; }
+      .print-only { display: block !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased lang-ar dark:bg-slate-900 dark:text-slate-100 min-h-screen flex flex-col justify-between">
+
+  <!-- Top Header / Nav -->
+  <header class="bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 sticky top-0 z-40 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center space-x-3 space-x-reverse">
+        <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold text-xl shadow-md">
+          م
+        </div>
+        <div>
+          <h1 class="font-bold text-lg leading-tight text-slate-900 dark:text-white">
+            <span data-ar="حاسبة تصنيف منشآت والدعم الحكومي">حاسبة تصنيف منشآت والدعم الحكومي</span>
+            <span data-en="Saudi Monshaat SME & Subsidy Calculator">Saudi Monshaat SME & Subsidy Calculator</span>
+          </h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400">
+            <span data-ar="معايير الهيئة العامة للمنشآت الصغيرة والمتوسطة">معايير الهيئة العامة للمنشآت الصغيرة والمتوسطة</span>
+            <span data-en="Based on Saudi Small & Medium Enterprises General Authority Standards">Based on Saudi Small & Medium Enterprises General Authority Standards</span>
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <button id="langToggleBtn" onclick="toggleLanguage()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 dark:border-slate-600 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition">
+          🌐 <span id="langToggleText" class="mr-1 ml-1">English</span>
+        </button>
+        <a href="https://gumroad.com" target="_blank" class="no-print hidden sm:inline-flex items-center px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg shadow transition transform hover:-translate-y-0.5">
+          <span data-ar="تحميل نموذج Excel الاحترافي ($29)">تحميل نموذج Excel الاحترافي ($29)</span>
+          <span data-en="Get Master Excel Template ($29)">Get Master Excel Template ($29)</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Wrapper -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-grow w-full">
+
+    <!-- Banner Offer CTA -->
+    <div class="no-print mb-8 p-4 bg-gradient-to-r from-emerald-900 via-emerald-800 to-slate-900 text-white rounded-2xl shadow-xl flex flex-col md:flex-row items-center justify-between gap-4 border border-emerald-700">
+      <div class="space-y-1 text-center md:text-right">
+        <span class="inline-block px-2 py-0.5 bg-amber-500 text-slate-950 font-extrabold text-xs rounded-full uppercase tracking-wider">
+          <span data-ar="تحديثات رؤية 2030">تحديثات رؤية 2030</span>
+          <span data-en="Vision 2030 Compliant">Vision 2030 Compliant</span>
+        </span>
+        <h2 class="text-lg font-bold">
+          <span data-ar="حقيبة التخطيط المالي وتصنيف المنشآت والتسهيلات الحكومية الكاملة">حقيبة التخطيط المالي وتصنيف المنشآت والتسهيلات الحكومية الكاملة</span>
+          <span data-en="Complete Monshaat SME Classification & Gov Subsidy Master Toolkit">Complete Monshaat SME Classification & Gov Subsidy Master Toolkit</span>
+        </h2>
+        <p class="text-xs text-emerald-200 max-w-2xl">
+          <span data-ar="شاملة نماذج الحسابات الآلية، حساب استحقاق حوافز التوطين، الأفضلية في المنافسات الحكومية، وإعفاءات كفالة وشهادات تصنيف منشآت.">شاملة نماذج الحسابات الآلية، حساب استحقاق حوافز التوطين، الأفضلية في المنافسات الحكومية، وإعفاءات كفالة وشهادات تصنيف منشآت.</span>
+          <span data-en="Includes automated Excel templates, Nitaqat HRDF subsidies, Govt procurement preferences, Kafalah guarantee calculators, and compliance checklists.">Includes automated Excel templates, Nitaqat HRDF subsidies, Govt procurement preferences, Kafalah guarantee calculators, and compliance checklists.</span>
+        </p>
+      </div>
+      <a href="https://gumroad.com" target="_blank" class="whitespace-nowrap px-6 py-3 bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm rounded-xl shadow-lg transition transform hover:scale-105">
+        <span data-ar="اشترِ النموذج الكامل ($29)">اشترِ النموذج الكامل ($29)</span>
+        <span data-en="Buy Complete Template ($29)">Buy Complete Template ($29)</span>
+      </a>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- Input Form Panel -->
+      <div class="lg:col-span-5 bg-white dark:bg-slate-800 p-6 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 space-y-6">
+        <div class="border-b border-slate-200 dark:border-slate-700 pb-3 flex justify-between items-center">
+          <h2 class="font-bold text-slate-900 dark:text-white text-base flex items-center gap-2">
+            <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
+            <span data-ar="بيانات المنشأة واختبار التصنيف">بيانات المنشأة واختبار التصنيف</span>
+            <span data-en="Company Profile & Inputs">Company Profile & Inputs</span>
+          </h2>
+          <span class="text-xs bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 px-2 py-1 rounded">
+            <span data-ar="معايير 2024/2025">معايير 2024/2025</span>
+            <span data-en="2024/2025 Standard">2024/2025 Standard</span>
+          </span>
+        </div>
+
+        <!-- Full-time Headcount -->
+        <div>
+          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+            <span data-ar="عدد الموظفين على دوام كامل (Headcount)">عدد الموظفين على دوام كامل (Headcount)</span>
+            <span data-en="Full-Time Headcount (Employees)">Full-Time Headcount (Employees)</span>
+          </label>
+          <input type="number" id="headcountInput" value="12" min="0" max="10000" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-lg text-sm font-semibold focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+          <p class="text-[11px] text-slate-500 mt-1">
+            <span data-ar="المسجلون في التأمينات الاجتماعية GOSI على منشأتك.">المسجلون في التأمينات الاجتماعية GOSI على منشأتك.</span>
+            <span data-en="Registered full-time staff under your GOSI account.">Registered full-time staff under your GOSI account.</span>
+          </p>
+        </div>
+
+        <!-- Annual Revenue in SAR -->
+        <div>
+          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+            <span data-ar="الإيرادات السنوية الإجمالية (ر.س)">الإيرادات السنوية الإجمالية (ر.س)</span>
+            <span data-en="Annual Revenue / Turnover (SAR)">Annual Revenue / Turnover (SAR)</span>
+          </label>
+          <input type="number" id="revenueInput" value="8500000" min="0" step="50000" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-lg text-sm font-semibold focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+          <p class="text-[11px] text-slate-500 mt-1">
+            <span data-ar="بحسب آخر القوائم المالية المعتمدة أو الإقرار الضريبي لحسابات الزكاة والضريبة.">بحسب آخر القوائم المالية المعتمدة أو الإقرار الضريبي لحسابات الزكاة والضريبة.</span>
+            <span data-en="Based on audited financials or ZATCA tax/zakat declarations.">Based on audited financials or ZATCA tax/zakat declarations.</span>
+          </p>
+        </div>
+
+        <!-- Sector -->
+        <div>
+          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+            <span data-ar="قطاع النشاط الاقتصادي الرئيسي">قطاع النشاط الاقتصادي الرئيسي</span>
+            <span data-en="Primary Economic Sector">Primary Economic Sector</span>
+          </label>
+          <select id="sectorInput" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-lg text-sm font-semibold focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+            <option value="services" selected data-ar="الخدمات وتقنية المعلومات / ICT & Services" data-en="Services & IT / ICT">الخدمات وتقنية المعلومات / ICT & Services</option>
+            <option value="trade" data-ar="التجارة والتجزئة والجملة / Retail & Wholesale" data-en="Trade & Retail">التجارة والتجزئة والجملة / Retail & Wholesale</option>
+            <option value="manufacturing" data-ar="الصناعة والتعدين / Industrial & Manufacturing" data-en="Industrial & Manufacturing">الصناعة والتعدين / Industrial & Manufacturing</option>
+            <option value="contracting" data-ar="المقاولات والإنشاءات / Construction & Contracting" data-en="Construction & Contracting">المقاولات والإنشاءات / Construction & Contracting</option>
+          </select>
+        </div>
+
+        <!-- Current Saudization Band -->
+        <div>
+          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+            <span data-ar="نطاق التوطين الحالي (نطاقات - Qiwa)">نطاق التوطين الحالي (نطاقات - Qiwa)</span>
+            <span data-en="Current Saudization Band (Nitaqat - Qiwa)">Current Saudization Band (Nitaqat - Qiwa)</span>
+          </label>
+          <select id="nitaqatInput" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-lg text-sm font-semibold focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+            <option value="platinum" selected data-ar="بلاتيني (Platinum)" data-en="Platinum">بلاتيني (Platinum)</option>
+            <option value="high_green" data-ar="أخضر مرتفع (High Green)" data-en="High Green">أخضر مرتفع (High Green)</option>
+            <option value="mid_green" data-ar="أخضر متوسط (Mid Green)" data-en="Mid Green">أخضر متوسط (Mid Green)</option>
+            <option value="low_green" data-ar="أخضر منخفض (Low Green)" data-en="Low Green">أخضر منخفض (Low Green)</option>
+            <option value="yellow_red" data-ar="أصفر / أحمر (Non-compliant)" data-en="Yellow / Red (Non-compliant)">أصفر / أحمر (Non-compliant)</option>
+          </select>
+        </div>
+
+        <!-- Annual Bidding & Gov Tenders Budget -->
+        <div>
+          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+            <span data-ar="القيمة التقديرية للمنافسات والمناقصات الحكومية المستهدفة سنوياً (ر.س)">القيمة التقديرية للمنافسات والمناقصات الحكومية المستهدفة سنوياً (ر.س)</span>
+            <span data-en="Targeted Annual Gov Procurement/Tenders Value (SAR)">Targeted Annual Gov Procurement/Tenders Value (SAR)</span>
+          </label>
+          <input type="number" id="tendersInput" value="2000000" min="0" step="100000" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-lg text-sm font-semibold focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+        </div>
+
+        <!-- Action Button -->
+        <div class="pt-2 flex gap-2">
+          <button onclick="calculateClassification()" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-4 rounded-xl shadow-md transition text-sm text-center">
+            <span data-ar="احسب التصنيف والدعم الآتي">احسب التصنيف والدعم الآتي</span>
+            <span data-en="Calculate Classification & Benefits">Calculate Classification & Benefits</span>
+          </button>
+          <button onclick="window.print()" class="no-print px-3 py-2.5 border border-slate-300 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-xl text-slate-700 dark:text-slate-200 text-sm font-semibold transition">
+            🖨️
+          </button>
+        </div>
+      </div>
+
+      <!-- Output Results Panel -->
+      <div class="lg:col-span-7 space-y-6">
+        
+        <!-- Result Summary Header Card -->
+        <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-700 pb-4">
+            <div>
+              <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">
+                <span data-ar="نتيجة التصنيف الرسمية (منشآت)">نتيجة التصنيف الرسمية (منشآت)</span>
+                <span data-en="Official Monshaat Classification Result">Official Monshaat Classification Result</span>
+              </span>
+              <h3 id="smeClassBadge" class="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">
+                منشأة صغيرة (Small Enterprise)
+              </h3>
+            </div>
+            <div class="text-left bg-emerald-50 dark:bg-emerald-950/50 px-4 py-2 rounded-xl border border-emerald-200 dark:border-emerald-800">
+              <span class="block text-[11px] font-bold text-emerald-800 dark:text-emerald-300">
+                <span data-ar="إجمالي الوفر والمزايا المالية التقديرية">إجمالي الوفر والمزايا المالية التقديرية</span>
+                <span data-en="Est. Total Financial Benefit & Savings">Est. Total Financial Benefit & Savings</span>
+              </span>
+              <span id="totalValueVal" class="text-xl font-extrabold text-emerald-700 dark:text-emerald-300">
+                SAR 240,000 / سنة
+              </span>
+            </div>
+          </div>
+
+          <!-- Grid of Key Calculations -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+            <div class="p-3.5 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200/60 dark:border-slate-700/60">
+              <span class="block text-xs text-slate-500 font-medium">
+                <span data-ar="أفضلية المنافسات الحكومية (20% تفضيل سرياني)">أفضلية المنافسات الحكومية (20% تفضيل سرياني)</span>
+                <span data-en="Govt Procurement Preference (20% Price Bonus)">Govt Procurement Preference (20% Price Bonus)</span>
+              </span>
+              <span id="procurementVal" class="text-base font-bold text-slate-900 dark:text-white mt-1 block">
+                تفضيل سعري يصل إلى 400,000 ر.س
+              </span>
+              <span class="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold mt-0.5 block">
+                <span data-ar="مستحق طبقاً للائحة التفضيل للمحتوى المحلي">مستحق طبقاً للائحة التفضيل للمحتوى المحلي</span>
+                <span data-en="Eligible under Local Content & SME Preferences">Eligible under Local Content & SME Preferences</span>
+              </span>
+            </div>
+
+            <div class="p-3.5 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200/60 dark:border-slate-700/60">
+              <span class="block text-xs text-slate-500 font-medium">
+                <span data-ar="دعم أجور التوطين (هدف HRDF)">دعم أجور التوطين (هدف HRDF)</span>
+                <span data-en="HRDF Wage Subsidy Eligibility">HRDF Wage Subsidy Eligibility</span>
+              </span>
+              <span id="hrdfVal" class="text-base font-bold text-slate-900 dark:text-white mt-1 block">
+                30% - 50% دعم راتب الموظف السعودي
+              </span>
+              <span class="text-[11px] text-slate-500 mt-0.5 block">
+                <span data-ar="لمدة تصل إلى 24 شهراً لكل توظيف جديد">لمدة تصل إلى 24 شهراً لكل توظيف جديد</span>
+                <span data-en="Up to 24 months per new hire">Up to 24 months per new hire</span>
+              </span>
+            </div>
+
+            <div class="p-3.5 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200/60 dark:border-slate-700/60">
+              <span class="block text-xs text-slate-500 font-medium">
+                <span data-ar="سقف ضمان التمويل (برنامج كفالة Kafalah)">سقف ضمان التمويل (برنامج كفالة Kafalah)</span>
+                <span data-en="Kafalah SME Financing Ceiling">Kafalah SME Financing Ceiling</span>
+              </span>
+              <span id="kafalahVal" class="text-base font-bold text-slate-900 dark:text-white mt-1 block">
+                تغطية ضمان حتـى 15,000,000 ر.س
+              </span>
+              <span class="text-[11px] text-slate-500 mt-0.5 block">
+                <span data-ar="تغطية مخاطر تصل إلى 90% من القروض البنكية">تغطية مخاطر تصل إلى 90% من القروض البنكية</span>
+                <span data-en="Up to 90% risk coverage for bank facilities">Up to 90% risk coverage for bank facilities</span>
+              </span>
+            </div>
+
+            <div class="p-3.5 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200/60 dark:border-slate-700/60">
+              <span class="block text-xs text-slate-500 font-medium">
+                <span data-ar="حالة استحقاق شهادة تصنيف منشآت">حالة استحقاق شهادة تصنيف منشآت</span>
+                <span data-en="Monshaat SME Certificate Status">Monshaat SME Certificate Status</span>
+              </span>
+              <span id="certStatusVal" class="text-base font-bold text-emerald-600 dark:text-emerald-400 mt-1 block">
+                مؤهل فوراً للإصدار الإلكتروني
+              </span>
+              <span class="text-[11px] text-slate-500 mt-0.5 block">
+                <span data-ar="تصدر فوراً عبر بوابة منشآت الإلكترونية">تصدر فوراً عبر بوابة منشآت الإلكترونية</span>
+                <span data-en="Instant digital issuance via Monshaat portal">Instant digital issuance via Monshaat portal</span>
+              </span>
+            </div>
+          </div>
+
+          <!-- Action Breakdown Checklist -->
+          <div class="border-t border-slate-100 dark:border-slate-700 pt-4">
+            <h4 class="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-2">
+              <span data-ar="التسهيلات والإعفاءات المتاحة طبقاً لفئتك:">التسهيلات والإعفاءات المتاحة طبقاً لفئتك:</span>
+              <span data-en="Available Privileges & Exemptions for your Class:">Available Privileges & Exemptions for your Class:</span>
+            </h4>
+            <ul id="perksList" class="text-xs space-y-2 text-slate-600 dark:text-slate-300 list-disc list-inside">
+              <!-- Populated by JS -->
+            </ul>
+          </div>
+        </div>
+
+        <!-- CTA Box inside result -->
+        <div class="no-print bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 rounded-2xl p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div class="space-y-1">
+            <h4 class="font-bold text-sm text-emerald-900 dark:text-emerald-200">
+              <span data-ar="هل ترغب بالحصول على نموذج Excel الكامل لحسابات الميزانية وحوافز دعم هدف وكفالة؟">هل ترغب بالحصول على نموذج Excel الكامل لحسابات الميزانية وحوافز دعم هدف وكفالة؟</span>
+              <span data-en="Need the Master Offline Excel Model with Kafalah & HRDF Incentive Calculators?">Need the Master Offline Excel Model with Kafalah & HRDF Incentive Calculators?</span>
+            </h4>
+            <p class="text-xs text-emerald-700 dark:text-emerald-400">
+              <span data-ar="جاهز للاستخدام المباشر، يشمل جميع معادلات السلسلة والأنصبة المالية ومخطط المحتوى المحلي.">جاهز للاستخدام المباشر، يشمل جميع معادلات السلسلة والأنصبة المالية ومخطط المحتوى المحلي.</span>
+              <span data-en="Fully editable template with pre-built VBA logic and local content calculation modules.">Fully editable template with pre-built VBA logic and local content calculation modules.</span>
+            </p>
+          </div>
+          <a href="https://gumroad.com" target="_blank" class="whitespace-nowrap px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow transition">
+            <span data-ar="تنزيل النموذج الآلي ($29)">تنزيل النموذج الآلي ($29)</span>
+            <span data-en="Download Template ($29)">Download Template ($29)</span>
+          </a>
+        </div>
+
+        <!-- Legal Disclaimer -->
+        <div class="p-4 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 rounded-xl text-xs text-amber-800 dark:text-amber-300 leading-relaxed">
+          <strong>
+            <span data-ar="إخلاء مسؤولية قانوني وتنظيمي:">إخلاء مسؤولية قانوني وتنظيمي:</span>
+            <span data-en="Legal Disclaimer:">Legal Disclaimer:</span>
+          </strong>
+          <span data-ar=" الحسابات والنتائج الظاهرة هي تقديرات استرشادية مبنية على معايير الهيئة العامة للمنشآت الصغيرة والمتوسطة (منشآت) ولائحة التفضيل للمحتوى المحلي والمنافسات الحكومية في المملكة العربية السعودية. لا تعتبر هذه الأداة بديلاً عن الشهادة الرسمية الصادرة من بوابة منشآت أو الجهات الحكومية المختصة. يجب التأكد من اللوائح المحدثة قبل اتخاذ أي قرارات مالية أو تعاقدية."> الحسابات والنتائج الظاهرة هي تقديرات استرشادية مبنية على معايير الهيئة العامة للمنشآت الصغيرة والمتوسطة (منشآت) ولائحة التفضيل للمحتوى المحلي والمنافسات الحكومية في المملكة العربية السعودية. لا تعتبر هذه الأداة بديلاً عن الشهادة الرسمية الصادرة من بوابة منشآت أو الجهات الحكومية المختصة. يجب التأكد من اللوائح المحدثة قبل اتخاذ أي قرارات مالية أو تعاقدية.</span>
+          <span data-en=" The calculations generated by this tool are estimates based on standard Saudi Monshaat SME criteria and Local Content Procurement guidelines. This tool does not replace official certification issued by Monshaat or official government channels. Always verify your stats on official portals prior to commercial or financial commitments."> The calculations generated by this tool are estimates based on standard Saudi Monshaat SME criteria and Local Content Procurement guidelines. This tool does not replace official certification issued by Monshaat or official government channels. Always verify your stats on official portals prior to commercial or financial commitments.</span>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- SEO & Educational Guide Article Below Calculator -->
+    <article class="mt-16 border-t border-slate-200 dark:border-slate-800 pt-12 prose max-w-none dark:prose-invert">
+      <div class="max-w-4xl mx-auto space-y-8 text-slate-700 dark:text-slate-300 text-sm leading-relaxed">
+        
+        <div class="border-b border-slate-200 dark:border-slate-700 pb-6">
+          <h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-3">
+            <span data-ar="الدليل الشامل لتصنيف المنشآت الصغرى والمتوسطة والاستفادة من الدعم الحكومي في السعودية">الدليل الشامل لتصنيف المنشآت الصغرى والمتوسطة والاستفادة من الدعم الحكومي في السعودية</span>
+            <span data-en="Complete Guide to Saudi Monshaat SME Classification & Government Subsidies">Complete Guide to Saudi Monshaat SME Classification & Government Subsidies</span>
+          </h2>
+          <p class="text-base text-slate-600 dark:text-slate-400 font-medium">
+            <span data-ar="تعرّف على كيفية تصنيف حجم المنشأة وفق الهيئة العامة للمنشآت الصغيرة والمتوسطة (منشآت)، والشروط والأثر المالي لإصدار شهادة حجم المنشأة واقتناص مزايا المنافسات الحكومية وتسهيلات التمويل.">تعرّف على كيفية تصنيف حجم المنشأة وفق الهيئة العامة للمنشآت الصغيرة والمتوسطة (منشآت)، والشروط والأثر المالي لإصدار شهادة حجم المنشأة واقتناص مزايا المنافسات الحكومية وتسهيلات التمويل.</span>
+            <span data-en="Learn how Saudi enterprise sizes are categorized by Monshaat, criteria for eligibility, financial benefits, government tender preferences, and funding programs under Vision 2030.">Learn how Saudi enterprise sizes are categorized by Monshaat, criteria for eligibility, financial benefits, government tender preferences, and funding programs under Vision 2030.</span>
+          </p>
+        </div>
+
+        <!-- Section 1: Matrix Breakdown -->
+        <div class="space-y-4">
+          <h3 class="text-lg font-bold text-slate-900 dark:text-white">
+            <span data-ar="1. معايير تصنيف حجم المنشآت المعتمدة لدى منشآت (Monshaat Thresholds)">1. معايير تصنيف حجم المنشآت المعتمدة لدى منشآت (Monshaat Thresholds)</span>
+            <span data-en="1. Official Monshaat Enterprise Size Classification Matrix">1. Official Monshaat Enterprise Size Classification Matrix</span>
+          </h3>
+          <p>
+            <span data-ar="تعتمد الهيئة العامة للمنشآت الصغيرة والمتوسطة (منشآت) في المملكة العربية السعودية على معيارين أساسيين لتحديد حجم المنشأة: عدد الموظفين الدائمين (Headcount) وحجم الإيرادات السنوية (Annual Turnover). وفي حال اختلاف الفئة بين المعيارين، يتم اعتماد المعيار الأعلى لتحديد التصنيف النهائي للمنشأة.">تعتمد الهيئة العامة للمنشآت الصغيرة والمتوسطة (منشآت) في المملكة العربية السعودية على معيارين أساسيين لتحديد حجم المنشأة: عدد الموظفين الدائمين (Headcount) وحجم الإيرادات السنوية (Annual Turnover). وفي حال اختلاف الفئة بين المعيارين، يتم اعتماد المعيار الأعلى لتحديد التصنيف النهائي للمنشأة.</span>
+            <span data-en="The Small and Medium Enterprises General Authority (Monshaat) classifies Saudi enterprises using two main variables: full-time staff headcount and annual turnover. If an enterprise falls into two different brackets across headcount and revenue, the higher bracket applies.">The Small and Medium Enterprises General Authority (Monshaat) classifies Saudi enterprises using two main variables: full-time staff headcount and annual turnover. If an enterprise falls into two different brackets across headcount and revenue, the higher bracket applies.</span>
+          </p>
+
+          <div class="overflow-x-auto my-4">
+            <table class="min-w-full text-right text-xs border border-slate-200 dark:border-slate-700 rounded-lg">
+              <thead class="bg-slate-100 dark:bg-slate-800 font-bold text-slate-900 dark:text-white">
+                <tr>
+                  <th class="p-3 border-b border-slate-200 dark:border-slate-700"><span data-ar="فئة المنشأة" data-en="Enterprise Size">فئة المنشأة</span></th>
+                  <th class="p-3 border-b border-slate-200 dark:border-slate-700"><span data-ar="عدد الموظفين (Full-time)" data-en="Staff Headcount">عدد الموظفين (Full-time)</span></th>
+                  <th class="p-3 border-b border-slate-200 dark:border-slate-700"><span data-ar="الإيرادات السنوية (ر.س)" data-en="Annual Revenue (SAR)">الإيرادات السنوية (ر.س)</span></th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 dark:divide-slate-700 text-slate-700 dark:text-slate-300">
+                <tr>
+                  <td class="p-3 font-semibold text-emerald-600 dark:text-emerald-400"><span data-ar="متناهية الصغر (Micro)" data-en="Micro Enterprise">متناهية الصغر (Micro)</span></td>
+                  <td class="p-3"><span data-ar="من 1 إلى 5 موظفين" data-en="1 to 5 employees">من 1 إلى 5 موظفين</span></td>
+                  <td class="p-3"><span data-ar="من 0 إلى 3 ملايين ر.س" data-en="SAR 0 to 3 Million">من 0 إلى 3 ملايين ر.س</span></td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-semibold text-emerald-600 dark:text-emerald-400"><span data-ar="صغيرة (Small)" data-en="Small Enterprise">صغيرة (Small)</span></td>
+                  <td class="p-3"><span data-ar="من 6 إلى 49 موظفاً" data-en="6 to 49 employees">من 6 إلى 49 موظفاً</span></td>
+                  <td class="p-3"><span data-ar="من أكثر من 3 ملايين إلى 40 مليون ر.س" data-en="Over SAR 3M to 40 Million">من أكثر من 3 ملايين إلى 40 مليون ر.س</span></td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-semibold text-emerald-600 dark:text-emerald-400"><span data-ar="متوسطة (Medium)" data-en="Medium Enterprise">متوسطة (Medium)</span></td>
+                  <td class="p-3"><span data-ar="من 50 إلى 249 موظفاً" data-en="50 to 249 employees">من 50 إلى 249 موظفاً</span></td>
+                  <td class="p-3"><span data-ar="من أكثر من 40 مليون إلى 200 مليون ر.س" data-en="Over SAR 40M to 200 Million">من أكثر من 40 مليون إلى 200 مليون ر.س</span></td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-semibold text-slate-500"><span data-ar="كبيرة (Large)" data-en="Large Enterprise">كبيرة (Large)</span></td>
+                  <td class="p-3"><span data-ar="250 موظفاً فأكثر" data-en="250+ employees">250 موظفاً فأكثر</span></td>
+                  <td class="p-3"><span data-ar="أكثر من 200 مليون ر.س" data-en="Above SAR 200 Million">أكثر من 200 مليون ر.س</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Section 2: Financial Benefits & Gov Procurement -->
+        <div class="space-y-4">
+          <h3 class="text-lg font-bold text-slate-900 dark:text-white">
+            <span data-ar="2. المزايا الحكومية والتسهيلات المالية المرتبطة بشهادة تصنيف منشآت">2. المزايا الحكومية والتسهيلات المالية المرتبطة بشهادة تصنيف منشآت</span>
+            <span data-en="2. Key Privileges & Financial Subsidies Attached to Monshaat Certificate">2. Key Privileges & Financial Subsidies Attached to Monshaat Certificate</span>
+          </h3>
+          <ul class="list-disc list-inside space-y-2 text-slate-600 dark:text-slate-300">
+            <li>
+              <strong><span data-ar="التفضيل السعري في المنافسات الحكومية (Local Content Preference):" data-en="Government Procurement Preference:">التفضيل السعري في المنافسات الحكومية:</span></strong>
+              <span data-ar=" تمنح لائحة التفضيل للمحتوى المحلي والمنشآت الصغيرة والمتوسطة أولوية وتفضيل سعري بنسبة تصل إلى 10% إلى 20% في عقود الشراء الحكومي والمنافسات، مما يعزز فرص ترسية المناقصات على الشركات الوطنية الصغيرة والمتوسطة."> تمنح لائحة التفضيل للمحتوى المحلي والمنشآت الصغيرة والمتوسطة أولوية وتفضيل سعري بنسبة تصل إلى 10% إلى 20% في عقود الشراء الحكومي والمنافسات، مما يعزز فرص ترسية المناقصات على الشركات الوطنية الصغيرة والمتوسطة.</span>
+              <span data-en=" Under Saudi Local Content Regulations, verified SMEs enjoy a mandatory price preference (up to 10%-20%) in public government tenders, giving them a competitive edge over large corporations."> Under Saudi Local Content Regulations, verified SMEs enjoy a mandatory price preference (up to 10%-20%) in public government tenders, giving them a competitive edge over large corporations.</span>
+            </li>
+            <li>
+              <strong><span data-ar="برنامج دعم أجور التوطين من صندوق هدف (HRDF Subsidies):" data-en="HRDF Employment Wage Subsidies:">برنامج دعم أجور التوطين من صندوق هدف:</span></strong>
+              <span data-ar=" يوفر صندوق تنمية الموارد البشرية دعماً مالياً مباشراً يصل إلى 30% - 50% من الراتب الشهري للموظف السعودي الجديد لمدة عامين كاملين، مما يقلل تكلفة التأسيس والتشغيل بشكل ملحوظ."> يوفر صندوق تنمية الموارد البشرية دعماً مالياً مباشراً يصل إلى 30% - 50% من الراتب الشهري للموظف السعودي الجديد لمدة عامين كاملين، مما يقلل تكلفة التأسيس والتشغيل بشكل ملحوظ.</span>
+              <span data-en=" HRDF provides direct salary support covering 30% to 50% of monthly wages for newly hired Saudi nationals for up to 24 months."> HRDF provides direct salary support covering 30% to 50% of monthly wages for newly hired Saudi nationals for up to 24 months.</span>
+            </li>
+            <li>
+              <strong><span data-ar="برنامج ضمان التمويل (كفالة Kafalah Guarantee):" data-en="Kafalah Loan Risk Guarantees:">برنامج ضمان التمويل (كفالة Kafalah Guarantee):</span></strong>
+              <span data-ar=" يغطي برنامج كفالة مخاطر التمويل البنكي بنسبة تصل إلى 90% لسقوف مالية تصل إلى 15 مليون ريال للمنشآت المتوسطة و2.5 مليون ريال للمنشآت متناهية الصغر، مما يسهل الحصول على التسهيلات الائتمانية دون ضمانات عينية صعبة."> يغطي برنامج كفالة مخاطر التمويل البنكي بنسبة تصل إلى 90% لسقوف مالية تصل إلى 15 مليون ريال للمنشآت المتوسطة و2.5 مليون ريال للمنشآت متناهية الصغر، مما يسهل الحصول على التسهيلات الائتمانية دون ضمانات عينية صعبة.</span>
+              <span data-en=" The Kafalah program guarantees up to 90% of commercial loans provided by Saudi banks to SMEs, covering up to SAR 15 Million in credit facilities."> The Kafalah program guarantees up to 90% of commercial loans provided by Saudi banks to SMEs, covering up to SAR 15 Million in credit facilities.</span>
+            </li>
+            <li>
+              <strong><span data-ar="مبادرات استرداد الرسوم الحكومية وتسهيلات طموح:" data-en="Government Fee Rebates & Tomoh Program:">مبادرات استرداد الرسوم الحكومية وتسهيلات طموح:</span></strong>
+              <span data-ar=" تشمل إمكانية استرداد جزء من رسوم السجل التجاري، السجل البلدي، وإتاحة الوصول لحاضنات ومسرعات الأعمال والتطوير القيادي للمقاولين والرؤساء التنفيذيين."> تشمل إمكانية استرداد جزء من رسوم السجل التجاري، السجل البلدي، وإتاحة الوصول لحاضنات ومسرعات الأعمال والتطوير القيادي للمقاولين والرؤساء التنفيذيين.</span>
+              <span data-en=" Enterprise fast-tracking, specialized consulting, and government fee rebate initiatives designed to boost SME survival rates."> Enterprise fast-tracking, specialized consulting, and government fee rebate initiatives designed to boost SME survival rates.</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Section 3: FAQ -->
+        <div class="space-y-4 border-t border-slate-200 dark:border-slate-700 pt-6">
+          <h3 class="text-lg font-bold text-slate-900 dark:text-white">
+            <span data-ar="الأسئلة الشائعة حول تصنيف المنشآت والدعم الحكومي (FAQ)">الأسئلة الشائعة حول تصنيف المنشآت والدعم الحكومي (FAQ)</span>
+            <span data-en="Frequently Asked Questions Regarding Monshaat Classification">Frequently Asked Questions Regarding Monshaat Classification</span>
+          </h3>
+          
+          <div class="space-y-3">
+            <div class="p-4 bg-slate-50 dark:bg-slate-800 rounded-xl">
+              <h4 class="font-bold text-slate-900 dark:text-white text-xs mb-1">
+                <span data-ar="س: كيف أستخرج شهادة حجم المنشأة من منشآت؟">س: كيف أستخرج شهادة حجم المنشأة من منشآت؟</span>
+                <span data-en="Q: How do I issue a Monshaat SME Classification Certificate?">Q: How do I issue a Monshaat SME Classification Certificate?</span>
+              </h4>
+              <p class="text-xs text-slate-600 dark:text-slate-400">
+                <span data-ar="ج: يمكنك استخراج الشهادة إلكترونياً وفورياً من خلال الدخول إلى بوابة منشآت الإلكترونية (sme.gov.sa)، وتسجيل الدخول بالنفاذ الوطني، حيث تسحب البوابة البيانات تلقائياً من التأمينات الاجتماعية (GOSI) وقواعد بيانات الزكاة والضريبة (ZATCA).">ج: يمكنك استخراج الشهادة إلكترونياً وفورياً من خلال الدخول إلى بوابة منشآت الإلكترونية (sme.gov.sa)، وتسجيل الدخول بالنفاذ الوطني، حيث تسحب البوابة البيانات تلقائياً من التأمينات الاجتماعية (GOSI) وقواعد بيانات الزكاة والضريبة (ZATCA).</span>
+                <span data-en="A: You can instantly issue your certificate online via the official Monshaat portal (sme.gov.sa) by logging in with National Single Sign-On (Nafath). Data is fetched automatically from GOSI and ZATCA APIs.">A: You can instantly issue your certificate online via the official Monshaat portal (sme.gov.sa) by logging in with National Single Sign-On (Nafath). Data is fetched automatically from GOSI and ZATCA APIs.</span>
+              </p>
+            </div>
+
+            <div class="p-4 bg-slate-50 dark:bg-slate-800 rounded-xl">
+              <h4 class="font-bold text-slate-900 dark:text-white text-xs mb-1">
+                <span data-ar="س: ماذا يحدث إذا كان عدد الموظفين في فئة والإيرادات في فئة أخرى؟">س: ماذا يحدث إذا كان عدد الموظفين في فئة والإيرادات في فئة أخرى؟</span>
+                <span data-en="Q: What if headcount and revenue fall into different size brackets?">Q: What if headcount and revenue fall into different size brackets?</span>
+              </h4>
+              <p class="text-xs text-slate-600 dark:text-slate-400">
+                <span data-ar="ج: بحسب قواعد منشآت، يتم الاعتماد على الفئة الأعلى. فمثلاً لو كان عدد موظفيك 4 (متناهية الصغر) وإيراداتك 5 ملايين ريال (صغيرة)، يصنف الكيان كـ "منشأة صغيرة".">ج: بحسب قواعد منشآت، يتم الاعتماد على الفئة الأعلى. فمثلاً لو كان عدد موظفيك 4 (متناهية الصغر) وإيراداتك 5 ملايين ريال (صغيرة)، يصنف الكيان كـ "منشأة صغيرة".</span>
+                <span data-en="A: According to Monshaat rules, the higher classification tier prevails. For instance, 4 employees (Micro) with SAR 5M revenue (Small) will result in a Small Enterprise classification.">A: According to Monshaat rules, the higher classification tier prevails. For instance, 4 employees (Micro) with SAR 5M revenue (Small) will result in a Small Enterprise classification.</span>
+              </p>
+            </div>
+
+            <div class="p-4 bg-slate-50 dark:bg-slate-800 rounded-xl">
+              <h4 class="font-bold text-slate-900 dark:text-white text-xs mb-1">
+                <span data-ar="س: هل تضمن المنشآت الصغرى والمتوسطة التفضيل في المنافسات الحكومية تلقائياً؟">س: هل تضمن المنشآت الصغرى والمتوسطة التفضيل في المنافسات الحكومية تلقائياً؟</span>
+                <span data-en="Q: Is government tender price preference automatic for SMEs?">Q: Is government tender price preference automatic for SMEs?</span>
+              </h4>
+              <p class="text-xs text-slate-600 dark:text-slate-400">
+                <span data-ar="ج: تشترط منصة اعتماد وهيئة المحتوى المحلي رفع شهادة حجم المنشأة السارية أثناء التقدم للمنافسة لضمان تطبيق المعادلة التفضيلية عند التقييم المالي والأكاديمي.">ج: تشترط منصة اعتماد وهيئة المحتوى المحلي رفع شهادة حجم المنشأة السارية أثناء التقدم للمنافسة لضمان تطبيق المعادلة التفضيلية عند التقييم المالي والأكاديمي.</span>
+                <span data-en="A: You must submit a valid Monshaat SME certificate on the Etimad platform during bid submission for the local content algorithm to grant your price preference.">A: You must submit a valid Monshaat SME certificate on the Etimad platform during bid submission for the local content algorithm to grant your price preference.</span>
+              </p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </article>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-slate-900 text-slate-400 border-t border-slate-800 py-6 text-center text-xs mt-12">
+    <div class="max-w-7xl mx-auto px-4">
+      <p class="mb-2">
+        <span data-ar="حاسبة تصنيف منشآت والمزايا الحكومية © 2025 - جميع الحقوق محفوظة">حاسبة تصنيف منشآت والمزايا الحكومية © 2025 - جميع الحقوق محفوظة</span>
+        <span data-en="Saudi Monshaat SME & Subsidy Calculator © 2025 - All Rights Reserved">Saudi Monshaat SME & Subsidy Calculator © 2025 - All Rights Reserved</span>
+      </p>
+      <p class="text-slate-600 text-[11px]">
+        <span data-ar="مصمم للمحاسبين، رواد الأعمال، ومدراء الموارد البشرية والتخطيط المالي في المملكة العربية السعودية.">مصمم للمحاسبين، رواد الأعمال، ومدراء الموارد البشرية والتخطيط المالي في المملكة العربية السعودية.</span>
+        <span data-en="Designed for Saudi CFOs, HR leaders, SMEs, and business operation managers.">Designed for Saudi CFOs, HR leaders, SMEs, and business operation managers.</span>
+      </p>
+    </div>
+  </footer>
+
+  <!-- JavaScript Engine -->
+  <script>
+    let currentLang = 'ar';
+
+    function toggleLanguage() {
+      const body = document.body;
+      const langText = document.getElementById('langToggleText');
+      if (currentLang === 'ar') {
+        currentLang = 'en';
+        body.classList.remove('lang-ar');
+        body.classList.add('lang-en');
+        body.setAttribute('dir', 'ltr');
+        langText.innerText = 'العربية';
+      } else {
+        currentLang = 'ar';
+        body.classList.remove('lang-en');
+        body.classList.add('lang-ar');
+        body.setAttribute('dir', 'rtl');
+        langText.innerText = 'English';
+      }
+      calculateClassification();
+    }
+
+    function formatSAR(val) {
+      return new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency: 'SAR',
+        maximumFractionDigits: 0
+      }).format(val).replace('SAR', 'ر.س');
+    }
+
+    function calculateClassification() {
+      const headcount = parseInt(document.getElementById('headcountInput').value) || 0;
+      const revenue = parseFloat(document.getElementById('revenueInput').value) || 0;
+      const nitaqat = document.getElementById('nitaqatInput').value;
+      const tendersVal = parseFloat(document.getElementById('tendersInput').value) || 0;
+
+      // Monshaat Tier Logic:
+      // Micro: 1-5 emp OR 0-3M SAR
+      // Small: 6-49 emp OR 3M-40M SAR
+      // Medium: 50-249 emp OR 40M-200M SAR
+      // Large: 250+ emp OR >200M SAR
+      // Standard Rule: Higher tier takes precedence
+
+      let hcTier = 1; // 1: Micro, 2: Small, 3: Medium, 4: Large
+      if (headcount >= 250) hcTier = 4;
+      else if (headcount >= 50) hcTier = 3;
+      else if (headcount >= 6) hcTier = 2;
+      else hcTier = 1;
+
+      let revTier = 1;
+      if (revenue > 200000000) revTier = 4;
+      else if (revenue > 40000000) revTier = 3;
+      else if (revenue > 3000000) revTier = 2;
+      else revTier = 1;
+
+      const finalTier = Math.max(hcTier, revTier);
+
+      let classTitleAR = "";
+      let classTitleEN = "";
+      let perks = [];
+      let procurementBonus = 0;
+      let hrdfSubsidyText = "";
+      let kafalahLimit = "";
+      let estAnnualValue = 0;
+
+      if (finalTier === 1) {
+        classTitleAR = "منشأة متناهية الصغر (Micro Enterprise)";
+        classTitleEN = "Micro Enterprise (متناهية الصغر)";
+        procurementBonus = Math.min(tendersVal * 0.10, 300000);
+        hrdfSubsidyText = currentLang === 'ar' ? "دعم يصل إلى 50% من راتب الموظف السعودي" : "Up to 50% salary subsidy for Saudis";
+        kafalahLimit = "SAR 2,500,000";
+        estAnnualValue = 45000 + procurementBonus;
+        perks = [
+          currentLang === 'ar' ? "إمكانية إصدار شهادة منشآت فورية للتنافس على الفرص الحكومية." : "Instant Monshaat certificate issuance for government opportunities.",
+          currentLang === 'ar' ? "تفضيل سعري 10% في المشتريات الحكومية والمحلية." : "10% price preference in local content gov tenders.",
+          currentLang === 'ar' ? "إعفاء من تقديم الضمان الابتدائي في بعض منافسات المشتريات." : "Exemption from initial bid guarantees in specific procurement cases.",
+          currentLang === 'ar' ? "دعم برامج التدريب والاستشارات الفنية المجانية عبر مراكز منشآت." : "Free advisory and training center support from Monshaat hubs."
+        ];
+      } else if (finalTier === 2) {
+        classTitleAR = "منشأة صغيرة (Small Enterprise)";
+        classTitleEN = "Small Enterprise (منشأة صغيرة)";
+        procurementBonus = Math.min(tendersVal * 0.15, 750000);
+        hrdfSubsidyText = currentLang === 'ar' ? "دعم 30% إلى 50% لأجور التوطين (هدف)" : "30% - 50% HRDF wage subsidy per Saudi hire";
+        kafalahLimit = "SAR 5,000,000";
+        estAnnualValue = 120000 + procurementBonus;
+        perks = [
+          currentLang === 'ar' ? "تفضيل سعري يصل إلى 15% في المنافسات والمناقصات الحكومية." : "Up to 15% price preference in public procurement tenders.",
+          currentLang === 'ar' ? "تغطية كفالة للقروض والمستندات البنكية حتى 5 ملايين ريال." : "Kafalah financing coverage up to SAR 5 Million.",
+          currentLang === 'ar' ? "أولوية السداد والتعامل المالي في منصة اعتماد خلال 15 يوماً." : "Priority 15-day payment terms on the Etimad portal.",
+          currentLang === 'ar' ? "دعم توظيف السعوديين عبر صندوق الموارد البشرية لمدة 24 شهراً." : "HRDF salary support for Saudi employees up to 24 months."
+        ];
+      } else if (finalTier === 3) {
+        classTitleAR = "منشأة متوسطة (Medium Enterprise)";
+        classTitleEN = "Medium Enterprise (منشأة متوسطة)";
+        procurementBonus = Math.min(tendersVal * 0.10, 1500000);
+        hrdfSubsidyText = currentLang === 'ar' ? "دعم 30% لأجور التوطين في الوظائف التخصصية" : "30% HRDF wage subsidy for specialized roles";
+        kafalahLimit = "SAR 15,000,000";
+        estAnnualValue = 280000 + procurementBonus;
+        perks = [
+          currentLang === 'ar' ? "تفضيل سعري 10% في المنافسات والمشاريع الحكومية." : "10% local content price preference in government bids.",
+          currentLang === 'ar' ? "سقف تمويلي مضاعف من برنامج كفالة يصل إلى 15 مليون ريال." : "Kafalah loan guarantees up to SAR 15 Million.",
+          currentLang === 'ar' ? "التأهيل لدخول برنامج طموح للتوسع والتصدير الدولي (Saudi EXIM)." : "Eligibility for Tomoh fast-track growth & Saudi EXIM export financing.",
+          currentLang === 'ar' ? "حوافز وتأهيل للمشاريع الكبرى ورؤية 2030." : "Fast-track qualifying status for Giga projects under Vision 2030."
+        ];
+      } else {
+        classTitleAR = "منشأة كبيرة (Large Enterprise)";
+        classTitleEN = "Large Enterprise (منشأة كبيرة)";
+        procurementBonus = 0;
+        hrdfSubsidyText = currentLang === 'ar' ? "دعم برامج التدريب المتخصصة فقط" : "Specialized training subsidies only";
+        kafalahLimit = currentLang === 'ar' ? "غير مشمول بكفالة المنشآت الصغرى" : "N/A (Standard Commercial Facilities)";
+        estAnnualValue = 0;
+        perks = [
+          currentLang === 'ar' ? "منشأة كبيرة غير مستحقة لمزايا إعفاءات وتفضيل المنشآت الصغرى والمتوسطة." : "Large corporate entity; standard commercial guidelines apply.",
+          currentLang === 'ar' ? "الالتزام الكامل بمتطلبات المحتوى المحلي المتقدم والقوائم المعتمدة." : "Full compliance required for standard Local Content baseline scoring.",
+          currentLang === 'ar' ? "الاستفادة من برامج تطوير الشركاء الوطنيين والمبادرات الاستراتيجية." : "Eligible for strategic national partnership programs."
+        ];
+      }
+
+      // Nitaqat check adjustment
+      if (nitaqat === 'yellow_red') {
+        perks.push(currentLang === 'ar' ? "⚠️ تنبيه: المنشأة في نطاق غير متوافق (أصفر/أحمر)، مما قد يجمد بعض حوافز هدف ونقل الخدمات." : "⚠️ Warning: Non-compliant Nitaqat band may block HRDF payments & Qiwa transfers.");
+      }
+
+      // Update DOM
+      document.getElementById('smeClassBadge').innerText = currentLang === 'ar' ? classTitleAR : classTitleEN;
+      document.getElementById('totalValueVal').innerText = formatSAR(estAnnualValue) + (currentLang === 'ar' ? ' / سنة' : ' / yr');
+      document.getElementById('procurementVal').innerText = procurementBonus > 0 ? (currentLang === 'ar' ? `تفضيل يصل إلى ${formatSAR(procurementBonus)}` : `Preference value up to ${formatSAR(procurementBonus)}`) : (currentLang === 'ar' ? 'غير متاح للكبار' : 'N/A');
+      document.getElementById('hrdfVal').innerText = hrdfSubsidyText;
+      document.getElementById('kafalahVal').innerText = kafalahLimit;
+      document.getElementById('certStatusVal').innerText = finalTier <= 3 ? (currentLang === 'ar' ? 'مؤهل لإصدار الشهادة فوراً' : 'Eligible for instant digital cert') : (currentLang === 'ar' ? 'تصنيف منشأة كبيرة' : 'Classified as Large Entity');
+
+      const perksList = document.getElementById('perksList');
+      perksList.innerHTML = '';
+      perks.forEach(p => {
+        const li = document.createElement('li');
+        li.innerText = p;
+        perksList.appendChild(li);
+      });
+    }
+
+    // Run calculation on initial page load
+    document.addEventListener('DOMContentLoaded', () => {
+      calculateClassification();
+      document.getElementById('headcountInput').addEventListener('input', calculateClassification);
+      document.getElementById('revenueInput').addEventListener('input', calculateClassification);
+      document.getElementById('sectorInput').addEventListener('change', calculateClassification);
+      document.getElementById('nitaqatInput').addEventListener('change', calculateClassification);
+      document.getElementById('tendersInput').addEventListener('input', calculateClassification);
+    });
+  </script>
+</body>
+</html>
