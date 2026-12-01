@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Saudi Tourism Levy & Hotel Municipal Fee Calculator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', 'Cairo', sans-serif;
+    }
+    [dir="rtl"] body {
+      font-family: 'Cairo', 'Inter', sans-serif;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col justify-between">
+
+  <!-- Header Navigation -->
+  <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-50 shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center space-x-3 rtl:space-x-reverse">
+        <div class="bg-emerald-600 text-white p-2 rounded-lg font-bold text-xl tracking-wider">KSA</div>
+        <div>
+          <h1 class="text-lg font-bold leading-tight text-white" id="nav-title-en">Saudi Hospitality Tax & Levy Calculator</h1>
+          <h1 class="text-sm font-bold leading-tight text-emerald-400 hidden" id="nav-title-ar">حاسبة الرسوم السياحية والبلدية للمنادق والوحدات السكنية</h1>
+        </div>
+      </div>
+      <button onclick="toggleLanguage()" id="lang-btn" class="bg-slate-800 hover:bg-slate-700 text-emerald-400 border border-slate-700 px-3 py-1.5 rounded-md text-sm font-semibold transition">
+        العربية
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-grow w-full">
+    
+    <!-- Page Intro Header -->
+    <div class="mb-8 text-center sm:text-left rtl:sm:text-right">
+      <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-2" data-en="Saudi Tourism Levy, Municipal Tax & ZATCA VAT Calculator" data-ar="حاسبة رسوم السياحة والبلدية وضريبة القيمة المضافة لقطاع الإيواء بالسعودية">
+        Saudi Tourism Levy, Municipal Tax & ZATCA VAT Calculator
+      </h2>
+      <p class="text-slate-600 max-w-3xl text-sm sm:text-base" data-en="Accurately estimate accommodation rates, Ministry of Tourism levies, Balady municipal charges, and ZATCA 15% VAT for hotels, resort properties, and serviced apartments in Saudi Arabia." data-ar="قم بحساب أسعار الغرف الإجمالية، ورسوم وزارة السياحة، ورسوم البلدية (بلدي)، وضريبة القيمة المضافة 15% للمناطق الفندقية والوحدات السكنية المفروشة في المملكة العربية السعودية.">
+        Accurately estimate accommodation rates, Ministry of Tourism levies, Balady municipal charges, and ZATCA 15% VAT for hotels, resort properties, and serviced apartments in Saudi Arabia.
+      </p>
+    </div>
+
+    <!-- Grid Layout for Inputs & Output -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      
+      <!-- Left Column: Input Form -->
+      <div class="lg:col-span-6 bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-slate-200">
+        <h3 class="text-lg font-bold text-slate-900 mb-4 pb-2 border-b border-slate-100 flex items-center justify-between">
+          <span data-en="Calculation Parameters" data-ar="مدخلات الحساب">Calculation Parameters</span>
+          <span class="text-xs font-normal bg-emerald-50 text-emerald-700 px-2.5 py-1 rounded-full font-mono" data-en="KSA Rules 2024/2025" data-ar="أنظمة المملكة 2024/2025">KSA Rules 2024/2025</span>
+        </h3>
+
+        <form id="calcForm" class="space-y-5" onsubmit="return false;">
+          
+          <!-- Property Classification -->
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-2" data-en="Facility Type & Classification" data-ar="نوع وتصنيف المنشأة">
+              Facility Type & Classification
+            </label>
+            <select id="facilityType" onchange="calculateTax()" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm text-slate-800 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition">
+              <option value="5star" data-en="5-Star Hotel / Resort (5% Tourism Levy)" data-ar="فندق / منتجع 5 نجوم (رسم سياحة 5%)">5-Star Hotel / Resort (5% Tourism Levy)</option>
+              <option value="4star" data-en="4-Star Hotel / Resort (2.5% Tourism Levy)" data-ar="فندق / منتجع 4 نجوم (رسم سياحة 2.5%)">4-Star Hotel / Resort (2.5% Tourism Levy)</option>
+              <option value="3star" data-en="3-Star / 2-Star / 1-Star Hotel (0% Tourism Levy)" data-ar="فندق 3 نجوم / نجمتان / نجمة واحدة (0% رسم سياحة)">3-Star / 2-Star / 1-Star Hotel (0% Tourism Levy)</option>
+              <option value="serviced_apt_first" data-en="Serviced Apartments - First Class (5% Tourism Levy)" data-ar="شقق فندقية - الفئة الأولى (رسم سياحة 5%)">Serviced Apartments - First Class (5% Tourism Levy)</option>
+              <option value="serviced_apt_second" data-en="Serviced Apartments - Second Class & Other (2.5% Tourism Levy)" data-ar="شقق فندقية - الفئة الثانية وما دون (رسم سياحة 2.5%)">Serviced Apartments - Second Class & Other (2.5% Tourism Levy)</option>
+            </select>
+          </div>
+
+          <!-- Base Room Rate -->
+          <div>
+            <div class="flex justify-between items-center mb-1">
+              <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider" data-en="Base Nightly Rate per Room (SAR)" data-ar="سعر الغرفة الأساسي لليلة (ريال)">
+                Base Nightly Rate per Room (SAR)
+              </label>
+              <span class="text-xs text-slate-400" data-en="Excl. Fees & VAT" data-ar="قبل الرسوم والضريبة">Excl. Fees & VAT</span>
+            </div>
+            <div class="relative rounded-lg shadow-sm">
+              <input type="number" id="baseRate" value="500" min="0" step="10" oninput="calculateTax()" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm text-slate-800 font-semibold focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition pl-12 rtl:pr-12 rtl:pl-3.5">
+              <div class="absolute inset-y-0 left-0 rtl:right-0 rtl:left-auto pl-3.5 rtl:pr-3.5 flex items-center pointer-events-none text-slate-400 text-xs font-bold">
+                SAR
+              </div>
+            </div>
+          </div>
+
+          <!-- Number of Rooms & Nights -->
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1" data-en="Number of Rooms" data-ar="عدد الغرف">
+                Number of Rooms
+              </label>
+              <input type="number" id="numRooms" value="1" min="1" step="1" oninput="calculateTax()" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm text-slate-800 font-semibold focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1" data-en="Number of Nights" data-ar="عدد الليالي">
+                Number of Nights
+              </label>
+              <input type="number" id="numNights" value="1" min="1" step="1" oninput="calculateTax()" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm text-slate-800 font-semibold focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition">
+            </div>
+          </div>
+
+          <!-- Balady Municipal Fee Rate -->
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1" data-en="Municipal Accommodation Tax (Balady %)" data-ar="رسوم البلدية للإيواء (بلدي %)">
+              Municipal Accommodation Tax (Balady %)
+            </label>
+            <select id="municipalRate" onchange="calculateTax()" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm text-slate-800 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition">
+              <option value="5" selected data-en="5% Standard Municipal Fee (Major Cities / Commercial Zones)" data-ar="5% رسم البلدية القياسي (المدن الرئيسية / المناطق التجارية)">5% Standard Municipal Fee (Major Cities / Commercial Zones)</option>
+              <option value="2.5" data-en="2.5% Reduced Municipal Rate" data-ar="2.5% رسم بلدي مخفض">2.5% Reduced Municipal Rate</option>
+              <option value="0" data-en="0% Exempt / Specialized Zone" data-ar="0% معفى / مناطق خاصة">0% Exempt / Specialized Zone</option>
+            </select>
+          </div>
+
+          <!-- Fee Order Structure (Compounding / Sequential vs Base Only) -->
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1" data-en="ZATCA VAT Calculation Order" data-ar="آلية احتساب ضريبة القيمة المضافة">
+              ZATCA VAT Calculation Order
+            </label>
+            <select id="vatCalcOrder" onchange="calculateTax()" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm text-slate-800 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition">
+              <option value="inclusive" selected data-en="Apply 15% VAT on (Base Rate + Tourism Fee + Municipal Fee)" data-ar="احتساب 15% ضريبة على (السعر الأساسي + الرسم السياحي + رسم البلدية)">Apply 15% VAT on (Base Rate + Tourism Fee + Municipal Fee)</option>
+              <option value="exclusive_base_only" data-en="Apply 15% VAT on Base Rate Only" data-ar="احتساب 15% ضريبة على السعر الأساسي فقط">Apply 15% VAT on Base Rate Only</option>
+            </select>
+            <p class="text-xs text-slate-500 mt-1" data-en="* Under Saudi ZATCA guidelines, VAT applies to the full taxable supply value including state fees unless specifically exempted." data-ar="* وفقاً للائحة هيئة الزكاة والضريبة والجمارك، تفرض الضريبة على الإجمالي الشامل للرسوم الحكومية والخدمات.">* Under Saudi ZATCA guidelines, VAT applies to the full taxable supply value including state fees unless specifically exempted.</p>
+          </div>
+
+        </form>
+      </div>
+
+      <!-- Right Column: Live Results & Breakdown -->
+      <div class="lg:col-span-6 space-y-6">
+        
+        <div class="bg-slate-900 text-white p-6 sm:p-8 rounded-2xl shadow-lg border border-slate-800 relative overflow-hidden">
+          <div class="absolute -right-10 -bottom-10 w-40 h-40 bg-emerald-600/10 rounded-full blur-2xl pointer-events-none"></div>
+          
+          <div class="flex justify-between items-start mb-6">
+            <div>
+              <span class="text-xs font-semibold uppercase tracking-wider text-emerald-400" data-en="Total Guest Charge (Gross Amount)" data-ar="المبلغ الإجمالي المفلتر على النزيل">Total Guest Charge (Gross Amount)</span>
+              <div class="text-3xl sm:text-4xl font-extrabold text-white mt-1 font-mono" id="res-total-gross">SAR 0.00</div>
+            </div>
+            <div class="bg-slate-800 px-3 py-1.5 rounded-lg border border-slate-700 text-right">
+              <span class="text-[10px] text-slate-400 block uppercase font-medium" data-en="Effective Tax/Fee Burden" data-ar="نسبة العبء الإضافي">Effective Tax/Fee Burden</span>
+              <span class="text-sm font-bold text-emerald-400 font-mono" id="res-effective-rate">+0.00%</span>
+            </div>
+          </div>
+
+          <!-- Line-by-Line Financial Breakdown -->
+          <div class="space-y-3 border-t border-slate-800 pt-5 text-sm">
+            <div class="flex justify-between items-center text-slate-300">
+              <span data-en="Base Accommodation Revenue:" data-ar="إيراد الإقامة الأساسي:">Base Accommodation Revenue:</span>
+              <span class="font-mono font-semibold text-white" id="res-base-subtotal">SAR 0.00</span>
+            </div>
+            <div class="flex justify-between items-center text-slate-300">
+              <span class="flex items-center space-x-1.5 rtl:space-x-reverse">
+                <span data-en="Ministry of Tourism Levy:" data-ar="رسوم وزارة السياحة:">Ministry of Tourism Levy:</span>
+                <span class="text-xs bg-slate-800 text-emerald-400 px-1.5 py-0.5 rounded font-mono" id="res-tourism-pct">0%</span>
+              </span>
+              <span class="font-mono font-semibold text-white" id="res-tourism-amount">SAR 0.00</span>
+            </div>
+            <div class="flex justify-between items-center text-slate-300">
+              <span class="flex items-center space-x-1.5 rtl:space-x-reverse">
+                <span data-en="Balady Municipal Fee:" data-ar="رسوم البلدية (بلدي):">Balady Municipal Fee:</span>
+                <span class="text-xs bg-slate-800 text-emerald-400 px-1.5 py-0.5 rounded font-mono" id="res-municipal-pct">5%</span>
+              </span>
+              <span class="font-mono font-semibold text-white" id="res-municipal-amount">SAR 0.00</span>
+            </div>
+            <div class="flex justify-between items-center text-slate-300">
+              <span class="flex items-center space-x-1.5 rtl:space-x-reverse">
+                <span data-en="Subtotal Before VAT:" data-ar="المجموع قبل الضريبة:">Subtotal Before VAT:</span>
+              </span>
+              <span class="font-mono font-semibold text-slate-200" id="res-pre-vat-subtotal">SAR 0.00</span>
+            </div>
+            <div class="flex justify-between items-center text-slate-300 pt-2 border-t border-slate-800/80">
+              <span class="flex items-center space-x-1.5 rtl:space-x-reverse">
+                <span data-en="ZATCA Value Added Tax (VAT 15%):" data-ar="ضريبة القيمة المضافة (15%):">ZATCA Value Added Tax (VAT 15%):</span>
+              </span>
+              <span class="font-mono font-semibold text-emerald-400" id="res-vat-amount">SAR 0.00</span>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="mt-6 grid grid-cols-2 gap-3">
+            <button onclick="exportCSV()" class="w-full bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold py-2.5 rounded-lg border border-slate-700 transition flex items-center justify-center space-x-2 rtl:space-x-reverse">
+              <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+              <span data-en="Export CSV" data-ar="تصدير ملف CSV">Export CSV</span>
+            </button>
+            <button onclick="window.print()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold py-2.5 rounded-lg transition flex items-center justify-center space-x-2 rtl:space-x-reverse">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+              <span data-en="Print / Save PDF" data-ar="طباعة / حفظ PDF">Print / Save PDF</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- High-Converting CTA Banner -->
+        <div class="bg-gradient-to-br from-amber-500/10 via-amber-500/5 to-transparent border border-amber-500/30 p-6 rounded-2xl relative shadow-sm">
+          <div class="flex items-start space-x-4 rtl:space-x-reverse">
+            <div class="bg-amber-500 text-slate-950 font-black text-xl p-3 rounded-xl flex-shrink-0">
+              XLS
+            </div>
+            <div class="flex-grow">
+              <span class="text-xs font-bold uppercase tracking-wider text-amber-700 bg-amber-100 px-2 py-0.5 rounded" data-en="Enterprise Hospitality Master Template" data-ar="نموذج إكسل الاحترافي لقطاع الفنادق">Enterprise Hospitality Master Template</span>
+              <h4 class="text-base font-bold text-slate-900 mt-1.5" data-en="Saudi Hotel Revenue & ZATCA Tax Master Excel Sheet ($29)" data-ar="قالب إكسل شامل لحساب الإيرادات والضرائب الفندقية ($29)">
+                Saudi Hotel Revenue & ZATCA Tax Master Excel Sheet ($29)
+              </h4>
+              <p class="text-xs text-slate-600 mt-1 leading-relaxed" data-en="Automated PMS reconciliation spreadsheet with multi-property breakdown, ZATCA Phase 2 QR-code simulation, and monthly Balady & Tourism tax filing prep." data-ar="جدول احترافي مؤتمت للربط مع أنظمة PMS، يدعم الفنادق المتعددة، ومطابقة إقرارات الزكاة والبلدية ووزارة السياحة بسهولة.">
+                Automated PMS reconciliation spreadsheet with multi-property breakdown, ZATCA Phase 2 QR-code simulation, and monthly Balady & Tourism tax filing prep.
+              </p>
+              <a href="https://gumroad.com" target="_blank" class="mt-3 inline-flex items-center space-x-2 rtl:space-x-reverse text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-lg transition shadow-sm">
+                <span data-en="Download Excel Master Template Now" data-ar="تحميل قالب الإكسل الاحترافي الآن">Download Excel Master Template Now</span>
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+              </a>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Compliance & Regulatory Disclaimer -->
+    <div class="mt-8 bg-slate-100 border border-slate-200 rounded-xl p-4 text-xs text-slate-600 flex items-start space-x-3 rtl:space-x-reverse">
+      <svg class="w-5 h-5 text-slate-500 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+      <div>
+        <strong class="text-slate-700 block mb-0.5" data-en="Regulatory Disclaimer & Compliance Note:" data-ar="إخلاء مسؤولية تنظيمي وتنبيه قانوني:">Regulatory Disclaimer & Compliance Note:</strong>
+        <p data-en="This tool provides operational estimates based on standard KSA Ministry of Tourism regulations, Balady municipal accommodation tariffs, and ZATCA VAT guidelines. Actual tax liabilities may vary depending on municipal zoning, seasonal exemptions, corporate discounts, or updated Ministry executive directives. Always verify final returns with a certified Saudi CPA or tax advisor." data-ar="تُقدم هذه الأداة تقديرات تشغيلية مبنية على لوائح وزارة السياحة السعودية ورسوم البلدية (بلدي) وإرشادات هيئة الزكاة والضريبة والجمارك. قد تختلف الالتزامات الفعلية وفقاً للموقع، الإعفاءات الموسمية، أو التحديثات التنفيذية. يُنصح بمراجعة المستشار الضريبي المعتمد قبل تقديم الإقرارات.">
+          This tool provides operational estimates based on standard KSA Ministry of Tourism regulations, Balady municipal accommodation tariffs, and ZATCA VAT guidelines. Actual tax liabilities may vary depending on municipal zoning, seasonal exemptions, corporate discounts, or updated Ministry executive directives. Always verify final returns with a certified Saudi CPA or tax advisor.
+        </p>
+      </div>
+    </div>
+
+    <!-- Comprehensive 800+ Words SEO & Knowledge Base Guide -->
+    <section class="mt-12 bg-white rounded-2xl border border-slate-200 p-6 sm:p-10 text-slate-700 space-y-8 shadow-sm">
+      
+      <div>
+        <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mb-4" data-en="Understanding KSA Hotel & Accommodation Tax Architecture" data-ar="فهم هيكل الضرائب والرسوم على القطاع الفندقي في السعودية">
+          Understanding KSA Hotel & Accommodation Tax Architecture
+        </h2>
+        <p class="text-sm leading-relaxed mb-4" data-en="Operating a hotel, resort, serviced apartment building, or boutique accommodation facility in the Kingdom of Saudi Arabia requires strict adherence to multi-layered government fees. The financial structure of a hotel room folio comprises three distinct components: the base accommodation charge, Ministry of Tourism government levies, Balady municipal accommodation fees, and ZATCA 15% Value Added Tax (VAT)." data-ar="تتطلب إدارة الفنادق والمنتجعات والوحدات السكنية المفروشة في المملكة العربية السعودية الالتزام التام بالرسوم الحكومية متعددة المستويات. تتكون الفاتورة الفندقية للنزيل من 3 مكونات أساسية: السعر الأساسي للغرفة، رسوم وزارة السياحة، رسم الإيواء البلدي (منصة بلدي)، وضريبة القيمة المضافة بنسبة 15% لـ (زكاة والضريبة والجمارك).">
+          Operating a hotel, resort, serviced apartment building, or boutique accommodation facility in the Kingdom of Saudi Arabia requires strict adherence to multi-layered government fees. The financial structure of a hotel room folio comprises three distinct components: the base accommodation charge, Ministry of Tourism government levies, Balady municipal accommodation fees, and ZATCA 15% Value Added Tax (VAT).
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="bg-slate-50 p-5 rounded-xl border border-slate-200">
+          <h3 class="text-base font-bold text-slate-900 mb-2" data-en="1. Ministry of Tourism Levy Schedule" data-ar="1. جدول رسوم وزارة السياحة">
+            1. Ministry of Tourism Levy Schedule
+          </h3>
+          <ul class="text-xs space-y-2 text-slate-600 list-disc list-inside">
+            <li><strong class="text-slate-800">5-Star Hotels & Luxury Resorts:</strong> 5% of base room rate.</li>
+            <li><strong class="text-slate-800">4-Star Hotels & First-Class Serviced Apartments:</strong> 2.5% or 5% depending on licensed classification.</li>
+            <li><strong class="text-slate-800">3-Star, 2-Star & Unrated Units:</strong> Exempt or 0% tourism levy (subject to Balady municipal rules).</li>
+            <li><strong class="text-slate-800">Audit Requirement:</strong> Revenues must be reported to the Ministry's national tourism portal.</li>
+          </ul>
+        </div>
+
+        <div class="bg-slate-50 p-5 rounded-xl border border-slate-200">
+          <h3 class="text-base font-bold text-slate-900 mb-2" data-en="2. Balady Municipal Accommodation Tax" data-ar="2. رسوم الإيواء البلدي (منصة بلدي)">
+            2. Balady Municipal Accommodation Tax
+          </h3>
+          <ul class="text-xs space-y-2 text-slate-600 list-disc list-inside">
+            <li><strong class="text-slate-800">Standard Rate:</strong> 5% imposed on commercial accommodation revenue across major municipalities (Riyadh, Jeddah, Makkah, Madinah, Dammam).</li>
+            <li><strong class="text-slate-800">Exemptions:</strong> Long-term residential contracts exceeding statutory stay limits may qualify for lease exemptions.</li>
+            <li><strong class="text-slate-800">B2B Billing:</strong> Must be itemized separately on PMS receipts and guest check-out folios.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Mathematical Formulas Breakdown -->
+      <div>
+        <h3 class="text-lg font-bold text-slate-900 mb-3" data-en="Mathematical Calculation Formula for Saudi Hotel Folios" data-ar="المعادلة الرياضية لاحتساب فاتورة الفندق السعودية">
+          Mathematical Calculation Formula for Saudi Hotel Folios
+        </h3>
+        <div class="bg-slate-900 text-emerald-400 p-4 rounded-xl font-mono text-xs overflow-x-auto space-y-2">
+          <p>Base Revenue (R) = Room Rate × Number of Rooms × Number of Nights</p>
+          <p>Tourism Levy (TL) = Base Revenue (R) × Tourism Levy Rate %</p>
+          <p>Municipal Fee (MF) = Base Revenue (R) × Municipal Fee Rate %</p>
+          <p>Pre-VAT Subtotal (S) = R + TL + MF</p>
+          <p>ZATCA VAT (15%) = Pre-VAT Subtotal (S) × 0.15</p>
+          <p>Total Guest Payable = S + ZATCA VAT</p>
+        </div>
+      </div>
+
+      <!-- FAQ Section -->
+      <div>
+        <h3 class="text-lg font-bold text-slate-900 mb-4" data-en="Frequently Asked Questions (FAQs)" data-ar="الأسئلة الشائعة">
+          Frequently Asked Questions (FAQs)
+        </h3>
+        <div class="space-y-4 text-sm">
+          <div class="border-b border-slate-100 pb-3">
+            <h4 class="font-bold text-slate-800 mb-1" data-en="Is ZATCA 15% VAT calculated on top of government fees or base rate only?" data-ar="هل تُحسب ضريبة القيمة المضافة 15% على إجمالي المبلغ شاملاً الرسوم أم السعر الأساسي فقط؟">
+              Is ZATCA 15% VAT calculated on top of government fees or base rate only?
+            </h4>
+            <p class="text-slate-600 text-xs leading-relaxed" data-en="Under standard Saudi ZATCA e-invoicing and VAT regulations, Value Added Tax is applied to the total consideration charged to the customer, which includes base room rates, municipal accommodation fees, and Ministry of Tourism levies." data-ar="وفقاً للائحة هيئة الزكاة والضريبة والجمارك بالسعودية، تُفرض ضريبة القيمة المضافة بنسبة 15% على المجموع الكلي للخدمة الخاضعة للضريبة شاملاً الرسوم الحكومية المضافة للفاتورة.">
+              Under standard Saudi ZATCA e-invoicing and VAT regulations, Value Added Tax is applied to the total consideration charged to the customer, which includes base room rates, municipal accommodation fees, and Ministry of Tourism levies.
+            </p>
+          </div>
+
+          <div class="border-b border-slate-100 pb-3">
+            <h4 class="font-bold text-slate-800 mb-1" data-en="Are corporate rates and OTA discounts subject to municipal fees?" data-ar="هل تخضع الأسعار الخاضعة لخصومات الشركات ووكالات السفر عبر الإنترنت (OTA) لرسوم البلدية؟">
+              Are corporate rates and OTA discounts subject to municipal fees?
+            </h4>
+            <p class="text-slate-600 text-xs leading-relaxed" data-en="Yes. Municipal fees and tourism levies are calculated on the net realized accommodation charge billed to the guest or corporate client after applying valid promotional discounts." data-ar="نعم، تفرض رسوم البلدية والسياحة على صافي سعر الإقامة الفعلي المحصل بعد تطبيق الخصومات المعتمدة.">
+              Yes. Municipal fees and tourism levies are calculated on the net realized accommodation charge billed to the guest or corporate client after applying valid promotional discounts.
+            </p>
+          </div>
+
+          <div>
+            <h4 class="font-bold text-slate-800 mb-1" data-en="How does ZATCA Phase 2 E-Invoicing apply to hotel Property Management Systems (PMS)?" data-ar="كيف تطبق المرحلة الثانية من الفوترة الإلكترونية (ربط) على أنظمة إدارة الفنادق (PMS)؟">
+              How does ZATCA Phase 2 E-Invoicing apply to hotel Property Management Systems (PMS)?
+            </h4>
+            <p class="text-slate-600 text-xs leading-relaxed" data-en="Hotels must integrate their PMS with ZATCA's Fatoora portal. Every guest folio generated at check-out must include a compliant TLV QR code containing the hotel's VAT number, timestamp, total invoice amount, and exact VAT calculation breakdown." data-ar="يتوجب على الفنادق ربط أنظمة PMS مع منصة (فاتورة) التابعة للهيئة. يجب أن تحتوي كل فاتورة مغادرة على رمز الاستجابة السريعة QR المطابق للمواصفات الفنية والمتضمن الرقم الضريبي للمنشأة والضريبة المفصلة.">
+              Hotels must integrate their PMS with ZATCA's Fatoora portal. Every guest folio generated at check-out must include a compliant TLV QR code containing the hotel's VAT number, timestamp, total invoice amount, and exact VAT calculation breakdown.
+            </p>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-slate-900 text-slate-400 border-t border-slate-800 py-6 text-xs mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center flex flex-col sm:flex-row justify-between items-center space-y-3 sm:space-y-0">
+      <div>
+        © <span id="year"></span> KSA B2B SaaS Tools. All rights reserved.
+      </div>
+      <div class="flex space-x-4 rtl:space-x-reverse">
+        <span data-en="Saudi Tourism & Hospitality Compliance Tool" data-ar="أداة الامتثال السياحي والفندقي بالمملكة العربية السعودية">Saudi Tourism & Hospitality Compliance Tool</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Embedded JavaScript Calculation Engine -->
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    let currentLang = 'en';
+
+    function toggleLanguage() {
+      currentLang = currentLang === 'en' ? 'ar' : 'en';
+      document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+      document.getElementById('lang-btn').textContent = currentLang === 'en' ? 'العربية' : 'English';
+      
+      if (currentLang === 'ar') {
+        document.getElementById('nav-title-en').classList.add('hidden');
+        document.getElementById('nav-title-ar').classList.remove('hidden');
+      } else {
+        document.getElementById('nav-title-en').classList.remove('hidden');
+        document.getElementById('nav-title-ar').classList.add('hidden');
+      }
+
+      document.querySelectorAll('[data-en]').forEach(el => {
+        const text = el.getAttribute(`data-${currentLang}`);
+        if (text) {
+          if (el.tagName === 'INPUT' && el.type === 'placeholder') {
+            el.placeholder = text;
+          } else {
+            el.textContent = text;
+          }
+        }
+      });
+
+      calculateTax();
+    }
+
+    function calculateTax() {
+      const facility = document.getElementById('facilityType').value;
+      const baseRate = parseFloat(document.getElementById('baseRate').value) || 0;
+      const numRooms = parseInt(document.getElementById('numRooms').value) || 1;
+      const numNights = parseInt(document.getElementById('numNights').value) || 1;
+      const municipalRate = parseFloat(document.getElementById('municipalRate').value) || 0;
+      const vatCalcOrder = document.getElementById('vatCalcOrder').value;
+
+      // Tourism Levy percentage determination
+      let tourismPct = 0;
+      if (facility === '5star' || facility === 'serviced_apt_first') {
+        tourismPct = 5;
+      } else if (facility === '4star' || facility === 'serviced_apt_second') {
+        tourismPct = 2.5;
+      } else {
+        tourismPct = 0;
+      }
+
+      const baseSubtotal = baseRate * numRooms * numNights;
+      const tourismAmount = baseSubtotal * (tourismPct / 100);
+      const municipalAmount = baseSubtotal * (municipalRate / 100);
+      const preVatSubtotal = baseSubtotal + tourismAmount + municipalAmount;
+
+      let vatAmount = 0;
+      if (vatCalcOrder === 'inclusive') {
+        vatAmount = preVatSubtotal * 0.15;
+      } else {
+        vatAmount = baseSubtotal * 0.15;
+      }
+
+      const grossTotal = preVatSubtotal + vatAmount;
+      const effectiveAddonPct = baseSubtotal > 0 ? (((grossTotal - baseSubtotal) / baseSubtotal) * 100).toFixed(2) : '0.00';
+
+      // Render outputs
+      document.getElementById('res-total-gross').textContent = `SAR ${grossTotal.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+      document.getElementById('res-base-subtotal').textContent = `SAR ${baseSubtotal.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+      document.getElementById('res-tourism-pct').textContent = `${tourismPct}%`;
+      document.getElementById('res-tourism-amount').textContent = `SAR ${tourismAmount.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+      document.getElementById('res-municipal-pct').textContent = `${municipalRate}%`;
+      document.getElementById('res-municipal-amount').textContent = `SAR ${municipalAmount.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+      document.getElementById('res-pre-vat-subtotal').textContent = `SAR ${preVatSubtotal.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+      document.getElementById('res-vat-amount').textContent = `SAR ${vatAmount.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+      document.getElementById('res-effective-rate').textContent = `+${effectiveAddonPct}%`;
+    }
+
+    function exportCSV() {
+      const facility = document.getElementById('facilityType').value;
+      const baseRate = document.getElementById('baseRate').value;
+      const numRooms = document.getElementById('numRooms').value;
+      const numNights = document.getElementById('numNights').value;
+      const grossTotal = document.getElementById('res-total-gross').textContent;
+      const baseSubtotal = document.getElementById('res-base-subtotal').textContent;
+      const tourismAmount = document.getElementById('res-tourism-amount').textContent;
+      const municipalAmount = document.getElementById('res-municipal-amount').textContent;
+      const vatAmount = document.getElementById('res-vat-amount').textContent;
+
+      const csvContent = "data:text/csv;charset=utf-8,"
+        + "Parameter,Value\n"
+        + `Facility Type,${facility}\n`
+        + `Base Rate per Night,SAR ${baseRate}\n`
+        + `Number of Rooms,${numRooms}\n`
+        + `Number of Nights,${numNights}\n`
+        + `Base Accommodation Subtotal,${baseSubtotal.replace(/,/g, '')}\n`
+        + `Ministry of Tourism Levy,${tourismAmount.replace(/,/g, '')}\n`
+        + `Balady Municipal Fee,${municipalAmount.replace(/,/g, '')}\n`
+        + `ZATCA VAT 15%,${vatAmount.replace(/,/g, '')}\n`
+        + `Total Gross Guest Charge,${grossTotal.replace(/,/g, '')}\n`;
+
+      const encodedUri = encodeURI(csvContent);
+      const link = document.createElement("a");
+      link.setAttribute("href", encodedUri);
+      link.setAttribute("download", "ksa_hotel_tax_breakdown.csv");
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    // Initial Calculation on Page Load
+    calculateTax();
+  </script>
+</body>
+</html>

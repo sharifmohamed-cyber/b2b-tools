@@ -418,5 +418,12 @@
     "title_ar": "حاسبة تصنيف المنشآت الصغرى والمتوسطة واستحقاق الدعم - منشآت",
     "description_en": "Calculate your official Saudi Monshaat SME size classification, gov procurement preferences, HRDF subsidies, and annual SME cost savings instantly.",
     "date": "2026-11-30"
+  },
+  {
+    "slug": "saudi-tourism-and-hotel-municipal-levy-calculator",
+    "title_en": "Saudi Tourism Levy & Hotel Municipal Fee Calculator",
+    "title_ar": "حاسبة رسوم السياحة والبلدية للمنادق والوحدات السكنية بالسعودية",
+    "description_en": "Calculate Saudi tourism fees, municipal accommodation taxes, and ZATCA 15% VAT for hotels and serviced apartments. Free B2B compliance tool.",
+    "date": "2026-12-01"
   }
 ]
