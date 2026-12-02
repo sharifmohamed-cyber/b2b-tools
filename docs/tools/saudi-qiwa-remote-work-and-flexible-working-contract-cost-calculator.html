@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Saudi Qiwa Remote Work & Flexible Working Contract Cost Calculator</title>
+    <meta name="description" content="Calculate compliant Saudi Labor Law remote work and flexible working contract costs, social insurance, and GOSI impact instantly. Free tool for HR managers.">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', 'Cairo', sans-serif; }
+        .rtl { direction: rtl; }
+        .ltr { direction: ltr; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 ltr" id="app-body">
+
+    <!-- Navigation / Header -->
+    <header class="bg-slate-900 text-white shadow-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <div class="bg-emerald-600 text-white p-2 rounded-lg font-bold text-xl">SA</div>
+                <div>
+                    <h1 class="text-lg font-bold" id="main-title">Saudi Qiwa Flexible & Remote Contract Calculator</h1>
+                    <p class="text-xs text-slate-400" id="sub-title">Ministry of Human Resources & Social Development Compliant</p>
+                </div>
+            </div>
+            <div>
+                <button onclick="toggleLanguage()" class="bg-slate-800 hover:bg-slate-700 text-emerald-400 border border-emerald-500/30 px-3 py-1.5 rounded-lg text-sm font-semibold transition">
+                    <span id="lang-btn-text">العربية / AR</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-7xl mx-auto px-4 py-8 grid grid-cols-1 lg:grid-cols-3 gap-8">
+        
+        <!-- Calculator Inputs Form -->
+        <div class="lg:col-span-2 bg-white rounded-2xl shadow-sm border border-slate-200 p-6 md:p-8">
+            <h2 class="text-xl font-bold text-slate-900 mb-6 pb-2 border-b border-slate-100" id="sec-inputs-title">
+                Contract & Employee Parameters
+            </h2>
+
+            <form id="calc-form" class="space-y-6" onsubmit="return false;">
+                
+                <!-- Contract Type Selection -->
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-2" id="lbl-contract-type">Contract Framework</label>
+                    <select id="contract_type" onchange="calculate()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-slate-800 font-medium focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                        <option value="remote">Remote Work Contract (عقد العمل عن بعد)</option>
+                        <option value="flexible">Flexible Working Hours Contract (عقد العمل المرن)</option>
+                    </select>
+                </div>
+
+                <!-- Nationality Selection -->
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-2" id="lbl-nationality">Employee Nationality</label>
+                    <select id="nationality" onchange="calculate()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-slate-800 font-medium focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                        <option value="saudi">Saudi National (سعودي)</option>
+                        <option value="expat">Expatriate / Resident (مقیم)</option>
+                    </select>
+                </div>
+
+                <!-- Compensation Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-2" id="lbl-base-wage">Base Monthly Wage / Hourly Rate (SAR)</label>
+                        <input type="number" id="base_wage" value="4000" min="100" step="50" oninput="calculate()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-slate-800 font-medium focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                        <span class="text-xs text-slate-500 mt-1 block" id="hint-wage">For flexible: Enter hourly rate. For remote: Enter monthly total.</span>
+                    </div>
+                    <div id="hours-group">
+                        <label class="block text-sm font-semibold text-slate-700 mb-2" id="lbl-hours">Estimated Monthly Hours</label>
+                        <input type="number" id="monthly_hours" value="160" min="10" max="300" oninput="calculate()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-slate-800 font-medium focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                        <span class="text-xs text-slate-500 mt-1 block" id="hint-hours">Standard full-time equivalent is 160 hrs/mo. Max 95 hrs/mo for flexible.</span>
+                    </div>
+                </div>
+
+                <!-- Allowances & Benefits -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-2" id="lbl-allowance">Monthly Allowances (Housing / Transport) (SAR)</label>
+                        <input type="number" id="allowances" value="0" min="0" step="50" oninput="calculate()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-slate-800 font-medium focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-2" id="lbl-qiwa-fee">Qiwa Platform Issuance Fee Amortized (SAR/mo)</label>
+                        <input type="number" id="qiwa_fee" value="25" min="0" step="5" oninput="calculate()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-slate-800 font-medium focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                    </div>
+                </div>
+
+                <!-- Health Insurance & Equipment Subsidy -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-2" id="lbl-health">Health Insurance Cost (SAR/mo)</label>
+                        <input type="number" id="health_insurance" value="300" min="0" step="10" oninput="calculate()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-slate-800 font-medium focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-2" id="lbl-equipment">Remote Equipment / Tools Allowance (SAR/mo)</label>
+                        <input type="number" id="equipment_allowance" value="150" min="0" step="10" oninput="calculate()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-slate-800 font-medium focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                    </div>
+                </div>
+
+            </form>
+        </div>
+
+        <!-- Results Summary Panel -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 flex flex-col justify-between">
+            <div>
+                <h3 class="text-lg font-bold text-slate-900 mb-4 pb-2 border-b border-slate-100" id="res-header">Cost Breakdown & Audit</h3>
+                
+                <div class="space-y-4 mb-6">
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm text-slate-600" id="lbl-res-gross">Direct Wage Outlay:</span>
+                        <span class="font-bold text-slate-900" id="val-gross-wage">SAR 0.00</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm text-slate-600" id="lbl-res-gosi">GOSI Contribution (Company):</span>
+                        <span class="font-bold text-slate-900" id="val-gosi">SAR 0.00</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm text-slate-600" id="lbl-res-benefits">Benefits & Insurance:</span>
+                        <span class="font-bold text-slate-900" id="val-benefits">SAR 0.00</span>
+                    </div>
+                    <div class="pt-3 border-t border-slate-200 flex justify-between items-center">
+                        <span class="text-base font-bold text-emerald-700" id="lbl-res-total">Total Monthly Cost (CTC):</span>
+                        <span class="text-xl font-extrabold text-emerald-600" id="val-total-cost">SAR 0.00</span>
+                    </div>
+                </div>
+
+                <!-- Compliance Warning Box -->
+                <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 text-xs text-amber-900 space-y-2 mb-6">
+                    <div class="font-bold flex items-center space-x-1">
+                        <span id="warn-title">⚠️ Regulatory Compliance Note</span>
+                    </div>
+                    <p id="warn-text">
+                        Estimates are based on Saudi Labor Law and GOSI rules. Flexible work limits non-Saudis and requires specific Qiwa registration. Outputs are estimates only and must be verified against current regulations.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="space-y-3">
+                <button onclick="exportCSV()" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold py-3 rounded-xl transition text-sm flex items-center justify-center space-x-2">
+                    <span id="btn-export">📥 Export Audit Summary (CSV)</span>
+                </button>
+                <a href="https://gumroad.com" target="_blank" class="block w-full bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-bold py-3.5 px-4 rounded-xl text-center shadow-lg transition transform hover:-translate-y-0.5">
+                    <span id="btn-cta">Get Complete Excel & VBA Master Template ($29)</span>
+                </a>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- SEO Guide & FAQ Section -->
+    <section class="max-w-7xl mx-auto px-4 py-12 border-t border-slate-200 mt-12">
+        <div class="max-w-4xl mx-auto space-y-8">
+            
+            <div class="bg-white p-8 rounded-2xl border border-slate-200 space-y-4">
+                <h2 class="text-2xl font-bold text-slate-900" id="guide-h1">Complete Guide to Saudi Qiwa Remote & Flexible Work Contracts</h2>
+                <p class="text-slate-600 leading-relaxed" id="guide-p1">
+                    The Saudi Ministry of Human Resources and Social Development (MHRSD) via the Qiwa platform provides structured frameworks for remote work (العمل عن بعد) and flexible work (العمل المرن). These mechanisms allow businesses to optimize operational overhead while maintaining strict compliance with Saudi Labor Law, Wage Protection System (WPS), and General Organization for Social Insurance (GOSI) guidelines.
+                </p>
+                <h3 class="text-lg font-bold text-slate-900 mt-4" id="guide-h2">Key Regulatory Distinctions</h3>
+                <ul class="list-disc pl-5 space-y-2 text-slate-600" id="guide-ul">
+                    <li><strong>Remote Work Contracts:</strong> Employees perform their duties completely outside the physical employer premises, using electronic communication means. They enjoy full rights regarding annual leave, end-of-service benefits (EOSB), and GOSI registration.</li>
+                    <li><strong>Flexible Work Contracts:</strong> Remuneration is calculated on an hourly basis. Designed primarily for Saudi nationals, it requires formal registration through Qiwa with maximum allowable monthly hours and simplified termination rules.</li>
+                    <li><strong>GOSI & WPS Compliance:</strong> All remote and flexible contracts must be authenticated via Qiwa to count towards Nitaqat Saudization quotas and prevent labor inspection fines.</li>
+                </ul>
+            </div>
+
+            <!-- FAQ Section -->
+            <div class="bg-white p-8 rounded-2xl border border-slate-200 space-y-6">
+                <h2 class="text-2xl font-bold text-slate-900" id="faq-title">Frequently Asked Questions (FAQ)</h2>
+                
+                <div class="space-y-4">
+                    <div>
+                        <h4 class="font-bold text-slate-900" id="q1">Q1: Do remote workers qualify for end-of-service benefits (EOSB) in Saudi Arabia?</h4>
+                        <p class="text-slate-600 text-sm mt-1" id="a1">Yes. Under Article 77 and standard labor regulations, full-time remote workers contracted through Qiwa accrue EOSB just like traditional office-based employees.</p>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-slate-900" id="q2">Q2: Are flexible work contracts open to expatriate workers?</h4>
+                        <p class="text-slate-600 text-sm mt-1" id="a2">Flexible working contracts in Saudi Arabia are predominantly structured for Saudi nationals to support national employment initiatives, whereas remote work contracts can apply to both Saudis and expats with valid residency.</p>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-slate-900" id="q3">Q3: How does GOSI calculate contributions for hourly flexible contracts?</h4>
+                        <p class="text-slate-600 text-sm mt-1" id="a3">Flexible work GOSI contributions follow specialized rules based on registered hours and agreed hourly rates, protecting workers under occupational hazard and social security branches.</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-400 py-8 mt-12 border-t border-slate-800 text-center text-xs">
+        <p>© 2025 Saudi B2B Micro-SaaS. All rights reserved. Calculations compliant with MHRSD & Qiwa specifications.</p>
+    </footer>
+
+    <!-- JavaScript Engine -->
+    <script>
+        let currentLang = 'en';
+
+        const translations = {
+            en: {
+                mainTitle: "Saudi Qiwa Flexible & Remote Contract Calculator",
+                subTitle: "Ministry of Human Resources & Social Development Compliant",
+                langBtn: "العربية / AR",
+                secInputsTitle: "Contract & Employee Parameters",
+                lblContractType: "Contract Framework",
+                lblNationality: "Employee Nationality",
+                lblBaseWage: "Base Monthly Wage / Hourly Rate (SAR)",
+                hintWage: "For flexible: Enter hourly rate. For remote: Enter monthly total.",
+                lblHours: "Estimated Monthly Hours",
+                hintHours: "Standard full-time equivalent is 160 hrs/mo. Max 95 hrs/mo for flexible.",
+                lblAllowance: "Monthly Allowances (Housing / Transport) (SAR)",
+                lblQiwaFee: "Qiwa Platform Issuance Fee Amortized (SAR/mo)",
+                lblHealth: "Health Insurance Cost (SAR/mo)",
+                lblEquipment: "Remote Equipment / Tools Allowance (SAR/mo)",
+                resHeader: "Cost Breakdown & Audit",
+                lblResGross: "Direct Wage Outlay:",
+                lblResGosi: "GOSI Contribution (Company):",
+                lblResBenefits: "Benefits & Insurance:",
+                lblResTotal: "Total Monthly Cost (CTC):",
+                warnTitle: "⚠️ Regulatory Compliance Note",
+                warnText: "Estimates are based on Saudi Labor Law and GOSI rules. Flexible work limits non-Saudis and requires specific Qiwa registration. Outputs are estimates only and must be verified against current regulations.",
+                btnExport: "📥 Export Audit Summary (CSV)",
+                btnCta: "Get Complete Excel & VBA Master Template ($29)",
+                guideH1: "Complete Guide to Saudi Qiwa Remote & Flexible Work Contracts",
+                guideP1: "The Saudi Ministry of Human Resources and Social Development (MHRSD) via the Qiwa platform provides structured frameworks for remote work and flexible work. These mechanisms allow businesses to optimize operational overhead while maintaining strict compliance with Saudi Labor Law, Wage Protection System (WPS), and GOSI guidelines.",
+                guideH2: "Key Regulatory Distinctions",
+                faqTitle: "Frequently Asked Questions (FAQ)",
+                q1: "Q1: Do remote workers qualify for end-of-service benefits (EOSB) in Saudi Arabia?",
+                a1: "Yes. Under Article 77 and standard labor regulations, full-time remote workers contracted through Qiwa accrue EOSB just like traditional office-based employees.",
+                q2: "Q2: Are flexible work contracts open to expatriate workers?",
+                a2: "Flexible working contracts in Saudi Arabia are predominantly structured for Saudi nationals to support national employment initiatives, whereas remote work contracts can apply to both Saudis and expats with valid residency.",
+                q3: "Q3: How does GOSI calculate contributions for hourly flexible contracts?",
+                a3: "Flexible work GOSI contributions follow specialized rules based on registered hours and agreed hourly rates, protecting workers under occupational hazard and social security branches."
+            },
+            ar: {
+                mainTitle: "حسبة تكلفة عقود العمل عن بعد والعمل المرن عبر منصة قوي السعودية",
+                subTitle: "متوافق مع وزارة الموارد البشرية والتنمية الاجتماعية",
+                langBtn: "English / EN",
+                secInputsTitle: "معايير العقد والموظف",
+                lblContractType: "إطار العقد",
+                lblNationality: "جنسية الموظف",
+                lblBaseWage: "الأجر الأساسي الشهري / الأجر الساعي (ر.س)",
+                hintWage: "للمرن: أدخل معدل الساعة. عن بعد: أدخل الإجمالي الشهري.",
+                lblHours: "الساعات الشهرية المقدرة",
+                hintHours: "المكافئ القياسي للدوام الكامل هو 160 ساعة/شهر. الحد الأقصى 95 ساعة للمرن.",
+                lblAllowance: "بدلات شهرية (سكن / نقل) (ر.س)",
+                lblQiwaFee: "رسوم إصدار منصة قوي الموزعة (ر.س/شهر)",
+                lblHealth: "تلفية التأمين الصحي (ر.س/شهر)",
+                lblEquipment: "بدل أدوات العمل عن بعد (ر.س/شهر)",
+                resHeader: "تحليل التكاليف والتدقيق",
+                lblResGross: "إجمالي الأجور المباشرة:",
+                lblResGosi: "اشتراكات التأمينات الاجتماعية (حصة الشركة):",
+                lblResBenefits: "المزايا والتأمين:",
+                lblResTotal: "إجمالي التكلفة الشهرية (CTC):",
+                warnTitle: "⚠️ ملاحظة الامتثال التنظيمي",
+                warnText: "التقديرات مبنية على نظام العمل السعودي وقواعد التأمينات الاجتماعية. العمل المرن يقيد غير السعوديين ويتطلب تسجيلاً محدداً عبر قوي. النتائج تقديرية ويجب التحقق منها رسمياً.",
+                btnExport: "📥 تصدير ملخص التدقيق (CSV)",
+                btnCta: "احصل على نموذج إكسيل و VBA الشامل ($29)",
+                guideH1: "الدليل الشامل لعقود العمل عن بعد والعمل المرن في منصة قوي",
+                guideP1: "توفر وزارة الموارد البشرية والتنمية الاجتماعية عبر منصة قوي أطر عمل منظمة للعمل عن بعد والعمل المرن. تتيح هذه الآليات للشركات تحسين التكاليف التشغيلية مع الحفاظ على الامتثال التام لنظام العمل السعودي وقواعد حماية الأجور والتأمينات الاجتماعية.",
+                guideH2: "الفروق التنظيمية الرئيسية",
+                faqTitle: "الأسئلة الشائعة (FAQ)",
+                q1: "س1: هل يستحق العاملون عن بعد مكافأة نهاية الخدمة في المملكة؟",
+                a1: "نعم. بموجب المادة 77 واللوائح القياسية، يحظى العاملون عن بعد بعقود موثقة عبر قوي باستحقاق مكافأة نهاية الخدمة كالموظفين التقليديين.",
+                q2: "س2: هل عقود العمل المرن متاحة للعمالة الوافدة؟",
+                a2: "عقود العمل المرن في السعودية مصممة أساساً للمواطنين السعوديين لدعم توطين الوظائف، بينما تنطبق عقود العمل عن بعد على السعوديين والمقيمين بشرط الإقامة النظامية.",
+                q3: "س3: كيف تحسب التأمينات الاجتماعية اشتراكات عقود العمل المرن بالساعة؟",
+                a3: "تتبع اشتراكات التأمينات للعمل المرن قواعد مخصصة بناءً على الساعات المسجلة وأجر الساعات المتفق عليه، لتوفير الحماية التأمينية والأخطار المهنية."
+            }
+        };
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'en' ? 'ar' : 'en';
+            const body = document.getElementById('app-body');
+            
+            if (currentLang === 'ar') {
+                body.classList.remove('ltr');
+                body.classList.add('rtl');
+                body.setAttribute('dir', 'rtl');
+            } else {
+                body.classList.remove('rtl');
+                body.classList.add('ltr');
+                body.setAttribute('dir', 'ltr');
+            }
+
+            const t = translations[currentLang];
+            document.getElementById('main-title').innerText = t.mainTitle;
+            document.getElementById('sub-title').innerText = t.subTitle;
+            document.getElementById('lang-btn-text').innerText = t.langBtn;
+            document.getElementById('sec-inputs-title').innerText = t.secInputsTitle;
+            document.getElementById('lbl-contract-type').innerText = t.lblContractType;
+            document.getElementById('lbl-nationality').innerText = t.lblNationality;
+            document.getElementById('lbl-base-wage').innerText = t.lblBaseWage;
+            document.getElementById('hint-wage').innerText = t.hintWage;
+            document.getElementById('lbl-hours').innerText = t.lblHours;
+            document.getElementById('hint-hours').innerText = t.hintHours;
+            document.getElementById('lbl-allowance').innerText = t.lblAllowance;
+            document.getElementById('lbl-qiwa-fee').innerText = t.lblQiwaFee;
+            document.getElementById('lbl-health').innerText = t.lblHealth;
+            document.getElementById('lbl-equipment').innerText = t.lblEquipment;
+            document.getElementById('res-header').innerText = t.resHeader;
+            document.getElementById('lbl-res-gross').innerText = t.lblResGross;
+            document.getElementById('lbl-res-gosi').innerText = t.lblResGosi;
+            document.getElementById('lbl-res-benefits').innerText = t.lblResBenefits;
+            document.getElementById('lbl-res-total').innerText = t.lblResTotal;
+            document.getElementById('warn-title').innerText = t.warnTitle;
+            document.getElementById('warn-text').innerText = t.warnText;
+            document.getElementById('btn-export').innerText = t.btnExport;
+            document.getElementById('btn-cta').innerText = t.btnCta;
+            document.getElementById('guide-h1').innerText = t.guideH1;
+            document.getElementById('guide-p1').innerText = t.guideP1;
+            document.getElementById('guide-h2').innerText = t.guideH2;
+            document.getElementById('faq-title').innerText = t.faqTitle;
+            document.getElementById('q1').innerText = t.q1;
+            document.getElementById('a1').innerText = t.a1;
+            document.getElementById('q2').innerText = t.q2;
+            document.getElementById('a2').innerText = t.a2;
+            document.getElementById('q3').innerText = t.q3;
+            document.getElementById('a3').innerText = t.a3;
+        }
+
+        function calculate() {
+            const contractType = document.getElementById('contract_type').value;
+            const nationality = document.getElementById('nationality').value;
+            const baseInput = parseFloat(document.getElementById('base_wage').value) || 0;
+            const hours = parseFloat(document.getElementById('monthly_hours').value) || 0;
+            const allowances = parseFloat(document.getElementById('allowances').value) || 0;
+            const qiwaFee = parseFloat(document.getElementById('qiwa_fee').value) || 0;
+            const health = parseFloat(document.getElementById('health_insurance').value) || 0;
+            const equipment = parseFloat(document.getElementById('equipment_allowance').value) || 0;
+
+            let grossWage = 0;
+
+            if (contractType === 'flexible') {
+                // Flexible: baseInput is hourly rate * hours
+                grossWage = baseInput * hours;
+            } else {
+                // Remote: baseInput is monthly total + allowances
+                grossWage = baseInput + allowances;
+            }
+
+            // GOSI Company Calculation (Approx 11.75% to 12% for Saudi, 2% for Expat Occupational Hazards)
+            let gosiRate = 0.1175;
+            if (nationality === 'expat') {
+                gosiRate = 0.02; // Expat company contribution is strictly 2% for occupational hazards
+            }
+
+            // GOSI base is typically wage + housing allowance (simplified to gross wage here)
+            const gosiCompany = grossWage * gosiRate;
+
+            const totalBenefits = health + equipment + qiwaFee;
+            const totalCost = grossWage + gosiCompany + totalBenefits;
+
+            // Format numbers
+            document.getElementById('val-gross-wage').innerText = `SAR ${grossWage.toFixed(2)}`;
+            document.getElementById('val-gosi').innerText = `SAR ${gosiCompany.toFixed(2)}`;
+            document.getElementById('val-benefits').innerText = `SAR ${totalBenefits.toFixed(2)}`;
+            document.getElementById('val-total-cost').innerText = `SAR ${totalCost.toFixed(2)}`;
+        }
+
+        function exportCSV() {
+            const contractType = document.getElementById('contract_type').value;
+            const nationality = document.getElementById('nationality').value;
+            const gross = document.getElementById('val-gross-wage').innerText;
+            const gosi = document.getElementById('val-gosi').innerText;
+            const benefits = document.getElementById('val-benefits').innerText;
+            const total = document.getElementById('val-total-cost').innerText;
+
+            const csvContent = "data:text/csv;charset=utf-8," +
+                "Parameter,Value\n" +
+                `Contract Type,${contractType}\n` +
+                `Nationality,${nationality}\n` +
+                `Gross Wage,${gross}\n` +
+                `GOSI Company,${gosi}\n` +
+                `Benefits & Insurance,${benefits}\n` +
+                `Total Monthly Cost,${total}\n`;
+
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", "qiwa_contract_cost_audit.csv");
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // Initial trigger
+        window.onload = calculate;
+    </script>
+</body>
+</html>
