@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Saudi Qiwa Non-Compete Agreement & Penalty Damages Calculator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Cairo', 'sans-serif'],
+                    },
+                },
+            },
+        }
+    </script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans">
+
+    <!-- Navigation / Header -->
+    <header class="bg-blue-900 text-white shadow-md">
+        <div class="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <div class="bg-amber-500 text-blue-900 font-bold p-2 rounded-lg text-xl">KSA</div>
+                <div>
+                    <h1 class="text-lg font-bold" id="main-title">Non-Compete & Penalty Calculator</h1>
+                    <p class="text-xs text-blue-200" id="sub-title">Saudi Labor Law & Qiwa Compliance Tool</p>
+                </div>
+            </div>
+            <button onclick="toggleLanguage()" id="lang-btn" class="bg-blue-800 hover:bg-blue-700 px-3 py-1.5 rounded text-sm font-semibold transition border border-blue-600">
+                العربية
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-7xl mx-auto px-4 py-8 grid grid-cols-1 lg:grid-cols-3 gap-8">
+
+        <!-- Calculator Inputs Form -->
+        <div class="lg:col-span-2 bg-white rounded-2xl shadow-sm border border-slate-200 p-6 md:p-8">
+            <h2 class="text-xl font-bold text-blue-900 mb-6 pb-2 border-b border-slate-100" id="form-heading">
+                Agreement Parameters
+            </h2>
+
+            <form id="calc-form" class="space-y-6" onsubmit="event.preventDefault(); calculateNonCompete();">
+                
+                <!-- Employee Basic & Gross Wage -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-2" id="label-basic">
+                            Monthly Basic Salary (SAR)
+                        </label>
+                        <input type="number" id="basic-salary" value="10000" min="1000" step="100"
+                            class="w-full px-4 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-600 focus:border-blue-600 outline-none transition"
+                            oninput="calculateNonCompete()">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-2" id="label-duration">
+                            Proposed Non-Compete Duration (Months, Max 24)
+                        </label>
+                        <input type="number" id="duration-months" value="12" min="1" max="24"
+                            class="w-full px-4 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-600 focus:border-blue-600 outline-none transition"
+                            oninput="calculateNonCompete()">
+                    </div>
+                </div>
+
+                <!-- Geographic Scope & Industry Access -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-2" id="label-scope">
+                            Geographic Scope Type
+                        </label>
+                        <select id="geo-scope" class="w-full px-4 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-600 focus:border-blue-600 outline-none transition" onchange="calculateNonCompete()">
+                            <option value="city" id="opt-city">Specific City / Region within KSA</option>
+                            <option value="kingdom" id="opt-kingdom">Entire Kingdom of Saudi Arabia</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-2" id="label-access">
+                            Access to Trade Secrets / Client Database
+                        </label>
+                        <select id="secret-access" class="w-full px-4 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-600 focus:border-blue-600 outline-none transition" onchange="calculateNonCompete()">
+                            <option value="yes" id="opt-yes">Yes (Direct Access / Crucial Role)</option>
+                            <option value="no" id="opt-no">No (General Employee / No Secrets)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Termination Cause -->
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-2" id="label-termination">
+                        Reason for Contract Termination
+                    </label>
+                    <select id="term-reason" class="w-full px-4 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-600 focus:border-blue-600 outline-none transition" onchange="calculateNonCompete()">
+                        <option value="employee-resignation" id="opt-resign">Employee Resignation / Standard Exit</option>
+                        <option value="employer-fault" id="opt-fault">Termination by Employer Violation (Article 81)</option>
+                        <option value="employer-arbitrary" id="opt-arbitrary">Employer Arbitrary Termination (Without Valid Cause)</option>
+                    </select>
+                </div>
+
+                <!-- Liquidated Damages Stated in Contract -->
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-2" id="label-damages">
+                        Stated Liquidated Damages / Penalty in Contract (SAR)
+                    </label>
+                    <input type="number" id="stated-damages" value="50000" min="0" step="1000"
+                        class="w-full px-4 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-600 focus:border-blue-600 outline-none transition"
+                        oninput="calculateNonCompete()">
+                    <p class="text-xs text-slate-500 mt-1" id="damages-hint">Typically capped at 12 months basic salary or actual provable loss under Saudi Court practices.</p>
+                </div>
+            </form>
+        </div>
+
+        <!-- Results Dashboard & CTA -->
+        <div class="space-y-6">
+            
+            <!-- Results Card -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+                <h3 class="text-lg font-bold text-blue-900 mb-4 pb-2 border-b border-slate-100" id="results-heading">
+                    Compliance & Assessment
+                </h3>
+
+                <div class="space-y-4">
+                    <div>
+                        <p class="text-xs text-slate-500 uppercase tracking-wider font-semibold" id="res-status-title">Qiwa / Labor Law Validity</p>
+                        <div id="validity-badge" class="mt-1 px-3 py-1.5 rounded-lg text-sm font-bold inline-block bg-emerald-100 text-emerald-800">
+                            Compliant Structure
+                        </div>
+                    </div>
+
+                    <div>
+                        <p class="text-xs text-slate-500 uppercase tracking-wider font-semibold" id="res-comp-title">Lawful Compensation Cap</p>
+                        <p class="text-2xl font-bold text-blue-900 mt-0.5" id="res-max-compensation">SAR 120,000</p>
+                        <p class="text-xs text-slate-400" id="res-comp-sub">Up to 12 months basic salary</p>
+                    </div>
+
+                    <div>
+                        <p class="text-xs text-slate-500 uppercase tracking-wider font-semibold" id="res-penalty-title">Enforceable Penalty Limit</p>
+                        <p class="text-xl font-bold text-slate-800 mt-0.5" id="res-enforceable-penalty">SAR 50,000</p>
+                        <p class="text-xs text-slate-400" id="res-penalty-sub">Subject to court verification of actual damages</p>
+                    </div>
+                </div>
+
+                <div class="mt-6 pt-4 border-t border-slate-100 flex gap-3">
+                    <button onclick="window.print()" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 py-2.5 rounded-lg text-sm font-semibold transition" id="print-btn">
+                        Print Summary
+                    </button>
+                </div>
+
+                <!-- Disclaimer -->
+                <div class="mt-4 p-3 bg-amber-50 border border-amber-200 rounded-lg text-[11px] text-amber-800 leading-relaxed" id="disclaimer-text">
+                    <strong>Disclaimer:</strong> Outputs are estimates based on Saudi Labor Law Article 83 and Qiwa guidelines. Actual enforceability depends on court rulings, proper geographic/time limits, and legitimate business protection interests.
+                </div>
+            </div>
+
+            <!-- Gumroad Sticky Banner CTA -->
+            <div class="bg-gradient-to-br from-blue-900 to-indigo-900 rounded-2xl shadow-lg p-6 text-white text-center">
+                <span class="bg-amber-400 text-blue-900 text-xs font-bold px-2.5 py-1 rounded-full uppercase tracking-wider inline-block mb-3">
+                    Professional HR Master Kit
+                </span>
+                <h4 class="text-lg font-bold mb-2" id="cta-heading">Complete Offline Automated Excel & VBA Master Template</h4>
+                <p class="text-xs text-blue-200 mb-6 leading-relaxed" id="cta-desc">
+                    Get the full Saudi Employment Contract & Compliance Suite featuring automated Qiwa trackers, EOSB calculators, and customizable non-compete clauses.
+                </p>
+                <a href="https://gumroad.com" target="_blank" class="block w-full bg-amber-500 hover:bg-amber-400 text-blue-950 font-bold py-3 px-4 rounded-xl shadow transition text-center text-sm" id="cta-btn">
+                    Download Master Template ($29)
+                </a>
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- SEO & Guide Section -->
+    <section class="max-w-7xl mx-auto px-4 py-12 border-t border-slate-200 mt-12">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-8">
+            <article class="prose max-w-none text-slate-700 space-y-6">
+                <h2 class="text-2xl font-bold text-blue-900" id="guide-title-1">Understanding Saudi Non-Compete Agreements under Article 83 & Qiwa</h2>
+                <p id="guide-p-1">
+                    In the Kingdom of Saudi Arabia, non-compete agreements are strictly governed by Article 83 of the Saudi Labor Law. For a non-compete clause to be valid and enforceable through the Qiwa platform and Saudi Labor Courts, specific statutory criteria must be met. Employers cannot arbitrarily restrict former employees from earning a livelihood unless legitimate trade secrets, proprietary client databases, or specialized business interests are at stake.
+                </p>
+
+                <h3 class="text-xl font-bold text-blue-900 mt-6" id="guide-title-2">Key Statutory Requirements for Enforceability</h3>
+                <ul class="list-disc pl-6 space-y-2" id="guide-list">
+                    <li><strong>Age Requirement:</strong> The employee must be at least 18 years old at the time of signing the contract.</li>
+                    <li><strong>Time Limitation:</strong> The restriction period cannot exceed <strong>two years (24 months)</strong> from the date of contract termination.</li>
+                    <li><strong>Geographic Scope:</strong> The restriction must be clearly defined geographically (e.g., specific city or region) and proportional to the employer's operational footprint.</li>
+                    <li><strong>Termination Fault Rule:</strong> Non-compete clauses typically become void or unenforceable if the employer terminates the contract without valid cause (arbitrary dismissal) or if the employee terminates due to employer violations under Article 81.</li>
+                </ul>
+
+                <h3 class="text-xl font-bold text-blue-900 mt-6" id="guide-title-3">Frequently Asked Questions (FAQ)</h3>
+                <div class="space-y-4">
+                    <div>
+                        <h4 class="font-bold text-slate-800" id="faq-q1">1. What is the maximum duration allowed for a non-compete in Saudi Arabia?</h4>
+                        <p class="text-sm text-slate-600 mt-1" id="faq-a1">Under Saudi Labor Law, non-compete clauses are capped at a maximum duration of 24 months (2 years) post-termination.</p>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-slate-800" id="faq-q2">2. Can an employer enforce a non-compete if they terminate the employee arbitrarily?</h4>
+                        <p class="text-sm text-slate-600 mt-1" id="faq-a2">Generally, no. If the employer terminates the contract without legitimate cause or breaches labor regulations, courts frequently invalidate the non-compete clause.</p>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-slate-800" id="faq-q3">3. How are penalty damages calculated if an employee breaches the agreement?</h4>
+                        <p class="text-sm text-slate-600 mt-1" id="faq-a3">While contracts may specify liquidated damages, Saudi courts review these amounts and typically limit them to actual provable losses or up to 12 months basic salary, preventing punitive overreach.</p>
+                    </div>
+                </div>
+            </article>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-400 py-8 text-center text-xs">
+        <p>© 2025 Saudi B2B Micro-SaaS. All rights reserved. Built for HR, Legal, and Payroll professionals in KSA.</p>
+    </footer>
+
+    <!-- JavaScript Engine & Localization -->
+    <script>
+        let currentLang = 'en';
+
+        const translations = {
+            en: {
+                mainTitle: "Non-Compete & Penalty Calculator",
+                subTitle: "Saudi Labor Law & Qiwa Compliance Tool",
+                langBtn: "العربية",
+                formHeading: "Agreement Parameters",
+                labelBasic: "Monthly Basic Salary (SAR)",
+                labelDuration: "Proposed Non-Compete Duration (Months, Max 24)",
+                labelScope: "Geographic Scope Type",
+                optCity: "Specific City / Region within KSA",
+                optKingdom: "Entire Kingdom of Saudi Arabia",
+                labelAccess: "Access to Trade Secrets / Client Database",
+                optYes: "Yes (Direct Access / Crucial Role)",
+                optNo: "No (General Employee / No Secrets)",
+                labelTermination: "Reason for Contract Termination",
+                optResign: "Employee Resignation / Standard Exit",
+                optFault: "Termination by Employer Violation (Article 81)",
+                optArbitrary: "Employer Arbitrary Termination (Without Valid Cause)",
+                labelDamages: "Stated Liquidated Damages / Penalty in Contract (SAR)",
+                damagesHint: "Typically capped at 12 months basic salary or actual provable loss under Saudi Court practices.",
+                resultsHeading: "Compliance & Assessment",
+                resStatusTitle: "Qiwa / Labor Law Validity",
+                resCompTitle: "Lawful Compensation Cap",
+                resCompSub: "Up to 12 months basic salary",
+                resPenaltyTitle: "Enforceable Penalty Limit",
+                resPenaltySub: "Subject to court verification of actual damages",
+                printBtn: "Print Summary",
+                disclaimerText: "<strong>Disclaimer:</strong> Outputs are estimates based on Saudi Labor Law Article 83 and Qiwa guidelines. Actual enforceability depends on court rulings, proper geographic/time limits, and legitimate business protection interests.",
+                ctaHeading: "Complete Offline Automated Excel & VBA Master Template",
+                ctaDesc: "Get the full Saudi Employment Contract & Compliance Suite featuring automated Qiwa trackers, EOSB calculators, and customizable non-compete clauses.",
+                ctaBtn: "Download Master Template ($29)",
+                validCompliant: "Compliant Structure",
+                validWarning: "High Legal Risk / Voidable",
+                guideTitle1: "Understanding Saudi Non-Compete Agreements under Article 83 & Qiwa",
+                guideP1: "In the Kingdom of Saudi Arabia, non-compete agreements are strictly governed by Article 83 of the Saudi Labor Law. For a non-compete clause to be valid and enforceable through the Qiwa platform and Saudi Labor Courts, specific statutory criteria must be met. Employers cannot arbitrarily restrict former employees from earning a livelihood unless legitimate trade secrets, proprietary client databases, or specialized business interests are at stake.",
+                guideTitle2: "Key Statutory Requirements for Enforceability",
+                guideTitle3: "Frequently Asked Questions (FAQ)",
+                faqQ1: "1. What is the maximum duration allowed for a non-compete in Saudi Arabia?",
+                faqA1: "Under Saudi Labor Law, non-compete clauses are capped at a maximum duration of 24 months (2 years) post-termination.",
+                faqQ2: "2. Can an employer enforce a non-compete if they terminate the employee arbitrarily?",
+                faqA2: "Generally, no. If the employer terminates the contract without legitimate cause or breaches labor regulations, courts frequently invalidate the non-compete clause.",
+                faqQ3: "3. How are penalty damages calculated if an employee breaches the agreement?",
+                faqA3: "While contracts may specify liquidated damages, Saudi courts review these amounts and typically limit them to actual provable losses or up to 12 months basic salary, preventing punitive overreach."
+            },
+            ar: {
+                mainTitle: "حاسبة عدم المنافسة وغرامات الشرط الجزائي",
+                subTitle: "أداة نظام العمل السعودي والامتثال لمنصة قوى",
+                langBtn: "English",
+                formHeading: "معايير اتفاقية عدم المنافسة",
+                labelBasic: "راتب الأساس الشهري (ريال سعودي)",
+                labelDuration: "مدة عدم المنافسة المقترحة (أشهر، بحد أقصى 24)",
+                labelScope: "نطاق التغطية الجغرافية",
+                optCity: "مدينة أو منطقة محددة داخل المملكة",
+                optKingdom: "جميع مناطق المملكة العربية السعودية",
+                labelAccess: "الوصول إلى الأسرار التجارية / قاعدة بيانات العملاء",
+                optYes: "نعم (وصول مباشر / دور حيوي)",
+                optNo: "لا (موظف عام / لا توجد أسرار)",
+                labelTermination: "سبب إنهاء عقد العمل",
+                optResign: "استقالة الموظف / انتهاء نظامي",
+                optFault: "إنهاء بسبب مخالفة صاحب العمل (المادة 81)",
+                optArbitrary: "إنهاء تعسفي من قبل صاحب العمل (بدون سبب مشروع)",
+                labelDamages: "الشرط الجزائي أو التعويض المذكور في العقد (ر.س)",
+                damagesHint: "عادة ما يتم تحديد سقفها بـ 12 شهراً من الأجر الأساسي أو الخسارة الفعلية المثبتة أمام المحاكم.",
+                resultsHeading: "التقييم والامتثال النظامي",
+                resStatusTitle: "مدى صحة وصلاحية البند في قوى",
+                resCompTitle: "سقف التعويض النظامي المستحق",
+                resCompSub: "بحد أقصى 12 شهراً من الراتب الأساسي",
+                resPenaltyTitle: "الحد الأقصى للغرامة القابلة للتنفيذ",
+                resPenaltySub: "خاضع لتقدير المحكمة وإثبات الضرر الفعلي",
+                printBtn: "طباعة الملخص",
+                disclaimerText: "<strong>تنبيه:</strong> هذه النتائج هي تقديرات استرشادية بناءً على المادة 83 من نظام العمل السعودي وإرشادات منصة قوى. تعتمد القابلية القانونية للتنفيذ على الأحكام القضائية والشروط الجغرافية والزمنية.",
+                ctaHeading: "النسخة الاحترافية الشاملة لإكسل و VBA (جاهزة للأعمال)",
+                ctaDesc: "احصل على حزمة العقود والامتثال الكاملة مع متابع آلي عبر قوى، حاسبات مكايأة نهاية الخدمة، وبنود عدم المنافسة القابلة للتخصيص.",
+                ctaBtn: "تحميل القالب الاحترافي ($29)",
+                validCompliant: "هيكل متوافق نظامياً",
+                validWarning: "مخاطر قانونية عالية / قابل للإبطال",
+                guideTitle1: "فهم اتفاقيات عدم المنافسة في السعودية وفقاً للمادة 83 وقوى",
+                guideP1: "في المملكة العربية السعودية، تنظم المادة 83 من نظام العمل بصرامة اتفاقيات عدم المنافسة. لكي يكون بند عدم المنافسة صحيحاً وقابلاً للتنفيذ عبر منصة قوى ومحاكم العمل، يجب استيفاء معايير نظامية محددة. لا يحق لصاحب العمل تقييد الموظف بشكل تعسفي ما لم تكن هناك مصالح تجارية مشروعة أو أسرار مهنية تستدعي الحماية.",
+                guideTitle2: "الاشتراطات النظامية الأساسية لصحة البند",
+                guideTitle3: "الأسئلة الشائعة (FAQ)",
+                faqQ1: "1. ما هي المدة القصوى المسموحة لعدم المنافسة في السعودية؟",
+                faqA1: "بموجب نظام العمل السعودي، تُحدد مدة بند عدم المنافسة بحد أقصى 24 شهراً (سنتين) من تاريخ انتهاء العقد.",
+                faqQ2: "2. هل يمكن لصاحب العمل تنفيذ بند عدم المنافسة في حال الفصل التعسفي؟",
+                faqA2: "غالباً لا. إذا أنهى صاحب العمل العقد بدون سبب مشروع أو خالف اللوائح العمالية، تبطل المحاكم غالباً بند عدم المنافسة.",
+                faqQ3: "3. كيف يتم احتساب غرامة الشرط الجزائي عند الإخلال بالاتفاقية؟",
+                faqA3: "رغم ذكر مبالغ محددة في العقود، فإن المحاكم السعودية تراجع هذه المبالغ وعادة ما تحصرها في حدود الأضرار الفعلية أو ما لا يزيد عن 12 شهراً من الأجر الأساسي لمنع التعسف."
+            }
+        };
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'en' ? 'ar' : 'en';
+            const html = document.documentElement;
+            
+            if (currentLang === 'ar') {
+                html.setAttribute('dir', 'rtl');
+                html.setAttribute('lang', 'ar');
+            } else {
+                html.setAttribute('dir', 'ltr');
+                html.setAttribute('lang', 'en');
+            }
+
+            const t = translations[currentLang];
+            document.getElementById('main-title').innerText = t.mainTitle;
+            document.getElementById('sub-title').innerText = t.subTitle;
+            document.getElementById('lang-btn').innerText = t.langBtn;
+            document.getElementById('form-heading').innerText = t.formHeading;
+            document.getElementById('label-basic').innerText = t.labelBasic;
+            document.getElementById('label-duration').innerText = t.labelDuration;
+            document.getElementById('label-scope').innerText = t.labelScope;
+            document.getElementById('opt-city').innerText = t.optCity;
+            document.getElementById('opt-kingdom').innerText = t.optKingdom;
+            document.getElementById('label-access').innerText = t.labelAccess;
+            document.getElementById('opt-yes').innerText = t.optYes;
+            document.getElementById('opt-no').innerText = t.optNo;
+            document.getElementById('label-termination').innerText = t.labelTermination;
+            document.getElementById('opt-resign').innerText = t.optResign;
+            document.getElementById('opt-fault').innerText = t.optFault;
+            document.getElementById('opt-arbitrary').innerText = t.optArbitrary;
+            document.getElementById('label-damages').innerText = t.labelDamages;
+            document.getElementById('damages-hint').innerText = t.damagesHint;
+            document.getElementById('results-heading').innerText = t.resultsHeading;
+            document.getElementById('res-status-title').innerText = t.resStatusTitle;
+            document.getElementById('res-comp-title').innerText = t.resCompTitle;
+            document.getElementById('res-comp-sub').innerText = t.resCompSub;
+            document.getElementById('res-penalty-title').innerText = t.resPenaltyTitle;
+            document.getElementById('res-penalty-sub').innerText = t.resPenaltySub;
+            document.getElementById('print-btn').innerText = t.printBtn;
+            document.getElementById('disclaimer-text').innerHTML = t.disclaimerText;
+            document.getElementById('cta-heading').innerText = t.ctaHeading;
+            document.getElementById('cta-desc').innerText = t.ctaDesc;
+            document.getElementById('cta-btn').innerText = t.ctaBtn;
+            
+            document.getElementById('guide-title-1').innerText = t.guideTitle1;
+            document.getElementById('guide-p-1').innerText = t.guideP1;
+            document.getElementById('guide-title-2').innerText = t.guideTitle2;
+            document.getElementById('guide-title-3').innerText = t.guideTitle3;
+            document.getElementById('faq-q1').innerText = t.faqQ1;
+            document.getElementById('faq-a1').innerText = t.faqA1;
+            document.getElementById('faq-q2').innerText = t.faqQ2;
+            document.getElementById('faq-a2').innerText = t.faqA2;
+            document.getElementById('faq-q3').innerText = t.faqQ3;
+            
+            calculateNonCompete();
+        }
+
+        function calculateNonCompete() {
+            const basicSalary = parseFloat(document.getElementById('basic-salary').value) || 0;
+            const durationMonths = parseInt(document.getElementById('duration-months').value) || 0;
+            const geoScope = document.getElementById('geo-scope').value;
+            const secretAccess = document.getElementById('secret-access').value;
+            const termReason = document.getElementById('term-reason').value;
+            const statedDamages = parseFloat(document.getElementById('stated-damages').value) || 0;
+
+            const t = translations[currentLang];
+
+            // Validation Logic
+            let isCompliant = true;
+            
+            if (durationMonths > 24) isCompliant = false;
+            if (termReason !== 'employee-resignation') isCompliant = false;
+            if (secretAccess === 'no') isCompliant = false;
+
+            const validityBadge = document.getElementById('validity-badge');
+            if (isCompliant) {
+                validityBadge.className = "mt-1 px-3 py-1.5 rounded-lg text-sm font-bold inline-block bg-emerald-100 text-emerald-800";
+                validityBadge.innerText = t.validCompliant;
+            } else {
+                validityBadge.className = "mt-1 px-3 py-1.5 rounded-lg text-sm font-bold inline-block bg-rose-100 text-rose-800";
+                validityBadge.innerText = t.validWarning;
+            }
+
+            // Compensation Cap Calculation (Max 12 months basic salary is standard advisory limit)
+            const maxComp = basicSalary * Math.min(durationMonths, 12);
+            document.getElementById('res-max-compensation').innerText = "SAR " + maxComp.toLocaleString();
+
+            // Enforceable Penalty Calculation
+            let enforceablePenalty = statedDamages;
+            if (!isCompliant) {
+                enforceablePenalty = 0;
+            } else if (statedDamages > maxComp) {
+                enforceablePenalty = maxComp;
+            }
+            document.getElementById('res-enforceable-penalty').innerText = "SAR " + enforceablePenalty.toLocaleString();
+        }
+
+        // Initial run
+        calculateNonCompete();
+    </script>
+</body>
+</html>
