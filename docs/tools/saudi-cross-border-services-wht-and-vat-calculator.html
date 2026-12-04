@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Saudi Cross-Border Services WHT & Reverse Charge VAT Calculator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', 'Cairo', sans-serif; }
+    [dir="rtl"] body { font-family: 'Cairo', 'Inter', sans-serif; }
+    .badge-amber { background-color: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+    @media print {
+      .no-print { display: none !important; }
+      .print-shadow-none { box-shadow: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- Top Banner CTA (Sticky) -->
+  <div class="no-print sticky top-0 z-50 bg-gradient-to-r from-emerald-900 via-slate-900 to-emerald-950 text-white px-4 py-2.5 shadow-md border-b border-emerald-500/20">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3 text-sm">
+      <div class="flex items-center gap-2">
+        <span class="inline-flex items-center justify-center p-1 bg-emerald-500/20 rounded-md text-emerald-400 font-bold text-xs px-2">PRO</span>
+        <span data-i18n="banner_text">Need bulk multi-currency foreign invoice withholding & VAT automation?</span>
+      </div>
+      <div class="flex items-center gap-3">
+        <a href="https://gumroad.com" target="_blank" rel="noopener" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold px-3 py-1 rounded text-xs transition duration-150 shadow-sm flex items-center gap-1.5">
+          <span data-i18n="banner_cta">Download Excel & VBA Master Template ($29)</span>
+          <svg class="w-3.5 h-3.5 rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+        </a>
+        <button id="langToggle" class="bg-slate-800 hover:bg-slate-700 text-emerald-400 font-medium px-2.5 py-1 rounded text-xs border border-slate-700 transition">
+          العربية
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content Wrapper -->
+  <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
+    
+    <!-- Header Block -->
+    <div class="mb-8 text-center sm:text-left rtl:sm:text-right">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 mb-3">
+        <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M4 4a2 2 0 00-2 2v4a2 2 0 002 2V6h10a2 2 0 00-2-2H4zm2 6a2 2 0 012-2h8a2 2 0 012 2v4a2 2 0 01-2 2H8a2 2 0 01-2-2v-4zm6 4a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"/></svg>
+        <span data-i18n="tagline">ZATCA Tax Law Compliance & Form 108 / Form 100 Estimator</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 tracking-tight" data-i18n="main_heading">
+        Saudi Cross-Border Services WHT & Reverse Charge VAT Calculator
+      </h1>
+      <p class="mt-2 text-slate-600 max-w-3xl text-sm sm:text-base leading-relaxed" data-i18n="main_subheading">
+        Calculate ZATCA Withholding Tax (WHT), vendor gross-up liabilities, and 15% Reverse Charge VAT (RCM) on foreign cloud software (AWS, Azure, SaaS), management consulting, and overseas technical contracts.
+      </p>
+    </div>
+
+    <!-- Calculator Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      
+      <!-- Form Inputs Column (7 cols) -->
+      <div class="lg:col-span-7 bg-white rounded-xl shadow-sm border border-slate-200 p-6 space-y-5">
+        <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
+          <h2 class="font-bold text-slate-800 text-base flex items-center gap-2" data-i18n="sec_inputs">
+            <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+            Invoice & Tax Parameters
+          </h2>
+          <button id="resetBtn" class="text-xs text-slate-400 hover:text-rose-600 transition underline" data-i18n="btn_reset">Reset Defaults</button>
+        </div>
+
+        <!-- Currency & Base Invoice Amount -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5" data-i18n="lbl_invoice_amt">
+              Invoice Amount <span class="text-rose-500">*</span>
+            </label>
+            <div class="relative rounded-lg shadow-sm">
+              <input type="number" id="invoiceAmt" min="1" step="any" value="10000" class="w-full rounded-lg border-slate-300 pl-3 pr-16 py-2 text-slate-900 font-semibold focus:ring-emerald-500 focus:border-emerald-500 border text-sm">
+              <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none text-slate-400 font-semibold text-xs" id="currencyLabelDisplay">
+                USD
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5" data-i18n="lbl_currency">
+              Currency
+            </label>
+            <select id="currencySelect" class="w-full rounded-lg border-slate-300 py-2 px-3 text-slate-900 font-medium focus:ring-emerald-500 focus:border-emerald-500 border text-sm bg-white">
+              <option value="USD" data-rate="3.75" selected>USD (3.75)</option>
+              <option value="EUR" data-rate="4.08">EUR (4.08)</option>
+              <option value="GBP" data-rate="4.80">GBP (4.80)</option>
+              <option value="SAR" data-rate="1.00">SAR (1.00)</option>
+              <option value="AED" data-rate="1.02">AED (1.02)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Service Nature / ZATCA Category -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5" data-i18n="lbl_service_type">
+            Service Classification (Saudi Income Tax Bylaw Article 63)
+          </label>
+          <select id="serviceType" class="w-full rounded-lg border-slate-300 py-2 px-3 text-slate-900 font-medium focus:ring-emerald-500 focus:border-emerald-500 border text-sm bg-white">
+            <option value="15_royalty" selected data-wht="15" data-rcm="15">Software License, SaaS, Cloud, Royalties & Patents (15% WHT)</option>
+            <option value="5_tech" data-wht="5" data-rcm="15">Technical, Engineering & Consulting Services (5% WHT)</option>
+            <option value="20_mgmt" data-wht="20" data-rcm="15">Head Office / Management Fees (20% WHT)</option>
+            <option value="15_telecom" data-wht="15" data-rcm="15">International Telecommunications (15% WHT)</option>
+            <option value="0_shipping" data-wht="0" data-rcm="0">International Cargo, Sea/Air Freight (0% WHT, 0% VAT)</option>
+            <option value="custom" data-wht="custom" data-rcm="15">Custom / DTT Treaty Rate</option>
+          </select>
+          <p class="text-xs text-slate-500 mt-1" data-i18n="hint_service_type">Cloud hosting (AWS/Microsoft) without dedicated local servers is generally audited as 15% Royalties under ZATCA guidelines.</p>
+        </div>
+
+        <!-- Contract Terms: Deduction vs Gross-Up -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5" data-i18n="lbl_contract_term">
+            Contractual Withholding Clause
+          </label>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label class="flex items-start p-3 border border-slate-200 rounded-lg cursor-pointer hover:bg-slate-50 transition has-[:checked]:border-emerald-500 has-[:checked]:bg-emerald-50/40">
+              <input type="radio" name="contractTerms" value="deduct" class="mt-0.5 text-emerald-600 focus:ring-emerald-500" checked>
+              <div class="ml-2.5 rtl:mr-2.5 rtl:ml-0 text-xs">
+                <span class="font-bold text-slate-800 block" data-i18n="term_deduct_title">Deduct from Vendor (Standard)</span>
+                <span class="text-slate-500" data-i18n="term_deduct_desc">Vendor absorbs tax; payout = Invoice - WHT.</span>
+              </div>
+            </label>
+
+            <label class="flex items-start p-3 border border-slate-200 rounded-lg cursor-pointer hover:bg-slate-50 transition has-[:checked]:border-emerald-500 has-[:checked]:bg-emerald-50/40">
+              <input type="radio" name="contractTerms" value="grossup" class="mt-0.5 text-emerald-600 focus:ring-emerald-500">
+              <div class="ml-2.5 rtl:mr-2.5 rtl:ml-0 text-xs">
+                <span class="font-bold text-slate-800 block" data-i18n="term_grossup_title">Gross-Up Required (Net Contract)</span>
+                <span class="text-slate-500" data-i18n="term_grossup_desc">Vendor receives 100%; Saudi buyer absorbs WHT.</span>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Custom WHT & DTT Options -->
+        <div id="customWhtBlock" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-4 p-3 bg-amber-50/60 rounded-lg border border-amber-200">
+          <div>
+            <label class="block text-xs font-bold text-amber-900 mb-1" data-i18n="lbl_custom_wht_pct">Custom WHT Rate (%)</label>
+            <input type="number" id="customWhtRate" min="0" max="100" step="0.5" value="5" class="w-full rounded border-amber-300 py-1.5 px-3 text-sm focus:ring-amber-500 focus:border-amber-500">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-amber-900 mb-1" data-i18n="lbl_dtt_reason">Treaty / Exemption Basis</label>
+            <input type="text" id="dttBasis" placeholder="e.g. Saudi-UAE DTT Art 12 / TRC on file" class="w-full rounded border-amber-300 py-1.5 px-3 text-xs focus:ring-amber-500 focus:border-amber-500">
+          </div>
+        </div>
+
+        <!-- Reverse Charge VAT Settings -->
+        <div class="p-4 bg-slate-50 rounded-lg border border-slate-200 space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <input type="checkbox" id="applyRcm" class="rounded text-emerald-600 focus:ring-emerald-500 w-4 h-4" checked>
+              <label for="applyRcm" class="text-xs font-bold text-slate-800 cursor-pointer" data-i18n="lbl_apply_rcm">
+                Subject to 15% Reverse Charge VAT (RCM)
+              </label>
+            </div>
+            <span class="text-[11px] font-semibold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded">ZATCA Box 9</span>
+          </div>
+          <p class="text-xs text-slate-500 leading-normal" data-i18n="hint_rcm">
+            Applies when the foreign supplier has no Saudi VAT registration and services are consumed within Saudi Arabia.
+          </p>
+          <div class="pt-2 border-t border-slate-200 grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1" data-i18n="lbl_vat_recoverable_pct">
+                Company Input VAT Recovery (%)
+              </label>
+              <select id="vatRecoveryRate" class="w-full rounded border-slate-300 text-xs py-1.5 px-2 bg-white">
+                <option value="100" selected>100% Fully Recoverable (Standard Business)</option>
+                <option value="0">0% Non-Recoverable (Exempt Activity / Bank / Insurance)</option>
+                <option value="50">50% Partial Recovery</option>
+                <option value="75">75% Partial Recovery</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1" data-i18n="lbl_exchange_rate_fixed">
+                FX Rate Applied (SAR per 1 Foreign Unit)
+              </label>
+              <input type="number" id="customFxRate" step="0.0001" value="3.75" class="w-full rounded border-slate-300 text-xs py-1.5 px-2 font-mono">
+            </div>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="no-print flex flex-wrap gap-2 pt-2">
+          <button id="printSummaryBtn" class="inline-flex items-center gap-1.5 text-xs font-semibold px-4 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 transition shadow-sm">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+            <span data-i18n="btn_print">Print Official Summary</span>
+          </button>
+          <button id="exportCsvBtn" class="inline-flex items-center gap-1.5 text-xs font-semibold px-4 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 transition shadow-sm">
+            <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+            <span data-i18n="btn_csv">Export CSV Breakdown</span>
+          </button>
+        </div>
+
+      </div>
+
+      <!-- Summary & Output Column (5 cols) -->
+      <div class="lg:col-span-5 space-y-5">
+        
+        <!-- Main Results Card -->
+        <div class="bg-white rounded-xl shadow-md border-2 border-emerald-600/30 overflow-hidden print-shadow-none">
+          <div class="bg-slate-900 text-white p-4 flex items-center justify-between">
+            <div>
+              <span class="text-[11px] font-semibold text-emerald-400 uppercase tracking-wider block" data-i18n="card_label">Estimated Financial Impact</span>
+              <h3 class="text-lg font-bold" data-i18n="card_title">Total True Cost to Saudi Entity</h3>
+            </div>
+            <span id="pillGrossup" class="text-[10px] font-bold px-2 py-1 rounded bg-slate-800 text-slate-300 border border-slate-700">Standard</span>
+          </div>
+
+          <div class="p-5 space-y-4">
+            <!-- Big Number -->
+            <div class="text-center py-2 bg-emerald-50/60 rounded-xl border border-emerald-100">
+              <span class="text-xs text-slate-500 font-medium block" data-i18n="lbl_total_company_outlay">Total Economic Cash Outlay (SAR)</span>
+              <span id="displayTotalCostSar" class="text-3xl sm:text-4xl font-extrabold text-emerald-800 tracking-tight font-mono">0.00</span>
+              <span id="displayTotalCostFx" class="text-xs text-slate-500 font-mono block mt-0.5">≈ $0.00 USD</span>
+            </div>
+
+            <!-- Breakdown Rows -->
+            <div class="space-y-2.5 text-xs text-slate-600 divide-y divide-slate-100">
+              
+              <div class="flex justify-between pt-1">
+                <span data-i18n="row_base_invoice">Invoice Base Value (SAR):</span>
+                <span id="outBaseSar" class="font-mono font-semibold text-slate-900">0.00</span>
+              </div>
+
+              <div class="flex justify-between pt-2.5">
+                <span data-i18n="row_grossed_amt">Gross Taxable Base (ZATCA):</span>
+                <span id="outGrossTaxableSar" class="font-mono font-semibold text-slate-900">0.00</span>
+              </div>
+
+              <div class="flex justify-between pt-2.5 text-amber-700 font-semibold bg-amber-50/50 p-1.5 rounded">
+                <span class="flex items-center gap-1">
+                  <span data-i18n="row_wht_liability">WHT Payable to ZATCA:</span>
+                  <span id="outWhtRateBadge" class="text-[10px] bg-amber-200 text-amber-800 px-1.5 py-0.2 rounded font-mono">15%</span>
+                </span>
+                <span id="outWhtPayableSar" class="font-mono">0.00 SAR</span>
+              </div>
+
+              <div class="flex justify-between pt-2.5 text-slate-700">
+                <span data-i18n="row_vendor_transfer">Net Cash Wire to Foreign Vendor:</span>
+                <span id="outVendorPayout" class="font-mono font-bold text-slate-900">0.00</span>
+              </div>
+
+              <div class="flex justify-between pt-2.5 text-emerald-700 bg-emerald-50/40 p-1.5 rounded">
+                <span data-i18n="row_rcm_vat_output">15% Reverse Charge VAT (Output):</span>
+                <span id="outRcmVatSar" class="font-mono font-semibold">0.00 SAR</span>
+              </div>
+
+              <div class="flex justify-between pt-2.5 text-slate-600">
+                <span data-i18n="row_rcm_vat_recoverable">Recoverable Input VAT:</span>
+                <span id="outRecoverableVatSar" class="font-mono text-emerald-600 font-semibold">(0.00 SAR)</span>
+              </div>
+
+              <div class="flex justify-between pt-2.5 text-rose-700 font-semibold bg-rose-50/50 p-1.5 rounded">
+                <span data-i18n="row_net_unrecovered_vat">Net Unrecovered VAT Cost:</span>
+                <span id="outUnrecoveredVatSar" class="font-mono">0.00 SAR</span>
+              </div>
+
+            </div>
+
+            <!-- ZATCA Filing Deadlines Box -->
+            <div class="p-3 bg-slate-100 rounded-lg text-[11px] text-slate-700 space-y-1.5 border border-slate-200">
+              <div class="font-bold flex items-center gap-1.5 text-slate-800">
+                <svg class="w-3.5 h-3.5 text-emerald-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clip-rule="evenodd"/></svg>
+                <span data-i18n="box_filing_rules_title">ZATCA Statutory Deadlines & Forms</span>
+              </div>
+              <p><strong data-i18n="box_wht_rule">WHT (Form 108):</strong> <span data-i18n="box_wht_rule_desc">Must be remitted by the 10th day of the month following payment.</span></p>
+              <p><strong data-i18n="box_rcm_rule">VAT (Form 100):</strong> <span data-i18n="box_rcm_rule_desc">Report under Field 9 (Imports subject to Reverse Charge).</span></p>
+            </div>
+
+            <!-- Disclaimer (Bilingual) -->
+            <div class="p-3 bg-amber-50 rounded-lg border border-amber-200 text-[11px] text-amber-900 leading-relaxed">
+              <p class="font-semibold mb-0.5" data-i18n="disclaimer_title">⚠️ Legal & Tax Disclaimer / إخلاء مسؤولية ضريبية</p>
+              <p data-i18n="disclaimer_body">
+                This tool provides computational estimates based on ZATCA Income Tax Bylaws and VAT regulations. International Double Tax Treaties (DTT), PE existence, and TRC validity require verification by a certified Saudi tax consultant before remittance.
+              </p>
+            </div>
+
+            <!-- Premium Master Template CTA Button -->
+            <div class="pt-2">
+              <a href="https://gumroad.com" target="_blank" rel="noopener" class="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-500 hover:to-teal-600 text-white font-bold py-3 px-4 rounded-xl text-xs sm:text-sm shadow-md hover:shadow-lg transition duration-200">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+                <span data-i18n="card_cta_btn">Get Automated Excel & VBA Master Template ($29)</span>
+              </a>
+              <p class="text-[10px] text-slate-400 text-center mt-1.5" data-i18n="cta_subtext">Instant .XLSM download • Form 108 automated batch journal generator • Lifetime updates</p>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Mini Accounting Journal Box -->
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4">
+          <h4 class="text-xs font-bold text-slate-800 uppercase tracking-wider mb-2 flex items-center gap-1.5" data-i18n="journal_title">
+            <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            Standard Suggested Journal Entries (SAR)
+          </h4>
+          <div class="space-y-1.5 text-[11px] font-mono">
+            <div class="flex justify-between bg-slate-50 p-1.5 rounded">
+              <span class="text-slate-600">Dr. Operating Expense (SaaS/Cloud):</span>
+              <span id="jrDrExpense" class="font-bold text-slate-800">0.00</span>
+            </div>
+            <div id="jrGrossupRow" class="flex justify-between bg-amber-50/60 p-1.5 rounded hidden text-amber-900">
+              <span>Dr. WHT Gross-Up Tax Expense:</span>
+              <span id="jrDrGrossupExpense" class="font-bold">0.00</span>
+            </div>
+            <div class="flex justify-between bg-emerald-50/60 p-1.5 rounded text-emerald-900">
+              <span>Dr. VAT Input Recoverable (Box 9/11):</span>
+              <span id="jrDrVatInput" class="font-bold">0.00</span>
+            </div>
+            <div class="flex justify-between bg-slate-50 p-1.5 rounded">
+              <span class="text-slate-600">Cr. Accounts Payable (Vendor Net):</span>
+              <span id="jrCrAp" class="font-bold text-slate-800">0.00</span>
+            </div>
+            <div class="flex justify-between bg-amber-50/60 p-1.5 rounded text-amber-900">
+              <span>Cr. ZATCA Withholding Tax Payable:</span>
+              <span id="jrCrWhtPayable" class="font-bold">0.00</span>
+            </div>
+            <div class="flex justify-between bg-emerald-50/60 p-1.5 rounded text-emerald-900">
+              <span>Cr. ZATCA Reverse Charge VAT (Box 9):</span>
+              <span id="jrCrVatOutput" class="font-bold">0.00</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Comprehensive 800+ Word SEO Guide & Documentation -->
+    <section class="mt-12 bg-white rounded-xl shadow-sm border border-slate-200 p-6 sm:p-10 space-y-8">
+      
+      <!-- Heading -->
+      <div class="border-b border-slate-200 pb-5">
+        <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900" data-i18n="seo_guide_title">
+          Comprehensive Guide to Saudi Withholding Tax (WHT) & Reverse Charge VAT (RCM)
+        </h2>
+        <p class="mt-2 text-sm text-slate-600" data-i18n="seo_guide_subtitle">
+          Statutory frameworks under Royal Decree No. M/1, Income Tax Bylaw Article 63, and the Unified GCC VAT Agreement for cross-border digital and corporate services.
+        </p>
+      </div>
+
+      <!-- Section 1: Core Mechanics -->
+      <div class="space-y-4 text-sm text-slate-700 leading-relaxed">
+        <h3 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2" data-i18n="h3_1">
+          <span class="flex items-center justify-center w-6 h-6 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">1</span>
+          Understanding the Two Independent Cross-Border Tax Liabilities in Saudi Arabia
+        </h3>
+        <p data-i18n="p_1_1">
+          When a Saudi Arabian tax resident entity (or permanent establishment) purchases services from a non-resident foreign entity with no legal presence in the Kingdom, Saudi tax law triggers two distinct, parallel tax liabilities overseen by the Zakat, Tax and Customs Authority (ZATCA): <strong>Withholding Tax (WHT)</strong> and <strong>Value Added Tax under the Reverse Charge Mechanism (RCM)</strong>.
+        </p>
+        <p data-i18n="p_1_2">
+          While both apply to the exact same foreign invoice, their legislative bases, reporting cycles, and accounting treatments differ completely:
+        </p>
+        <ul class="list-disc pl-5 rtl:pr-5 rtl:pl-0 space-y-2">
+          <li><strong>Withholding Tax (ضريبة الاستقطاع):</strong> A direct corporate tax levied under Article 68 of the Saudi Income Tax Law on payments made from a resident source to a non-resident. Rates range from 5% (technical services) to 15% (royalties/software) and 20% (management fees). It is remitted monthly using <em>ZATCA Form 108</em> within the first 10 days of the month following payout.</li>
+          <li><strong>Reverse Charge VAT (آلية الاحتساب العكسي):</strong> An indirect consumption tax mandated by Article 47 of the KSA VAT Executive Regulations. The local recipient accounts for both the 15% output VAT and the corresponding 15% input VAT directly on <em>Box 9 of Form 100</em>, preventing foreign suppliers from enjoying an unfair competitive tax exemption.</li>
+        </ul>
+      </div>
+
+      <!-- Section 2: Gross-up Formula -->
+      <div class="space-y-4 text-sm text-slate-700 leading-relaxed">
+        <h3 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2" data-i18n="h3_2">
+          <span class="flex items-center justify-center w-6 h-6 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">2</span>
+          The Mathematical Gross-Up Dilemma: Deduct vs. Absorb
+        </h3>
+        <p data-i18n="p_2_1">
+          Most international software giants (e.g., AWS, Microsoft, Google, Salesforce) operate under global Master Service Agreements (MSAs) featuring a non-negotiable "Net Remittance" or "Tax Indemnification" clause. Under this clause, the foreign vendor refuses to accept statutory tax deductions and demands 100% of the invoice face value.
+        </p>
+        <div class="p-4 bg-slate-900 text-emerald-300 rounded-lg font-mono text-xs overflow-x-auto space-y-1">
+          <div class="text-slate-400">// Standard Deduction Formula:</div>
+          <div>Net_Vendor_Payout = Invoice_Amount × (1 - WHT_Rate)</div>
+          <div class="pt-2 text-slate-400">// Mandatory ZATCA Gross-Up Formula when Saudi Entity Absorbs Tax:</div>
+          <div>Gross_Taxable_Amount = Net_Contract_Invoice / (1 - WHT_Rate)</div>
+          <div>WHT_Payable_to_ZATCA = Gross_Taxable_Amount × WHT_Rate</div>
+        </div>
+        <p data-i18n="p_2_2">
+          <strong>Example:</strong> For a $10,000 SaaS invoice where the software agreement requires net settlement and falls under the 15% royalty rate:
+          <br>Gross Taxable Base = $10,000 / (1 - 0.15) = <strong>$11,764.71 (44,117.65 SAR)</strong>.
+          <br>The Saudi entity must wire $10,000 (37,500 SAR) to the overseas SaaS provider AND pay $1,764.71 (6,617.65 SAR) out of its own operating budget to ZATCA. Crucially, ZATCA inspects whether reverse charge VAT is calculated on the net or grossed-up value.
+        </p>
+      </div>
+
+      <!-- Section 3: Statutory Rates Reference Table -->
+      <div class="space-y-4 text-sm text-slate-700 leading-relaxed">
+        <h3 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2" data-i18n="h3_3">
+          <span class="flex items-center justify-center w-6 h-6 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">3</span>
+          Saudi Withholding Tax Rates by Category (Income Tax Law Article 68)
+        </h3>
+        <div class="overflow-x-auto border border-slate-200 rounded-lg">
+          <table class="min-w-full divide-y divide-slate-200 text-xs">
+            <thead class="bg-slate-50 text-slate-700 font-bold">
+              <tr>
+                <th class="py-2.5 px-3 text-left rtl:text-right">Service Category / Classification</th>
+                <th class="py-2.5 px-3 text-center">WHT Rate</th>
+                <th class="py-2.5 px-3 text-center">RCM VAT Rate</th>
+                <th class="py-2.5 px-3 text-left rtl:text-right">Typical Examples</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 text-slate-600">
+              <tr>
+                <td class="py-2.5 px-3 font-semibold text-slate-800">Royalties, SaaS, Cloud & Copyrights</td>
+                <td class="py-2.5 px-3 text-center font-bold text-amber-700">15%</td>
+                <td class="py-2.5 px-3 text-center text-emerald-600 font-bold">15%</td>
+                <td class="py-2.5 px-3">AWS Cloud hosting, ERP licenses, software source code, patents</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-3 font-semibold text-slate-800">Technical & Consulting Services</td>
+                <td class="py-2.5 px-3 text-center font-bold text-amber-700">5%</td>
+                <td class="py-2.5 px-3 text-center text-emerald-600 font-bold">15%</td>
+                <td class="py-2.5 px-3">Engineering reviews, QA testing, remote IT infrastructure management</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-3 font-semibold text-slate-800">Management / Head Office Fees</td>
+                <td class="py-2.5 px-3 text-center font-bold text-rose-700">20%</td>
+                <td class="py-2.5 px-3 text-center text-emerald-600 font-bold">15%</td>
+                <td class="py-2.5 px-3">Executive leadership allocations from overseas parent company</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-3 font-semibold text-slate-800">International Telecommunications</td>
+                <td class="py-2.5 px-3 text-center font-bold text-amber-700">15%</td>
+                <td class="py-2.5 px-3 text-center text-emerald-600 font-bold">15%</td>
+                <td class="py-2.5 px-3">Satellite bandwidth, international VoIP routes, cross-border trunking</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-3 font-semibold text-slate-800">International Freight & Sea Cargo</td>
+                <td class="py-2.5 px-3 text-center text-slate-500 font-bold">0%</td>
+                <td class="py-2.5 px-3 text-center text-slate-500 font-bold">0%</td>
+                <td class="py-2.5 px-3">Overseas maritime shipping, air cargo transport (out of scope)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Section 4: Double Tax Treaties (DTT) -->
+      <div class="space-y-4 text-sm text-slate-700 leading-relaxed">
+        <h3 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2" data-i18n="h3_4">
+          <span class="flex items-center justify-center w-6 h-6 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">4</span>
+          Double Tax Treaty (DTT) Relief & Required ZATCA Documentation
+        </h3>
+        <p data-i18n="p_4_1">
+          Saudi Arabia has ratified bilateral Double Taxation Avoidance Agreements (DTT) with over 55 sovereign nations (including the UAE, UK, France, Germany, Singapore, China, and India). Under many of these treaties, technical service fees (Article 7 - Business Profits) are taxed at <strong>0% WHT</strong> in Saudi Arabia provided the foreign service provider does not maintain a Permanent Establishment (PE) in the Kingdom.
+        </p>
+        <p data-i18n="p_4_2">
+          However, ZATCA tax auditors strictly disallow zero-rate treaty exemptions unless the Saudi entity can present the following three documents during audit inspections:
+        </p>
+        <ol class="list-decimal pl-5 rtl:pr-5 rtl:pl-0 space-y-1.5 font-medium">
+          <li>A valid, authenticated <strong>Tax Residency Certificate (TRC)</strong> issued by the foreign supplier's country of domicile for the exact tax year of payment.</li>
+          <li>A certified confirmation letter from the supplier confirming they have <strong>no Permanent Establishment</strong> in KSA.</li>
+          <li>A formal <strong>DTT Relief Notification Form</strong> filed through the ERAD / ZATCA portal before or along with monthly Form 108.</li>
+        </ol>
+      </div>
+
+      <!-- Section 5: Frequently Asked Questions (FAQ) -->
+      <div class="space-y-4 text-sm text-slate-700 leading-relaxed pt-2">
+        <h3 class="text-base sm:text-lg font-bold text-slate-900" data-i18n="h3_faq">
+          Frequently Asked Questions (FAQ)
+        </h3>
+        
+        <div class="space-y-3">
+          <div class="p-4 rounded-lg bg-slate-50 border border-slate-200">
+            <h4 class="font-bold text-slate-900" data-i18n="faq1_q">Is AWS / Microsoft Azure cloud hosting taxed at 5% technical service or 15% royalty?</h4>
+            <p class="mt-1 text-slate-600" data-i18n="faq1_a">Historically, businesses attempted to categorize cloud hosting as 5% technical services. However, in recent audit circulars, ZATCA classifies pure software access, automated computing power, and SaaS subscriptions without customized manual human technical engineering as <strong>15% Royalties</strong> under Article 63.</p>
+          </div>
+
+          <div class="p-4 rounded-lg bg-slate-50 border border-slate-200">
+            <h4 class="font-bold text-slate-900" data-i18n="faq2_q">Does the Reverse Charge Mechanism (RCM) result in actual cash tax outflow?</h4>
+            <p class="mt-1 text-slate-600" data-i18n="faq2_a">For a standard VAT-registered commercial enterprise that sells 100% taxable supplies, RCM creates an equal Debit and Credit (Output VAT = 15%, Input VAT = 15%), resulting in a net cash flow impact of <strong>0 SAR</strong>. However, for banks, insurance providers, and exempt real estate entities with low input VAT recovery ratios, the unrecoverable VAT portion represents a direct cash operating expense.</p>
+          </div>
+
+          <div class="p-4 rounded-lg bg-slate-50 border border-slate-200">
+            <h4 class="font-bold text-slate-900" data-i18n="faq3_q">What are the penalties for late filing of ZATCA Form 108 Withholding Tax?</h4>
+            <p class="mt-1 text-slate-600" data-i18n="faq3_a">Under Article 76 and 77 of the Income Tax Law, failure to deduct or remit WHT incurs a late payment delay fine of <strong>1% of the unpaid tax for every 30 days of delay</strong>, in addition to potential non-compliance and reporting omission fines.</p>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-slate-900 text-slate-400 py-6 text-xs text-center border-t border-slate-800 no-print">
+    <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <p>© <span id="currYear">2025</span> Saudi Cross-Border Tax Suite. Developed for Saudi Finance & Tax Controllers.</p>
+      <div class="flex items-center gap-4 text-slate-500">
+        <span>ZATCA Executive Bylaw Compliant</span>
+        <span>•</span>
+        <span>GCC VAT Agreement</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Javascript Engine -->
+  <script>
+    // Translation Dictionary
+    const i18n = {
+      en: {
+        banner_text: "Need bulk multi-currency foreign invoice withholding & VAT automation?",
+        banner_cta: "Download Excel & VBA Master Template ($29)",
+        tagline: "ZATCA Tax Law Compliance & Form 108 / Form 100 Estimator",
+        main_heading: "Saudi Cross-Border Services WHT & Reverse Charge VAT Calculator",
+        main_subheading: "Calculate ZATCA Withholding Tax (WHT), vendor gross-up liabilities, and 15% Reverse Charge VAT (RCM) on foreign cloud software (AWS, Azure, SaaS), management consulting, and overseas technical contracts.",
+        sec_inputs: "Invoice & Tax Parameters",
+        btn_reset: "Reset Defaults",
+        lbl_invoice_amt: "Invoice Amount",
+        lbl_currency: "Currency",
+        lbl_service_type: "Service Classification (Saudi Income Tax Bylaw Article 63)",
+        hint_service_type: "Cloud hosting (AWS/Microsoft) without dedicated local servers is generally audited as 15% Royalties under ZATCA guidelines.",
+        lbl_contract_term: "Contractual Withholding Clause",
+        term_deduct_title: "Deduct from Vendor (Standard)",
+        term_deduct_desc: "Vendor absorbs tax; payout = Invoice - WHT.",
+        term_grossup_title: "Gross-Up Required (Net Contract)",
+        term_grossup_desc: "Vendor receives 100%; Saudi buyer absorbs WHT.",
+        lbl_custom_wht_pct: "Custom WHT Rate (%)",
+        lbl_dtt_reason: "Treaty / Exemption Basis",
+        lbl_apply_rcm: "Subject to 15% Reverse Charge VAT (RCM)",
+        hint_rcm: "Applies when the foreign supplier has no Saudi VAT registration and services are consumed within Saudi Arabia.",
+        lbl_vat_recoverable_pct: "Company Input VAT Recovery (%)",
+        lbl_exchange_rate_fixed: "FX Rate Applied (SAR per 1 Foreign Unit)",
+        btn_print: "Print Official Summary",
+        btn_csv: "Export CSV Breakdown",
+        card_label: "Estimated Financial Impact",
+        card_title: "Total True Cost to Saudi Entity",
+        lbl_total_company_outlay: "Total Economic Cash Outlay (SAR)",
+        row_base_invoice: "Invoice Base Value (SAR):",
+        row_grossed_amt: "Gross Taxable Base (ZATCA):",
+        row_wht_liability: "WHT Payable to ZATCA:",
+        row_vendor_transfer: "Net Cash Wire to Foreign Vendor:",
+        row_rcm_vat_output: "15% Reverse Charge VAT (Output):",
+        row_rcm_vat_recoverable: "Recoverable Input VAT:",
+        row_net_unrecovered_vat: "Net Unrecovered VAT Cost:",
+        box_filing_rules_title: "ZATCA Statutory Deadlines & Forms",
+        box_wht_rule: "WHT (Form 108):",
+        box_wht_rule_desc: "Must be remitted by the 10th day of the month following payment.",
+        box_rcm_rule: "VAT (Form 100):",
+        box_rcm_rule_desc: "Report under Field 9 (Imports subject to Reverse Charge).",
+        disclaimer_title: "⚠️ Legal & Tax Disclaimer / إخلاء مسؤولية ضريبية",
+        disclaimer_body: "This tool provides computational estimates based on ZATCA Income Tax Bylaws and VAT regulations. International Double Tax Treaties (DTT), PE existence, and TRC validity require verification by a certified Saudi tax consultant before remittance.",
+        card_cta_btn: "Get Automated Excel & VBA Master Template ($29)",
+        cta_subtext: "Instant .XLSM download • Form 108 automated batch journal generator • Lifetime updates",
+        journal_title: "Standard Suggested Journal Entries (SAR)",
+        seo_guide_title: "Comprehensive Guide to Saudi Withholding Tax (WHT) & Reverse Charge VAT (RCM)",
+        seo_guide_subtitle: "Statutory frameworks under Royal Decree No. M/1, Income Tax Bylaw Article 63, and the Unified GCC VAT Agreement for cross-border digital and corporate services.",
+        h3_1: "1. Understanding the Two Independent Cross-Border Tax Liabilities in Saudi Arabia",
+        p_1_1: "When a Saudi Arabian tax resident entity (or permanent establishment) purchases services from a non-resident foreign entity with no legal presence in the Kingdom, Saudi tax law triggers two distinct, parallel tax liabilities overseen by the Zakat, Tax and Customs Authority (ZATCA): Withholding Tax (WHT) and Value Added Tax under the Reverse Charge Mechanism (RCM).",
+        p_1_2: "While both apply to the exact same foreign invoice, their legislative bases, reporting cycles, and accounting treatments differ completely:",
+        h3_2: "2. The Mathematical Gross-Up Dilemma: Deduct vs. Absorb",
+        p_2_1: "Most international software giants (e.g., AWS, Microsoft, Google, Salesforce) operate under global Master Service Agreements (MSAs) featuring a non-negotiable 'Net Remittance' or 'Tax Indemnification' clause. Under this clause, the foreign vendor refuses to accept statutory tax deductions and demands 100% of the invoice face value.",
+        p_2_2: "Crucially, under ZATCA audit practices, when a local buyer agrees to bear the WHT, the taxable base itself must be grossed up, increasing both the WHT liability and the VAT reverse charge base.",
+        h3_3: "3. Saudi Withholding Tax Rates by Category (Income Tax Law Article 68)",
+        h3_4: "4. Double Tax Treaty (DTT) Relief & Required ZATCA Documentation",
+        p_4_1: "Saudi Arabia has ratified bilateral Double Taxation Avoidance Agreements (DTT) with over 55 sovereign nations. Under many treaties, foreign service fees are exempt from WHT (0%) if no PE exists in the Kingdom.",
+        p_4_2: "However, ZATCA tax auditors strictly disallow zero-rate treaty exemptions unless the Saudi entity can present the following three documents during audit inspections:",
+        h3_faq: "Frequently Asked Questions (FAQ)",
+        faq1_q: "Is AWS / Microsoft Azure cloud hosting taxed at 5% technical service or 15% royalty?",
+        faq1_a: "Historically, businesses attempted to categorize cloud hosting as 5% technical services. However, in recent audit circulars, ZATCA classifies pure software access, automated computing power, and SaaS subscriptions without customized manual human technical engineering as 15% Royalties under Article 63.",
+        faq2_q: "Does the Reverse Charge Mechanism (RCM) result in actual cash tax outflow?",
+        faq2_a: "For a standard VAT-registered commercial enterprise that sells 100% taxable supplies, RCM creates an equal Debit and Credit (Output VAT = 15%, Input VAT = 15%), resulting in a net cash flow impact of 0 SAR. However, for banks, insurance providers, and exempt real estate entities with low input VAT recovery ratios, the unrecoverable VAT portion represents a direct cash operating expense.",
+        faq3_q: "What are the penalties for late filing of ZATCA Form 108 Withholding Tax?",
+        faq3_a: "Under Article 76 and 77 of the Income Tax Law, failure to deduct or remit WHT incurs a late payment delay fine of 1% of the unpaid tax for every 30 days of delay, in addition to potential non-compliance and reporting omission fines."
+      },
+      ar: {
+        banner_text: "هل تحتاج لأتمتة فواتير الموردين الدوليين وضريبة الاستقطاع والقيمة المضافة المتعددة؟",
+        banner_cta: "حمّل قالب إكسل المتقدم ونظام الماكرو ($29)",
+        tagline: "متوافق مع أنظمة هيئة الزكاة والضريبة والجمارك (نموذج 108 ونموذج 100)",
+        main_heading: "حاسبة ضريبة الاستقطاع وضريبة القيمة المضافة للاحتساب العكسي للمدفوعات الدولية",
+        main_subheading: "احسب ضريبة الاستقطاع (WHT)، ومبالغ التعويض الإجمالي (Gross-Up)، وضريبة القيمة المضافة 15% بآلية الاحتساب العكسي لخدمات الحوسبة السحابية (AWS، SaaS) والاستشارات الأجنبية.",
+        sec_inputs: "بيانات الفاتورة والمعايير الضريبية",
+        btn_reset: "استعادة الافتراضي",
+        lbl_invoice_amt: "مبلغ الفاتورة التعاقدي",
+        lbl_currency: "العملة",
+        lbl_service_type: "تصنيف الخدمة حسب اللائحة التنفيذية لضريبة الدخل (المادة 63)",
+        hint_service_type: "خدمات الحوسبة السحابية (AWS/Azure) دون وجود خوادم محلية تخضع عادةً لنسبة 15% كأتاوة/إتاوة برمجيات لدى الفحص الضريبي.",
+        lbl_contract_term: "شرط الاستقطاع في العقد المبرم",
+        term_deduct_title: "الخصم من مستحقات المورد (الوضع القياسي)",
+        term_deduct_desc: "المورد يتحمل الضريبة، ويحوّل له: الفاتورة ناقص الضريبة.",
+        term_grossup_title: "تحمل الضريبة محلياً (شرط صافي التحويل Gross-Up)",
+        term_grossup_desc: "المورد يستلم المبلغ كاملاً، والشركة السعودية تدفع الضريبة بالزيادة.",
+        lbl_custom_wht_pct: "نسبة الاستقطاع المخصصة (%)",
+        lbl_dtt_reason: "سند الإعفاء أو الاتفاقية الدولية",
+        lbl_apply_rcm: "تطبيق ضريبة القيمة المضافة للاحتساب العكسي 15% (RCM)",
+        hint_rcm: "تُطبق عند استيراد خدمات من مورد أجنبي غير مسجل في ضريبة القيمة المضافة السعودية ويتم استهلاكها داخل المملكة.",
+        lbl_vat_recoverable_pct: "نسبة استرداد ضريبة المدخلات بالشركة (%)",
+        lbl_exchange_rate_fixed: "سعر الصرف المعتمد (ريال لكل وحدة عملة)",
+        btn_print: "طباعة الملخص الرسمي",
+        btn_csv: "تصدير ملف CSV",
+        card_label: "الأثر المالي والضريبي التقديري",
+        card_title: "التكلفة الإجمالية الحقيقية على المنشأة",
+        lbl_total_company_outlay: "إجمالي التدفق النقدي الفعلي الخارج (بالريال)",
+        row_base_invoice: "قيمة الفاتورة الأصلية (بالريال):",
+        row_grossed_amt: "الوعاء الخاضع للضريبة بعد التضخيم:",
+        row_wht_liability: "ضريبة الاستقطاع المستحقة للهيئة:",
+        row_vendor_transfer: "صافي المبلغ المحول للمورد الأجنبي:",
+        row_rcm_vat_output: "ضريبة القيمة المضافة العكسية 15% (مخرجات):",
+        row_rcm_vat_recoverable: "ضريبة المدخلات القابلة للخصم:",
+        row_net_unrecovered_vat: "عبء ضريبة القيمة المضافة غير المستردة:",
+        box_filing_rules_title: "المواعيد النظامية والنماذج الرسمية (زاتكا)",
+        box_wht_rule: "ضريبة الاستقطاع (نموذج 108):",
+        box_wht_rule_desc: "تسدد وتورد خلال الـ 10 أيام الأولى من الشهر التالي للصرف.",
+        box_rcm_rule: "ضريبة القيمة المضافة (إقرار 100):",
+        box_rcm_rule_desc: "تُدرج في الحقل رقم 9 (الواردات الخاضعة لآلية الاحتساب العكسي).",
+        disclaimer_title: "⚠️ إخلاء مسؤولية ضريبية ونظامية",
+        disclaimer_body: "تعتبر مخرجات هذه الحاسبة تقديرات استرشادية بناءً على نظام ضريبة الدخل واللائحة التنفيذية لضريبة القيمة المضافة. تطبيق اتفاقيات تجنب الازدواج الضريبي (DTT) والشهادات الضريبية يخضع لمراجعة مستشار ضريبي معتمد.",
+        card_cta_btn: "احصل على نموذج إكسل الشامل ومولد القيود ($29)",
+        cta_subtext: "تحميل فوري .XLSM • قيود محاسبية تلقائية لنموذج 108 • تحديثات مجانية مدى الحياة",
+        journal_title: "القيود المحاسبية التقديرية المقترحة (بالريال السعودي)",
+        seo_guide_title: "الدليل الشامل لضريبة الاستقطاع والاحتساب العكسي لضريبة القيمة المضافة في السعودية",
+        seo_guide_subtitle: "وفقاً للمرسوم الملكي رقم م/1 والمادة 63 من اللائحة التنفيذية والاتفاقية الموحدة لضريبة القيمة المضافة لدول مجلس التعاون الخليجي.",
+        h3_1: "1. فهم الالتزامين الضريبيين المنفصلين عند استيراد الخدمات إلى السعودية",
+        p_1_1: "عندما تتعاقد منشأة مقيمة ضريبياً في المملكة مع مورد أو شركة أجنبية غير مقيمة لتقديم خدمات، ينشأ التزامان ضريبيان مستقلان تماماً تشرف عليهما هيئة الزكاة والضريبة والجمارك: ضريبة الاستقطاع (WHT) وضريبة القيمة المضافة العكسية (RCM).",
+        p_1_2: "على الرغم من تطبيقهما على الفاتورة ذاتها، إلا أن لكل منهما وعاءً وموعداً وطريقة إقرار محاسبية تختلف كلياً:",
+        h3_2: "2. معضلة التضخيم الضريبي (Gross-Up): التحمل مقابل الاستقطاع",
+        p_2_1: "تفرض كبرى شركات البرمجيات العالمية (مثل AWS، وجوجل، ومايكروسوفت) شروطاً صارمة في اتفاقياتها تنص على وجوب استلام المبلغ صافياً بدون أي خصومات ضريبية محلية (Net of Taxes).",
+        p_2_2: "في هذه الحالة، تلزم هيئة الزكاة والضريبة المنشأة السعودية بتضخيم وعاء الفاتورة، بحيث تتحمل الشركة الضريبة كعبء إضافي، ولا يجوز قانوناً احتساب نسبة 15% على المبلغ الصافي دون تضخيمه.",
+        h3_3: "3. جدول نسب ضريبة الاستقطاع النظامية وفق المادة 68 من نظام ضريبة الدخل",
+        h3_4: "4. متطلبات الاستفادة من اتفاقيات تجنب الازدواج الضريبي (DTT)",
+        p_4_1: "وقعت المملكة اتفاقيات لتجنب الازدواج الضريبي مع أكثر من 55 دولة تتيح في بعض الحالات إعفاء الخدمات الفنية (0%).",
+        p_4_2: "ولكن يشترط مفتشو هيئة الزكاة توفر ثلاثة مستندات إلزامية قبل تطبيق الإعفاء:",
+        h3_faq: "الأسئلة الشائعة (FAQ)",
+        faq1_q: "هل تصنف خدمات AWS ومايكروسوفت كلاود كخدمات فنية (5%) أم أتاوة (15%)؟",
+        faq1_a: "تصنف الهيئة اشتراكات السحابة والبرمجيات SaaS التي لا تتضمن تدخلاً بشرياً هندسياً مباشراً كأتاوة (Royalties) خاضعة لنسبة 15% استقطاع، بالإضافة لـ 15% احتساب عكسي.",
+        faq2_q: "هل تشكل آلية الاحتساب العكسي (RCM) عبئاً نقدياً على الشركة؟",
+        faq2_a: "للمنشآت التجارية العادية التي تبيع منتجات خاضعة للضريبة، لا يترتب أي سداد نقدي لأن الضريبة المدخلة تعادل الضريبة المخرجة (الأثر صفر). أما الشركات المعفاة كالبنوك وشركات التأمين فيمثل غير المسترد منها تكلفة نقدية مباشرة.",
+        faq3_q: "ما هي غرامات التأخر في سداد ضريبة الاستقطاع (نموذج 108)؟",
+        faq3_a: "تفرض الهيئة غرامة تأخير قدرها 1% عن كل 30 يوماً من قيمة الضريبة غير المسددة اعتباراً من اليوم الحادي عشر للشهر التالي للدفع."
+      }
+    };
+
+    // State Management
+    let currentLang = 'en';
+
+    // DOM Elements
+    const invoiceAmtInput = document.getElementById('invoiceAmt');
+    const currencySelect = document.getElementById('currencySelect');
+    const currencyLabelDisplay = document.getElementById('currencyLabelDisplay');
+    const serviceTypeSelect = document.getElementById('serviceType');
+    const customWhtBlock = document.getElementById('customWhtBlock');
+    const customWhtRateInput = document.getElementById('customWhtRate');
+    const customFxRateInput = document.getElementById('customFxRate');
+    const applyRcmCheckbox = document.getElementById('applyRcm');
+    const vatRecoveryRateSelect = document.getElementById('vatRecoveryRate');
+    const resetBtn = document.getElementById('resetBtn');
+    const langToggleBtn = document.getElementById('langToggle');
+
+    // Output Elements
+    const displayTotalCostSar = document.getElementById('displayTotalCostSar');
+    const displayTotalCostFx = document.getElementById('displayTotalCostFx');
+    const pillGrossup = document.getElementById('pillGrossup');
+    const outBaseSar = document.getElementById('outBaseSar');
+    const outGrossTaxableSar = document.getElementById('outGrossTaxableSar');
+    const outWhtPayableSar = document.getElementById('outWhtPayableSar');
+    const outWhtRateBadge = document.getElementById('outWhtRateBadge');
+    const outVendorPayout = document.getElementById('outVendorPayout');
+    const outRcmVatSar = document.getElementById('outRcmVatSar');
+    const outRecoverableVatSar = document.getElementById('outRecoverableVatSar');
+    const outUnrecoveredVatSar = document.getElementById('outUnrecoveredVatSar');
+
+    // Journal Elements
+    const jrDrExpense = document.getElementById('jrDrExpense');
+    const jrGrossupRow = document.getElementById('jrGrossupRow');
+    const jrDrGrossupExpense = document.getElementById('jrDrGrossupExpense');
+    const jrDrVatInput = document.getElementById('jrDrVatInput');
+    const jrCrAp = document.getElementById('jrCrAp');
+    const jrCrWhtPayable = document.getElementById('jrCrWhtPayable');
+    const jrCrVatOutput = document.getElementById('jrCrVatOutput');
+
+    // Update Currency Display & FX Rate helper
+    currencySelect.addEventListener('change', () => {
+      const selectedOpt = currencySelect.options[currencySelect.selectedIndex];
+      const rate = parseFloat(selectedOpt.getAttribute('data-rate')) || 1.0;
+      customFxRateInput.value = rate.toFixed(4);
+      currencyLabelDisplay.textContent = currencySelect.value;
+      calculate();
+    });
+
+    // Service Type helper (Show/hide custom rate)
+    serviceTypeSelect.addEventListener('change', () => {
+      if (serviceTypeSelect.value === 'custom') {
+        customWhtBlock.classList.remove('hidden');
+      } else {
+        customWhtBlock.classList.add('hidden');
+      }
+      calculate();
+    });
+
+    // Formatting Helper
+    function formatSAR(num) {
+      return (num || 0).toLocaleString('en-US', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    // Core Calculation Engine
+    function calculate() {
+      const invoiceAmt = Math.max(0, parseFloat(invoiceAmtInput.value) || 0);
+      const fxRate = Math.max(0.0001, parseFloat(customFxRateInput.value) || 1);
+      const selectedCurrency = currencySelect.value;
+      
+      // Determine WHT Rate
+      let whtRatePct = 15;
+      if (serviceTypeSelect.value === 'custom') {
+        whtRatePct = Math.max(0, parseFloat(customWhtRateInput.value) || 0);
+      } else {
+        const opt = serviceTypeSelect.options[serviceTypeSelect.selectedIndex];
+        whtRatePct = parseFloat(opt.getAttribute('data-wht')) || 0;
+      }
+      const whtDecimal = whtRatePct / 100;
+
+      // Contract Term: Gross Up vs Deduct
+      const isGrossUp = document.querySelector('input[name="contractTerms"]:checked').value === 'grossup';
+
+      // Base Amount in SAR
+      const invoiceSar = invoiceAmt * fxRate;
+
+      let grossTaxableSar = 0;
+      let whtPayableSar = 0;
+      let vendorPayoutSar = 0;
+      let grossUpExpenseSar = 0;
+
+      if (isGrossUp) {
+        // Vendor receives full invoice. Saudi entity absorbs tax.
+        // Gross = Net / (1 - Rate)
+        if (whtDecimal >= 1) {
+          grossTaxableSar = invoiceSar;
+        } else {
+          grossTaxableSar = invoiceSar / (1 - whtDecimal);
+        }
+        whtPayableSar = grossTaxableSar * whtDecimal;
+        vendorPayoutSar = invoiceSar;
+        grossUpExpenseSar = whtPayableSar;
+        pillGrossup.textContent = currentLang === 'ar' ? 'مع تعويض ضريبي (Gross-Up)' : 'Gross-Up Applied';
+        pillGrossup.className = 'text-[10px] font-bold px-2 py-1 rounded bg-amber-900/60 text-amber-300 border border-amber-700';
+        jrGrossupRow.classList.remove('hidden');
+      } else {
+        // Deduct from vendor
+        grossTaxableSar = invoiceSar;
+        whtPayableSar = grossTaxableSar * whtDecimal;
+        vendorPayoutSar = invoiceSar - whtPayableSar;
+        grossUpExpenseSar = 0;
+        pillGrossup.textContent = currentLang === 'ar' ? 'استقطاع قياسي' : 'Standard Deduction';
+        pillGrossup.className = 'text-[10px] font-bold px-2 py-1 rounded bg-slate-800 text-slate-300 border border-slate-700';
+        jrGrossupRow.classList.add('hidden');
+      }
+
+      // Reverse Charge VAT calculation
+      const applyRcm = applyRcmCheckbox.checked && serviceTypeSelect.value !== '0_shipping';
+      const vatRecoveryRate = (parseFloat(vatRecoveryRateSelect.value) || 100) / 100;
+      
+      let rcmVatSar = 0;
+      let recoverableVatSar = 0;
+      let unrecoveredVatSar = 0;
+
+      if (applyRcm) {
+        // ZATCA regulation: RCM VAT is 15% of the total consideration (grossed-up taxable base if gross-up was agreed)
+        rcmVatSar = grossTaxableSar * 0.15;
+        recoverableVatSar = rcmVatSar * vatRecoveryRate;
+        unrecoveredVatSar = rcmVatSar - recoverableVatSar;
+      }
+
+      // Total Outlay for Saudi Company
+      // Cash out = Net to Vendor + WHT to ZATCA + Non-recoverable VAT
+      const totalCompanyCostSar = vendorPayoutSar + whtPayableSar + unrecoveredVatSar;
+      const totalCompanyCostFx = fxRate > 0 ? (totalCompanyCostSar / fxRate) : 0;
+
+      // DOM Updates - Results
+      displayTotalCostSar.textContent = formatSAR(totalCompanyCostSar) + ' SAR';
+      displayTotalCostFx.textContent = `≈ ${formatSAR(totalCompanyCostFx)} ${selectedCurrency}`;
+      outBaseSar.textContent = `${formatSAR(invoiceSar)} SAR (${formatSAR(invoiceAmt)} ${selectedCurrency})`;
+      outGrossTaxableSar.textContent = `${formatSAR(grossTaxableSar)} SAR`;
+      outWhtPayableSar.textContent = `${formatSAR(whtPayableSar)} SAR`;
+      outWhtRateBadge.textContent = `${whtRatePct}%`;
+      
+      const vendorPayoutFx = fxRate > 0 ? (vendorPayoutSar / fxRate) : 0;
+      outVendorPayout.textContent = `${formatSAR(vendorPayoutSar)} SAR (${formatSAR(vendorPayoutFx)} ${selectedCurrency})`;
+      
+      outRcmVatSar.textContent = `${formatSAR(rcmVatSar)} SAR`;
+      outRecoverableVatSar.textContent = `(${formatSAR(recoverableVatSar)} SAR)`;
+      outUnrecoveredVatSar.textContent = `${formatSAR(unrecoveredVatSar)} SAR`;
+
+      // DOM Updates - Journal Entries
+      jrDrExpense.textContent = formatSAR(invoiceSar);
+      jrDrGrossupExpense.textContent = formatSAR(grossUpExpenseSar);
+      jrDrVatInput.textContent = formatSAR(recoverableVatSar);
+      jrCrAp.textContent = formatSAR(vendorPayoutSar);
+      jrCrWhtPayable.textContent = formatSAR(whtPayableSar);
+      jrCrVatOutput.textContent = formatSAR(rcmVatSar);
+    }
+
+    // Event Listeners for Dynamic Calculation
+    [invoiceAmtInput, customWhtRateInput, customFxRateInput].forEach(el => {
+      el.addEventListener('input', calculate);
+    });
+    
+    [applyRcmCheckbox, vatRecoveryRateSelect].forEach(el => {
+      el.addEventListener('change', calculate);
+    });
+
+    document.querySelectorAll('input[name="contractTerms"]').forEach(radio => {
+      radio.addEventListener('change', calculate);
+    });
+
+    // Reset Button
+    resetBtn.addEventListener('click', () => {
+      invoiceAmtInput.value = 10000;
+      currencySelect.value = 'USD';
+      customFxRateInput.value = '3.75';
+      currencyLabelDisplay.textContent = 'USD';
+      serviceTypeSelect.value = '15_royalty';
+      customWhtBlock.classList.add('hidden');
+      customWhtRateInput.value = '5';
+      document.querySelector('input[name="contractTerms"][value="deduct"]').checked = true;
+      applyRcmCheckbox.checked = true;
+      vatRecoveryRateSelect.value = '100';
+      calculate();
+    });
+
+    // Export to CSV
+    document.getElementById('exportCsvBtn').addEventListener('click', () => {
+      const rows = [
+        ["Saudi Cross-Border Services WHT & RCM VAT Statement"],
+        ["Generated Date", new Date().toISOString().split('T')[0]],
+        ["Currency", currencySelect.value],
+        ["Exchange Rate (SAR)", customFxRateInput.value],
+        ["Base Invoice Amount", invoiceAmtInput.value],
+        ["Base Amount (SAR)", outBaseSar.textContent.replace(' SAR', '')],
+        ["Gross Taxable Base (SAR)", outGrossTaxableSar.textContent.replace(' SAR', '')],
+        ["Withholding Tax Rate", outWhtRateBadge.textContent],
+        ["WHT Payable to ZATCA (SAR)", outWhtPayableSar.textContent.replace(' SAR', '')],
+        ["Net Wire to Foreign Vendor", outVendorPayout.textContent],
+        ["15% Reverse Charge VAT (SAR)", outRcmVatSar.textContent.replace(' SAR', '')],
+        ["Recoverable Input VAT (SAR)", outRecoverableVatSar.textContent],
+        ["Unrecovered VAT Cost (SAR)", outUnrecoveredVatSar.textContent.replace(' SAR', '')],
+        ["Total True Cost to Saudi Entity (SAR)", displayTotalCostSar.textContent.replace(' SAR', '')]
+      ];
+
+      let csvContent = "data:text/csv;charset=utf-8,"
+        + rows.map(e => e.map(val => `"${(val + '').replace(/"/g, '""')}"`).join(",")).join("\n");
+
+      const encodedUri = encodeURI(csvContent);
+      const link = document.createElement("a");
+      link.setAttribute("href", encodedUri);
+      link.setAttribute("download", `ZATCA_WHT_RCM_${new Date().toISOString().slice(0,10)}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    });
+
+    // Print Action
+    document.getElementById('printSummaryBtn').addEventListener('click', () => {
+      window.print();
+    });
+
+    // Language Toggle Handling
+    langToggleBtn.addEventListener('click', () => {
+      currentLang = currentLang === 'en' ? 'ar' : 'en';
+      document.documentElement.lang = currentLang;
+      document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+      langToggleBtn.textContent = currentLang === 'en' ? 'العربية' : 'English';
+      
+      // Translate marked elements
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (i18n[currentLang] && i18n[currentLang][key]) {
+          el.innerHTML = i18n[currentLang][key];
+        }
+      });
+
+      calculate();
+    });
+
+    // Set current year
+    document.getElementById('currYear').textContent = new Date().getFullYear();
+
+    // Initial Calculation
+    calculate();
+  </script>
+</body>
+</html>
