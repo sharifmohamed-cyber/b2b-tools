@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" class="h-full bg-slate-50">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Saudi Corporate Dividend Distribution & Withholding Tax Calculator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            arabic: ['Cairo', 'sans-serif']
+          },
+          colors: {
+            emerald: {
+              850: '#065f46',
+              950: '#022c22'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    [dir="rtl"] .font-flip { font-family: 'Cairo', sans-serif; }
+    [dir="ltr"] .font-flip { font-family: 'Inter', sans-serif; }
+    @media print {
+      .no-print { display: none !important; }
+      .print-only { display: block !important; }
+      body { background: #fff !important; color: #000 !important; }
+    }
+  </style>
+</head>
+<body class="min-h-full font-flip text-slate-800 flex flex-col bg-slate-50 selection:bg-emerald-600 selection:text-white">
+
+  <!-- Top High-Converting Sticky Banner -->
+  <aside class="no-print sticky top-0 z-50 bg-emerald-950 text-emerald-100 border-b border-emerald-800 px-4 py-2.5 shadow-md">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs sm:text-sm">
+      <div class="flex items-center gap-2 text-center sm:text-left">
+        <span class="inline-flex items-center justify-center bg-emerald-500 text-emerald-950 font-bold px-2 py-0.5 rounded text-[11px] tracking-wide uppercase">Excel Pro</span>
+        <span data-i18n="bannerText">Looking for automated ZATCA-compliant dividend declaration & withholding tax Excel models?</span>
+      </div>
+      <a href="https://gumroad.com" target="_blank" rel="noopener" class="whitespace-nowrap inline-flex items-center gap-1.5 bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-emerald-950 font-bold px-3.5 py-1.5 rounded-lg transition-all transform hover:scale-105 shadow-sm text-xs">
+        <span data-i18n="bannerCta">Get Master Dividend & Tax Template ($29)</span>
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+      </a>
+    </div>
+  </aside>
+
+  <!-- Navigation / Header -->
+  <header class="bg-white border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-emerald-600 flex items-center justify-center text-white shadow-md font-bold text-lg">
+          ﷼
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold text-slate-900 leading-tight" data-i18n="headerTitle">KSA Corporate Dividend & WHT Calculator</h1>
+          <p class="text-xs text-slate-500" data-i18n="headerSubtitle">Saudi Companies Law 2023 & ZATCA Income Tax Bylaws Compliant</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <!-- Language Switcher -->
+        <button id="langToggleBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 transition">
+          <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"/></svg>
+          <span id="langLabel">عربي</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1">
+    <!-- Intro Heading -->
+    <div class="mb-8 text-center sm:text-left">
+      <div class="inline-block px-3 py-1 bg-emerald-100 text-emerald-800 rounded-full text-xs font-semibold uppercase tracking-wider mb-2" data-i18n="tagline">Corporate Finance & Tax Advisory</div>
+      <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-2" data-i18n="pageH1">Saudi Corporate Dividend Distribution, WHT & Reserve Estimator</h2>
+      <p class="text-sm sm:text-base text-slate-600 max-w-3xl leading-relaxed" data-i18n="pageDesc">
+        Quickly model your General Assembly dividend declaration, calculate mandatory/consensual legal reserve allocations under the New Saudi Companies Law (Royal Decree M/132), deduct ZATCA Article 68 Withholding Tax (5% standard or treaty rates) for non-resident investors, and audit Zakat base impact.
+      </p>
+    </div>
+
+    <!-- Main Grid: Inputs & Live Results -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      
+      <!-- Left Column: Inputs Form (7 cols) -->
+      <section class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-7 space-y-6">
+        <div class="border-b border-slate-100 pb-4 flex items-center justify-between">
+          <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+            <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+            <span data-i18n="inputSectionTitle">Dividend Declaration Parameters</span>
+          </h3>
+          <button id="resetBtn" type="button" class="text-xs text-slate-400 hover:text-emerald-600 transition font-medium" data-i18n="resetDefaultBtn">Reset Defaults</button>
+        </div>
+
+        <!-- Group 1: Profits & Reserves -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="netProfitInput" class="block text-xs font-semibold text-slate-700 mb-1.5" data-i18n="lblNetProfit">
+              Current Period Net Profit (SAR)
+            </label>
+            <div class="relative rounded-lg shadow-sm">
+              <div class="absolute inset-y-0 start-0 ps-3 flex items-center pointer-events-none text-slate-400 text-sm font-semibold">SAR</div>
+              <input type="number" id="netProfitInput" min="0" step="5000" value="2500000" class="w-full ps-14 pe-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 font-mono text-slate-900">
+            </div>
+            <span class="text-[11px] text-slate-400 mt-1 block" data-i18n="hintNetProfit">Net audited financial year profit</span>
+          </div>
+
+          <div>
+            <label for="retainedEarningsInput" class="block text-xs font-semibold text-slate-700 mb-1.5" data-i18n="lblRetainedEarnings">
+              Brought Forward Retained Earnings (SAR)
+            </label>
+            <div class="relative rounded-lg shadow-sm">
+              <div class="absolute inset-y-0 start-0 ps-3 flex items-center pointer-events-none text-slate-400 text-sm font-semibold">SAR</div>
+              <input type="number" id="retainedEarningsInput" min="0" step="5000" value="1200000" class="w-full ps-14 pe-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 font-mono text-slate-900">
+            </div>
+            <span class="text-[11px] text-slate-400 mt-1 block" data-i18n="hintRetainedEarnings">Cumulative distributable reserves</span>
+          </div>
+        </div>
+
+        <!-- Group 2: Legal Reserve Rule & Proposed Dividend -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+          <div>
+            <label for="reserveOptionSelect" class="block text-xs font-semibold text-slate-700 mb-1.5" data-i18n="lblReserveMode">
+              Statutory / Bylaw Reserve Transfer
+            </label>
+            <select id="reserveOptionSelect" class="w-full py-2 px-3 text-sm border border-slate-300 rounded-lg bg-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 text-slate-800">
+              <option value="0" data-i18n="optReserveNone">0% (Waived - New Companies Law 2023)</option>
+              <option value="10" selected data-i18n="optReserve10">10% of Net Profit (Legacy / Articles of Assoc.)</option>
+              <option value="5" data-i18n="optReserve5">5% of Net Profit (Custom Consensual)</option>
+              <option value="custom" data-i18n="optReserveCustom">Custom Specific Amount (SAR)</option>
+            </select>
+            <span class="text-[11px] text-slate-400 mt-1 block" data-i18n="hintReserve">Transfer required before distribution</span>
+          </div>
+
+          <div id="customReserveWrapper" class="hidden">
+            <label for="customReserveInput" class="block text-xs font-semibold text-slate-700 mb-1.5" data-i18n="lblCustomReserve">
+              Custom Reserve Allocation (SAR)
+            </label>
+            <input type="number" id="customReserveInput" min="0" value="0" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 font-mono text-slate-900">
+          </div>
+
+          <div>
+            <label for="declaredDividendInput" class="block text-xs font-semibold text-slate-700 mb-1.5" data-i18n="lblDeclaredDividend">
+              Gross Declared Dividend (SAR)
+            </label>
+            <div class="relative rounded-lg shadow-sm">
+              <div class="absolute inset-y-0 start-0 ps-3 flex items-center pointer-events-none text-slate-400 text-sm font-semibold">SAR</div>
+              <input type="number" id="declaredDividendInput" min="0" step="10000" value="1800000" class="w-full ps-14 pe-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 font-mono text-slate-900 font-bold text-emerald-800">
+            </div>
+            <span class="text-[11px] text-slate-400 mt-1 block" data-i18n="hintDeclaredDividend">Total cash payout approved by AGM</span>
+          </div>
+        </div>
+
+        <!-- Group 3: Shareholding Distribution Breakdown -->
+        <div class="border-t border-slate-100 pt-4">
+          <div class="flex items-center justify-between mb-2">
+            <label class="block text-xs font-bold text-slate-800 uppercase tracking-wider" data-i18n="lblCapTable">
+              Capital Ownership Composition (%)
+            </label>
+            <span id="equityTotalIndicator" class="text-xs font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">Total: 100%</span>
+          </div>
+          
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200">
+            <div>
+              <label for="saudiSharePct" class="block text-xs font-medium text-slate-700 mb-1" data-i18n="lblSaudiGccShare">
+                Saudi / GCC Shareholders (%)
+              </label>
+              <div class="relative rounded-md">
+                <input type="number" id="saudiSharePct" min="0" max="100" step="0.5" value="60" class="w-full pe-8 ps-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 font-mono">
+                <div class="absolute inset-y-0 end-0 pe-3 flex items-center pointer-events-none text-slate-400 font-semibold text-xs">%</div>
+              </div>
+              <p class="text-[11px] text-slate-500 mt-1" data-i18n="saudiGccTaxNote">Subject to 0% WHT (Subject to Zakat)</p>
+            </div>
+
+            <div>
+              <label for="foreignSharePct" class="block text-xs font-medium text-slate-700 mb-1" data-i18n="lblForeignShare">
+                Non-Resident Foreign Shareholders (%)
+              </label>
+              <div class="relative rounded-md">
+                <input type="number" id="foreignSharePct" min="0" max="100" step="0.5" value="40" class="w-full pe-8 ps-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 font-mono">
+                <div class="absolute inset-y-0 end-0 pe-3 flex items-center pointer-events-none text-slate-400 font-semibold text-xs">%</div>
+              </div>
+              <p class="text-[11px] text-slate-500 mt-1" data-i18n="foreignTaxNote">Subject to ZATCA Article 68 Withholding Tax</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Group 4: Tax Treaty Rate & Payout Timing -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+          <div>
+            <label for="whtRateSelect" class="block text-xs font-semibold text-slate-700 mb-1.5" data-i18n="lblWhtRate">
+              ZATCA Withholding Tax Rate (WHT)
+            </label>
+            <select id="whtRateSelect" class="w-full py-2 px-3 text-sm border border-slate-300 rounded-lg bg-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 text-slate-800">
+              <option value="5" selected data-i18n="optWht5">5% - Standard Statutory Rate (Income Tax Law)</option>
+              <option value="0" data-i18n="optWht0">0% - Full Exemption / Zero-Rate Treaty</option>
+              <option value="2.5" data-i18n="optWht25">2.5% - Favorable Double Tax Treaty (DTA)</option>
+              <option value="7" data-i18n="optWht7">7% - Specific Bilateral Convention Rate</option>
+              <option value="10" data-i18n="optWht10">10% - Legacy or Non-Qualifying Treaty</option>
+            </select>
+            <span class="text-[11px] text-slate-400 mt-1 block" data-i18n="hintWhtRate">Applied exclusively to non-resident share</span>
+          </div>
+
+          <div>
+            <label for="declarationDateInput" class="block text-xs font-semibold text-slate-700 mb-1.5" data-i18n="lblDeclarationDate">
+              Dividend Approval / Declaration Date
+            </label>
+            <input type="date" id="declarationDateInput" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 font-mono text-slate-800">
+            <span class="text-[11px] text-slate-400 mt-1 block" data-i18n="hintDeclarationDate">Determines ZATCA WHT 10-day remittance deadline</span>
+          </div>
+        </div>
+
+        <!-- Quick Calculation Alert / Solvency Check -->
+        <div id="solvencyWarning" class="hidden p-3.5 bg-amber-50 border border-amber-300 rounded-xl text-amber-900 text-xs flex items-start gap-2.5">
+          <svg class="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+          <div>
+            <strong class="font-bold block" data-i18n="warningSolvencyTitle">Warning: Solvency / Profit Limit Exceeded</strong>
+            <span data-i18n="warningSolvencyMsg">Declared dividend exceeds total distributable earnings after legal reserves. Under Article 114 of KSA Companies Law, dividends may only be paid from realizable distributable profits.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column: Results & Analytics (5 cols) -->
+      <section class="lg:col-span-5 space-y-6">
+        <!-- Main Results Card -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-5">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+              <span data-i18n="summaryTitle">Dividend Settlement Summary</span>
+            </h3>
+            <span class="text-[11px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded font-mono font-semibold">SAR (ر.س)</span>
+          </div>
+
+          <!-- Key Metric Big Card -->
+          <div class="bg-gradient-to-br from-slate-900 via-slate-800 to-emerald-950 text-white rounded-xl p-5 shadow-inner">
+            <span class="text-xs text-emerald-300 font-medium block mb-1" data-i18n="lblTotalNetPayout">Total Net Payout to All Shareholders</span>
+            <div class="text-3xl font-extrabold tracking-tight font-mono text-white" id="resTotalNetPayout">SAR 0.00</div>
+            
+            <div class="mt-4 pt-3 border-t border-slate-700/60 flex items-center justify-between text-xs">
+              <span class="text-slate-300" data-i18n="lblTotalWhtPayable">Total Withholding Tax (WHT):</span>
+              <span class="font-mono font-bold text-amber-300 text-sm" id="resTotalWhtPayable">SAR 0.00</span>
+            </div>
+          </div>
+
+          <!-- Breakdown Table / Metrics -->
+          <div class="space-y-3 text-xs">
+            <div class="flex justify-between items-center py-1.5 border-b border-slate-100">
+              <span class="text-slate-500" data-i18n="resMaxDistributablePool">Total Distributable Profit Pool:</span>
+              <span class="font-mono font-bold text-slate-800" id="resTotalDistributable">SAR 0.00</span>
+            </div>
+            <div class="flex justify-between items-center py-1.5 border-b border-slate-100">
+              <span class="text-slate-500" data-i18n="resReserveTransferAmt">Statutory Reserve Transfer:</span>
+              <span class="font-mono font-semibold text-slate-700" id="resReserveTransfer">SAR 0.00</span>
+            </div>
+            <div class="flex justify-between items-center py-1.5 border-b border-slate-100">
+              <span class="text-slate-500" data-i18n="resGrossDeclaredDiv">Gross Approved Dividend:</span>
+              <span class="font-mono font-bold text-slate-900" id="resGrossDeclared">SAR 0.00</span>
+            </div>
+            <div class="flex justify-between items-center py-1.5 border-b border-slate-100">
+              <span class="text-slate-500" data-i18n="resRetainedAfterDiv">Post-Distribution Retained Balance:</span>
+              <span class="font-mono font-semibold text-slate-700" id="resPostRetained">SAR 0.00</span>
+            </div>
+          </div>
+
+          <!-- Shareholder Specific Split Cards -->
+          <div class="grid grid-cols-1 gap-3 pt-1">
+            <!-- Saudi / GCC Card -->
+            <div class="p-3.5 bg-emerald-50/60 border border-emerald-100 rounded-xl space-y-1.5">
+              <div class="flex justify-between items-center">
+                <span class="font-bold text-emerald-950 text-xs" data-i18n="cardSaudiTitle">Saudi & GCC Shareholders</span>
+                <span class="text-[11px] font-mono font-semibold text-emerald-700" id="resSaudiShareRatio">60%</span>
+              </div>
+              <div class="flex justify-between text-xs text-slate-600">
+                <span data-i18n="lblGrossShare">Gross Portion:</span>
+                <span class="font-mono font-medium" id="resSaudiGross">SAR 0.00</span>
+              </div>
+              <div class="flex justify-between text-xs text-slate-600">
+                <span data-i18n="lblWhtDeducted">WHT Deducted (0%):</span>
+                <span class="font-mono font-medium text-slate-500">SAR 0.00</span>
+              </div>
+              <div class="flex justify-between text-xs font-bold text-slate-900 pt-1 border-t border-emerald-200/50">
+                <span data-i18n="lblNetCash">Net Cash Distribution:</span>
+                <span class="font-mono text-emerald-800 text-sm" id="resSaudiNet">SAR 0.00</span>
+              </div>
+            </div>
+
+            <!-- Non-Resident Foreign Card -->
+            <div class="p-3.5 bg-teal-50/60 border border-teal-100 rounded-xl space-y-1.5">
+              <div class="flex justify-between items-center">
+                <span class="font-bold text-teal-950 text-xs" data-i18n="cardForeignTitle">Non-Resident Foreign Shareholders</span>
+                <span class="text-[11px] font-mono font-semibold text-teal-700" id="resForeignShareRatio">40%</span>
+              </div>
+              <div class="flex justify-between text-xs text-slate-600">
+                <span data-i18n="lblGrossShare">Gross Portion:</span>
+                <span class="font-mono font-medium" id="resForeignGross">SAR 0.00</span>
+              </div>
+              <div class="flex justify-between text-xs text-amber-800">
+                <span data-i18n="lblWhtWithheld">WHT Withheld to ZATCA:</span>
+                <span class="font-mono font-bold" id="resForeignWht">- SAR 0.00</span>
+              </div>
+              <div class="flex justify-between text-xs font-bold text-slate-900 pt-1 border-t border-teal-200/50">
+                <span data-i18n="lblNetCashRemitted">Net Cash Remitted:</span>
+                <span class="font-mono text-teal-800 text-sm" id="resForeignNet">SAR 0.00</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- ZATCA Statutory Compliance Deadlines -->
+          <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-1">
+            <div class="flex items-center gap-1.5 text-xs font-bold text-slate-800">
+              <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+              <span data-i18n="zatcaDeadlineTitle">ZATCA WHT Payment Due Date:</span>
+            </div>
+            <p class="text-xs font-mono font-bold text-emerald-900 ps-5" id="resZatcaDueDate">10th of Next Month</p>
+            <p class="text-[11px] text-slate-500 ps-5" data-i18n="zatcaDeadlineRule">Article 63/68: Monthly withholding tax return & payment must be finalized within the first 10 days of the month following declaration.</p>
+          </div>
+
+          <!-- Action Buttons (Print & Export) -->
+          <div class="no-print grid grid-cols-2 gap-3 pt-2">
+            <button id="printSummaryBtn" type="button" class="w-full flex items-center justify-center gap-1.5 px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs rounded-lg transition">
+              <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+              <span data-i18n="btnPrint">Print PDF Summary</span>
+            </button>
+            <button id="exportCsvBtn" type="button" class="w-full flex items-center justify-center gap-1.5 px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs rounded-lg transition">
+              <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+              <span data-i18n="btnExportCsv">Export CSV Audit</span>
+            </button>
+          </div>
+
+          <!-- Gumroad Conversion Card CTA -->
+          <div class="no-print mt-4 p-4 rounded-xl bg-gradient-to-r from-emerald-900 to-slate-900 text-white space-y-3">
+            <div class="flex items-center gap-2">
+              <span class="p-1.5 bg-emerald-500/20 rounded-lg text-emerald-400">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+              </span>
+              <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-300" data-i18n="ctaProductTitle">CFO & Board Meeting Master Excel Model</h4>
+            </div>
+            <p class="text-xs text-slate-300 leading-relaxed" data-i18n="ctaProductDesc">
+              Download the offline automated Financial Year-End Board Resolution, ZATCA Form 07 WHT reconciler, and Multi-Tier Dividend Ledger ($29).
+            </p>
+            <a href="https://gumroad.com" target="_blank" rel="noopener" class="w-full flex items-center justify-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold py-2.5 px-4 rounded-lg text-xs transition transform hover:scale-[1.02] shadow">
+              <span data-i18n="ctaDownloadBtn">Get Excel Template ($29)</span>
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- Mandatory Bilingual Disclaimer Box -->
+        <div class="p-4 bg-amber-50/80 border border-amber-200/80 rounded-xl text-amber-900 text-xs space-y-2">
+          <div class="flex items-center gap-2 font-bold">
+            <svg class="w-4 h-4 text-amber-700 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>
+            <span data-i18n="disclaimerTitle">Regulatory Disclaimer / إخلاء مسؤولية نظامي</span>
+          </div>
+          <p class="text-[11px] leading-relaxed text-amber-800" data-i18n="disclaimerBodyEn">
+            All calculations generated by this tool are operational estimates based on standard interpretations of the Saudi Companies Law (2023) and ZATCA Income Tax Bylaws. Results do not constitute certified tax, legal, or audit opinions. Before paying dividends or submitting monthly withholding returns, consult your licensed KSA tax advisor (SOCPA/ZATCA) to verify Double Tax Agreements (DTAs), tax residency certificates, and company bylaws.
+          </p>
+          <p class="text-[11px] leading-relaxed text-amber-800 font-arabic pt-1 border-t border-amber-200/60" data-i18n="disclaimerBodyAr" dir="rtl">
+            تعتبر جميع الحسابات الصادرة عن هذه الأداة تقديرات تشغيلية واسترشادية وفقاً لنظام الشركات السعودي ولائحة ضريبة الدخل لهيئة الزكاة والضريبة والجمارك (زاتكا). لا تعتبر هذه المخرجات استشارة قانونية أو ضريبية معتمدة. يلزم التحقق من نصوص النظام الأساسي للشركة واتفاقيات تجنب الازدواج الضريبي مع المحاسب القانوني المرخص قبل إقرار التوزيع أو توريد الضريبة.
+          </p>
+        </div>
+      </section>
+    </div>
+
+    <!-- Comprehensive In-Depth SEO Guide & Legal Architecture Section -->
+    <article class="mt-12 bg-white rounded-2xl border border-slate-200 p-6 sm:p-10 shadow-sm space-y-8 text-slate-700">
+      
+      <!-- Article Header -->
+      <div class="border-b border-slate-200 pb-6">
+        <h2 class="text-2xl font-bold text-slate-900 mb-2" data-i18n="guideH2">Comprehensive Guide to Saudi Corporate Dividends, Reserves, and Withholding Tax (WHT)</h2>
+        <p class="text-sm text-slate-500" data-i18n="guideSub">Regulatory framework under the New Saudi Companies Law (Royal Decree M/132) and ZATCA Withholding Tax Regulations (Article 68).</p>
+      </div>
+
+      <!-- Section 1 -->
+      <div class="space-y-4">
+        <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
+          <span data-i18n="seoSec1H3">1. Modern Corporate Dividend Regulations in Saudi Arabia</span>
+        </h3>
+        <p class="text-sm leading-relaxed" data-i18n="seoSec1P1">
+          In January 2023, the Kingdom of Saudi Arabia enacted the transformative New Companies Law (promulgated under Royal Decree No. M/132). This overhaul significantly modernized how Joint Stock Companies (JSCs) and Limited Liability Companies (LLCs) manage capital preservation, retained earnings, and profit distributions. Historically, under the former 2015 Companies Law, entities were legally bound to set aside at least 10% of annual net profit into a non-distributable statutory reserve until that reserve reached 30% of paid-up share capital.
+        </p>
+        <p class="text-sm leading-relaxed" data-i18n="seoSec1P2">
+          Under the current modernized framework, <strong>the mandatory statutory reserve requirement has been relaxed</strong>. Companies may now explicitly decide in their Articles of Association (AoA) or Bylaws whether to retain statutory reserves, determine custom percentages, or eliminate reserve requirements entirely, thereby allowing greater operational liquidity and flexibility to distribute dividends directly from current net profits and accumulated retained reserves, provided standard capital solvency tests are fulfilled.
+        </p>
+      </div>
+
+      <!-- Section 2: Formulas & Mathematics -->
+      <div class="space-y-4">
+        <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
+          <span data-i18n="seoSec2H3">2. Mathematical Breakdown: Distributable Pool, WHT & Net Remittance</span>
+        </h3>
+        <p class="text-sm leading-relaxed" data-i18n="seoSec2P1">
+          Sound dividend management requires rigorous financial modeling. The allocation formulas implemented in this tool adhere to the following strict corporate accounting standards:
+        </p>
+
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 sm:p-5 font-mono text-xs text-slate-800 space-y-3">
+          <div>
+            <span class="text-emerald-700 font-bold">1. Distributable Earnings Pool:</span>
+            <p class="text-slate-600 mt-0.5">Pool = Net Profit for Year + Brought Forward Retained Earnings</p>
+          </div>
+          <div>
+            <span class="text-emerald-700 font-bold">2. Legal/Consensual Reserve Deduction:</span>
+            <p class="text-slate-600 mt-0.5">Reserve Deduction = Net Profit × Reserve Rate (%) [or fixed AoA allocation]</p>
+          </div>
+          <div>
+            <span class="text-emerald-700 font-bold">3. Maximum Permissible Dividend:</span>
+            <p class="text-slate-600 mt-0.5">Max Dividend = Pool - Reserve Deduction</p>
+          </div>
+          <div>
+            <span class="text-emerald-700 font-bold">4. Non-Resident Withholding Tax (WHT):</span>
+            <p class="text-slate-600 mt-0.5">WHT Due = Declared Dividend × Foreign Non-Resident Ownership (%) × Treaty/ZATCA WHT Rate (%)</p>
+          </div>
+          <div>
+            <span class="text-emerald-700 font-bold">5. Net Remittance to Foreign Investor:</span>
+            <p class="text-slate-600 mt-0.5">Net Foreign Payout = (Declared Dividend × Foreign Ownership %) - WHT Due</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 3: ZATCA Withholding Tax on Non-Residents -->
+      <div class="space-y-4">
+        <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
+          <span data-i18n="seoSec3H3">3. ZATCA Article 68 Withholding Tax (WHT) Compliance & Timelines</span>
+        </h3>
+        <p class="text-sm leading-relaxed" data-i18n="seoSec3P1">
+          Under Article 68 of the Saudi Income Tax Law, payments made by a resident entity or Permanent Establishment (PE) in the Kingdom to non-resident entities or individuals without a tax presence in KSA are subject to source withholding tax. When dividends are distributed from a Saudi entity to non-resident shareholders, a <strong>5% statutory Withholding Tax</strong> is levied, unless a lower rate applies under an effective Double Tax Treaty (DTA).
+        </p>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-2 text-xs">
+          <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+            <h4 class="font-bold text-slate-900 mb-1" data-i18n="seoWhtSaudiBoxTitle">Saudi & GCC Shareholders</h4>
+            <p class="text-slate-600" data-i18n="seoWhtSaudiBoxBody">No Withholding Tax (0%) is levied at source. The resident corporate shareholder or individual receives the full gross dividend. For Saudi companies, dividend income is subject to standard Zakat calculation base adjustments upon annual filing.</p>
+          </div>
+          <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+            <h4 class="font-bold text-slate-900 mb-1" data-i18n="seoWhtForeignBoxTitle">Non-Resident Foreign Investors</h4>
+            <p class="text-slate-600" data-i18n="seoWhtForeignBoxBody">The distributing Saudi entity must withhold 5% (or DTA rate) at source and remit the withheld taxes electronically via the ZATCA ERAD portal within the first 10 days of the month following the distribution approval date.</p>
+          </div>
+        </div>
+        <p class="text-sm leading-relaxed" data-i18n="seoSec3P2">
+          Failure to declare and pay WHT within the statutory 10-day window subjects the entity to monthly delay fines of 1% for every 30 days of delinquency, calculated from the due date until the settlement date under Article 76 of the Income Tax Bylaws.
+        </p>
+      </div>
+
+      <!-- Section 4: Zakat & Tax Implications of Retained vs Distributed Earnings -->
+      <div class="space-y-4">
+        <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
+          <span data-i18n="seoSec4H3">4. Zakat Base Implications: Retaining vs Distributing Cash</span>
+        </h3>
+        <p class="text-sm leading-relaxed" data-i18n="seoSec4P1">
+          For Saudi entities subject to Zakat under ZATCA Ministerial Resolution No. 2216, the timing and mechanics of dividend distribution have direct balance sheet repercussions. Retained earnings and reserves held at the fiscal year-end form part of the internal financing sources added to the Zakat base (subject to the 2.5% Hijri or 2.5775% Gregorian Zakat calculation). When dividends are approved by the General Assembly and transferred out of equity, the Zakat base is lowered. However, unpaid dividend liabilities remaining as short-term debts at year-end must be audited carefully to prevent disallowed deductions.
+        </p>
+      </div>
+
+      <!-- FAQ Section -->
+      <div class="space-y-4 pt-4 border-t border-slate-200">
+        <h3 class="text-xl font-bold text-slate-900" data-i18n="faqHeading">Frequently Asked Questions (FAQ)</h3>
+        
+        <div class="space-y-3 text-sm">
+          <details class="group bg-slate-50 p-4 rounded-xl border border-slate-200 open:bg-white transition">
+            <summary class="font-bold text-slate-800 cursor-pointer list-none flex items-center justify-between">
+              <span data-i18n="faqQ1">Does an LLC in Saudi Arabia still have to allocate 10% to statutory reserves?</span>
+              <span class="text-emerald-600 group-open:rotate-180 transition-transform font-mono text-base">▼</span>
+            </summary>
+            <p class="mt-2 text-slate-600 text-xs sm:text-sm leading-relaxed" data-i18n="faqA1">
+              Under the New Companies Law effective January 2023, the mandatory statutory reserve is no longer imposed by law. However, if the company's existing Articles of Association (AoA) contain an unamended clause requiring a 10% allocation, management must continue to comply until the partners pass a formal resolution to amend the AoA via the Qiwa or Ministry of Commerce portal.
+            </p>
+          </details>
+
+          <details class="group bg-slate-50 p-4 rounded-xl border border-slate-200 open:bg-white transition">
+            <summary class="font-bold text-slate-800 cursor-pointer list-none flex items-center justify-between">
+              <span data-i18n="faqQ2">What is the exact deadline to remit Withholding Tax (WHT) to ZATCA?</span>
+              <span class="text-emerald-600 group-open:rotate-180 transition-transform font-mono text-base">▼</span>
+            </summary>
+            <p class="mt-2 text-slate-600 text-xs sm:text-sm leading-relaxed" data-i18n="faqA2">
+              According to Article 63 of the Executive Regulations of the Saudi Income Tax Law, withholding tax must be remitted within the first 10 days of the month following the month in which the payment or distribution occurred. For example, if a dividend resolution is enacted on May 15, the WHT return must be filed and paid by June 10.
+            </p>
+          </details>
+
+          <details class="group bg-slate-50 p-4 rounded-xl border border-slate-200 open:bg-white transition">
+            <summary class="font-bold text-slate-800 cursor-pointer list-none flex items-center justify-between">
+              <span data-i18n="faqQ3">Can Double Tax Avoidance Treaties (DTAs) reduce the 5% dividend WHT?</span>
+              <span class="text-emerald-600 group-open:rotate-180 transition-transform font-mono text-base">▼</span>
+            </summary>
+            <p class="mt-2 text-slate-600 text-xs sm:text-sm leading-relaxed" data-i18n="faqA3">
+              Yes. Saudi Arabia maintains over 55 bilateral Double Taxation Agreements. Depending on the foreign shareholder's country of tax residency and beneficial ownership percentages, the WHT rate on dividends may be reduced to 0%, 2.5%, or kept at 5%. To claim treaty benefits, the non-resident must provide a valid Tax Residency Certificate (TRC) issued by their local tax authority and Form Q10 certified per ZATCA directives.
+            </p>
+          </details>
+
+          <details class="group bg-slate-50 p-4 rounded-xl border border-slate-200 open:bg-white transition">
+            <summary class="font-bold text-slate-800 cursor-pointer list-none flex items-center justify-between">
+              <span data-i18n="faqQ4">Can a company distribute interim (quarterly or semi-annual) dividends in Saudi Arabia?</span>
+              <span class="text-emerald-600 group-open:rotate-180 transition-transform font-mono text-base">▼</span>
+            </summary>
+            <p class="mt-2 text-slate-600 text-xs sm:text-sm leading-relaxed" data-i18n="faqA4">
+              Yes. Under the New Companies Law, both JSCs and LLCs may distribute interim dividends on a semi-annual or quarterly basis if authorized in their AoA, provided they maintain regular profitability, maintain audited or certified interim financial statements, and ensure that distribution does not impair liquidity required to pay existing creditors.
+            </p>
+          </details>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500">
+    <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+      <p data-i18n="footerCopyright">© 2025 Saudi Corporate FinTools Hub. Engineered for KSA CFOs, Financial Controllers & Tax Directors.</p>
+      <p class="text-slate-400" data-i18n="footerLawRef">ZATCA Income Tax Bylaws • New Companies Law M/132</p>
+    </div>
+  </footer>
+
+  <!-- Calculation & Interaction JavaScript Engine -->
+  <script>
+    // Comprehensive Translation Dictionary
+    const i18n = {
+      en: {
+        bannerText: "Looking for automated ZATCA-compliant dividend declaration & withholding tax Excel models?",
+        bannerCta: "Get Master Dividend & Tax Template ($29)",
+        headerTitle: "KSA Corporate Dividend & WHT Calculator",
+        headerSubtitle: "Saudi Companies Law 2023 & ZATCA Income Tax Bylaws Compliant",
+        tagline: "Corporate Finance & Tax Advisory",
+        pageH1: "Saudi Corporate Dividend Distribution, WHT & Reserve Estimator",
+        pageDesc: "Quickly model your General Assembly dividend declaration, calculate mandatory/consensual legal reserve allocations under the New Saudi Companies Law (Royal Decree M/132), deduct ZATCA Article 68 Withholding Tax (5% standard or treaty rates) for non-resident investors, and audit Zakat base impact.",
+        inputSectionTitle: "Dividend Declaration Parameters",
+        resetDefaultBtn: "Reset Defaults",
+        lblNetProfit: "Current Period Net Profit (SAR)",
+        hintNetProfit: "Net audited financial year profit",
+        lblRetainedEarnings: "Brought Forward Retained Earnings (SAR)",
+        hintRetainedEarnings: "Cumulative distributable reserves",
+        lblReserveMode: "Statutory / Bylaw Reserve Transfer",
+        optReserveNone: "0% (Waived - New Companies Law 2023)",
+        optReserve10: "10% of Net Profit (Legacy / Articles of Assoc.)",
+        optReserve5: "5% of Net Profit (Custom Consensual)",
+        optReserveCustom: "Custom Specific Amount (SAR)",
+        hintReserve: "Transfer required before distribution",
+        lblCustomReserve: "Custom Reserve Allocation (SAR)",
+        lblDeclaredDividend: "Gross Declared Dividend (SAR)",
+        hintDeclaredDividend: "Total cash payout approved by AGM",
+        lblCapTable: "Capital Ownership Composition (%)",
+        lblSaudiGccShare: "Saudi / GCC Shareholders (%)",
+        saudiGccTaxNote: "Subject to 0% WHT (Subject to Zakat)",
+        lblForeignShare: "Non-Resident Foreign Shareholders (%)",
+        foreignTaxNote: "Subject to ZATCA Article 68 Withholding Tax",
+        lblWhtRate: "ZATCA Withholding Tax Rate (WHT)",
+        optWht5: "5% - Standard Statutory Rate (Income Tax Law)",
+        optWht0: "0% - Full Exemption / Zero-Rate Treaty",
+        optWht25: "2.5% - Favorable Double Tax Treaty (DTA)",
+        optWht7: "7% - Specific Bilateral Convention Rate",
+        optWht10: "10% - Legacy or Non-Qualifying Treaty",
+        hintWhtRate: "Applied exclusively to non-resident share",
+        lblDeclarationDate: "Dividend Approval / Declaration Date",
+        hintDeclarationDate: "Determines ZATCA WHT 10-day remittance deadline",
+        warningSolvencyTitle: "Warning: Solvency / Profit Limit Exceeded",
+        warningSolvencyMsg: "Declared dividend exceeds total distributable earnings after legal reserves. Under Article 114 of KSA Companies Law, dividends may only be paid from realizable distributable profits.",
+        summaryTitle: "Dividend Settlement Summary",
+        lblTotalNetPayout: "Total Net Payout to All Shareholders",
+        lblTotalWhtPayable: "Total Withholding Tax (WHT):",
+        resMaxDistributablePool: "Total Distributable Profit Pool:",
+        resReserveTransferAmt: "Statutory Reserve Transfer:",
+        resGrossDeclaredDiv: "Gross Approved Dividend:",
+        resRetainedAfterDiv: "Post-Distribution Retained Balance:",
+        cardSaudiTitle: "Saudi & GCC Shareholders",
+        cardForeignTitle: "Non-Resident Foreign Shareholders",
+        lblGrossShare: "Gross Portion:",
+        lblWhtDeducted: "WHT Deducted (0%):",
+        lblNetCash: "Net Cash Distribution:",
+        lblWhtWithheld: "WHT Withheld to ZATCA:",
+        lblNetCashRemitted: "Net Cash Remitted:",
+        zatcaDeadlineTitle: "ZATCA WHT Payment Due Date:",
+        zatcaDeadlineRule: "Article 63/68: Monthly withholding tax return & payment must be finalized within the first 10 days of the month following declaration.",
+        btnPrint: "Print PDF Summary",
+        btnExportCsv: "Export CSV Audit",
+        ctaProductTitle: "CFO & Board Meeting Master Excel Model",
+        ctaProductDesc: "Download the offline automated Financial Year-End Board Resolution, ZATCA Form 07 WHT reconciler, and Multi-Tier Dividend Ledger ($29).",
+        ctaDownloadBtn: "Get Excel Template ($29)",
+        disclaimerTitle: "Regulatory Disclaimer / إخلاء مسؤولية نظامي",
+        disclaimerBodyEn: "All calculations generated by this tool are operational estimates based on standard interpretations of the Saudi Companies Law (2023) and ZATCA Income Tax Bylaws. Results do not constitute certified tax, legal, or audit opinions. Before paying dividends or submitting monthly withholding returns, consult your licensed KSA tax advisor (SOCPA/ZATCA) to verify Double Tax Agreements (DTAs), tax residency certificates, and company bylaws.",
+        disclaimerBodyAr: "تعتبر جميع الحسابات الصادرة عن هذه الأداة تقديرات تشغيلية واسترشادية وفقاً لنظام الشركات السعودي ولائحة ضريبة الدخل لهيئة الزكاة والضريبة والجمارك (زاتكا). لا تعتبر هذه المخرجات استشارة قانونية أو ضريبية معتمدة. يلزم التحقق من نصوص النظام الأساسي للشركة واتفاقيات تجنب الازدواج الضريبي مع المحاسب القانوني المرخص قبل إقرار التوزيع أو توريد الضريبة.",
+        guideH2: "Comprehensive Guide to Saudi Corporate Dividends, Reserves, and Withholding Tax (WHT)",
+        guideSub: "Regulatory framework under the New Saudi Companies Law (Royal Decree M/132) and ZATCA Withholding Tax Regulations (Article 68).",
+        seoSec1H3: "1. Modern Corporate Dividend Regulations in Saudi Arabia",
+        seoSec1P1: "In January 2023, the Kingdom of Saudi Arabia enacted the transformative New Companies Law (promulgated under Royal Decree No. M/132). This overhaul significantly modernized how Joint Stock Companies (JSCs) and Limited Liability Companies (LLCs) manage capital preservation, retained earnings, and profit distributions. Historically, under the former 2015 Companies Law, entities were legally bound to set aside at least 10% of annual net profit into a non-distributable statutory reserve until that reserve reached 30% of paid-up share capital.",
+        seoSec1P2: "Under the current modernized framework, the mandatory statutory reserve requirement has been relaxed. Companies may now explicitly decide in their Articles of Association (AoA) or Bylaws whether to retain statutory reserves, determine custom percentages, or eliminate reserve requirements entirely, thereby allowing greater operational liquidity and flexibility to distribute dividends directly from current net profits and accumulated retained reserves, provided standard capital solvency tests are fulfilled.",
+        seoSec2H3: "2. Mathematical Breakdown: Distributable Pool, WHT & Net Remittance",
+        seoSec2P1: "Sound dividend management requires rigorous financial modeling. The allocation formulas implemented in this tool adhere to the following strict corporate accounting standards:",
+        seoSec3H3: "3. ZATCA Article 68 Withholding Tax (WHT) Compliance & Timelines",
+        seoSec3P1: "Under Article 68 of the Saudi Income Tax Law, payments made by a resident entity or Permanent Establishment (PE) in the Kingdom to non-resident entities or individuals without a tax presence in KSA are subject to source withholding tax. When dividends are distributed from a Saudi entity to non-resident shareholders, a 5% statutory Withholding Tax is levied, unless a lower rate applies under an effective Double Tax Treaty (DTA).",
+        seoWhtSaudiBoxTitle: "Saudi & GCC Shareholders",
+        seoWhtSaudiBoxBody: "No Withholding Tax (0%) is levied at source. The resident corporate shareholder or individual receives the full gross dividend. For Saudi companies, dividend income is subject to standard Zakat calculation base adjustments upon annual filing.",
+        seoWhtForeignBoxTitle: "Non-Resident Foreign Investors",
+        seoWhtForeignBoxBody: "The distributing Saudi entity must withhold 5% (or DTA rate) at source and remit the withheld taxes electronically via the ZATCA ERAD portal within the first 10 days of the month following the distribution approval date.",
+        seoSec3P2: "Failure to declare and pay WHT within the statutory 10-day window subjects the entity to monthly delay fines of 1% for every 30 days of delinquency, calculated from the due date until the settlement date under Article 76 of the Income Tax Bylaws.",
+        seoSec4H3: "4. Zakat Base Implications: Retaining vs Distributing Cash",
+        seoSec4P1: "For Saudi entities subject to Zakat under ZATCA Ministerial Resolution No. 2216, the timing and mechanics of dividend distribution have direct balance sheet repercussions. Retained earnings and reserves held at the fiscal year-end form part of the internal financing sources added to the Zakat base (subject to the 2.5% Hijri or 2.5775% Gregorian Zakat calculation). When dividends are approved by the General Assembly and transferred out of equity, the Zakat base is lowered. However, unpaid dividend liabilities remaining as short-term debts at year-end must be audited carefully to prevent disallowed deductions.",
+        faqHeading: "Frequently Asked Questions (FAQ)",
+        faqQ1: "Does an LLC in Saudi Arabia still have to allocate 10% to statutory reserves?",
+        faqA1: "Under the New Companies Law effective January 2023, the mandatory statutory reserve is no longer imposed by law. However, if the company's existing Articles of Association (AoA) contain an unamended clause requiring a 10% allocation, management must continue to comply until the partners pass a formal resolution to amend the AoA via the Qiwa or Ministry of Commerce portal.",
+        faqQ2: "What is the exact deadline to remit Withholding Tax (WHT) to ZATCA?",
+        faqA2: "According to Article 63 of the Executive Regulations of the Saudi Income Tax Law, withholding tax must be remitted within the first 10 days of the month following the month in which the payment or distribution occurred. For example, if a dividend resolution is enacted on May 15, the WHT return must be filed and paid by June 10.",
+        faqQ3: "Can Double Tax Avoidance Treaties (DTAs) reduce the 5% dividend WHT?",
+        faqA3: "Yes. Saudi Arabia maintains over 55 bilateral Double Taxation Agreements. Depending on the foreign shareholder's country of tax residency and beneficial ownership percentages, the WHT rate on dividends may be reduced to 0%, 2.5%, or kept at 5%. To claim treaty benefits, the non-resident must provide a valid Tax Residency Certificate (TRC) issued by their local tax authority and Form Q10 certified per ZATCA directives.",
+        faqQ4: "Can a company distribute interim (quarterly or semi-annual) dividends in Saudi Arabia?",
+        faqA4: "Yes. Under the New Companies Law, both JSCs and LLCs may distribute interim dividends on a semi-annual or quarterly basis if authorized in their AoA, provided they maintain regular profitability, maintain audited or certified interim financial statements, and ensure that distribution does not impair liquidity required to pay existing creditors.",
+        footerCopyright: "© 2025 Saudi Corporate FinTools Hub. Engineered for KSA CFOs, Financial Controllers & Tax Directors.",
+        footerLawRef: "ZATCA Income Tax Bylaws • New Companies Law M/132"
+      },
+      ar: {
+        bannerText: "هل تبحث عن نماذج إكسل مؤتمتة ومعتمدة من زاتكا لتوزيع الأرباح وضريبة الاستقطاع؟",
+        bannerCta: "احصل على نموذج الإكسل الشامل للمدراء الماليين ($29)",
+        headerTitle: "حاسبة توزيع أرباح الشركات وضريبة الاستقطاع في السعودية",
+        headerSubtitle: "متوافقة مع نظام الشركات السعودي الجديد 2023 ولائحة ضريبة الدخل (زاتكا)",
+        tagline: "استشارات مالية وضريبية للشركات",
+        pageH1: "حاسبة توزيعات الأرباح، الاحتياطي النظامي وضريبة الاستقطاع",
+        pageDesc: "قم بنمذجة قرارات الجمعية العمومية لتوزيع الأرباح، وحساب الاحتياطي النظامي أو الاتفاقي بموجب نظام الشركات الجديد (مرسوم ملكي م/132)، واحتساب ضريبة الاستقطاع 5% بموجب المادة 68 على المستثمرين غير المقيمين، ومتابعة الأثر الزكوي.",
+        inputSectionTitle: "مدخلات قرار توزيع الأرباح",
+        resetDefaultBtn: "استعادة الافتراضي",
+        lblNetProfit: "صافي ربح الفترة المالية الحالية (ر.س)",
+        hintNetProfit: "صافي الربح المدقق للقوائم المالية",
+        lblRetainedEarnings: "الأرباح المبقاة المدورة من سنوات سابقة (ر.س)",
+        hintRetainedEarnings: "رصيد الاحتياطيات القابلة للتوزيع",
+        lblReserveMode: "تحويل الاحتياطي النظامي / الاتفاقي",
+        optReserveNone: "0% (إلغاء الإلزامية - نظام الشركات الجديد 2023)",
+        optReserve10: "10% من صافي الربح (النظام السابق / عقد التأسيس)",
+        optReserve5: "5% من صافي الربح (احتياطي اتفاقي)",
+        optReserveCustom: "مبلغ مخصص محدد (ر.س)",
+        hintReserve: "تقتطع قبل توزيع الأرباح على الشركاء",
+        lblCustomReserve: "مبلغ الاحتياطي المخصص (ر.س)",
+        lblDeclaredDividend: "إجمالي الأرباح المعتمدة للتوزيع (ر.س)",
+        hintDeclaredDividend: "إجمالي التوزيعات النقدية المقررة من الجمعية",
+        lblCapTable: "هيكل الملكية وحصص رأس المال (%)",
+        lblSaudiGccShare: "مساهمون سعوديون وخليجيون (%)",
+        saudiGccTaxNote: "خاضعة لضريبة استقطاع 0% (تخضع للوعاء الزكوي)",
+        lblForeignShare: "مساهمون أجانب غير مقيمين (%)",
+        foreignTaxNote: "خاضعة لضريبة الاستقطاع وفق المادة 68 من نظام ضريبة الدخل",
+        lblWhtRate: "نسبة ضريبة الاستقطاع (زاتكا)",
+        optWht5: "5% - النسبة النظامية القياسية (نظام ضريبة الدخل)",
+        optWht0: "0% - إعفاء كامل وفق اتفاقية تجنب الازدواج الضريبي",
+        optWht25: "2.5% - نسبة مخفضة بموجب اتفاقية دولية ثنائية",
+        optWht7: "7% - نسبة اتفاقية ثنائية خاصة",
+        optWht10: "10% - اتفاقيات سابقة غير معدلة",
+        hintWhtRate: "تطبق حصراً على حصة غير المقيمين",
+        lblDeclarationDate: "تاريخ قرار اعتماد التوزيع",
+        hintDeclarationDate: "يحدد مهلة الـ 10 أيام النظامية لتوريد الضريبة لزاتكا",
+        warningSolvencyTitle: "تنبيه: تجاوز حد الأرباح القابلة للتوزيع",
+        warningSolvencyMsg: "الأرباح المعلنة للتوزيع تتجاوز إجمالي الأرباح المتاحة بعد حجز الاحتياطيات. يحظر نظام الشركات توزيع أرباح صورية دون وجود أرباح حقيقية محققة.",
+        summaryTitle: "ملخص تسوية توزيع الأرباح والضريبة",
+        lblTotalNetPayout: "إجمالي صافي المبلغ المسدد لجميع الشركاء",
+        lblTotalWhtPayable: "إجمالي ضريبة الاستقطاع المستحقة لزاتكا:",
+        resMaxDistributablePool: "إجمالي وعاء الأرباح القابلة للتوزيع:",
+        resReserveTransferAmt: "المبلغ المحول للاحتياطي:",
+        resGrossDeclaredDiv: "إجمالي التوزيعات المعلنة:",
+        resRetainedAfterDiv: "الأرباح المبقاة المتبقية بعد التوزيع:",
+        cardSaudiTitle: "الشركاء السعوديون والخليجيون",
+        cardForeignTitle: "الشركاء الأجانب غير المقيمين",
+        lblGrossShare: "الحصة الإجمالية:",
+        lblWhtDeducted: "الضريبة المستقطعة (0%):",
+        lblNetCash: "صافي التوزيع النقدي:",
+        lblWhtWithheld: "الضريبة المستقطعة لهيئة زاتكا:",
+        lblNetCashRemitted: "صافي المبلغ المحول خارجياً:",
+        zatcaDeadlineTitle: "تاريخ استحقاق سداد ضريبة الاستقطاع لزاتكا:",
+        zatcaDeadlineRule: "المادة 63/68: يجب تقديم إقرار ضريبة الاستقطاع الشهري والسداد خلال أول 10 أيام من الشهر التالي لشهر التوزيع.",
+        btnPrint: "طباعة التقرير الرسمي (PDF)",
+        btnExportCsv: "تصدير التدقيق (CSV)",
+        ctaProductTitle: "حقيبة الإكسل المتقدمة للمدراء الماليين واجتماعات الإدارة",
+        ctaProductDesc: "احصل على نموذج الإكسل الشامل المؤتمت لمحاضر الجمعية العمومية، ومطابقة نموذج زاتكا 07 لضريبة الاستقطاع، وسجل التوزيعات متعدد السنوات ($29).",
+        ctaDownloadBtn: "تحميل نموذج الإكسل الشامل ($29)",
+        disclaimerTitle: "إخلاء مسؤولية نظامي",
+        disclaimerBodyEn: "All calculations generated by this tool are operational estimates based on standard interpretations of the Saudi Companies Law (2023) and ZATCA Income Tax Bylaws. Results do not constitute certified tax, legal, or audit opinions. Before paying dividends or submitting monthly withholding returns, consult your licensed KSA tax advisor (SOCPA/ZATCA) to verify Double Tax Agreements (DTAs), tax residency certificates, and company bylaws.",
+        disclaimerBodyAr: "تعتبر جميع الحسابات الصادرة عن هذه الأداة تقديرات تشغيلية واسترشادية وفقاً لنظام الشركات السعودي ولائحة ضريبة الدخل لهيئة الزكاة والضريبة والجمارك (زاتكا). لا تعتبر هذه المخرجات استشارة قانونية أو ضريبية معتمدة. يلزم التحقق من نصوص النظام الأساسي للشركة واتفاقيات تجنب الازدواج الضريبي مع المحاسب القانوني المرخص قبل إقرار التوزيع أو توريد الضريبة.",
+        guideH2: "الدليل الشامل لتوزيع أرباح الشركات، الاحتياطيات وضريبة الاستقطاع في المملكة العربية السعودية",
+        guideSub: "الإطار النظامي بموجب نظام الشركات السعودي الجديد (مرسوم ملكي م/132) ولائحة ضريبة الاستقطاع (المادة 68).",
+        seoSec1H3: "1. التنظيم الحديث لتوزيع الأرباح واحتياطيات الشركات في السعودية",
+        seoSec1P1: "في يناير 2023م، دخل نظام الشركات السعودي الجديد حيز النفاذ (المرسوم الملكي رقم م/132)، محدثاً نقلة نوعية في كيفية إدارة الشركات المساهمة والشركات ذات المسؤولية المحدودة للأرباح المبقاة والاحتياطيات. في النظام القديم، كان يلزم تجنيب 10% إجبارياً من صافي الربح السنوي كاحتياطي نظامي حتى يبلغ 30% من رأس المال المدفوع.",
+        seoSec1P2: "في النظام الجديد، تم إلغاء إلزامية تجنيب الـ 10% النظامية بحكم القانون، وأصبح للشركاء الحرية الكاملة في النص في عقد التأسيس أو النظام الأساس على تجنيب نسبة معينة أو إلغائها تماماً، مما يمنح مرونة مالية واسعة لتوزيع الأرباح المحققة والأرباح المبقاة على المساهمين مع الحفاظ على ملاءة الشركة المالية.",
+        seoSec2H3: "2. المعادلات الرياضية لاحتساب الأرباح وضريبة الاستقطاع والتحويل الصافي",
+        seoSec2P1: "تعتمد الإدارة المالية المحترفة على نمذجة دقيقة للتدفقات النقدية والضريبية وفق المعادلات المحاسبية التالية:",
+        seoSec3H3: "3. أحكام ضريبة الاستقطاع (المادة 68) ومواعيد التوريد لهيئة زاتكا",
+        seoSec3P1: "بموجب المادة 68 من نظام ضريبة الدخل ولائحته التنفيذية، تفرض ضريبة استقطاع بنسبة 5% على أرباح الأسهم الموزعة من قبل منشأة مقيمة في المملكة لصالح مساهم غير مقيم، ما لم تنص اتفاقية دولية نافذة لتجنب الازدواج الضريبي على نسبة أقل.",
+        seoWhtSaudiBoxTitle: "المساهمون السعوديون والخليجيون",
+        seoWhtSaudiBoxBody: "لا تفرض عليهم أي ضريبة استقطاع (0%). يستلم المساهم كامل حصته الإجمالية. بالنسبة للشركات المقيمة، يدخل التوزيع ضمن تسويات الوعاء الزكوي السنوي وفق اللائحة التنفيذية لجباية الزكاة.",
+        seoWhtForeignBoxTitle: "المستثمرون الأجانب غير المقيمين",
+        seoWhtForeignBoxBody: "تلتزم الشركة بتوريد ضريبة الاستقطاع 5% لحساب هيئة الزكاة والضريبة والجمارك وخصمها من حصة المستثمر قبل تحويل صافي الربح لحسابه البنكي الخارجي.",
+        seoSec3P2: "يجب سداد وتوريد ضريبة الاستقطاع خلال الأيام العشرة الأولى من الشهر التالي للشهر الذي تم فيه التوزيع، ويترتب على التأخير غرامة 1% عن كل ثلاثين يوماً تأخير وفق المادة 76.",
+        seoSec4H3: "4. الأثر الزكوي: توزيع الأرباح مقابل تدويرها كأرباح مبقاة",
+        seoSec4P1: "وفقاً للائحة جباية الزكاة (القرار الوزاري رقم 2216)، تعتبر الأرباح المبقاة والاحتياطيات الظاهرة في نهاية الحول الزكوي ضمن مصادر التمويل الداخلية التي تضاف للوعاء الزكوي (وتخضع لنسبة 2.5% حول هجري أو 2.5775% ميلادي). توزيع الأرباح وسدادها فعلياً للمساهمين يخفض النقدية وحقوق الملكية مما يقلل الوعاء الزكوي.",
+        faqHeading: "الأسئلة الشائعة حول توزيع الأرباح في السعودية",
+        faqQ1: "هل لا زالت الشركة ذات المسؤولية المحدودة ملزمة بتجنيب 10% احتياطي؟",
+        faqA1: "بحكم نظام الشركات الجديد لم يعد هناك إلزام نظامي بالـ 10%. ولكن إذا كان عقد تأسيس الشركة الحالي لا يزال ينص على ذلك صراحة، تظل الشركة ملزمة بالبند حتى يتم تعديل عقد التأسيس رسمياً عبر بوابة وزارة التجارة.",
+        faqQ2: "ما هو الموعد النهائي الدقيق لتوريد ضريبة الاستقطاع لهيئة زاتكا؟",
+        faqA2: "وفق المادة 63 من اللائحة التنفيذية لنظام ضريبة الدخل، الموعد النظامي هو خلال الأيام العشرة الأولى من الشهر التالي للشهر الذي تم فيه إقرار التوزيع أو الدفع. فإذا تم إقرار الأرباح في 15 مايو، فإن آخر موعد للسداد وتقديم الإقرار هو 10 يونيو.",
+        faqQ3: "هل اتفاقيات منع الازدواج الضريبي تخفض نسبة الـ 5%؟",
+        faqA3: "نعم، المملكة موقعة على أكثر من 55 اتفاقية دولية لتجنب الازدواج الضريبي. يمكن أن تنخفض الضريبة إلى 0% أو 2.5% بشرط تقديم شهادة إقامة ضريبية سارية للمستثمر غير المقيم معتمدة من سلطات بلده وتعبئة النماذج المعتمدة لدى زاتكا.",
+        faqQ4: "هل يجوز للشركة توزيع أرباح مرحلية (ربع سنوية أو نصف سنوية)؟",
+        faqA4: "نعم، يجوز للشركات المساهمة وذات المسؤولية المحدودة توزيع أرباح مرحلية إذا كان عقد التأسيس يجيز ذلك، وبشرط تحقيق أرباح دورية كافية وتوفر قوائم مالية معتمدة وعدم الإضرار بقدرة الشركة على الوفاء بالتزاماتها تجاه الدائنين.",
+        footerCopyright: "© 2025 منصة الحلول المالية للشركات السعودية. صممت خصيصاً للمدراء الماليين ومسؤولي الضرائب.",
+        footerLawRef: "لائحة ضريبة الدخل زاتكا • نظام الشركات السعودي الجديد م/132"
+      }
+    };
+
+    let currentLang = 'en';
+
+    // Format number to currency string
+    function formatSAR(num) {
+      return new Intl.NumberFormat('en-US', {
+        style: 'decimal',
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      }).format(num);
+    }
+
+    // Main calculation logic
+    function calculate() {
+      const netProfit = Math.max(0, parseFloat(document.getElementById('netProfitInput').value) || 0);
+      const retainedEarnings = Math.max(0, parseFloat(document.getElementById('retainedEarningsInput').value) || 0);
+      const declaredDividend = Math.max(0, parseFloat(document.getElementById('declaredDividendInput').value) || 0);
+      const reserveMode = document.getElementById('reserveOptionSelect').value;
+      const customReserve = Math.max(0, parseFloat(document.getElementById('customReserveInput').value) || 0);
+      
+      let saudiPct = parseFloat(document.getElementById('saudiSharePct').value) || 0;
+      let foreignPct = parseFloat(document.getElementById('foreignSharePct').value) || 0;
+      const whtRatePct = parseFloat(document.getElementById('whtRateSelect').value) || 0;
+      const declarationDateVal = document.getElementById('declarationDateInput').value;
+
+      // Auto-balance ownership percentages
+      const totalPct = saudiPct + foreignPct;
+      const equityIndicator = document.getElementById('equityTotalIndicator');
+      if (Math.abs(totalPct - 100) > 0.01) {
+        equityIndicator.textContent = `Total: ${totalPct.toFixed(1)}% (Must = 100%)`;
+        equityIndicator.className = 'text-xs font-bold px-2 py-0.5 rounded bg-rose-100 text-rose-800';
+      } else {
+        equityIndicator.textContent = 'Total: 100%';
+        equityIndicator.className = 'text-xs font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800';
+      }
+
+      // Calculate Reserve Allocation
+      let reserveTransfer = 0;
+      if (reserveMode === '10') {
+        reserveTransfer = netProfit * 0.10;
+      } else if (reserveMode === '5') {
+        reserveTransfer = netProfit * 0.05;
+      } else if (reserveMode === 'custom') {
+        reserveTransfer = customReserve;
+      } else {
+        reserveTransfer = 0;
+      }
+      // Reserve deduction cannot exceed current net profit
+      reserveTransfer = Math.min(netProfit, reserveTransfer);
+
+      const totalPool = netProfit + retainedEarnings;
+      const maxDistributable = Math.max(0, totalPool - reserveTransfer);
+      const postDistributionRetained = totalPool - reserveTransfer - declaredDividend;
+
+      // Solvency warning toggle
+      const solvencyWarningEl = document.getElementById('solvencyWarning');
+      if (declaredDividend > maxDistributable) {
+        solvencyWarningEl.classList.remove('hidden');
+      } else {
+        solvencyWarningEl.classList.add('hidden');
+      }
+
+      // Distribution breakdown
+      const saudiRatio = (saudiPct / 100);
+      const foreignRatio = (foreignPct / 100);
+
+      const saudiGross = declaredDividend * saudiRatio;
+      const foreignGross = declaredDividend * foreignRatio;
+
+      // WHT Calculation
+      const foreignWht = foreignGross * (whtRatePct / 100);
+      const saudiNet = saudiGross; // 0% WHT for residents
+      const foreignNet = foreignGross - foreignWht;
+
+      const totalWht = foreignWht;
+      const totalNetPayout = saudiNet + foreignNet;
+
+      // Update DOM values
+      document.getElementById('resTotalNetPayout').textContent = 'SAR ' + formatSAR(totalNetPayout);
+      document.getElementById('resTotalWhtPayable').textContent = 'SAR ' + formatSAR(totalWht);
+      document.getElementById('resTotalDistributable').textContent = 'SAR ' + formatSAR(maxDistributable);
+      document.getElementById('resReserveTransfer').textContent = 'SAR ' + formatSAR(reserveTransfer);
+      document.getElementById('resGrossDeclared').textContent = 'SAR ' + formatSAR(declaredDividend);
+      document.getElementById('resPostRetained').textContent = 'SAR ' + formatSAR(postDistributionRetained);
+
+      document.getElementById('resSaudiShareRatio').textContent = saudiPct.toFixed(1) + '%';
+      document.getElementById('resSaudiGross').textContent = 'SAR ' + formatSAR(saudiGross);
+      document.getElementById('resSaudiNet').textContent = 'SAR ' + formatSAR(saudiNet);
+
+      document.getElementById('resForeignShareRatio').textContent = foreignPct.toFixed(1) + '%';
+      document.getElementById('resForeignGross').textContent = 'SAR ' + formatSAR(foreignGross);
+      document.getElementById('resForeignWht').textContent = '- SAR ' + formatSAR(foreignWht);
+      document.getElementById('resForeignNet').textContent = 'SAR ' + formatSAR(foreignNet);
+
+      // ZATCA Due Date Calculation
+      updateZatcaDueDate(declarationDateVal);
+    }
+
+    function updateZatcaDueDate(dateStr) {
+      const dueDateEl = document.getElementById('resZatcaDueDate');
+      let baseDate = dateStr ? new Date(dateStr) : new Date();
+      if (isNaN(baseDate.getTime())) baseDate = new Date();
+
+      // Due date is 10th day of the following month
+      let nextMonthYear = baseDate.getFullYear();
+      let nextMonth = baseDate.getMonth() + 1;
+      if (nextMonth > 11) {
+        nextMonth = 0;
+        nextMonthYear += 1;
+      }
+      const dueDate = new Date(nextMonthYear, nextMonth, 10);
+      
+      const options = { year: 'numeric', month: 'short', day: 'numeric' };
+      const formattedDate = dueDate.toLocaleDateString(currentLang === 'ar' ? 'ar-SA' : 'en-US', options);
+      dueDateEl.textContent = `${formattedDate} (10th of ${dueDate.toLocaleString(currentLang === 'ar' ? 'ar-SA' : 'en-US', { month: 'long' })})`;
+    }
+
+    // Toggle Language
+    function setLanguage(lang) {
+      currentLang = lang;
+      const htmlEl = document.documentElement;
+      htmlEl.setAttribute('lang', lang);
+      htmlEl.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
+
+      document.getElementById('langLabel').textContent = lang === 'ar' ? 'English' : 'عربي';
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (i18n[lang][key]) {
+          el.innerHTML = i18n[lang][key];
+        }
+      });
+
+      calculate();
+    }
+
+    // Export Calculation as CSV
+    function exportCSV() {
+      const netProfit = document.getElementById('netProfitInput').value;
+      const retained = document.getElementById('retainedEarningsInput').value;
+      const declared = document.getElementById('declaredDividendInput').value;
+      const saudiPct = document.getElementById('saudiSharePct').value;
+      const foreignPct = document.getElementById('foreignSharePct').value;
+      const whtRate = document.getElementById('whtRateSelect').value;
+      
+      const totalNet = document.getElementById('resTotalNetPayout').innerText;
+      const totalWht = document.getElementById('resTotalWhtPayable').innerText;
+      const saudiNet = document.getElementById('resSaudiNet').innerText;
+      const foreignNet = document.getElementById('resForeignNet').innerText;
+      const zatcaDue = document.getElementById('resZatcaDueDate').innerText;
+
+      const rows = [
+        ['KSA Corporate Dividend & Withholding Tax Audit Sheet'],
+        ['Generated On', new Date().toISOString()],
+        [''],
+        ['Metric / Parameter', 'Value'],
+        ['Net Audited Profit (SAR)', netProfit],
+        ['Brought Forward Retained Earnings (SAR)', retained],
+        ['Gross Declared Dividend (SAR)', declared],
+        ['Saudi / GCC Shareholding (%)', saudiPct + '%'],
+        ['Non-Resident Foreign Shareholding (%)', foreignPct + '%'],
+        ['ZATCA WHT Rate (%)', whtRate + '%'],
+        [''],
+        ['Settlement Breakdown', 'Value'],
+        ['Total Net Payout to Shareholders', totalNet],
+        ['Total WHT Due to ZATCA', totalWht],
+        ['Saudi Shareholder Net Payout', saudiNet],
+        ['Foreign Shareholder Net Remittance', foreignNet],
+        ['ZATCA Form WHT Filing Deadline', zatcaDue]
+      ];
+
+      let csvContent = "data:text/csv;charset=utf-8," 
+        + rows.map(e => e.map(cell => `"${cell}"`).join(",")).join("\n");
+
+      const encodedUri = encodeURI(csvContent);
+      const link = document.createElement("a");
+      link.setAttribute("href", encodedUri);
+      link.setAttribute("download", `KSA_Dividend_WHT_Audit_${new Date().toISOString().slice(0,10)}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    // Event Listeners setup
+    document.addEventListener('DOMContentLoaded', () => {
+      // Set today's date for declaration date input
+      const today = new Date().toISOString().split('T')[0];
+      document.getElementById('declarationDateInput').value = today;
+
+      // Input change listeners
+      const inputs = [
+        'netProfitInput', 'retainedEarningsInput', 'declaredDividendInput',
+        'saudiSharePct', 'foreignSharePct', 'customReserveInput'
+      ];
+      inputs.forEach(id => {
+        document.getElementById(id).addEventListener('input', calculate);
+      });
+
+      // Select changes
+      document.getElementById('whtRateSelect').addEventListener('change', calculate);
+      document.getElementById('declarationDateInput').addEventListener('change', calculate);
+
+      // Reserve selector changes
+      document.getElementById('reserveOptionSelect').addEventListener('change', (e) => {
+        const customWrapper = document.getElementById('customReserveWrapper');
+        if (e.target.value === 'custom') {
+          customWrapper.classList.remove('hidden');
+        } else {
+          customWrapper.classList.add('hidden');
+        }
+        calculate();
+      });
+
+      // Synchronize Cap Table percentages (if Saudi changes, adjust Foreign and vice versa)
+      document.getElementById('saudiSharePct').addEventListener('input', (e) => {
+        const val = parseFloat(e.target.value) || 0;
+        if (val <= 100) {
+          document.getElementById('foreignSharePct').value = (100 - val).toFixed(1);
+        }
+        calculate();
+      });
+
+      document.getElementById('foreignSharePct').addEventListener('input', (e) => {
+        const val = parseFloat(e.target.value) || 0;
+        if (val <= 100) {
+          document.getElementById('saudiSharePct').value = (100 - val).toFixed(1);
+        }
+        calculate();
+      });
+
+      // Reset Button
+      document.getElementById('resetBtn').addEventListener('click', () => {
+        document.getElementById('netProfitInput').value = 2500000;
+        document.getElementById('retainedEarningsInput').value = 1200000;
+        document.getElementById('declaredDividendInput').value = 1800000;
+        document.getElementById('reserveOptionSelect').value = '10';
+        document.getElementById('customReserveWrapper').classList.add('hidden');
+        document.getElementById('customReserveInput').value = 0;
+        document.getElementById('saudiSharePct').value = 60;
+        document.getElementById('foreignSharePct').value = 40;
+        document.getElementById('whtRateSelect').value = '5';
+        document.getElementById('declarationDateInput').value = today;
+        calculate();
+      });
+
+      // Language Toggle Button
+      document.getElementById('langToggleBtn').addEventListener('click', () => {
+        setLanguage(currentLang === 'en' ? 'ar' : 'en');
+      });
+
+      // Action Buttons
+      document.getElementById('exportCsvBtn').addEventListener('click', exportCSV);
+      document.getElementById('printSummaryBtn').addEventListener('click', () => window.print());
+
+      // Initial calculation run
+      calculate();
+    });
+  </script>
+</body>
+</html>

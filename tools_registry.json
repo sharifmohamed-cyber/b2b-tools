@@ -446,5 +446,12 @@
     "title_ar": "حاسبة ضريبة الاستقطاع وضريبة القيمة المضافة للاحتساب العكسي للمدفوعات الدولية",
     "description_en": "Calculate Saudi Withholding Tax (WHT 5%-15%), gross-up costs, and 15% Reverse Charge VAT (RCM) for foreign SaaS, cloud hosting, and cross-border vendor invoices.",
     "date": "2026-12-04"
+  },
+  {
+    "slug": "saudi-corporate-dividend-distribution-and-tax-calculator",
+    "title_en": "Saudi Corporate Dividend Distribution & Withholding Tax Calculator",
+    "title_ar": "حاسبة توزيع أرباح الشركات وضريبة الاستقطاع واحتياطيات الشركات السعودية",
+    "description_en": "Calculate Saudi corporate dividend distributions, 5% non-resident withholding tax (WHT), statutory reserves, and net shareholder payouts under KSA law.",
+    "date": "2026-12-04"
   }
 ]
