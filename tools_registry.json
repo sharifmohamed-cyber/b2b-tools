@@ -453,5 +453,12 @@
     "title_ar": "حاسبة توزيع أرباح الشركات وضريبة الاستقطاع واحتياطيات الشركات السعودية",
     "description_en": "Calculate Saudi corporate dividend distributions, 5% non-resident withholding tax (WHT), statutory reserves, and net shareholder payouts under KSA law.",
     "date": "2026-12-04"
+  },
+  {
+    "slug": "saudi-new-gosi-contribution-and-retirement-reform-calculator",
+    "title_en": "Saudi New GOSI Contribution & Retirement Reform Calculator (2024-2028)",
+    "title_ar": "حاسبة اشتراكات نظام التأمينات الاجتماعية الجديد وإصلاحات سن التقاعد (2024-2028)",
+    "description_en": "Calculate employer and employee GOSI contributions under the new 2024 Saudi Social Insurance Law reform, phased rate increases, and retirement age.",
+    "date": "2026-12-05"
   }
 ]

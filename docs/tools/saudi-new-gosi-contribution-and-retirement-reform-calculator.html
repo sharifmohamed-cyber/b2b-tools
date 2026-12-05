@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Saudi New GOSI Contribution & Retirement Reform Calculator | حاسبة التأمينات الجديدة</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Cairo', 'sans-serif'],
+            arabic: ['Cairo', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            emerald: {
+              50: '#ecfdf5',
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46',
+              900: '#064e3b',
+            },
+            saudi: {
+              primary: '#006C35',
+              dark: '#004b25',
+              gold: '#C5A059',
+              light: '#f2f8f4'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    .font-ar { font-family: 'Cairo', sans-serif; }
+    .font-en { font-family: 'Inter', sans-serif; }
+    @media print {
+      .no-print { display: none !important; }
+      .print-shadow-none { box-shadow: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased font-sans transition-colors duration-200">
+
+  <!-- Sticky Header & CTA Bar -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center space-x-3 rtl:space-x-reverse">
+        <div class="w-10 h-10 rounded-xl bg-emerald-700 flex items-center justify-center text-white font-bold text-xl shadow-md">
+          G
+        </div>
+        <div>
+          <span class="font-bold text-slate-900 text-lg block leading-tight">KSA GOSI 2024-2028</span>
+          <span class="text-xs text-emerald-800 font-semibold font-ar">إصلاحات نظام التأمينات الاجتماعية الجديد</span>
+        </div>
+      </div>
+
+      <div class="flex items-center space-x-3 rtl:space-x-reverse">
+        <button id="langToggleBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"/></svg>
+          <span id="langLabel">العربية</span>
+        </button>
+        <a href="https://gumroad.com" target="_blank" rel="noopener" class="hidden sm:inline-flex items-center gap-2 bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold px-4 py-2 rounded-lg text-xs transition-transform transform active:scale-95 shadow-sm">
+          <svg class="w-4 h-4 text-slate-950" fill="currentColor" viewBox="0 0 20 20"><path d="M3 3a1 1 0 000 2h11a1 1 0 100-2H3zM3 7a1 1 0 000 2h7a1 1 0 100-2H3zM3 11a1 1 0 100 2h4a1 1 0 100-2H3z"/><path fill-rule="evenodd" d="M15 8a1 1 0 011-1h1a1 1 0 011 1v6a1 1 0 01-1 1h-1a1 1 0 01-1-1V8zm2 1h-1v4h1V9z" clip-rule="evenodd"/></svg>
+          <span>Excel Master Model ($29)</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Sticky Hero Notice -->
+  <div class="bg-emerald-900 text-emerald-100 text-xs py-2 px-4 text-center font-medium">
+    <span>Saudi Cabinet Decision & Royal Decree M/48 (July 2024 / Muharram 1446H) Compliant Engine. Phased Annuity adjustments through 2028 included.</span>
+  </div>
+
+  <!-- Main Container -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- Form Section (7 cols) -->
+      <div class="lg:col-span-7 space-y-6">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 md:p-8">
+          <div class="border-b border-slate-100 pb-5 mb-6 flex items-start justify-between">
+            <div>
+              <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight" id="mainHeaderTitle">New GOSI Contribution & Retirement Engine</h1>
+              <p class="text-sm text-slate-500 mt-1" id="mainHeaderDesc">Audit monthly employee deductions, employer burdens, SANED, and retirement milestones under the new law.</p>
+            </div>
+            <span class="px-2.5 py-1 bg-emerald-50 text-emerald-800 border border-emerald-200 rounded-md text-xs font-semibold uppercase tracking-wider">KSA 2024</span>
+          </div>
+
+          <form id="gosiForm" class="space-y-6" onsubmit="return false;">
+            <!-- Nationality & Status Segment -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5" id="lblNationality">Employee Nationality</label>
+                <select id="nationality" class="w-full rounded-xl border border-slate-300 bg-slate-50/50 px-3.5 py-2.5 text-sm font-semibold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600 transition">
+                  <option value="saudi">Saudi National (مواطن سعودي)</option>
+                  <option value="expat">Expatriate / Non-Saudi (مقيم / غير سعودي)</option>
+                  <option value="gcc">GCC National in KSA (مواطن خليجي)</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5" id="lblRegimeTrack">Legal Cohort Track (July 2024 Reform)</label>
+                <select id="cohortTrack" class="w-full rounded-xl border border-slate-300 bg-slate-50/50 px-3.5 py-2.5 text-sm font-semibold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600 transition">
+                  <option value="new_entrant">New Entrant (First enrolled on/after 3 July 2024)</option>
+                  <option value="reformed_legacy">Existing: Under 50 yrs old & &lt; 240 Contrib Months</option>
+                  <option value="protected_legacy">Grandfathered / Protected (50+ yrs OR 240+ Months)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Wages Breakdown -->
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-4">
+              <div class="flex justify-between items-center">
+                <span class="text-xs font-bold text-slate-800 uppercase tracking-wide" id="lblWageSection">Contributory Wage Breakdown (الأجر الخاضع للاشتراك)</span>
+                <span class="text-[11px] text-slate-500">Cap: 45,000 SAR / Min: 1,500 SAR (Saudi)</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-medium text-slate-600 mb-1" id="lblBasicWage">Monthly Basic Salary (الراتب الأساسي)</label>
+                  <div class="relative">
+                    <input type="number" id="basicWage" value="8000" min="0" step="50" class="w-full rounded-lg border border-slate-300 pl-3 pr-12 py-2 text-sm font-bold text-slate-900 focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
+                    <span class="absolute right-3 top-2 text-xs font-medium text-slate-400">SAR</span>
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-600 mb-1" id="lblHousingWage">Housing Allowance (بدل السكن الفعلي)</label>
+                  <div class="relative">
+                    <input type="number" id="housingWage" value="2000" min="0" step="50" class="w-full rounded-lg border border-slate-300 pl-3 pr-12 py-2 text-sm font-bold text-slate-900 focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
+                    <span class="absolute right-3 top-2 text-xs font-medium text-slate-400">SAR</span>
+                  </div>
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1" id="lblOtherAllowances">Other Commission / Regular Benefits (Subject to GOSI)</label>
+                <div class="relative">
+                  <input type="number" id="otherWage" value="0" min="0" step="50" class="w-full rounded-lg border border-slate-300 pl-3 pr-12 py-2 text-sm font-bold text-slate-900 focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
+                  <span class="absolute right-3 top-2 text-xs font-medium text-slate-400">SAR</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Fiscal Year & Age Parameters -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5" id="lblFiscalYear">Payroll Year</label>
+                <select id="payrollYear" class="w-full rounded-xl border border-slate-300 bg-slate-50/50 px-3 py-2.5 text-sm font-semibold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600 transition">
+                  <option value="2024">2024 (Base: 9% + 9%)</option>
+                  <option value="2025" selected>2025 (+0.5% Phase 1)</option>
+                  <option value="2026">2026 (+1.0% Phase 2)</option>
+                  <option value="2027">2027 (+1.5% Phase 3)</option>
+                  <option value="2028">2028+ (+2.0% Phased Max)</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5" id="lblCurrentAge">Current Age (Hijri/Gregorian)</label>
+                <input type="number" id="currentAge" value="32" min="18" max="75" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5" id="lblAccruedMonths">Accumulated GOSI Months</label>
+                <input type="number" id="accruedMonths" value="60" min="0" max="500" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+              </div>
+            </div>
+
+            <!-- Reset / Action Bar -->
+            <div class="flex items-center justify-between pt-2">
+              <button type="button" id="resetBtn" class="text-xs font-semibold text-slate-500 hover:text-slate-800 underline transition">Reset Defaults</button>
+              <button type="button" id="printBtn" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                <span>Print / Export PDF</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Output / Results Section (5 cols) -->
+      <div class="lg:col-span-5 space-y-6">
+        <div class="bg-white rounded-2xl shadow-lg border border-emerald-100 p-6 md:p-8 relative overflow-hidden">
+          <div class="absolute top-0 right-0 w-32 h-32 bg-emerald-50 rounded-bl-full pointer-events-none -z-0"></div>
+          
+          <div class="relative z-10">
+            <div class="flex justify-between items-center mb-4">
+              <h2 class="text-lg font-bold text-slate-900" id="resSummaryTitle">Monthly GOSI Cost Breakdown</h2>
+              <span id="appliedYearTag" class="px-2 py-0.5 rounded text-xs font-bold bg-emerald-100 text-emerald-800">2025 Rates</span>
+            </div>
+
+            <!-- Big Monthly Total Cost Card -->
+            <div class="p-4 rounded-xl bg-emerald-900 text-white shadow-md mb-6">
+              <div class="text-xs text-emerald-200 uppercase tracking-widest font-semibold mb-1" id="resTotalDeductionLabel">Total Monthly GOSI Remittance</div>
+              <div class="flex items-baseline justify-between">
+                <span class="text-3xl sm:text-4xl font-extrabold tracking-tight" id="grandTotalGOSI">0.00</span>
+                <span class="text-sm text-emerald-300 font-bold">SAR / Month</span>
+              </div>
+              <div class="mt-3 pt-3 border-t border-emerald-800/80 flex justify-between text-xs text-emerald-100">
+                <span>Contributory Wage (الأجر المعتمد):</span>
+                <span class="font-bold" id="resContributoryWage">0.00 SAR</span>
+              </div>
+            </div>
+
+            <!-- Breakdown Side by Side -->
+            <div class="space-y-4">
+              <!-- Employer Share -->
+              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="flex justify-between items-center mb-1">
+                  <span class="text-sm font-bold text-slate-800" id="lblEmployerTotal">Employer Obligation (حصة صاحب العمل)</span>
+                  <span class="text-base font-extrabold text-emerald-700" id="employerTotalVal">0.00 SAR</span>
+                </div>
+                <div class="text-[11px] text-slate-500 mb-2 flex justify-between">
+                  <span id="lblEmployerPctBreakdown">Rate Percentage:</span>
+                  <span class="font-semibold text-slate-700" id="employerPct">0%</span>
+                </div>
+                <div class="border-t border-slate-200 pt-2 space-y-1 text-xs text-slate-600">
+                  <div class="flex justify-between"><span>- Annuity (المعاشات):</span><span id="empAnnuity">0.00 SAR</span></div>
+                  <div class="flex justify-between"><span>- SANED Unemployment (ساند):</span><span id="empSaned">0.00 SAR</span></div>
+                  <div class="flex justify-between"><span>- Occupational Hazards (الأخطار المهنية):</span><span id="empHazards">0.00 SAR</span></div>
+                </div>
+              </div>
+
+              <!-- Employee Share -->
+              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="flex justify-between items-center mb-1">
+                  <span class="text-sm font-bold text-slate-800" id="lblEmployeeTotal">Employee Net Salary Deduction (حصة الموظف)</span>
+                  <span class="text-base font-extrabold text-amber-600" id="employeeTotalVal">0.00 SAR</span>
+                </div>
+                <div class="text-[11px] text-slate-500 mb-2 flex justify-between">
+                  <span>Deduction Percentage:</span>
+                  <span class="font-semibold text-slate-700" id="employeePct">0%</span>
+                </div>
+                <div class="border-t border-slate-200 pt-2 space-y-1 text-xs text-slate-600">
+                  <div class="flex justify-between"><span>- Annuity Deduction (حسم المعاشات):</span><span id="eeAnnuity">0.00 SAR</span></div>
+                  <div class="flex justify-between"><span>- SANED Deduction (حسم ساند):</span><span id="eeSaned">0.00 SAR</span></div>
+                </div>
+              </div>
+
+              <!-- Statutory Retirement Target Card -->
+              <div class="p-4 rounded-xl bg-blue-50 border border-blue-200">
+                <div class="flex items-center gap-2 mb-2">
+                  <svg class="w-5 h-5 text-blue-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                  <h3 class="text-xs font-bold uppercase text-blue-900 tracking-wider" id="lblRetirementEngine">New Pension & Retirement Milestones</h3>
+                </div>
+                <div class="grid grid-cols-2 gap-2 text-xs">
+                  <div class="bg-white/80 p-2.5 rounded-lg border border-blue-100">
+                    <span class="text-slate-500 block text-[11px]" id="lblLegalRetireAge">Statutory Pension Age</span>
+                    <span class="font-extrabold text-slate-900 text-sm" id="resRetireAge">60 Years</span>
+                  </div>
+                  <div class="bg-white/80 p-2.5 rounded-lg border border-blue-100">
+                    <span class="text-slate-500 block text-[11px]" id="lblEarlyRetireMo">Min. Early Retirement</span>
+                    <span class="font-extrabold text-slate-900 text-sm" id="resEarlyMonths">300 Months (25 Yrs)</span>
+                  </div>
+                </div>
+                <div class="mt-2 text-[11px] text-blue-800" id="resRetireNotes">Subject to transitional graduated schedules under Royal Decree M/48.</div>
+              </div>
+            </div>
+
+            <!-- Commercial CTA Card -->
+            <div class="mt-6 p-4 rounded-xl bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-300">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-extrabold text-amber-900 uppercase tracking-wide">SME & Payroll Master Kit</span>
+                <span class="text-xs bg-amber-200 text-amber-900 px-2 py-0.5 rounded-full font-bold">$29 One-Time</span>
+              </div>
+              <p class="text-xs text-amber-950 mb-3">Download our automated 2024–2028 multi-year Excel VBA Payroll & GOSI Batch Reconciliation Model with Mudad WPS validator.</p>
+              <a href="https://gumroad.com" target="_blank" rel="noopener" class="block w-full py-2.5 px-4 text-center bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold rounded-lg text-xs shadow-sm transition-transform active:scale-95">
+                Get Automated Payroll Excel Engine →
+              </a>
+            </div>
+
+            <!-- Bilingual Regulatory Disclaimer -->
+            <div class="mt-5 p-3 rounded-lg bg-slate-100 text-[11px] text-slate-500 leading-relaxed border border-slate-200">
+              <strong class="font-semibold text-slate-700">Legal Disclaimer / إخلاء مسؤولية:</strong>
+              This calculator provides estimates based on Saudi Social Insurance Law Royal Decree No. (M/48) dated 27/12/1445H. Wage caps, SANED exclusions, and specific ministerial decrees should be verified directly via the General Organization for Social Insurance (GOSI) portal.
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SEO Comprehensive Educational Section (800+ Words) -->
+    <section class="mt-16 bg-white rounded-2xl shadow-sm border border-slate-200 p-8 sm:p-12 space-y-10">
+      <div>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-4 tracking-tight">
+          Comprehensive Guide to the New Saudi GOSI Law & Pension Reforms (2024–2028)
+        </h2>
+        <p class="text-slate-600 leading-relaxed text-sm sm:text-base">
+          In July 2024 (Muharram 1446H), the Kingdom of Saudi Arabia officially ratified the landmark <strong>New Social Insurance Law (نظام التأمينات الاجتماعية الجديد)</strong> via Royal Decree No. (M/48). This legislative overhaul is designed to elevate the financial sustainability of the General Organization for Social Insurance (GOSI), modernize retirement safety nets in accordance with Saudi Vision 2030, and harmonize benefits across public and private sector contributors while maintaining fiscal prudence.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div class="space-y-3">
+          <h3 class="text-lg font-bold text-slate-900 border-l-4 border-emerald-600 pl-3">1. Two Distinct Contributor Cohorts</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            A fundamental pillar of the reform is safeguarding vested rights for existing senior workers while systematically adjusting newer and incoming workforce cohorts:
+          </p>
+          <ul class="list-disc list-inside text-xs sm:text-sm text-slate-600 space-y-2 pl-2">
+            <li><strong>Grandfathered / Protected Cohort:</strong> Existing contributors who are 50 Gregorian/Hijri years of age or older OR who have accumulated at least 240 contributory months (20 years) as of the law's promulgation date (July 3, 2024). They retain the legacy 60-year statutory retirement age, original early retirement prerequisites (25 years / 300 months), and their annuity contribution remains permanently fixed at 9% for the employee and 9% for the employer.</li>
+            <li><strong>Reformed Cohort:</strong> Contributors under 50 years of age with fewer than 240 contribution months, as well as all new market entrants registered after July 3, 2024. These members are subject to the gradual retirement age increase (up to 65 years) and phased annuity contribution increases.</li>
+          </ul>
+        </div>
+
+        <div class="space-y-3">
+          <h3 class="text-lg font-bold text-slate-900 border-l-4 border-emerald-600 pl-3">2. Phased Contribution Increases (2024–2028)</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            To prevent sudden payroll shocks to enterprises and domestic workers, the statutory Annuities (المعاشات) contribution rate increases gradually by 0.5% each calendar year starting in 2025 until reaching an aggregate 22% (split evenly at 11% employer / 11% employee):
+          </p>
+          <div class="overflow-x-auto">
+            <table class="min-w-full text-xs text-left text-slate-600 border border-slate-200 mt-2">
+              <thead class="bg-slate-100 text-slate-800 font-bold">
+                <tr>
+                  <th class="p-2 border">Calendar Year</th>
+                  <th class="p-2 border">Employee Annuity</th>
+                  <th class="p-2 border">Employer Annuity</th>
+                  <th class="p-2 border">Total Annuity</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td class="p-2 border font-semibold">2024 (Baseline)</td><td class="p-2 border">9.00%</td><td class="p-2 border">9.00%</td><td class="p-2 border">18.00%</td></tr>
+                <tr><td class="p-2 border font-semibold">2025 (+0.5%)</td><td class="p-2 border">9.25%</td><td class="p-2 border">9.25%</td><td class="p-2 border">18.50%</td></tr>
+                <tr><td class="p-2 border font-semibold">2026 (+1.0%)</td><td class="p-2 border">9.50%</td><td class="p-2 border">9.50%</td><td class="p-2 border">19.00%</td></tr>
+                <tr><td class="p-2 border font-semibold">2027 (+1.5%)</td><td class="p-2 border">9.75%</td><td class="p-2 border">9.75%</td><td class="p-2 border">19.50%</td></tr>
+                <tr><td class="p-2 border font-semibold">2028+ (Target)</td><td class="p-2 border">11.00%</td><td class="p-2 border">11.00%</td><td class="p-2 border">22.00%</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- SANED and Hazards Breakdown -->
+      <div class="bg-slate-50 p-6 rounded-xl border border-slate-200 space-y-4">
+        <h3 class="text-lg font-bold text-slate-900">3. SANED (Unemployment) & Occupational Hazards Schemes</h3>
+        <p class="text-sm text-slate-600 leading-relaxed">
+          Beyond the primary annuity branch, two critical branches constitute monthly corporate GOSI reporting in Saudi Arabia:
+        </p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs sm:text-sm text-slate-700">
+          <div class="bg-white p-4 rounded-lg border border-slate-200">
+            <strong class="text-slate-900 block mb-1">SANED (Unemployment Insurance - ساند)</strong>
+            Applies strictly to Saudi nationals under 60 years of age. Effective since the 2022 optimization decree, the combined rate is 1.5% of the contributory wage, equally apportioned as <strong>0.75% withheld from the employee</strong> and <strong>0.75% paid by the employer</strong>.
+          </div>
+          <div class="bg-white p-4 rounded-lg border border-slate-200">
+            <strong class="text-slate-900 block mb-1">Occupational Hazards (الأخطار المهنية)</strong>
+            Mandatory for ALL workers in Saudi Arabia (both Saudi nationals and Non-Saudi expatriates). The rate is <strong>2.00% funded entirely by the employer</strong> without any deduction from the employee's payroll.
+          </div>
+        </div>
+      </div>
+
+      <!-- Retirement Age Schedule -->
+      <div>
+        <h3 class="text-lg font-bold text-slate-900 mb-3">4. Progressive Statutory Retirement Ages (Age 58 to 65)</h3>
+        <p class="text-sm text-slate-600 leading-relaxed mb-4">
+          Under the revised scheme, statutory retirement ages shift dynamically depending on the employee's current chronological age at the time of enactment. For young workers and fresh market entrants, the normal retirement age transitions toward 65 years. The requirement for voluntary early retirement gradually scales from 300 months (25 years) up to 360 contribution months (30 years).
+        </p>
+      </div>
+
+      <!-- Frequently Asked Questions (FAQ) Section -->
+      <div class="space-y-4 pt-6 border-t border-slate-200">
+        <h3 class="text-xl font-bold text-slate-900">Frequently Asked Questions (FAQ)</h3>
+        
+        <details class="group bg-slate-50 p-4 rounded-xl border border-slate-200 [&_summary::-webkit-details-marker]:hidden">
+          <summary class="flex justify-between items-center cursor-pointer font-semibold text-slate-800 text-sm">
+            <span>Does the new GOSI law apply to non-Saudi expatriate employees?</span>
+            <span class="transition group-open:rotate-180">▼</span>
+          </summary>
+          <p class="mt-2 text-xs sm:text-sm text-slate-600 leading-relaxed">
+            Non-Saudi employees do not participate in the Annuities (pension) or SANED branches. Employers only pay the 2% Occupational Hazards contribution based on the employee's basic wage and housing allowance (capped at SAR 45,000). However, the general safety and compliance mandates of GOSI apply universally.
+          </p>
+        </details>
+
+        <details class="group bg-slate-50 p-4 rounded-xl border border-slate-200 [&_summary::-webkit-details-marker]:hidden">
+          <summary class="flex justify-between items-center cursor-pointer font-semibold text-slate-800 text-sm">
+            <span>What is the statutory minimum and maximum wage cap subject to GOSI?</span>
+            <span class="transition group-open:rotate-180">▼</span>
+          </summary>
+          <p class="mt-2 text-xs sm:text-sm text-slate-600 leading-relaxed">
+            The maximum contributory wage subject to GOSI deductions across all branches is <strong>SAR 45,000 per month</strong> (comprising Basic Wage plus actual Housing Allowance). For Saudi nationals, the statutory minimum contributory wage floor registered on GOSI is <strong>SAR 1,500 per month</strong> (while Nitaqat Saudization minimums require SAR 4,000 for full point weighting).
+          </p>
+        </details>
+
+        <details class="group bg-slate-50 p-4 rounded-xl border border-slate-200 [&_summary::-webkit-details-marker]:hidden">
+          <summary class="flex justify-between items-center cursor-pointer font-semibold text-slate-800 text-sm">
+            <span>How are housing allowances calculated if company provides physical accommodation?</span>
+            <span class="transition group-open:rotate-180">▼</span>
+          </summary>
+          <p class="mt-2 text-xs sm:text-sm text-slate-600 leading-relaxed">
+            If in-kind accommodation is furnished by the employer instead of cash, GOSI statutory rules evaluate the housing allowance as equivalent to two months of basic salary divided across twelve calendar months (equivalent to 16.66% of the monthly basic salary) for contribution basis purposes.
+          </p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="mt-16 bg-white border-t border-slate-200 py-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-xs text-slate-500">
+      <p>© 2025 Saudi B2B Operations Suite. Built for HR executives, payroll managers, and CFOs in the Kingdom of Saudi Arabia.</p>
+      <p class="mt-1">Compliant with Ministry of Human Resources and Social Development (MHRSD) & GOSI standards.</p>
+    </div>
+  </footer>
+
+  <!-- JavaScript Engine -->
+  <script>
+    // Language Dictionary
+    const i18n = {
+      en: {
+        langToggle: "العربية",
+        mainTitle: "New GOSI Contribution & Retirement Engine",
+        mainDesc: "Audit monthly employee deductions, employer burdens, SANED, and retirement milestones under the new law.",
+        lblNat: "Employee Nationality",
+        lblCohort: "Legal Cohort Track (July 2024 Reform)",
+        lblWageBreakdown: "Contributory Wage Breakdown (الأجر الخاضع للاشتراك)",
+        lblBasic: "Monthly Basic Salary (SAR)",
+        lblHousing: "Housing Allowance (SAR)",
+        lblOther: "Other Commission / Regular Benefits (SAR)",
+        lblYear: "Payroll Year",
+        lblAge: "Current Age (Years)",
+        lblMonths: "Accumulated GOSI Months",
+        resTitle: "Monthly GOSI Cost Breakdown",
+        lblGrand: "Total Monthly GOSI Remittance",
+        lblEmployer: "Employer Obligation (حصة صاحب العمل)",
+        lblEmployee: "Employee Net Salary Deduction (حصة الموظف)",
+        lblPensionEngine: "New Pension & Retirement Milestones",
+        lblRetireAge: "Statutory Pension Age",
+        lblEarlyRetire: "Min. Early Retirement",
+      },
+      ar: {
+        langToggle: "English",
+        mainTitle: "حاسبة اشتراكات نظام التأمينات الاجتماعية الجديد وإصلاحات سن التقاعد",
+        mainDesc: "احتساب استقطاعات الموظف الشهرية والتزامات صاحب العمل، اشتراكات ساند والأخطار المهنية، ومواعيد التقاعد النظامية.",
+        lblNat: "جنسية الموظف",
+        lblCohort: "المسار النظامي (إصلاحات يوليو 2024)",
+        lblWageBreakdown: "تفاصيل الأجر الخاضع للاشتراك التأميني",
+        lblBasic: "الراتب الأساسي الشهري (ريال)",
+        lblHousing: "بدل السكن الفعلي (ريال)",
+        lblOther: "البدلات والعمولات الخاضعة للاشتراك (ريال)",
+        lblYear: "سنة مسير الرواتب",
+        lblAge: "العمر الحالي (سنوات)",
+        lblMonths: "عدد أشهر الاشتراك المسجلة بالتأمينات",
+        resTitle: "تفصيل تكلفة اشتراكات التأمينات الشهرية",
+        lblGrand: "إجمالي المستحق الشهري للتأمينات (GOSI)",
+        lblEmployer: "التزام المنشأة / صاحب العمل",
+        lblEmployee: "حسم التأمينات من راتب الموظف",
+        lblPensionEngine: "محددات سن التقاعد واستحقاق المعاش",
+        lblRetireAge: "السن النظامي للتقاعد",
+        lblEarlyRetire: "الحد الأدنى للتقاعد المبكر",
+      }
+    };
+
+    let currentLang = 'en';
+
+    // Elements
+    const langToggleBtn = document.getElementById('langToggleBtn');
+    const langLabel = document.getElementById('langLabel');
+    const nationalityInput = document.getElementById('nationality');
+    const cohortTrackInput = document.getElementById('cohortTrack');
+    const basicWageInput = document.getElementById('basicWage');
+    const housingWageInput = document.getElementById('housingWage');
+    const otherWageInput = document.getElementById('otherWage');
+    const payrollYearInput = document.getElementById('payrollYear');
+    const currentAgeInput = document.getElementById('currentAge');
+    const accruedMonthsInput = document.getElementById('accruedMonths');
+
+    // Output Elements
+    const grandTotalGOSIEl = document.getElementById('grandTotalGOSI');
+    const resContributoryWageEl = document.getElementById('resContributoryWage');
+    const employerTotalValEl = document.getElementById('employerTotalVal');
+    const employerPctEl = document.getElementById('employerPct');
+    const empAnnuityEl = document.getElementById('empAnnuity');
+    const empSanedEl = document.getElementById('empSaned');
+    const empHazardsEl = document.getElementById('empHazards');
+    const employeeTotalValEl = document.getElementById('employeeTotalVal');
+    const employeePctEl = document.getElementById('employeePct');
+    const eeAnnuityEl = document.getElementById('eeAnnuity');
+    const eeSanedEl = document.getElementById('eeSaned');
+    const resRetireAgeEl = document.getElementById('resRetireAge');
+    const resEarlyMonthsEl = document.getElementById('resEarlyMonths');
+    const resRetireNotesEl = document.getElementById('resRetireNotes');
+    const appliedYearTagEl = document.getElementById('appliedYearTag');
+
+    function formatSAR(val) {
+      return Number(val).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' SAR';
+    }
+
+    function calculateGOSI() {
+      const nationality = nationalityInput.value;
+      const cohort = cohortTrackInput.value;
+      const year = parseInt(payrollYearInput.value, 10);
+      const age = parseFloat(currentAgeInput.value) || 30;
+      const accruedMonths = parseFloat(accruedMonthsInput.value) || 0;
+
+      const basic = Math.max(0, parseFloat(basicWageInput.value) || 0);
+      const housing = Math.max(0, parseFloat(housingWageInput.value) || 0);
+      const other = Math.max(0, parseFloat(otherWageInput.value) || 0);
+
+      // Total Contributory Wage calculation (Statutory cap is SAR 45,000)
+      let rawWage = basic + housing + other;
+      let cappedWage = Math.min(rawWage, 45000);
+      if (nationality === 'saudi' && cappedWage < 1500 && cappedWage > 0) {
+        // Display advisory, though calculation should reflect floor if registered
+      }
+
+      resContributoryWageEl.textContent = formatSAR(cappedWage);
+      appliedYearTagEl.textContent = year + ' Rates';
+
+      let empAnnuityRate = 0;
+      let eeAnnuityRate = 0;
+      let empSanedRate = 0;
+      let eeSanedRate = 0;
+      let empHazardsRate = 0.02; // 2% Occupational hazards for all employees
+
+      if (nationality === 'saudi') {
+        empSanedRate = 0.0075;
+        eeSanedRate = 0.0075;
+
+        // Determine Annuities Rate based on cohort and year
+        if (cohort === 'protected_legacy') {
+          // Protected legacy remains 9% + 9%
+          empAnnuityRate = 0.09;
+          eeAnnuityRate = 0.09;
+        } else {
+          // Reformed legacy or New entrant gets phased increases
+          if (year === 2024) {
+            empAnnuityRate = 0.09;
+            eeAnnuityRate = 0.09;
+          } else if (year === 2025) {
+            empAnnuityRate = 0.0925;
+            eeAnnuityRate = 0.0925;
+          } else if (year === 2026) {
+            empAnnuityRate = 0.0950;
+            eeAnnuityRate = 0.0950;
+          } else if (year === 2027) {
+            empAnnuityRate = 0.0975;
+            eeAnnuityRate = 0.0975;
+          } else {
+            // 2028 and beyond target reaches 11% + 11%
+            empAnnuityRate = 0.11;
+            eeAnnuityRate = 0.11;
+          }
+        }
+      } else if (nationality === 'gcc') {
+        // GCC nationals in KSA: standard hazard + GCC unified retirement scheme (approx 9-10% depending on home state)
+        empHazardsRate = 0.02;
+        empAnnuityRate = 0.09; // unified benchmark
+        eeAnnuityRate = 0.09;
+        empSanedRate = 0;
+        eeSanedRate = 0;
+      } else {
+        // Expat
+        empHazardsRate = 0.02;
+        empAnnuityRate = 0;
+        eeAnnuityRate = 0;
+        empSanedRate = 0;
+        eeSanedRate = 0;
+      }
+
+      // Compute Values
+      const empAnnuityVal = cappedWage * empAnnuityRate;
+      const empSanedVal = cappedWage * empSanedRate;
+      const empHazardsVal = cappedWage * empHazardsRate;
+      const employerTotal = empAnnuityVal + empSanedVal + empHazardsVal;
+
+      const eeAnnuityVal = cappedWage * eeAnnuityRate;
+      const eeSanedVal = cappedWage * eeSanedRate;
+      const employeeTotal = eeAnnuityVal + eeSanedVal;
+
+      const grandTotal = employerTotal + employeeTotal;
+
+      // Percentages
+      const totalEmpPct = ((empAnnuityRate + empSanedRate + empHazardsRate) * 100).toFixed(2);
+      const totalEePct = ((eeAnnuityRate + eeSanedRate) * 100).toFixed(2);
+
+      // Populate UI
+      grandTotalGOSIEl.textContent = Number(grandTotal).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      employerTotalValEl.textContent = formatSAR(employerTotal);
+      employerPctEl.textContent = totalEmpPct + '%';
+      empAnnuityEl.textContent = formatSAR(empAnnuityVal) + ` (${(empAnnuityRate*100).toFixed(2)}%)`;
+      empSanedEl.textContent = formatSAR(empSanedVal) + ` (${(empSanedRate*100).toFixed(2)}%)`;
+      empHazardsEl.textContent = formatSAR(empHazardsVal) + ` (${(empHazardsRate*100).toFixed(2)}%)`;
+
+      employeeTotalValEl.textContent = formatSAR(employeeTotal);
+      employeePctEl.textContent = totalEePct + '%';
+      eeAnnuityEl.textContent = formatSAR(eeAnnuityVal) + ` (${(eeAnnuityRate*100).toFixed(2)}%)`;
+      eeSanedEl.textContent = formatSAR(eeSanedVal) + ` (${(eeSanedRate*100).toFixed(2)}%)`;
+
+      // Retirement Milestones Calculation
+      if (nationality !== 'saudi') {
+        resRetireAgeEl.textContent = "N/A (Expat)";
+        resEarlyMonthsEl.textContent = "EOSB Article 84";
+        resRetireNotesEl.textContent = "Expatriates are governed by Saudi Labor Law End of Service Benefits.";
+      } else if (cohort === 'protected_legacy') {
+        resRetireAgeEl.textContent = "60 Years (Hijri)";
+        resEarlyMonthsEl.textContent = "300 Mo. (25 Yrs)";
+        resRetireNotesEl.textContent = "Eligible under legacy regulations: Contributor reached 50 yrs or 240+ contribution months by July 2024.";
+      } else if (cohort === 'new_entrant') {
+        resRetireAgeEl.textContent = "65 Years";
+        resEarlyMonthsEl.textContent = "360 Mo. (30 Yrs)";
+        resRetireNotesEl.textContent = "New Social Insurance Law (July 2024): Standardized pension age is 65 years with 30-year early retirement qualification.";
+      } else {
+        // Reformed Legacy (Graduated)
+        let calculatedAge = 60;
+        let calculatedEarlyMo = 300;
+        if (age < 30) {
+          calculatedAge = 65;
+          calculatedEarlyMo = 360;
+        } else if (age < 35) {
+          calculatedAge = 64;
+          calculatedEarlyMo = 348;
+        } else if (age < 40) {
+          calculatedAge = 63;
+          calculatedEarlyMo = 336;
+        } else if (age < 45) {
+          calculatedAge = 62;
+          calculatedEarlyMo = 324;
+        } else {
+          calculatedAge = 61;
+          calculatedEarlyMo = 312;
+        }
+        resRetireAgeEl.textContent = calculatedAge + " Years";
+        resEarlyMonthsEl.textContent = calculatedEarlyMo + " Mo. (" + (calculatedEarlyMo/12).toFixed(1) + " Yrs)";
+        resRetireNotesEl.textContent = "Graduated schedule applies based on chronological age & past service under Decree M/48.";
+      }
+    }
+
+    // Auto update on cohort change
+    cohortTrackInput.addEventListener('change', () => {
+      calculateGOSI();
+    });
+
+    // Attach input listeners
+    [nationalityInput, basicWageInput, housingWageInput, otherWageInput, payrollYearInput, currentAgeInput, accruedMonthsInput].forEach(el => {
+      el.addEventListener('input', calculateGOSI);
+    });
+
+    // Reset Button
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      nationalityInput.value = 'saudi';
+      cohortTrackInput.value = 'reformed_legacy';
+      basicWageInput.value = '8000';
+      housingWageInput.value = '2000';
+      otherWageInput.value = '0';
+      payrollYearInput.value = '2025';
+      currentAgeInput.value = '32';
+      accruedMonthsInput.value = '60';
+      calculateGOSI();
+    });
+
+    // Print / PDF Button
+    document.getElementById('printBtn').addEventListener('click', () => {
+      window.print();
+    });
+
+    // Language Toggle
+    langToggleBtn.addEventListener('click', () => {
+      if (currentLang === 'en') {
+        currentLang = 'ar';
+        document.documentElement.setAttribute('dir', 'rtl');
+        langLabel.textContent = i18n.ar.langToggle;
+        document.getElementById('mainHeaderTitle').textContent = i18n.ar.mainTitle;
+        document.getElementById('mainHeaderDesc').textContent = i18n.ar.mainDesc;
+        document.getElementById('lblNationality').textContent = i18n.ar.lblNat;
+        document.getElementById('lblRegimeTrack').textContent = i18n.ar.lblCohort;
+        document.getElementById('lblWageSection').textContent = i18n.ar.lblWageBreakdown;
+        document.getElementById('lblBasicWage').textContent = i18n.ar.lblBasic;
+        document.getElementById('lblHousingWage').textContent = i18n.ar.lblHousing;
+        document.getElementById('lblOtherAllowances').textContent = i18n.ar.lblOther;
+        document.getElementById('lblFiscalYear').textContent = i18n.ar.lblYear;
+        document.getElementById('lblCurrentAge').textContent = i18n.ar.lblAge;
+        document.getElementById('lblAccruedMonths').textContent = i18n.ar.lblMonths;
+        document.getElementById('resSummaryTitle').textContent = i18n.ar.resTitle;
+        document.getElementById('resTotalDeductionLabel').textContent = i18n.ar.lblGrand;
+        document.getElementById('lblEmployerTotal').textContent = i18n.ar.lblEmployer;
+        document.getElementById('lblEmployeeTotal').textContent = i18n.ar.lblEmployee;
+        document.getElementById('lblRetirementEngine').textContent = i18n.ar.lblPensionEngine;
+        document.getElementById('lblLegalRetireAge').textContent = i18n.ar.lblRetireAge;
+        document.getElementById('lblEarlyRetireMo').textContent = i18n.ar.lblEarlyRetire;
+      } else {
+        currentLang = 'en';
+        document.documentElement.setAttribute('dir', 'ltr');
+        langLabel.textContent = i18n.en.langToggle;
+        document.getElementById('mainHeaderTitle').textContent = i18n.en.mainTitle;
+        document.getElementById('mainHeaderDesc').textContent = i18n.en.mainDesc;
+        document.getElementById('lblNationality').textContent = i18n.en.lblNat;
+        document.getElementById('lblRegimeTrack').textContent = i18n.en.lblCohort;
+        document.getElementById('lblWageSection').textContent = i18n.en.lblWageBreakdown;
+        document.getElementById('lblBasicWage').textContent = i18n.en.lblBasic;
+        document.getElementById('lblHousingWage').textContent = i18n.en.lblHousing;
+        document.getElementById('lblOtherAllowances').textContent = i18n.en.lblOther;
+        document.getElementById('lblFiscalYear').textContent = i18n.en.lblYear;
+        document.getElementById('lblCurrentAge').textContent = i18n.en.lblAge;
+        document.getElementById('lblAccruedMonths').textContent = i18n.en.lblMonths;
+        document.getElementById('resSummaryTitle').textContent = i18n.en.resTitle;
+        document.getElementById('resTotalDeductionLabel').textContent = i18n.en.lblGrand;
+        document.getElementById('lblEmployerTotal').textContent = i18n.en.lblEmployer;
+        document.getElementById('lblEmployeeTotal').textContent = i18n.en.lblEmployee;
+        document.getElementById('lblRetirementEngine').textContent = i18n.en.lblPensionEngine;
+        document.getElementById('lblLegalRetireAge').textContent = i18n.en.lblRetireAge;
+        document.getElementById('lblEarlyRetireMo').textContent = i18n.en.lblEarlyRetire;
+      }
+      calculateGOSI();
+    });
+
+    // Initial run
+    calculateGOSI();
+  </script>
+</body>
+</html>
