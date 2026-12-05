@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Saudi Contract Price Escalation Calculator | حاسبة تعديل أسعار العقود الحكومية</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        cairo: ['Cairo', 'sans-serif'],
+                        inter: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            500: '#22c55e',
+                            600: '#16a34a',
+                            700: '#15803d',
+                            800: '#166534',
+                            900: '#14532d',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Cairo', 'Inter', sans-serif; }
+        .ltr { direction: ltr; text-align: left; }
+        .rtl { direction: rtl; text-align: right; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+    <!-- Top Notification Banner -->
+    <div class="bg-emerald-900 text-white text-xs md:text-sm py-2 px-4 shadow-sm">
+        <div class="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-2">
+            <div class="flex items-center space-x-2 rtl:space-x-reverse">
+                <span class="bg-emerald-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full uppercase">Saudi GTPL 1446</span>
+                <span id="banner-announcement">محدث وفق اللائحة التنفيذية لنظام المنافسات والمشتريات الحكومية ومؤشرات GASTAT</span>
+            </div>
+            <div class="flex items-center space-x-3 rtl:space-x-reverse">
+                <a href="https://gumroad.com" target="_blank" class="underline hover:text-emerald-300 font-semibold text-xs flex items-center gap-1">
+                    <span>تحميل نموذج إكسيل المعتمد لفرق الأسعار (VBA Master)</span>
+                    <span class="text-[10px] bg-amber-500 text-slate-900 px-1.5 py-0.2 rounded font-bold">$29</span>
+                </a>
+                <button id="lang-toggle-btn" onclick="toggleLanguage()" class="bg-emerald-800 hover:bg-emerald-700 px-2.5 py-1 rounded text-xs font-semibold border border-emerald-600 transition">
+                    English
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Header -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex justify-between items-center">
+            <div class="flex items-center space-x-3 rtl:space-x-reverse">
+                <div class="w-10 h-10 rounded-xl bg-emerald-600 flex items-center justify-center text-white shadow-md shadow-emerald-500/20 font-black text-xl">
+                    ₺
+                </div>
+                <div>
+                    <h1 class="text-lg md:text-xl font-extrabold text-slate-900 leading-tight" id="header-title">
+                        حاسبة تعديل أسعار عقود المقاولات وتغير التكاليف
+                    </h1>
+                    <p class="text-xs text-slate-500" id="header-subtitle">
+                        وفق المادة (68) و (97) من نظام المنافسات ومعادلات تعديل الأسعار الرسمية (MoF & GASTAT)
+                    </p>
+                </div>
+            </div>
+            <div class="hidden sm:flex items-center gap-2">
+                <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200">
+                    معيار ZATCA 15% VAT
+                </span>
+                <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    صيغة عقود الأشغال العامة
+                </span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
+        <!-- Calculator Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            
+            <!-- Left Input Panel (7 Cols) -->
+            <div class="lg:col-span-7 space-y-6">
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+                    <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-6">
+                        <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2" id="sec-params-title">
+                            <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
+                            بيانات المستخلص والعقد الأساسية
+                        </h2>
+                        <button onclick="resetForm()" class="text-xs text-slate-400 hover:text-rose-600 font-semibold underline" id="btn-reset">
+                            إعادة تعيين
+                        </button>
+                    </div>
+
+                    <div class="space-y-4">
+                        <!-- Contract Reference & IPC Value -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5" id="lbl-ipc-value">
+                                    قيمة الأعمال المنجزة بالمستخلص (ر.س - قبل الضريبة)
+                                </label>
+                                <div class="relative">
+                                    <input type="number" id="ipcAmount" value="1250000" min="0" step="1000" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-800 focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none transition">
+                                    <span class="absolute left-3 rtl:left-3 rtl:right-auto right-3 top-2.5 text-xs font-bold text-slate-400">SAR</span>
+                                </div>
+                                <span class="text-[11px] text-slate-400 block mt-1" id="hint-ipc-value">صافي قيمة بنود الأعمال القابلة للتعديل في المستخلص الحالي</span>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5" id="lbl-calc-method">
+                                    طريقة احتساب تعديل الأسعار
+                                </label>
+                                <select id="adjustmentMethod" onchange="updateMethodUI()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-800 focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none transition">
+                                    <option value="statutory_formula" selected>المعادلة الوزارية الموزونة (Weighted Index Formula)</option>
+                                    <option value="direct_materials">فروقات المواد الفردية المقننة (Direct Material Indexing)</option>
+                                    <option value="customs_fuel">التعويض المباشر لرفع الوقود أو الرسوم الجمركية</option>
+                                </select>
+                                <span class="text-[11px] text-slate-400 block mt-1" id="hint-calc-method">وفق شروط العقد وبنود دفتر المنافسة</span>
+                            </div>
+                        </div>
+
+                        <!-- Statutory Formula Breakdown Panel -->
+                        <div id="formulaSection" class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-4">
+                            <div class="flex justify-between items-center">
+                                <h3 class="text-xs font-bold text-slate-700 uppercase tracking-wider" id="lbl-weights-title">
+                                    أوزان عناصر التكلفة (Weight Coefficients Σ = 1.00)
+                                </h3>
+                                <span id="weightSumBadge" class="text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+                                    المجموع: 100%
+                                </span>
+                            </div>
+
+                            <!-- Weights sliders/inputs -->
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                                <div class="bg-white p-2.5 rounded-lg border border-slate-200">
+                                    <span class="block text-slate-500 text-[11px] font-bold mb-1" id="lbl-fixed-elem">عنصر ثابت (A)</span>
+                                    <input type="number" id="weightFixed" value="0.15" step="0.05" min="0" max="1" oninput="recalcWeights()" class="w-full font-bold text-slate-800 text-sm border-b border-slate-200 focus:outline-none">
+                                    <span class="text-[10px] text-slate-400 block mt-0.5">غير قابل للتعديل</span>
+                                </div>
+                                <div class="bg-white p-2.5 rounded-lg border border-slate-200">
+                                    <span class="block text-slate-500 text-[11px] font-bold mb-1" id="lbl-mat-elem">المواد الرئيسية (B)</span>
+                                    <input type="number" id="weightMat" value="0.45" step="0.05" min="0" max="1" oninput="recalcWeights()" class="w-full font-bold text-slate-800 text-sm border-b border-slate-200 focus:outline-none">
+                                    <span class="text-[10px] text-slate-400 block mt-0.5">حديد/خرسانة/أسفلت</span>
+                                </div>
+                                <div class="bg-white p-2.5 rounded-lg border border-slate-200">
+                                    <span class="block text-slate-500 text-[11px] font-bold mb-1" id="lbl-labor-elem">العمالة (C)</span>
+                                    <input type="number" id="weightLabor" value="0.25" step="0.05" min="0" max="1" oninput="recalcWeights()" class="w-full font-bold text-slate-800 text-sm border-b border-slate-200 focus:outline-none">
+                                    <span class="text-[10px] text-slate-400 block mt-0.5">أجور وتكاليف إقامة</span>
+                                </div>
+                                <div class="bg-white p-2.5 rounded-lg border border-slate-200">
+                                    <span class="block text-slate-500 text-[11px] font-bold mb-1" id="lbl-equip-elem">المعدات والوقود (D)</span>
+                                    <input type="number" id="weightEquip" value="0.15" step="0.05" min="0" max="1" oninput="recalcWeights()" class="w-full font-bold text-slate-800 text-sm border-b border-slate-200 focus:outline-none">
+                                    <span class="text-[10px] text-slate-400 block mt-0.5">تشغيل ومحروقات</span>
+                                </div>
+                            </div>
+
+                            <!-- Indices Table -->
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-xs text-right rtl:text-right ltr:text-left">
+                                    <thead>
+                                        <tr class="text-slate-500 border-b border-slate-200">
+                                            <th class="py-2 font-bold" id="th-element">عنصر التكلفة</th>
+                                            <th class="py-2 font-bold" id="th-base-index">الرقم القياسي للأساس (I₀)</th>
+                                            <th class="py-2 font-bold" id="th-curr-index">الرقم القياسي الحالي (I₁)</th>
+                                            <th class="py-2 font-bold" id="th-change-ratio">نسبة التغير (%)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-slate-100 font-semibold">
+                                        <tr>
+                                            <td class="py-2 text-slate-700 flex items-center gap-1.5">
+                                                <span class="w-2 h-2 rounded-full bg-blue-500"></span>
+                                                <span id="row-mat-name">المواد الإنشائية (حديد/خرسانة)</span>
+                                            </td>
+                                            <td class="py-2"><input type="number" id="baseMatIndex" value="112.4" step="0.1" class="w-20 bg-white border border-slate-200 rounded px-2 py-1 text-xs"></td>
+                                            <td class="py-2"><input type="number" id="currMatIndex" value="131.8" step="0.1" class="w-20 bg-white border border-slate-200 rounded px-2 py-1 text-xs"></td>
+                                            <td class="py-2 text-emerald-600" id="matDelta">+17.26%</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="py-2 text-slate-700 flex items-center gap-1.5">
+                                                <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                                                <span id="row-labor-name">مؤشر تكلفة العمالة</span>
+                                            </td>
+                                            <td class="py-2"><input type="number" id="baseLaborIndex" value="100.0" step="0.1" class="w-20 bg-white border border-slate-200 rounded px-2 py-1 text-xs"></td>
+                                            <td class="py-2"><input type="number" id="currLaborIndex" value="105.4" step="0.1" class="w-20 bg-white border border-slate-200 rounded px-2 py-1 text-xs"></td>
+                                            <td class="py-2 text-emerald-600" id="laborDelta">+5.40%</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="py-2 text-slate-700 flex items-center gap-1.5">
+                                                <span class="w-2 h-2 rounded-full bg-purple-500"></span>
+                                                <span id="row-equip-name">مؤشر المعدات والمحروقات</span>
+                                            </td>
+                                            <td class="py-2"><input type="number" id="baseEquipIndex" value="104.2" step="0.1" class="w-20 bg-white border border-slate-200 rounded px-2 py-1 text-xs"></td>
+                                            <td class="py-2"><input type="number" id="currEquipIndex" value="118.6" step="0.1" class="w-20 bg-white border border-slate-200 rounded px-2 py-1 text-xs"></td>
+                                            <td class="py-2 text-emerald-600" id="equipDelta">+13.82%</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Statutory Direct Material Panel (Conditional) -->
+                        <div id="directSection" class="hidden p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-4">
+                            <div class="flex justify-between items-center">
+                                <h3 class="text-xs font-bold text-slate-700 uppercase tracking-wider" id="lbl-direct-material-header">
+                                    كميات المواد الرئيسية وفروقات الأسعار المعتمدة
+                                </h3>
+                                <span class="text-[11px] text-slate-500">أسعار الطن / المتر المكعب</span>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                                <div>
+                                    <label class="block font-bold text-slate-600 mb-1">الكمية المنفذة (طن/م٣)</label>
+                                    <input type="number" id="matQty" value="450" min="0" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 font-bold">
+                                </div>
+                                <div>
+                                    <label class="block font-bold text-slate-600 mb-1">سعر الأساس عند الترسية (ر.س)</label>
+                                    <input type="number" id="matBasePrice" value="2650" min="0" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 font-bold">
+                                </div>
+                                <div>
+                                    <label class="block font-bold text-slate-600 mb-1">السعر الرسمي عند التوريد (ر.س)</label>
+                                    <input type="number" id="matCurrPrice" value="3180" min="0" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 font-bold">
+                                </div>
+                            </div>
+                            <div class="bg-amber-50 border border-amber-200 p-2.5 rounded-lg text-[11px] text-amber-800">
+                                ⚠️ <strong>تنبيه نظامي:</strong> تشترط اللائحة التنفيذية في بعض صيغ العقود تجاوز نسبة التغير عتبة الـ 10% (Threshold) من السعر الأساسي لاحتساب التعويض.
+                            </div>
+                        </div>
+
+                        <!-- Contractual Terms & Deductions -->
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1" id="lbl-threshold-pct">
+                                    عتبة التحمل الأدنى (Threshold %)
+                                </label>
+                                <input type="number" id="thresholdPercent" value="0" min="0" max="15" step="0.5" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-800">
+                                <span class="text-[10px] text-slate-400 block mt-0.5" id="hint-threshold">0% للعقود المفتوحة أو 10% لعقود سابقة</span>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1" id="lbl-retention-pct">
+                                    نسبة المحتجز النظامي (Retention %)
+                                </label>
+                                <input type="number" id="retentionPercent" value="10" min="0" max="15" step="1" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-800">
+                                <span class="text-[10px] text-slate-400 block mt-0.5" id="hint-retention">عادة 10% حتى التسليم الابتدائي</span>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1" id="lbl-vat-rate">
+                                    ضريبة القيمة المضافة (VAT %)
+                                </label>
+                                <input type="number" id="vatPercent" value="15" min="0" max="15" step="1" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-800">
+                                <span class="text-[10px] text-slate-400 block mt-0.5" id="hint-vat">15% وفق هيئة الزكاة والضريبة ZATCA</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Results Summary Card (5 Cols Sticky) -->
+            <div class="lg:col-span-5 space-y-6">
+                <div class="bg-white rounded-2xl shadow-lg border border-emerald-100 p-6 sticky top-20">
+                    <div class="flex justify-between items-center pb-3 border-b border-slate-100 mb-4">
+                        <div>
+                            <span class="text-[11px] font-bold text-emerald-600 uppercase tracking-wider block" id="card-badge">نتائج التقييم المالي المعتمد</span>
+                            <h3 class="text-lg font-bold text-slate-900" id="card-title">مستحقات فروقات الأسعار للمستخلص</h3>
+                        </div>
+                        <div class="w-3 h-3 rounded-full bg-emerald-500 animate-pulse"></div>
+                    </div>
+
+                    <!-- Main Big Metric -->
+                    <div class="bg-gradient-to-br from-emerald-50 to-slate-50 p-4 rounded-xl border border-emerald-200/60 mb-5">
+                        <span class="text-xs font-medium text-slate-600 block mb-1" id="lbl-net-claim">
+                            صافي مبلغ تعديل العقد المستحق (شامل الضريبة)
+                        </span>
+                        <div class="flex items-baseline gap-2">
+                            <span class="text-3xl font-black text-emerald-800 tracking-tight" id="resTotalClaimWithVat">131,529.38</span>
+                            <span class="text-sm font-bold text-emerald-700">ر.س</span>
+                        </div>
+                        <div class="flex justify-between items-center mt-2 pt-2 border-t border-emerald-200/40 text-xs">
+                            <span class="text-slate-500" id="lbl-adjustment-factor">مُعامل التعديل الإجمالي (Pn - 1):</span>
+                            <span class="font-bold text-emerald-800" id="resFactorDisplay">+ 9.15%</span>
+                        </div>
+                    </div>
+
+                    <!-- Breakdown List -->
+                    <div class="space-y-3 text-xs border-b border-slate-100 pb-4 mb-4">
+                        <div class="flex justify-between text-slate-600">
+                            <span id="lbl-gross-adj">مبلغ تعديل الأسعار الإجمالي (قبل المحتجز):</span>
+                            <span class="font-bold text-slate-900" id="resGrossAdjustment">114,373.37 ر.س</span>
+                        </div>
+                        <div class="flex justify-between text-slate-600">
+                            <span id="lbl-retention-deduct">حسم ضمان الإنجاز والمحتجز (<span id="resRetRateText">10</span>%):</span>
+                            <span class="font-bold text-rose-600" id="resRetentionDeduction">- 11,437.34 ر.س</span>
+                        </div>
+                        <div class="flex justify-between text-slate-600">
+                            <span id="lbl-net-before-vat">صافي التعديل قبل الضريبة:</span>
+                            <span class="font-bold text-slate-900" id="resNetBeforeVat">102,936.03 ر.س</span>
+                        </div>
+                        <div class="flex justify-between text-slate-600">
+                            <span id="lbl-vat-amt">ضريبة القيمة المضافة ZATCA (15%):</span>
+                            <span class="font-bold text-slate-900" id="resVatAmount">+ 15,440.40 ر.س</span>
+                        </div>
+                        <div class="flex justify-between text-slate-600 pt-2 border-t border-dashed border-slate-200 font-semibold">
+                            <span id="lbl-final-ipc-total">إجمالي المستخلص بعد التعديل (شامل ض.ق.م):</span>
+                            <span class="font-extrabold text-slate-900" id="resTotalIpcWithEscalation">1,569,029.38 ر.س</span>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="space-y-2.5">
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="window.print()" class="w-full flex items-center justify-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold py-2.5 px-3 rounded-xl border border-slate-300 transition">
+                                <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                                <span id="btn-print-text">طباعة المستخلص</span>
+                            </button>
+                            <button onclick="exportCSV()" class="w-full flex items-center justify-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold py-2.5 px-3 rounded-xl border border-slate-300 transition">
+                                <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                                <span id="btn-export-text">تصدير CSV</span>
+                            </button>
+                        </div>
+
+                        <!-- High-converting Gumroad Master Tool CTA -->
+                        <a href="https://gumroad.com" target="_blank" class="w-full group relative overflow-hidden flex items-center justify-center gap-2 bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800 text-white font-bold py-3 px-4 rounded-xl shadow-md shadow-emerald-600/30 transition transform hover:-translate-y-0.5 text-center">
+                            <div class="flex flex-col items-center">
+                                <span class="text-xs md:text-sm flex items-center gap-1.5">
+                                    <span>احصل على حقيبة إكسيل الشاملة لتعديل الأسعار</span>
+                                    <span class="bg-amber-400 text-slate-900 text-[10px] font-black px-1.5 py-0.5 rounded shadow-sm">$29</span>
+                                </span>
+                                <span class="text-[10px] text-emerald-100 font-normal">تشمل ربط مؤشرات الإحصاء GASTAT وحساب فروقات المقاولين تلقائياً (VBA Macro)</span>
+                            </div>
+                        </a>
+                    </div>
+
+                    <!-- Bilingual Disclaimer Notice -->
+                    <div class="mt-4 pt-3 border-t border-slate-100 text-[11px] text-slate-500 leading-relaxed">
+                        <p id="disclaimer-text">
+                            <strong>إخلاء مسؤولية نظامي:</strong> هذه الحسبة تقدم نتائج تقديرية استرشادية بناءً على المدخلات، ولا تغني عن الاعتماد المالي والفني من قبل الاستشاري المشرف والجهة الحكومية المالكة وفق دفاتر الشروط ومؤشرات الهيئة العامة للإحصاء المعتمدة رسمياً في تاريخ استحقاق المستخلص.
+                        </p>
+                        <p class="ltr text-left text-[10px] text-slate-400 mt-1">
+                            <em>Disclaimer: This calculator provides advisory estimations based on user inputs. Official contractor claims must be audited and verified against contractual conditions, MoF standard provisions, and published GASTAT indices.</em>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Comprehensive SEO Guide & GTPL Explanation (800+ Words) -->
+        <section class="mt-12 bg-white rounded-2xl border border-slate-200 p-6 md:p-10 text-slate-800 leading-relaxed">
+            <div class="max-w-4xl mx-auto space-y-8">
+                <div>
+                    <h2 class="text-2xl font-extrabold text-slate-900 mb-3" id="seo-h2-title">
+                        الدليل الشامل لتعديل أسعار عقود المقاولات والأشغال العامة في المملكة العربية السعودية
+                    </h2>
+                    <p class="text-sm text-slate-600 leading-7" id="seo-p-intro">
+                        يعد بند تعديل الأسعار وتغير تكاليف المواد من أهم الركائز التعاقدية التي تحمي كلاً من الجهة الحكومية والمقاول من مخاطر تقلبات الأسواق العالمية وسلاسل الإمداد. ينظم <strong>نظام المنافسات والمشتريات الحكومية الصادر بالمرسوم الملكي رقم (م/128)</strong> ولائحته التنفيذية آليات محددة ودقيقة لتعويض المقاولين أو حسم المبالغ عند انخفاض التكاليف، مما يضمن التوازن المالي للعقد واستمرارية تنفيذ المشروعات الوطنية التنموية الكبرى.
+                    </p>
+                </div>
+
+                <!-- Methodologies & Legal Provisions -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-slate-50 rounded-xl p-5 border border-slate-200">
+                        <h3 class="text-base font-bold text-slate-900 mb-2 flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-lg bg-emerald-600 text-white flex items-center justify-center text-xs">1</span>
+                            المادة (68) من نظام المنافسات الحكومية
+                        </h3>
+                        <p class="text-xs text-slate-600 leading-6">
+                            تنص المادة 68 ولائحتها التنفيذية على جواز تعديل أسعار عقود الأشغال العامة والعقود ذات التنفيذ المستمر في الحالات الآتية:
+                        </p>
+                        <ul class="list-disc list-inside text-xs text-slate-600 space-y-1.5 mt-2 marker:text-emerald-600">
+                            <li>تعديل أسعار المواد والخدمات المسعرة رسمياً من الدولة (كالوقود والكهرباء والتعريفات الجمركية).</li>
+                            <li>تعديل الرسوم الجمركية أو الضرائب العامة بعد تاريخ تقديم العروض.</li>
+                            <li>تغير تكلفة المواد الإنشائية الأساسية الخاضعة لمؤشرات الأسعار الصادرة عن الهيئة العامة للإحصاء (GASTAT).</li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-slate-50 rounded-xl p-5 border border-slate-200">
+                        <h3 class="text-base font-bold text-slate-900 mb-2 flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-lg bg-emerald-600 text-white flex items-center justify-center text-xs">2</span>
+                            المعادلة الوزارية الموزونة (Formula Method)
+                        </h3>
+                        <p class="text-xs text-slate-600 leading-6">
+                            تعتمد وزارة المالية وأغلب العقود الحكومية صيغة فيديك (FIDIC) المعدلة لتحديد مُعامل التعديل الدوري ($P_n$) كما يلي:
+                        </p>
+                        <div class="bg-white p-3 rounded-lg border border-slate-200 my-2 text-center font-mono text-xs text-slate-800 font-bold ltr">
+                            Pn = A + B(M1 / M0) + C(L1 / L0) + D(E1 / E0)
+                        </div>
+                        <p class="text-[11px] text-slate-500 leading-5">
+                            حيث يمثل (A) المعامل الثابت غير القابل للتعديل (عادة بين 0.10 و 0.20)، و (B) المواد الإنشائية، و (C) العمالة، و (D) المعدات والوقود، مع اشتراط أن يكون مجموع المعاملات = 1.00.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Step-by-Step Procedure -->
+                <div class="space-y-3">
+                    <h3 class="text-lg font-bold text-slate-900">
+                        خطوات إعداد واعتماد مطالبة فروقات الأسعار في المستخلص الشهري
+                    </h3>
+                    <div class="space-y-3 text-xs text-slate-600 leading-6">
+                        <div class="flex items-start gap-3 p-3 rounded-lg bg-slate-50 border border-slate-100">
+                            <span class="font-black text-emerald-700 bg-emerald-100 px-2 py-1 rounded text-xs">خطوة 1</span>
+                            <div>
+                                <strong>تحديد تاريخ الأساس (Base Date):</strong>
+                                يعتبر التاريخ المعتمد للأساس هو تاريخ تقديم العطاءات النهائية أو التاريخ المحدد في كراسة الشروط والمواصفات (قبل إقفال المنافسة بـ 30 يوماً).
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-3 p-3 rounded-lg bg-slate-50 border border-slate-100">
+                            <span class="font-black text-emerald-700 bg-emerald-100 px-2 py-1 rounded text-xs">خطوة 2</span>
+                            <div>
+                                <strong>استخراج مؤشرات GASTAT الرسمية:</strong>
+                                يقوم المقاول ومدير المشروع باستخراج الأرقام القياسية لأسعار الجملة وتكاليف مواد البناء من النشرات الدورية الرسمية الصادرة عن الهيئة العامة للإحصاء للشهر المقابل لفترة التوريد.
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-3 p-3 rounded-lg bg-slate-50 border border-slate-100">
+                            <span class="font-black text-emerald-700 bg-emerald-100 px-2 py-1 rounded text-xs">خطوة 3</span>
+                            <div>
+                                <strong>تطبيق نسبة التحمل ومحتجز الضمان:</strong>
+                                إذا نص العقد على حد أدنى لتغير الأسعار (عتبة التحمل مثل 10%)، يتم احتساب التعويض فقط على ما زاد عن هذه النسبة. ثم يتم حسم النسبة النظامية لمحتجز الصيانة والضمان (غالباً 10%)، مع إضافة ضريبة القيمة المضافة ZATCA بنسبة 15% على صافي المستحق.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Frequently Asked Questions (FAQ) -->
+                <div class="border-t border-slate-200 pt-6 space-y-4">
+                    <h3 class="text-lg font-bold text-slate-900">
+                        الأسئلة الشائعة حول تعديل أسعار عقود المقاولات في السعودية
+                    </h3>
+                    
+                    <div class="space-y-3 text-xs leading-6">
+                        <details class="group bg-slate-50 p-4 rounded-xl border border-slate-200">
+                            <summary class="font-bold text-slate-800 cursor-pointer list-none flex justify-between items-center">
+                                <span>هل يحق للجهة الحكومية حسم مبالغ من المقاول إذا انخفضت أسعار المواد؟</span>
+                                <span class="text-emerald-600 font-bold group-open:rotate-180 transition">▼</span>
+                            </summary>
+                            <p class="text-slate-600 mt-2 pt-2 border-t border-slate-200">
+                                نعم، مبدأ تعديل الأسعار يعمل في كلا الاتجاهين. إذا أظهرت النشرات الرسمية للهيئة العامة للإحصاء انخفاضاً في أسعار المواد الأساسية، تلتزم الجهة بحسم الفرق المقابل لصالح الخزينة العامة لحماية المال العام.
+                            </p>
+                        </details>
+
+                        <details class="group bg-slate-50 p-4 rounded-xl border border-slate-200">
+                            <summary class="font-bold text-slate-800 cursor-pointer list-none flex justify-between items-center">
+                                <span>هل تشمل معادلة التعديل المواد المستوردة بالكامل من الخارج؟</span>
+                                <span class="text-emerald-600 font-bold group-open:rotate-180 transition">▼</span>
+                            </summary>
+                            <p class="text-slate-600 mt-2 pt-2 border-t border-slate-200">
+                                إذا كانت المواد تخضع لتغيرات الرسوم الجمركية أو تغير مباشر في سعر الصرف، يتم التعويض وفق شروط العقد المحددة وبموجب البيانات الجمركية المسددة رسمياً، أما المواد العامة فيطبق عليها مؤشر الاستيراد المعتمد في دفتر الشروط.
+                            </p>
+                        </details>
+
+                        <details class="group bg-slate-50 p-4 rounded-xl border border-slate-200">
+                            <summary class="font-bold text-slate-800 cursor-pointer list-none flex justify-between items-center">
+                                <span>ما هو الحد الأقصى لتعديل أسعار العقد المسموح به نظاماً؟</span>
+                                <span class="text-emerald-600 font-bold group-open:rotate-180 transition">▼</span>
+                            </summary>
+                            <p class="text-slate-600 mt-2 pt-2 border-t border-slate-200">
+                                تنص اللائحة التنفيذية لنظام المنافسات والمشتريات الحكومية على ألا يتجاوز إجمالي أوامر التغيير والتعديلات المالية 10% بالزيادة أو 20% بالنقصان من القيمة الإجمالية للعقد، ما لم تؤخذ موافقة استثنائية من وزارة المالية وفق الآليات المعتمدة.
+                            </p>
+                        </details>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500 mt-12">
+        <div class="max-w-7xl mx-auto px-4 flex flex-col md:flex-row justify-between items-center gap-3">
+            <p>© 2025 حاسبة تعديل أسعار عقود المقاولات السعودية - أداة تشغيلية مجانية للشركات والمهندسين</p>
+            <div class="flex items-center gap-4">
+                <a href="#" onclick="window.scrollTo({top: 0, behavior: 'smooth'}); return false;" class="hover:text-emerald-600 font-medium">الرجوع للأعلى ↑</a>
+                <span>•</span>
+                <a href="https://gumroad.com" target="_blank" class="hover:text-emerald-600 font-medium text-emerald-700">الحصول على قالب إكسيل الاحترافي ($29)</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Vanilla JavaScript Calculation Engine & Bilingual Logic -->
+    <script>
+        let currentLang = 'ar';
+
+        const i18n = {
+            ar: {
+                banner: 'محدث وفق اللائحة التنفيذية لنظام المنافسات والمشتريات الحكومية ومؤشرات GASTAT',
+                title: 'حاسبة تعديل أسعار عقود المقاولات وتغير التكاليف',
+                subTitle: 'وفق المادة (68) و (97) من نظام المنافسات ومعادلات تعديل الأسعار الرسمية (MoF & GASTAT)',
+                secParams: 'بيانات المستخلص والعقد الأساسية',
+                reset: 'إعادة تعيين',
+                ipcVal: 'قيمة الأعمال المنجزة بالمستخلص (ر.س - قبل الضريبة)',
+                ipcHint: 'صافي قيمة بنود الأعمال القابلة للتعديل في المستخلص الحالي',
+                calcMethod: 'طريقة احتساب تعديل الأسعار',
+                methodHint: 'وفق شروط العقد وبنود دفتر المنافسة',
+                weightsTitle: 'أوزان عناصر التكلفة (Weight Coefficients Σ = 1.00)',
+                fixedElem: 'عنصر ثابت (A)',
+                matElem: 'المواد الرئيسية (B)',
+                laborElem: 'العمالة (C)',
+                equipElem: 'المعدات والوقود (D)',
+                thElem: 'عنصر التكلفة',
+                thBase: 'الرقم القياسي للأساس (I₀)',
+                thCurr: 'الرقم القياسي الحالي (I₁)',
+                thDelta: 'نسبة التغير (%)',
+                rowMat: 'المواد الإنشائية (حديد/خرسانة)',
+                rowLabor: 'مؤشر تكلفة العمالة',
+                rowEquip: 'مؤشر المعدات والمحروقات',
+                threshold: 'عتبة التحمل الأدنى (Threshold %)',
+                thresholdHint: '0% للعقود المفتوحة أو 10% لعقود سابقة',
+                retention: 'نسبة المحتجز النظامي (Retention %)',
+                retentionHint: 'عادة 10% حتى التسليم الابتدائي',
+                vat: 'ضريبة القيمة المضافة (VAT %)',
+                vatHint: '15% وفق هيئة الزكاة والضريبة ZATCA',
+                badge: 'نتائج التقييم المالي المعتمد',
+                cardTitle: 'مستحقات فروقات الأسعار للمستخلص',
+                netClaim: 'صافي مبلغ تعديل العقد المستحق (شامل الضريبة)',
+                adjFactor: 'مُعامل التعديل الإجمالي (Pn - 1):',
+                grossAdj: 'مبلغ تعديل الأسعار الإجمالي (قبل المحتجز):',
+                retDeduct: 'حسم ضمان الإنجاز والمحتجز (',
+                netBeforeVat: 'صافي التعديل قبل الضريبة:',
+                vatAmt: 'ضريبة القيمة المضافة ZATCA (15%):',
+                finalIpc: 'إجمالي المستخلص بعد التعديل (شامل ض.ق.م):',
+                print: 'طباعة المستخلص',
+                export: 'تصدير CSV',
+                disclaimer: 'إخلاء مسؤولية نظامي: هذه الحسبة تقدم نتائج تقديرية استرشادية بناءً على المدخلات، ولا تغني عن الاعتماد المالي والفني من قبل الاستشاري المشرف والجهة الحكومية المالكة وفق دفاتر الشروط ومؤشرات الهيئة العامة للإحصاء المعتمدة رسمياً في تاريخ استحقاق المستخلص.',
+            },
+            en: {
+                banner: 'Updated per Saudi Government Tender & Procurement Law (GTPL) & GASTAT Indices',
+                title: 'Saudi Contract Price Escalation & Cost Fluctuation Calculator',
+                subTitle: 'Under Articles 68 & 97 of GTPL and Ministry of Finance weighted formula',
+                secParams: 'IPC & Base Contract Parameters',
+                reset: 'Reset',
+                ipcVal: 'IPC Work Done Value (SAR - Excl. VAT)',
+                ipcHint: 'Net value of eligible escalation items in current payment certificate',
+                calcMethod: 'Escalation Calculation Method',
+                methodHint: 'As per contract provisions & tender document',
+                weightsTitle: 'Cost Element Weights (Coefficients Σ = 1.00)',
+                fixedElem: 'Fixed Element (A)',
+                matElem: 'Key Materials (B)',
+                laborElem: 'Labor Index (C)',
+                equipElem: 'Equipment & Fuel (D)',
+                thElem: 'Cost Element',
+                thBase: 'Base Index (I₀)',
+                thCurr: 'Current Index (I₁)',
+                thDelta: 'Delta (%)',
+                rowMat: 'Construction Materials (Steel/Concrete)',
+                rowLabor: 'Labor Cost Index',
+                rowEquip: 'Equipment & Fuel Index',
+                threshold: 'Minimum Threshold (%)',
+                thresholdHint: '0% for full pass-through or 10% statutory barrier',
+                retention: 'Contract Retention (%)',
+                retentionHint: 'Typically 10% until preliminary handover',
+                vat: 'Value Added Tax (VAT %)',
+                vatHint: '15% per Saudi ZATCA regulations',
+                badge: 'Verified Financial Claim Result',
+                cardTitle: 'IPC Escalation & Adjustment Breakdown',
+                netClaim: 'Net Escalation Amount Payable (Incl. VAT)',
+                adjFactor: 'Overall Adjustment Factor (Pn - 1):',
+                grossAdj: 'Gross Price Adjustment (Before Retention):',
+                retDeduct: 'Performance Retention Deduction (',
+                netBeforeVat: 'Net Adjustment Before VAT:',
+                vatAmt: 'ZATCA VAT Amount (15%):',
+                finalIpc: 'Total Certified IPC After Escalation (Incl. VAT):',
+                print: 'Print Summary',
+                export: 'Export CSV',
+                disclaimer: 'Statutory Disclaimer: This calculator provides guidance estimates based on entered variables. It does not supersede formal technical and financial certification by the Supervising Consultant and Government Entity per official GASTAT indices at IPC valuation date.',
+            }
+        };
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'ar' ? 'en' : 'ar';
+            const html = document.documentElement;
+            const langBtn = document.getElementById('lang-toggle-btn');
+
+            if (currentLang === 'en') {
+                html.setAttribute('lang', 'en');
+                html.setAttribute('dir', 'ltr');
+                html.classList.remove('rtl');
+                html.classList.add('ltr');
+                langBtn.textContent = 'العربية';
+            } else {
+                html.setAttribute('lang', 'ar');
+                html.setAttribute('dir', 'rtl');
+                html.classList.remove('ltr');
+                html.classList.add('rtl');
+                langBtn.textContent = 'English';
+            }
+
+            applyTranslations();
+            calculateEscalation();
+        }
+
+        function applyTranslations() {
+            const t = i18n[currentLang];
+            document.getElementById('banner-announcement').textContent = t.banner;
+            document.getElementById('header-title').textContent = t.title;
+            document.getElementById('header-subtitle').textContent = t.subTitle;
+            document.getElementById('sec-params-title').childNodes[2].textContent = ' ' + t.secParams;
+            document.getElementById('btn-reset').textContent = t.reset;
+            document.getElementById('lbl-ipc-value').textContent = t.ipcVal;
+            document.getElementById('hint-ipc-value').textContent = t.ipcHint;
+            document.getElementById('lbl-calc-method').textContent = t.calcMethod;
+            document.getElementById('hint-calc-method').textContent = t.methodHint;
+            document.getElementById('lbl-weights-title').textContent = t.weightsTitle;
+            document.getElementById('lbl-fixed-elem').textContent = t.fixedElem;
+            document.getElementById('lbl-mat-elem').textContent = t.matElem;
+            document.getElementById('lbl-labor-elem').textContent = t.laborElem;
+            document.getElementById('lbl-equip-elem').textContent = t.equipElem;
+            document.getElementById('th-element').textContent = t.thElem;
+            document.getElementById('th-base-index').textContent = t.thBase;
+            document.getElementById('th-curr-index').textContent = t.thCurr;
+            document.getElementById('th-change-ratio').textContent = t.thDelta;
+            document.getElementById('row-mat-name').textContent = t.rowMat;
+            document.getElementById('row-labor-name').textContent = t.rowLabor;
+            document.getElementById('row-equip-name').textContent = t.rowEquip;
+            document.getElementById('lbl-threshold-pct').textContent = t.threshold;
+            document.getElementById('hint-threshold').textContent = t.thresholdHint;
+            document.getElementById('lbl-retention-pct').textContent = t.retention;
+            document.getElementById('hint-retention').textContent = t.retentionHint;
+            document.getElementById('lbl-vat-rate').textContent = t.vat;
+            document.getElementById('hint-vat').textContent = t.vatHint;
+            document.getElementById('card-badge').textContent = t.badge;
+            document.getElementById('card-title').textContent = t.cardTitle;
+            document.getElementById('lbl-net-claim').textContent = t.netClaim;
+            document.getElementById('lbl-adjustment-factor').textContent = t.adjFactor;
+            document.getElementById('lbl-gross-adj').textContent = t.grossAdj;
+            document.getElementById('lbl-net-before-vat').textContent = t.netBeforeVat;
+            document.getElementById('lbl-final-ipc-total').textContent = t.finalIpc;
+            document.getElementById('btn-print-text').textContent = t.print;
+            document.getElementById('btn-export-text').textContent = t.export;
+            document.getElementById('disclaimer-text').textContent = t.disclaimer;
+        }
+
+        function updateMethodUI() {
+            const method = document.getElementById('adjustmentMethod').value;
+            const formulaSec = document.getElementById('formulaSection');
+            const directSec = document.getElementById('directSection');
+
+            if (method === 'statutory_formula') {
+                formulaSec.classList.remove('hidden');
+                directSec.classList.add('hidden');
+            } else {
+                formulaSec.classList.add('hidden');
+                directSec.classList.remove('hidden');
+            }
+            calculateEscalation();
+        }
+
+        function recalcWeights() {
+            const wA = parseFloat(document.getElementById('weightFixed').value) || 0;
+            const wB = parseFloat(document.getElementById('weightMat').value) || 0;
+            const wC = parseFloat(document.getElementById('weightLabor').value) || 0;
+            const wD = parseFloat(document.getElementById('weightEquip').value) || 0;
+            const sum = Math.round((wA + wB + wC + wD) * 100) / 100;
+            const badge = document.getElementById('weightSumBadge');
+            
+            badge.textContent = `المجموع: ${(sum * 100).toFixed(0)}%`;
+            if (Math.abs(sum - 1.0) > 0.01) {
+                badge.className = 'text-xs font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800';
+            } else {
+                badge.className = 'text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+            }
+            calculateEscalation();
+        }
+
+        function calculateEscalation() {
+            const method = document.getElementById('adjustmentMethod').value;
+            const ipcAmount = parseFloat(document.getElementById('ipcAmount').value) || 0;
+            const thresholdPct = parseFloat(document.getElementById('thresholdPercent').value) || 0;
+            const retentionPct = parseFloat(document.getElementById('retentionPercent').value) || 0;
+            const vatPct = parseFloat(document.getElementById('vatPercent').value) || 0;
+
+            document.getElementById('resRetRateText').textContent = retentionPct;
+
+            let adjustmentFactor = 0;
+            let grossAdjustment = 0;
+
+            if (method === 'statutory_formula') {
+                const wA = parseFloat(document.getElementById('weightFixed').value) || 0;
+                const wB = parseFloat(document.getElementById('weightMat').value) || 0;
+                const wC = parseFloat(document.getElementById('weightLabor').value) || 0;
+                const wD = parseFloat(document.getElementById('weightEquip').value) || 0;
+
+                const bMat = parseFloat(document.getElementById('baseMatIndex').value) || 1;
+                const cMat = parseFloat(document.getElementById('currMatIndex').value) || 1;
+                const bLabor = parseFloat(document.getElementById('baseLaborIndex').value) || 1;
+                const cLabor = parseFloat(document.getElementById('currLaborIndex').value) || 1;
+                const bEquip = parseFloat(document.getElementById('baseEquipIndex').value) || 1;
+                const cEquip = parseFloat(document.getElementById('currEquipIndex').value) || 1;
+
+                // Individual Deltas
+                const matDeltaPct = ((cMat - bMat) / bMat) * 100;
+                const laborDeltaPct = ((cLabor - bLabor) / bLabor) * 100;
+                const equipDeltaPct = ((cEquip - bEquip) / bEquip) * 100;
+
+                document.getElementById('matDelta').textContent = (matDeltaPct >= 0 ? '+' : '') + matDeltaPct.toFixed(2) + '%';
+                document.getElementById('laborDelta').textContent = (laborDeltaPct >= 0 ? '+' : '') + laborDeltaPct.toFixed(2) + '%';
+                document.getElementById('equipDelta').textContent = (equipDeltaPct >= 0 ? '+' : '') + equipDeltaPct.toFixed(2) + '%';
+
+                // Pn = A + B(M1/M0) + C(L1/L0) + D(E1/E0)
+                const Pn = wA + (wB * (cMat / bMat)) + (wC * (cLabor / bLabor)) + (wD * (cEquip / bEquip));
+                const rawAdjustmentFactor = Pn - 1;
+
+                // Threshold deduction if any
+                if (thresholdPct > 0) {
+                    const tFraction = thresholdPct / 100;
+                    if (rawAdjustmentFactor > tFraction) {
+                        adjustmentFactor = rawAdjustmentFactor - tFraction;
+                    } else if (rawAdjustmentFactor < -tFraction) {
+                        adjustmentFactor = rawAdjustmentFactor + tFraction;
+                    } else {
+                        adjustmentFactor = 0;
+                    }
+                } else {
+                    adjustmentFactor = rawAdjustmentFactor;
+                }
+
+                grossAdjustment = ipcAmount * adjustmentFactor;
+            } else {
+                // Direct Materials Mode
+                const qty = parseFloat(document.getElementById('matQty').value) || 0;
+                const baseP = parseFloat(document.getElementById('matBasePrice').value) || 0;
+                const currP = parseFloat(document.getElementById('matCurrPrice').value) || 0;
+
+                const priceDiff = currP - baseP;
+                let eligibleDiff = priceDiff;
+
+                if (thresholdPct > 0 && baseP > 0) {
+                    const allowedBuffer = baseP * (thresholdPct / 100);
+                    if (priceDiff > allowedBuffer) {
+                        eligibleDiff = priceDiff - allowedBuffer;
+                    } else if (priceDiff < -allowedBuffer) {
+                        eligibleDiff = priceDiff + allowedBuffer;
+                    } else {
+                        eligibleDiff = 0;
+                    }
+                }
+
+                grossAdjustment = qty * eligibleDiff;
+                adjustmentFactor = ipcAmount > 0 ? (grossAdjustment / ipcAmount) : 0;
+            }
+
+            // Deductions & Tax
+            const retentionDeduction = grossAdjustment * (retentionPct / 100);
+            const netBeforeVat = grossAdjustment - retentionDeduction;
+            const vatAmount = netBeforeVat * (vatPct / 100);
+            const netTotalClaim = netBeforeVat + vatAmount;
+            const totalCertifiedWithIpc = (ipcAmount * (1 - (retentionPct / 100)) * (1 + (vatPct / 100))) + netTotalClaim;
+
+            // Render to DOM
+            const fmt = (num) => Number(num).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            
+            document.getElementById('resFactorDisplay').textContent = (adjustmentFactor >= 0 ? '+ ' : '- ') + Math.abs(adjustmentFactor * 100).toFixed(2) + '%';
+            document.getElementById('resGrossAdjustment').textContent = fmt(grossAdjustment) + ' SAR';
+            document.getElementById('resRetentionDeduction').textContent = '- ' + fmt(retentionDeduction) + ' SAR';
+            document.getElementById('resNetBeforeVat').textContent = fmt(netBeforeVat) + ' SAR';
+            document.getElementById('resVatAmount').textContent = '+ ' + fmt(vatAmount) + ' SAR';
+            document.getElementById('resTotalClaimWithVat').textContent = fmt(netTotalClaim);
+            document.getElementById('resTotalIpcWithEscalation').textContent = fmt(totalCertifiedWithIpc) + ' SAR';
+        }
+
+        function resetForm() {
+            document.getElementById('ipcAmount').value = '1250000';
+            document.getElementById('adjustmentMethod').value = 'statutory_formula';
+            document.getElementById('weightFixed').value = '0.15';
+            document.getElementById('weightMat').value = '0.45';
+            document.getElementById('weightLabor').value = '0.25';
+            document.getElementById('weightEquip').value = '0.15';
+            document.getElementById('baseMatIndex').value = '112.4';
+            document.getElementById('currMatIndex').value = '131.8';
+            document.getElementById('baseLaborIndex').value = '100.0';
+            document.getElementById('currLaborIndex').value = '105.4';
+            document.getElementById('baseEquipIndex').value = '104.2';
+            document.getElementById('currEquipIndex').value = '118.6';
+            document.getElementById('thresholdPercent').value = '0';
+            document.getElementById('retentionPercent').value = '10';
+            document.getElementById('vatPercent').value = '15';
+            updateMethodUI();
+            recalcWeights();
+        }
+
+        function exportCSV() {
+            const ipc = document.getElementById('ipcAmount').value;
+            const factor = document.getElementById('resFactorDisplay').textContent;
+            const gross = document.getElementById('resGrossAdjustment').textContent;
+            const retention = document.getElementById('resRetentionDeduction').textContent;
+            const netBefore = document.getElementById('resNetBeforeVat').textContent;
+            const vat = document.getElementById('resVatAmount').textContent;
+            const total = document.getElementById('resTotalClaimWithVat').textContent;
+
+            let csvContent = "data:text/csv;charset=utf-8,";
+            csvContent += "Parameter,Value\n";
+            csvContent += `Base IPC Work Done (SAR),"${ipc}"\n`;
+            csvContent += `Adjustment Factor Pn-1,"${factor}"\n`;
+            csvContent += `Gross Price Adjustment (SAR),"${gross}"\n`;
+            csvContent += `Retention Deduction (SAR),"${retention}"\n`;
+            csvContent += `Net Adjustment Excl. VAT (SAR),"${netBefore}"\n`;
+            csvContent += `ZATCA 15% VAT (SAR),"${vat}"\n`;
+            csvContent += `Total Escalation Claim Payable (SAR),"${total}"\n`;
+
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", `saudi_gtpl_escalation_claim_${Date.now()}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // Event listeners for automatic real-time calc
+        document.addEventListener('DOMContentLoaded', () => {
+            const inputs = document.querySelectorAll('input, select');
+            inputs.forEach(input => {
+                input.addEventListener('input', calculateEscalation);
+            });
+            calculateEscalation();
+        });
+    </script>
+</body>
+</html>

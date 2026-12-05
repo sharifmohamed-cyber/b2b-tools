@@ -460,5 +460,12 @@
     "title_ar": "حاسبة اشتراكات نظام التأمينات الاجتماعية الجديد وإصلاحات سن التقاعد (2024-2028)",
     "description_en": "Calculate employer and employee GOSI contributions under the new 2024 Saudi Social Insurance Law reform, phased rate increases, and retirement age.",
     "date": "2026-12-05"
+  },
+  {
+    "slug": "saudi-contract-price-escalation-and-material-adjustment-calculator",
+    "title_en": "Saudi Contract Price Escalation & Material Adjustment Calculator",
+    "title_ar": "حاسبة تعديل أسعار العقود وتغير تكاليف المواد الإنشائية (نظام المنافسات والمشتريات)",
+    "description_en": "Calculate contract price escalation, material cost fluctuations, and MoF adjustments under Saudi GTPL and GASTAT indices with instant exportable reports.",
+    "date": "2026-12-05"
   }
 ]
