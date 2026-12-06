@@ -467,5 +467,12 @@
     "title_ar": "حاسبة تعديل أسعار العقود وتغير تكاليف المواد الإنشائية (نظام المنافسات والمشتريات)",
     "description_en": "Calculate contract price escalation, material cost fluctuations, and MoF adjustments under Saudi GTPL and GASTAT indices with instant exportable reports.",
     "date": "2026-12-05"
+  },
+  {
+    "slug": "saudi-corporate-board-remuneration-and-tax-calculator",
+    "title_en": "Saudi Corporate Board Remuneration, Committee Allowances & Tax Calculator",
+    "title_ar": "حاسبة مكافآت وبدلات مجلس الإدارة واللجان والضريبة المستقطعة للشركات السعودية",
+    "description_en": "Calculate Saudi Board of Directors (BoD) & committee annual fees, meeting allowances, 20% non-resident WHT, 15% VAT, and Companies Law statutory limits.",
+    "date": "2026-12-06"
   }
 ]

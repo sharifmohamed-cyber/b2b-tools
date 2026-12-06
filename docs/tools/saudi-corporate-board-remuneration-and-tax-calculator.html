@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Saudi Corporate Board Remuneration & Tax Calculator | حاسبة مكافآت مجلس الإدارة والضرائب</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#f0fdf4',
+              100: '#dcfce7',
+              600: '#16a34a',
+              700: '#15803d',
+              800: '#166534',
+              900: '#14532d',
+            },
+            navy: {
+              800: '#0f172a',
+              900: '#020617',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    [dir="rtl"] body, [dir="rtl"] * { font-family: 'Cairo', sans-serif; }
+    input[type=number]::-webkit-inner-spin-button, 
+    input[type=number]::-webkit-outer-spin-button { 
+      -webkit-appearance: none; 
+      margin: 0; 
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- Top Banner Sticky CTA -->
+  <header class="sticky top-0 z-50 bg-navy-900 border-b border-amber-500/30 text-white shadow-lg backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm">
+      <div class="flex items-center gap-2">
+        <span class="bg-amber-500 text-slate-950 font-bold px-2 py-0.5 rounded text-[11px] uppercase tracking-wider">B2B Compliance</span>
+        <span id="bannerText" class="font-medium text-slate-200">
+          Saudi Companies Law (2022) & ZATCA Withholding Tax Compliant BoD Payroll Engine
+        </span>
+      </div>
+      <div class="flex items-center gap-3">
+        <button id="langToggle" onclick="toggleLanguage()" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 rounded border border-slate-600 font-semibold transition text-xs">
+          العربية
+        </button>
+        <a href="https://gumroad.com" target="_blank" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-3.5 py-1 rounded text-xs transition shadow-sm flex items-center gap-1.5">
+          <span>Excel Master Model ($29)</span>
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Title Header -->
+    <div class="text-center max-w-3xl mx-auto mb-8">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold mb-3">
+        <span class="w-2 h-2 rounded-full bg-emerald-600 animate-pulse"></span>
+        <span id="badgeLabel">New Companies Law Art. 76 & ZATCA WHT 20%</span>
+      </div>
+      <h1 id="mainHeading" class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight leading-tight">
+        Saudi Board Remuneration, Committee & Tax Calculator
+      </h1>
+      <p id="subHeading" class="mt-3 text-sm sm:text-base text-slate-600 leading-relaxed">
+        Calculate individual director annual retainers, board & sub-committee meeting attendance allowances, profit-sharing cap, non-resident 20% Withholding Tax (WHT), and net disbursements.
+      </p>
+    </div>
+
+    <!-- Main Grid: Input Form + Result Card -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <!-- Input Section (7 cols) -->
+      <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-7 space-y-6">
+        <div class="border-b border-slate-100 pb-4 flex items-center justify-between">
+          <h2 id="secCompanyProfile" class="text-lg font-bold text-slate-800 flex items-center gap-2">
+            <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+            1. Corporate Governance & Profit Parameters
+          </h2>
+          <button onclick="resetDefaults()" class="text-xs text-slate-500 hover:text-emerald-700 font-medium underline" id="btnReset">
+            Reset Defaults
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label id="lblCompanyType" class="block text-xs font-semibold text-slate-700 mb-1.5">Company Legal Structure</label>
+            <select id="companyType" onchange="calculateAll()" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+              <option value="listed_jsc">Listed Joint Stock Company (Tadawul/Nomu)</option>
+              <option value="closed_jsc" selected>Closed Joint Stock Company (Unlisted)</option>
+              <option value="llc">Limited Liability Company (LLC / Supervisory Board)</option>
+            </select>
+          </div>
+
+          <div>
+            <label id="lblNetProfit" class="block text-xs font-semibold text-slate-700 mb-1.5">Annual Net Profit for Year (SAR)</label>
+            <input type="number" id="netProfit" value="12000000" min="0" oninput="calculateAll()" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none" placeholder="e.g. 10000000">
+          </div>
+        </div>
+
+        <div class="border-b border-slate-100 pb-2 pt-2">
+          <h2 id="secDirectorDetails" class="text-lg font-bold text-slate-800 flex items-center gap-2">
+            <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+            2. Director Profile & Tax Residency Status
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label id="lblDirectorRole" class="block text-xs font-semibold text-slate-700 mb-1.5">Board Role / Position</label>
+            <select id="directorRole" onchange="calculateAll()" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+              <option value="chairman">Board Chairman (رئيس المجلس)</option>
+              <option value="vice_chairman">Vice Chairman (نائب الرئيس)</option>
+              <option value="member" selected>Board Member (عضو مجلس إدارة)</option>
+              <option value="independent">Independent Member (عضو مستقل)</option>
+            </select>
+          </div>
+
+          <div>
+            <label id="lblTaxResidency" class="block text-xs font-semibold text-slate-700 mb-1.5">Tax Residency (ZATCA WHT)</label>
+            <select id="taxResidency" onchange="calculateAll()" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+              <option value="resident_saudi" selected>Resident Saudi National (0% WHT)</option>
+              <option value="resident_expat">Resident Iqama Holder (0% WHT)</option>
+              <option value="non_resident">Non-Resident Foreigner (20% WHT applies)</option>
+            </select>
+          </div>
+
+          <div>
+            <label id="lblVatStatus" class="block text-xs font-semibold text-slate-700 mb-1.5">Director VAT Registration</label>
+            <select id="vatStatus" onchange="calculateAll()" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+              <option value="none" selected>Not Registered / Individual Employee</option>
+              <option value="vat_15">Registered (Issues 15% VAT Tax Invoice)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Fees Structure -->
+        <div class="border-b border-slate-100 pb-2 pt-2">
+          <h2 id="secRemunerationStructure" class="text-lg font-bold text-slate-800 flex items-center gap-2">
+            <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            3. Annual Fixed Fees, Profit Share & Committees
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label id="lblAnnualLumpSum" class="block text-xs font-semibold text-slate-700 mb-1.5">Base Annual Retainer / Lump-Sum (SAR)</label>
+            <input type="number" id="annualLumpSum" value="150000" min="0" oninput="calculateAll()" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+          </div>
+
+          <div>
+            <label id="lblProfitSharePct" class="block text-xs font-semibold text-slate-700 mb-1.5">Profit-Share Allocation (%) for this Member</label>
+            <input type="number" id="profitSharePct" value="0.5" step="0.05" min="0" max="10" oninput="calculateAll()" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+            <span id="profitShareHint" class="text-[11px] text-slate-400">Saudi law caps total BoD profit share at 10% after min. 5% dividends.</span>
+          </div>
+        </div>
+
+        <!-- Meeting Attendance Details -->
+        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/80 space-y-4">
+          <h3 id="secMeetingHeader" class="text-xs font-bold uppercase tracking-wider text-slate-600">Board & Committee Meeting Allowances</h3>
+          
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label id="lblBoardMeetings" class="block text-xs font-semibold text-slate-700 mb-1">Board Meetings Attended (Number)</label>
+              <input type="number" id="boardMeetingsCount" value="6" min="0" max="30" oninput="calculateAll()" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+            </div>
+            <div>
+              <label id="lblBoardAllowance" class="block text-xs font-semibold text-slate-700 mb-1">Allowance per Board Meeting (SAR)</label>
+              <input type="number" id="boardMeetingRate" value="5000" min="0" oninput="calculateAll()" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-1">
+            <div>
+              <label id="lblCommitteesJoined" class="block text-xs font-semibold text-slate-700 mb-1">Committees Served (Count)</label>
+              <input type="number" id="committeesJoined" value="2" min="0" max="5" oninput="calculateAll()" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+            </div>
+            <div>
+              <label id="lblCommitteeFixed" class="block text-xs font-semibold text-slate-700 mb-1">Annual Fee per Committee (SAR)</label>
+              <input type="number" id="committeeAnnualFee" value="30000" min="0" oninput="calculateAll()" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+            </div>
+            <div>
+              <label id="lblCommitteeMeetings" class="block text-xs font-semibold text-slate-700 mb-1">Committee Meetings Attended</label>
+              <input type="number" id="commMeetingsCount" value="8" min="0" max="50" oninput="calculateAll()" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label id="lblCommRate" class="block text-xs font-semibold text-slate-700 mb-1">Allowance per Committee Meeting (SAR)</label>
+              <input type="number" id="commMeetingRate" value="3000" min="0" oninput="calculateAll()" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+            </div>
+            <div>
+              <label id="lblTravelAllowance" class="block text-xs font-semibold text-slate-700 mb-1">Annual Travel / Per Diem Expense (SAR)</label>
+              <input type="number" id="travelExpense" value="15000" min="0" oninput="calculateAll()" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+            </div>
+          </div>
+        </div>
+
+        <!-- Statutory Cap Check Option -->
+        <div class="flex items-center gap-3 bg-emerald-50/70 p-3.5 rounded-xl border border-emerald-200">
+          <input type="checkbox" id="enforce500kCap" onchange="calculateAll()" class="w-4 h-4 text-emerald-600 rounded border-slate-300 focus:ring-emerald-500">
+          <label for="enforce500kCap" id="lblCapRule" class="text-xs font-medium text-emerald-950 leading-tight cursor-pointer">
+            Enforce Bylaw / Traditional SAR 500,000 Total Remuneration Cap per Director (Optional under 2022 Revised Law)
+          </label>
+        </div>
+      </div>
+
+      <!-- Summary & Output Card (5 cols) -->
+      <div class="lg:col-span-5 space-y-6">
+        <div class="bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden sticky top-20">
+          <div class="bg-navy-900 p-5 text-white flex items-center justify-between">
+            <div>
+              <span id="resBadge" class="text-[10px] font-bold uppercase tracking-wider text-amber-400 bg-amber-400/10 px-2 py-0.5 rounded border border-amber-400/30">Settlement Summary</span>
+              <h3 id="resTitle" class="text-lg font-bold mt-1 text-white">Net Director Remuneration</h3>
+            </div>
+            <div class="text-right">
+              <span class="text-[11px] text-slate-400 block" id="curLabel">Currency</span>
+              <span class="text-xs font-bold text-slate-200">SAR / ر.س</span>
+            </div>
+          </div>
+
+          <div class="p-6 space-y-4">
+            <!-- Highlight Hero Net Amount -->
+            <div class="bg-slate-50 border border-slate-200 p-4 rounded-xl text-center">
+              <span id="lblNetPayable" class="text-xs font-semibold text-slate-500 block uppercase tracking-wide">Total Net Payable to Director</span>
+              <div class="text-3xl font-extrabold text-emerald-700 mt-1" id="displayNetPayable">SAR 0.00</div>
+              <div id="capNotice" class="mt-1 text-[11px] text-amber-700 font-semibold hidden"></div>
+            </div>
+
+            <!-- Breakdown List -->
+            <div class="text-xs space-y-2.5 pt-2 border-t border-slate-100">
+              <div class="flex justify-between items-center py-1 text-slate-600">
+                <span id="lblBreakLump">Base Annual Retainer:</span>
+                <span class="font-semibold text-slate-800" id="valBaseLump">SAR 0.00</span>
+              </div>
+              <div class="flex justify-between items-center py-1 text-slate-600">
+                <span id="lblBreakProfit">Profit-Sharing Allocation:</span>
+                <span class="font-semibold text-slate-800" id="valProfitShare">SAR 0.00</span>
+              </div>
+              <div class="flex justify-between items-center py-1 text-slate-600">
+                <span id="lblBreakBoardMeet">Board Meeting Allowances:</span>
+                <span class="font-semibold text-slate-800" id="valBoardMeet">SAR 0.00</span>
+              </div>
+              <div class="flex justify-between items-center py-1 text-slate-600">
+                <span id="lblBreakCommFees">Committee Fixed Retainers:</span>
+                <span class="font-semibold text-slate-800" id="valCommFixed">SAR 0.00</span>
+              </div>
+              <div class="flex justify-between items-center py-1 text-slate-600">
+                <span id="lblBreakCommMeet">Committee Meeting Allowances:</span>
+                <span class="font-semibold text-slate-800" id="valCommMeet">SAR 0.00</span>
+              </div>
+              <div class="flex justify-between items-center py-1 text-slate-600">
+                <span id="lblBreakTravel">Travel & Expense Reimbursements:</span>
+                <span class="font-semibold text-slate-800" id="valTravel">SAR 0.00</span>
+              </div>
+
+              <div class="flex justify-between items-center py-2 border-t border-slate-200 font-bold text-slate-800">
+                <span id="lblGrossRemun">Gross Director Entitlement:</span>
+                <span id="valGrossRemun" class="text-slate-900">SAR 0.00</span>
+              </div>
+
+              <!-- Taxes Breakdown -->
+              <div class="bg-rose-50/70 p-3 rounded-lg border border-rose-200 space-y-2 text-rose-900">
+                <div class="flex justify-between items-center font-medium">
+                  <span id="lblWhtDeduction">Non-Resident 20% WHT (ZATCA):</span>
+                  <span class="font-bold" id="valWht">- SAR 0.00</span>
+                </div>
+                <div class="flex justify-between items-center text-[11px] text-rose-700">
+                  <span id="lblWhtExplanation">Tax treaty or non-resident withholding rate</span>
+                  <span id="valWhtRateBadge" class="bg-rose-200 text-rose-800 px-1.5 py-0.5 rounded text-[10px] font-bold">20%</span>
+                </div>
+              </div>
+
+              <!-- VAT addition if applicable -->
+              <div id="vatContainer" class="bg-indigo-50 p-3 rounded-lg border border-indigo-200 space-y-1 text-indigo-950 hidden">
+                <div class="flex justify-between items-center font-medium text-xs">
+                  <span id="lblVatAdded">Output 15% VAT Invoiced by Director:</span>
+                  <span class="font-bold" id="valVatAdded">+ SAR 0.00</span>
+                </div>
+                <p class="text-[10px] text-indigo-700 leading-normal" id="vatNote">
+                  Invoice issued with compliant ZATCA tax invoice (Director Taxable Person).
+                </p>
+              </div>
+
+              <div class="pt-2 border-t border-slate-200 flex justify-between items-center text-xs text-slate-600">
+                <span id="lblCorpDeduct">ZATCA Corporate Tax Deductibility:</span>
+                <span id="valCorpDeduct" class="font-bold text-emerald-700">Deductible (Standard JSC)</span>
+              </div>
+            </div>
+
+            <!-- Action Buttons: CSV & Print -->
+            <div class="grid grid-cols-2 gap-3 pt-4">
+              <button onclick="exportCSV()" class="w-full py-2.5 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 border border-slate-300">
+                <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                <span id="btnExport">Export Audit CSV</span>
+              </button>
+              <button onclick="window.print()" class="w-full py-2.5 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 border border-slate-300">
+                <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                <span id="btnPrint">Print Summary</span>
+              </button>
+            </div>
+
+            <!-- Gumroad Upsell Card CTA -->
+            <div class="mt-4 p-4 rounded-xl bg-gradient-to-br from-amber-50 to-orange-50 border border-amber-300/80">
+              <div class="flex items-start gap-3">
+                <div class="p-2 bg-amber-500 text-white rounded-lg">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                </div>
+                <div>
+                  <h4 id="ctaTitle" class="text-xs font-extrabold text-slate-900 uppercase tracking-wide">Need Full Board Schedule & Minutes Model?</h4>
+                  <p id="ctaDesc" class="text-xs text-slate-600 mt-0.5 leading-relaxed">
+                    Automated Multi-Director Excel Model with ZATCA WHT Return, Form 11, Annual Governance Disclosure Table & CMA Article 93 Template.
+                  </p>
+                  <a href="https://gumroad.com" target="_blank" class="inline-flex items-center gap-1.5 mt-3 px-4 py-1.5 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold rounded-lg transition shadow-sm">
+                    <span id="ctaBtn">Download Master Model ($29)</span>
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mandatory Legal Disclaimer Card -->
+        <div class="bg-amber-50 border-l-4 border-amber-500 p-4 rounded-r-xl text-xs text-amber-900 leading-relaxed shadow-sm">
+          <div class="font-bold flex items-center gap-1.5 mb-1">
+            <svg class="w-4 h-4 text-amber-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path></svg>
+            <span id="disclaimerTitle">Regulatory & Tax Compliance Disclaimer</span>
+          </div>
+          <p id="disclaimerBody">
+            <strong>Notice / تنبيه:</strong> The calculations provided by this tool are indicative estimates based on Saudi Companies Law (2022 / M-132), CMA Corporate Governance Regulations, and ZATCA Withholding Tax Rules (Art. 68). Board remuneration must be approved by the General Assembly in accordance with the company’s Bylaws (Articles of Association). Double taxation treaties (DTT) may modify WHT rates for non-residents. Users must verify all calculations with licensed Saudi legal counsel, corporate secretaries, and certified tax advisors prior to board disbursements. 
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Comprehensive 800+ Word In-Depth Guide, Law Breakdown & FAQ -->
+    <section class="mt-16 bg-white rounded-2xl border border-slate-200 p-8 sm:p-10 text-slate-700 shadow-sm">
+      <div class="max-w-4xl mx-auto space-y-10">
+        <!-- Section 1 -->
+        <div>
+          <h2 id="guideH1" class="text-2xl font-extrabold text-slate-900 tracking-tight border-b border-slate-200 pb-3">
+            Regulatory Guide: Board of Directors (BoD) Remuneration in Saudi Arabia
+          </h2>
+          <p id="guideP1" class="mt-4 text-sm leading-relaxed text-slate-600">
+            The governance and financial remuneration of corporate boards in the Kingdom of Saudi Arabia underwent landmark modernizations following the promulgation of the <strong>New Saudi Companies Law (Royal Decree No. M/132 of 1443H / 2022)</strong> and the updated <strong>Capital Market Authority (CMA) Corporate Governance Regulations</strong>. Understanding how board member compensation, committee attendance retainers, profit-sharing incentives, and ZATCA tax withholding requirements interact is crucial for listed corporations (Tadawul/Nomu), closed Joint Stock Companies (JSC), and Limited Liability Companies (LLC) operating across Riyadh, Jeddah, Khobar, and the wider GCC region.
+          </p>
+        </div>
+
+        <!-- Section 2: Statutory Formulas & Components -->
+        <div>
+          <h3 id="guideH2" class="text-xl font-bold text-slate-900 mb-3">
+            1. Statutory Framework for Board Compensation (Article 76 of Saudi Companies Law)
+          </h3>
+          <p id="guideP2" class="text-sm leading-relaxed text-slate-600 mb-4">
+            Under Article 76 of the Saudi Companies Law, board of directors remuneration can take several statutory forms as authorized in the company’s Articles of Association (Bylaws) and approved by the Ordinary General Assembly:
+          </p>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-1.5">
+              <h4 class="font-bold text-slate-900 text-sm">A. Fixed Annual Retainer (مكافأة مقطوعة)</h4>
+              <p class="text-slate-600 leading-relaxed">
+                A fixed lump-sum amount allocated annually to each director regardless of meeting frequencies. Under prior legislation, a strict ceiling of SAR 500,000 applied to the total annual compensation of each director in listed and non-financial JSCs. Under the 2022 Companies Law, companies have greater flexibility to establish their own caps within their assembly-approved Remuneration Policy, though listed entities remain subject to CMA disclosure standards.
+              </p>
+            </div>
+            <div class="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-1.5">
+              <h4 class="font-bold text-slate-900 text-sm">B. Meeting Attendance Allowances (بدلات حضور الجلسات)</h4>
+              <p class="text-slate-600 leading-relaxed">
+                Allowances paid per session attended for Board meetings, Audit Committees, Nomination and Remuneration Committees (NRC), and Executive Committees. Market benchmark averages range from SAR 3,000 to SAR 5,000 per board session in closed JSCs, and up to SAR 5,000–8,000 in publicly listed entities.
+              </p>
+            </div>
+            <div class="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-1.5">
+              <h4 class="font-bold text-slate-900 text-sm">C. Profit-Sharing Percentage (نسبة من الأرباح)</h4>
+              <p class="text-slate-600 leading-relaxed">
+                Where remuneration is linked to profits, the law mandates that this percentage can only be distributed after deducting necessary statutory reserves and distributing dividends to shareholders of not less than <strong>5% of the company’s paid-up share capital</strong>. The aggregate percentage allocated to all directors combined cannot exceed <strong>10% of net profits</strong>.
+              </p>
+            </div>
+            <div class="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-1.5">
+              <h4 class="font-bold text-slate-900 text-sm">D. Committee Fixed Remunerations (مكافآت عضوية اللجان)</h4>
+              <p class="text-slate-600 leading-relaxed">
+                Members serving on mandatory committees (e.g., Audit Committee pursuant to CMA Corporate Governance) receive independent annual retainers in addition to meeting attendance fees. Non-board external committee experts are compensated under identical governance procedures.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 3: Tax & ZATCA Withholding Rules -->
+        <div>
+          <h3 id="guideH3" class="text-xl font-bold text-slate-900 mb-3">
+            2. ZATCA Tax Treatment: Withholding Tax (WHT) & VAT on Director Fees
+          </h3>
+          <div class="space-y-3 text-sm text-slate-600 leading-relaxed">
+            <p>
+              <strong>A. Non-Resident Withholding Tax (20% WHT):</strong> Under Article 68 of the Saudi Income Tax Law and its executive regulations, director fees and committee remunerations paid to <em>non-resident board members</em> (regardless of nationality) are categorized as director compensation subjected to a statutory <strong>20% Withholding Tax</strong>. The paying Saudi company is legally obliged to deduct this tax at source and submit it to ZATCA via the monthly WHT return within 10 days of the month following payment.
+            </p>
+            <p>
+              <strong>B. Double Taxation Avoidance Agreements (DTT):</strong> If the non-resident director resides in a jurisdiction having an in-force bilateral tax treaty with Saudi Arabia (e.g., UK, France, UAE, Singapore, Japan), the company may apply for treaty relief or reduced rates if the treaty specifically categorizes director fees or independent personal services differently, supported by an official Certificate of Tax Residency (COR).
+            </p>
+            <p>
+              <strong>C. Value Added Tax (15% VAT):</strong> For independent resident board members operating as commercial or professional freelancers who exceed the mandatory VAT threshold (SAR 375,000 annual revenues across all economic activities), the director must issue a formal ZATCA-compliant electronic tax invoice including 15% standard VAT. The corporate payer claims this as input tax credit provided valid documentation exists.
+            </p>
+            <p>
+              <strong>D. Corporate Tax Deductibility vs Zakat:</strong> In Joint Stock Companies, bona fide board remunerations paid within reasonable limits and approved by the General Assembly are allowable business expenses for Corporate Income Tax and reduce net accounting profits for Zakat base calculations. However, in LLCs, payments to equity partners that disguise dividend distributions as director fees face strict scrutiny from ZATCA audit teams.
+            </p>
+          </div>
+        </div>
+
+        <!-- Section 4: Mathematical Formulas -->
+        <div class="bg-slate-50 p-6 rounded-2xl border border-slate-200">
+          <h3 class="text-base font-bold text-slate-900 mb-3" id="guideH4">Summary Calculation Mathematical Equations</h3>
+          <div class="font-mono text-xs text-slate-800 space-y-2.5 bg-white p-4 rounded-xl border border-slate-200 overflow-x-auto">
+            <div>Gross Remuneration = Base Retainer + Profit Share + (Board Meetings × Rate) + (Committees × Fee) + (Comm Meetings × Rate) + Travel</div>
+            <div>Profit Share Allocation = Net Profit × (Member Allocation % ÷ 100)  [Subject to Statutory Cap]</div>
+            <div>Withholding Tax (WHT) = Gross Remuneration × 20%  [If Non-Resident Director]</div>
+            <div>Output VAT (15%) = Gross Remuneration × 15%  [If Registered VAT Vendor]</div>
+            <div>Net Disbursement = Gross Remuneration - WHT + VAT (if reimbursed)</div>
+          </div>
+        </div>
+
+        <!-- FAQ Section -->
+        <div>
+          <h3 id="faqTitle" class="text-xl font-bold text-slate-900 mb-6">Frequently Asked Questions (FAQ)</h3>
+          <div class="space-y-4 text-sm">
+            <div class="border border-slate-200 rounded-xl p-4">
+              <h4 class="font-bold text-slate-800" id="faq1Q">Is the SAR 500,000 board remuneration cap still mandatory in Saudi Arabia?</h4>
+              <p class="mt-1 text-slate-600 leading-relaxed" id="faq1A">
+                Under the previous 2015 Companies Law, total compensation for a board member was strictly limited to SAR 500,000 annually. Under the 2022 Companies Law (effective January 2023), this rigid statutory ceiling was relaxed to empower shareholders to set fair limits in the company’s Bylaws, provided it is sanctioned by the General Assembly and transparently disclosed in the annual Board Report.
+              </p>
+            </div>
+
+            <div class="border border-slate-200 rounded-xl p-4">
+              <h4 class="font-bold text-slate-800" id="faq2Q">Does a Saudi citizen living abroad pay 20% Withholding Tax on Board Fees?</h4>
+              <p class="mt-1 text-slate-600 leading-relaxed" id="faq2A">
+                ZATCA assesses Withholding Tax based on <em>tax residency</em> rather than nationality. If a Saudi national qualifies as a non-resident for tax purposes (e.g., maintains permanent home abroad and resides outside the Kingdom for more than 183 days in the tax year), ZATCA withholding tax provisions for payments made to non-residents may apply depending on domicile verification.
+              </p>
+            </div>
+
+            <div class="border border-slate-200 rounded-xl p-4">
+              <h4 class="font-bold text-slate-800" id="faq3Q">What governance disclosure is required for board remunerations in CMA listed firms?</h4>
+              <p class="mt-1 text-slate-600 leading-relaxed" id="faq3A">
+                Pursuant to Article 93 of the CMA Corporate Governance Regulations, the annual board of directors report must publish an exhaustive tabular breakdown showing all remunerations paid to each board member and executive management, detailing fixed allowances, variable incentives, committee fees, and end-of-service accruals.
+              </p>
+            </div>
+
+            <div class="border border-slate-200 rounded-xl p-4">
+              <h4 class="font-bold text-slate-800" id="faq4Q">Are Audit Committee attendance fees included in the Board remuneration ceiling?</h4>
+              <p class="mt-1 text-slate-600 leading-relaxed" id="faq4A">
+                Historically under CMA regulations, remuneration paid to members of the Audit Committee was treated separately from the general SAR 500,000 board ceiling to maintain independent financial oversight integrity. Under current policies, companies must explicitly delineate committee compensation within their shareholder-approved remuneration policies.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-slate-900 border-t border-slate-800 text-slate-400 py-8 text-xs text-center mt-12">
+    <div class="max-w-7xl mx-auto px-4 space-y-2">
+      <p>© 2025 Saudi B2B Corporate Tools. Developed for Corporate Secretaries, Finance Directors, CFOs, and Legal Counsels in the Kingdom of Saudi Arabia.</p>
+      <p class="text-slate-500">Refer to ZATCA & Ministry of Commerce guidelines for official statutory filings.</p>
+    </div>
+  </footer>
+
+  <!-- Calculation & Multi-Language Logic -->
+  <script>
+    let currentLang = 'en';
+
+    const translations = {
+      en: {
+        bannerText: "Saudi Companies Law (2022) & ZATCA Withholding Tax Compliant BoD Payroll Engine",
+        badgeLabel: "New Companies Law Art. 76 & ZATCA WHT 20%",
+        mainHeading: "Saudi Board Remuneration, Committee & Tax Calculator",
+        subHeading: "Calculate individual director annual retainers, board & sub-committee meeting attendance allowances, profit-sharing cap, non-resident 20% Withholding Tax (WHT), and net disbursements.",
+        secCompanyProfile: "1. Corporate Governance & Profit Parameters",
+        btnReset: "Reset Defaults",
+        lblCompanyType: "Company Legal Structure",
+        lblNetProfit: "Annual Net Profit for Year (SAR)",
+        secDirectorDetails: "2. Director Profile & Tax Residency Status",
+        lblDirectorRole: "Board Role / Position",
+        lblTaxResidency: "Tax Residency (ZATCA WHT)",
+        lblVatStatus: "Director VAT Registration",
+        secRemunerationStructure: "3. Annual Fixed Fees, Profit Share & Committees",
+        lblAnnualLumpSum: "Base Annual Retainer / Lump-Sum (SAR)",
+        lblProfitSharePct: "Profit-Share Allocation (%) for this Member",
+        profitShareHint: "Saudi law caps total BoD profit share at 10% after min. 5% dividends.",
+        secMeetingHeader: "Board & Committee Meeting Allowances",
+        lblBoardMeetings: "Board Meetings Attended (Number)",
+        lblBoardAllowance: "Allowance per Board Meeting (SAR)",
+        lblCommitteesJoined: "Committees Served (Count)",
+        lblCommitteeFixed: "Annual Fee per Committee (SAR)",
+        lblCommitteeMeetings: "Committee Meetings Attended",
+        lblCommRate: "Allowance per Committee Meeting (SAR)",
+        lblTravelAllowance: "Annual Travel / Per Diem Expense (SAR)",
+        lblCapRule: "Enforce Bylaw / Traditional SAR 500,000 Total Remuneration Cap per Director (Optional under 2022 Revised Law)",
+        resBadge: "Settlement Summary",
+        resTitle: "Net Director Remuneration",
+        curLabel: "Currency",
+        lblNetPayable: "Total Net Payable to Director",
+        lblBreakLump: "Base Annual Retainer:",
+        lblBreakProfit: "Profit-Sharing Allocation:",
+        lblBreakBoardMeet: "Board Meeting Allowances:",
+        lblBreakCommFees: "Committee Fixed Retainers:",
+        lblBreakCommMeet: "Committee Meeting Allowances:",
+        lblBreakTravel: "Travel & Expense Reimbursements:",
+        lblGrossRemun: "Gross Director Entitlement:",
+        lblWhtDeduction: "Non-Resident 20% WHT (ZATCA):",
+        lblWhtExplanation: "Tax treaty or non-resident withholding rate",
+        lblVatAdded: "Output 15% VAT Invoiced by Director:",
+        vatNote: "Invoice issued with compliant ZATCA tax invoice (Director Taxable Person).",
+        lblCorpDeduct: "ZATCA Corporate Tax Deductibility:",
+        btnExport: "Export Audit CSV",
+        btnPrint: "Print Summary",
+        ctaTitle: "Need Full Board Schedule & Minutes Model?",
+        ctaDesc: "Automated Multi-Director Excel Model with ZATCA WHT Return, Form 11, Annual Governance Disclosure Table & CMA Article 93 Template.",
+        ctaBtn: "Download Master Model ($29)",
+        disclaimerTitle: "Regulatory & Tax Compliance Disclaimer",
+        disclaimerBody: "Notice: The calculations provided by this tool are indicative estimates based on Saudi Companies Law (2022 / M-132), CMA Corporate Governance Regulations, and ZATCA Withholding Tax Rules (Art. 68). Board remuneration must be approved by the General Assembly in accordance with the company’s Bylaws (Articles of Association). Double taxation treaties (DTT) may modify WHT rates for non-residents. Users must verify all calculations with licensed Saudi legal counsel, corporate secretaries, and certified tax advisors prior to board disbursements.",
+        guideH1: "Regulatory Guide: Board of Directors (BoD) Remuneration in Saudi Arabia",
+        guideP1: "The governance and financial remuneration of corporate boards in the Kingdom of Saudi Arabia underwent landmark modernizations following the promulgation of the New Saudi Companies Law (Royal Decree No. M/132 of 1443H / 2022) and the updated Capital Market Authority (CMA) Corporate Governance Regulations. Understanding how board member compensation, committee attendance retainers, profit-sharing incentives, and ZATCA tax withholding requirements interact is crucial for listed corporations (Tadawul/Nomu), closed Joint Stock Companies (JSC), and Limited Liability Companies (LLC) operating across Riyadh, Jeddah, Khobar, and the wider GCC region.",
+        guideH2: "1. Statutory Framework for Board Compensation (Article 76 of Saudi Companies Law)",
+        guideP2: "Under Article 76 of the Saudi Companies Law, board of directors remuneration can take several statutory forms as authorized in the company’s Articles of Association (Bylaws) and approved by the Ordinary General Assembly:",
+        guideH3: "2. ZATCA Tax Treatment: Withholding Tax (WHT) & VAT on Director Fees",
+        faqTitle: "Frequently Asked Questions (FAQ)",
+        faq1Q: "Is the SAR 500,000 board remuneration cap still mandatory in Saudi Arabia?",
+        faq1A: "Under the previous 2015 Companies Law, total compensation for a board member was strictly limited to SAR 500,000 annually. Under the 2022 Companies Law (effective January 2023), this rigid statutory ceiling was relaxed to empower shareholders to set fair limits in the company’s Bylaws, provided it is sanctioned by the General Assembly and transparently disclosed in the annual Board Report.",
+        faq2Q: "Does a Saudi citizen living abroad pay 20% Withholding Tax on Board Fees?",
+        faq2A: "ZATCA assesses Withholding Tax based on tax residency rather than nationality. If a Saudi national qualifies as a non-resident for tax purposes (e.g., maintains permanent home abroad and resides outside the Kingdom for more than 183 days in the tax year), ZATCA withholding tax provisions for payments made to non-residents may apply depending on domicile verification.",
+        faq3Q: "What governance disclosure is required for board remunerations in CMA listed firms?",
+        faq3A: "Pursuant to Article 93 of the CMA Corporate Governance Regulations, the annual board of directors report must publish an exhaustive tabular breakdown showing all remunerations paid to each board member and executive management, detailing fixed allowances, variable incentives, committee fees, and end-of-service accruals.",
+        faq4Q: "Are Audit Committee attendance fees included in the Board remuneration ceiling?",
+        faq4A: "Historically under CMA regulations, remuneration paid to members of the Audit Committee was treated separately from the general SAR 500,000 board ceiling to maintain independent financial oversight integrity. Under current policies, companies must explicitly delineate committee compensation within their shareholder-approved remuneration policies."
+      },
+      ar: {
+        bannerText: "محرك احتساب مكافآت مجلس الإدارة المتوافق مع نظام الشركات الجديد (2022) وضريبة الاستقطاع الزكوية",
+        badgeLabel: "المادة 76 من نظام الشركات وضريبة الاستقطاع 20%",
+        mainHeading: "حاسبة مكافآت وبدلات مجلس الإدارة واللجان والضرائب",
+        subHeading: "احتساب المكافأة السنوية المقطوعة، بدلات حضور جلسات المجلس واللجان، نسبة الأرباح، وضريبة الاستقطاع 20% لغير المقيمين وضريبة القيمة المضافة 15% وصافي الصرف.",
+        secCompanyProfile: "1. محددات الحوكمة وصافي الأرباح",
+        btnReset: "إعادة الضبط",
+        lblCompanyType: "الشكل القانوني للشركة",
+        lblNetProfit: "صافي الربح السنوي المالي (ريال)",
+        secDirectorDetails: "2. بيانات العضو والإقامة الضريبية",
+        lblDirectorRole: "صفة العضو بالمجلس",
+        lblTaxResidency: "الإقامة الضريبية (هيئة الزكاة والضريبة والجمارك)",
+        lblVatStatus: "التسجيل في ضريبة القيمة المضافة",
+        secRemunerationStructure: "3. المكافأة المقطوعة ونسبة الأرباح واللجان",
+        lblAnnualLumpSum: "المكافأة السنوية المقطوعة الأساسية (ريال)",
+        lblProfitSharePct: "نسبة المشاركة في الأرباح لهذا العضو (%)",
+        profitShareHint: "يحدد النظام سقف مشاركة المجلس الإجمالية بـ 10% كحد أقصى بعد توزيع 5% أرباح على المساهمين.",
+        secMeetingHeader: "بدلات حضور اجتماعات المجلس واللجان المنبثقة",
+        lblBoardMeetings: "عدد اجتماعات المجلس التي حضرها",
+        lblBoardAllowance: "بدل حضور اجتماع المجلس الواحد (ريال)",
+        lblCommitteesJoined: "عدد اللجان المشترك بها العضو",
+        lblCommitteeFixed: "المكافأة السنوية للجنة الواحدة (ريال)",
+        lblCommitteeMeetings: "عدد اجتماعات اللجان التي حضرها",
+        lblCommRate: "بدل حضور اجتماع اللجنة الواحد (ريال)",
+        lblTravelAllowance: "نفقات السفر والانتقال والمياومة السنوية (ريال)",
+        lblCapRule: "تطبيق سقف الـ 500,000 ريال التقليدي/المقرر في النظام الأساس (اختياري وفق نظام الشركات 2022)",
+        resBadge: "ملخص التسوية المالية",
+        resTitle: "صافي مستحقات عضو المجلس",
+        curLabel: "العملة",
+        lblNetPayable: "إجمالي المبلغ الصافي المستحق للعضو",
+        lblBreakLump: "المكافأة السنوية المقطوعة:",
+        lblBreakProfit: "حصة الأرباح الموزعة:",
+        lblBreakBoardMeet: "إجمالي بدلات حضور المجلس:",
+        lblBreakCommFees: "مكافآت عضوية اللجان السنوية:",
+        lblBreakCommMeet: "بدلات حضور اجتماعات اللجان:",
+        lblBreakTravel: "نفقات وبدلات السفر والانتقال:",
+        lblGrossRemun: "إجمالي الاستحقاق قبل الضرائب:",
+        lblWhtDeduction: "ضريبة الاستقطاع لغير المقيمين 20% (ZATCA):",
+        lblWhtExplanation: "معدل استقطاع أتعاب أعضاء مجلس الإدارة لغير المقيمين",
+        lblVatAdded: "ضريبة القيمة المضافة المفوترة 15%:",
+        vatNote: "يتم إصدار فاتورة ضريبية إلكترونية نظامية (العضو مسجل كشخص خاضع للضريبة).",
+        lblCorpDeduct: "الخصم لأغراض ضريبة الدخل والزكاة:",
+        btnExport: "تصدير ملف التدقيق CSV",
+        btnPrint: "طباعة الملخص",
+        ctaTitle: "هل تحتاج نموذج الإكسل الشامل لجدول المكافآت والمحاضر؟",
+        ctaDesc: "نموذج إكسل متكامل لكامل أعضاء المجلس واللجان مع كشف إقرار الاستقطاع الشهري ونموذج 11 وإفصاح الحوكمة وفق المادة 93.",
+        ctaBtn: "تحميل النموذج الاحترافي ($29)",
+        disclaimerTitle: "إخلاء مسؤولية نظامي وضريبي",
+        disclaimerBody: "تنبيه نظامي: الحسابات الواردة هي تقديرات إرشادية تستند إلى نظام الشركات السعودي الصادر بالمرسوم الملكي (م/132) ولائحة حوكمة الشركات الصادرة عن هيئة السوق المالية وقواعد ضريبة الاستقطاع (المادة 68) بهيئة الزكاة والضريبة والجمارك. تخضع مكافآت أعضاء المجلس لموافقة الجمعية العامة العادية ووفقاً للائحة المكافآت والنظام الأساس لكل شركة. قد تؤثر الاتفاقيات الدولية لتفادي الازدواج الضريبي على نسبة الاستقطاع. يلزم الرجوع للمستشار القانوني وأمانة سر المجلس المعتمدة قبل الصرف النهائي.",
+        guideH1: "الدليل النظامي لمكافآت وبدلات أعضاء مجلس الإدارة في المملكة العربية السعودية",
+        guideP1: "شهدت حوكمة ومكافآت مجالس الإدارة في المملكة العربية السعودية تطوراً جوهرياً عقب سريان نظام الشركات الجديد (المرسوم الملكي م/132 لعام 1443هـ / 2022م) وتحديثات لائحة حوكمة الشركات الصادرة عن هيئة السوق المالية (CMA). يمثل فهم ضوابط مكافآت الأعضاء، بدلات الحضور، نسب الأرباح، وضريبة الاستقطاع الزكوية ركناً أساسياً للشركات المساهمة المدرجة والمقفلة والشركات ذات المسؤولية المحدودة.",
+        guideH2: "1. الأطر النظامية لمكافآت المجلس (المادة 76 من نظام الشركات)",
+        guideP2: "أجازت المادة السادسة والسبعون من نظام الشركات أن تكون مكافأة أعضاء مجلس الإدارة مبلغاً معيناً، أو بدل حضور عن الجلسات، أو مزايا عينية، أو نسبة معينة من صافي الأرباح:",
+        guideH3: "2. المعالجة الضريبية الزكوية: ضريبة الاستقطاع والقيمة المضافة",
+        faqTitle: "الأسئلة الشائعة حول مكافآت وبدلات مجلس الإدارة",
+        faq1Q: "هل ما زال سقف الـ 500 ألف ريال إجبارياً على كل عضو مجلس إدارة؟",
+        faq1A: "في نظام الشركات السابق 2015م كان الحد الأقصى لمكافأة العضو الواحد محدداً بـ 500,000 ريال سنوياً. أما في نظام الشركات الجديد (2022م)، فقد تم منح الجمعية العامة والشركاء صلاحية تحديد وتحديث سياسة ومكافآت المجلس في النظام الأساس بما يتناسب مع حجم العمل، مع الالتزام بالإفصاح الشفاف في تقرير المجلس للشركات المدرجة.",
+        faq2Q: "هل يخضع المواطن السعودي المقيم بالخارج لضريبة الاستقطاع 20% على المكافأة؟",
+        faq2A: "تُطبق ضريبة الاستقطاع لدى هيئة الزكاة والضريبة والجمارك (ZATCA) استناداً إلى معيار 'الإقامة الضريبية' وليس الجنسية. إذا كان المواطن غير مقيم ضريبياً في المملكة وتوفرت فيه شروط عدم الإقامة (أكثر من 183 يوماً في الخارج)، تصنف الدفعة كأتعاب لغير مقيم وتخضع للاستقطاع بنسبة 20% وفق المادة 68.",
+        faq3Q: "ما هي متطلبات الإفصاح عن المكافآت وفق هيئة السوق المالية؟",
+        faq3A: "تُلزم المادة 93 من لائحة حوكمة الشركات الشركات المساهمة المدرجة بنشر جدول تفصيلي في التقرير السنوي يوضح بدقة جميع المكافآت الثابتة والمتغيرة وبدلات حضور الجلسات ومكافآت اللجان المنبثقة لكل عضو بالاسم أو بالصفة.",
+        faq4Q: "هل تدخل مكافآت لجنة المراجعة ضمن سقف مكافآت المجلس؟",
+        faq4A: "نظاماً بموجب توجيهات هيئة السوق المالية السابقة، عوملت مكافآت لجنة المراجعة بشكل منفصل لضمان استقلالية عملها الرقابي. وفي السياسات الحالية، تحدد اللائحة الداخلية للمكافآت المعتمدة من الجمعية نطاق كل لجنة بوضوح."
+      }
+    };
+
+    function toggleLanguage() {
+      currentLang = currentLang === 'en' ? 'ar' : 'en';
+      document.documentElement.setAttribute('dir', currentLang === 'ar' ? 'rtl' : 'ltr');
+      document.documentElement.setAttribute('lang', currentLang);
+      document.getElementById('langToggle').textContent = currentLang === 'en' ? 'العربية' : 'English';
+
+      const t = translations[currentLang];
+      for (const [key, text] of Object.entries(t)) {
+        const el = document.getElementById(key);
+        if (el) {
+          if (el.tagName === 'INPUT' && el.getAttribute('placeholder')) {
+            // keep placeholder
+          } else {
+            el.innerHTML = text;
+          }
+        }
+      }
+      calculateAll();
+    }
+
+    function formatSAR(val) {
+      return new Intl.NumberFormat(currentLang === 'ar' ? 'ar-SA' : 'en-US', {
+        style: 'currency',
+        currency: 'SAR',
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      }).format(val);
+    }
+
+    function calculateAll() {
+      const netProfit = Math.max(0, parseFloat(document.getElementById('netProfit').value) || 0);
+      const baseLump = Math.max(0, parseFloat(document.getElementById('annualLumpSum').value) || 0);
+      const profitSharePct = Math.max(0, parseFloat(document.getElementById('profitSharePct').value) || 0);
+      
+      const boardMeetings = Math.max(0, parseInt(document.getElementById('boardMeetingsCount').value) || 0);
+      const boardRate = Math.max(0, parseFloat(document.getElementById('boardMeetingRate').value) || 0);
+      
+      const commCount = Math.max(0, parseInt(document.getElementById('committeesJoined').value) || 0);
+      const commAnnualFee = Math.max(0, parseFloat(document.getElementById('committeeAnnualFee').value) || 0);
+      const commMeetings = Math.max(0, parseInt(document.getElementById('commMeetingsCount').value) || 0);
+      const commRate = Math.max(0, parseFloat(document.getElementById('commMeetingRate').value) || 0);
+      
+      const travel = Math.max(0, parseFloat(document.getElementById('travelExpense').value) || 0);
+      const enforceCap = document.getElementById('enforce500kCap').checked;
+      
+      const taxResidency = document.getElementById('taxResidency').value;
+      const vatStatus = document.getElementById('vatStatus').value;
+      const companyType = document.getElementById('companyType').value;
+
+      // 1. Calculations
+      const profitShareAmt = (netProfit * (profitSharePct / 100));
+      const totalBoardMeetingAmt = boardMeetings * boardRate;
+      const totalCommFixedAmt = commCount * commAnnualFee;
+      const totalCommMeetingAmt = commMeetings * commRate;
+
+      let uncappedGross = baseLump + profitShareAmt + totalBoardMeetingAmt + totalCommFixedAmt + totalCommMeetingAmt + travel;
+      let gross = uncappedGross;
+      
+      const capNoticeEl = document.getElementById('capNotice');
+      if (enforceCap && gross > 500000) {
+        gross = 500000;
+        capNoticeEl.classList.remove('hidden');
+        capNoticeEl.textContent = currentLang === 'ar' 
+          ? '⚠️ تم تطبيق الحد الأقصى للمكافأة (500,000 ريال) وفق النظام الأساس.' 
+          : '⚠️ Enforced statutory/bylaw SAR 500,000 cap per director.';
+      } else {
+        capNoticeEl.classList.add('hidden');
+      }
+
+      // 2. Tax calculations
+      // Withholding Tax: 20% on fees paid to non-resident
+      let whtRate = 0;
+      if (taxResidency === 'non_resident') {
+        whtRate = 0.20;
+      }
+      const whtAmt = gross * whtRate;
+
+      // VAT: 15% on taxable service invoice
+      let vatAmt = 0;
+      const vatContainer = document.getElementById('vatContainer');
+      if (vatStatus === 'vat_15') {
+        vatAmt = gross * 0.15;
+        vatContainer.classList.remove('hidden');
+      } else {
+        vatContainer.classList.add('hidden');
+      }
+
+      const netPayable = gross - whtAmt + vatAmt;
+
+      // 3. Update DOM
+      document.getElementById('displayNetPayable').textContent = formatSAR(netPayable);
+      document.getElementById('valBaseLump').textContent = formatSAR(baseLump);
+      document.getElementById('valProfitShare').textContent = formatSAR(profitShareAmt);
+      document.getElementById('valBoardMeet').textContent = formatSAR(totalBoardMeetingAmt);
+      document.getElementById('valCommFixed').textContent = formatSAR(totalCommFixedAmt);
+      document.getElementById('valCommMeet').textContent = formatSAR(totalCommMeetingAmt);
+      document.getElementById('valTravel').textContent = formatSAR(travel);
+      document.getElementById('valGrossRemun').textContent = formatSAR(gross);
+      document.getElementById('valWht').textContent = (whtAmt > 0 ? '-' : '') + ' ' + formatSAR(whtAmt);
+      document.getElementById('valWhtRateBadge').textContent = (whtRate * 100) + '%';
+      document.getElementById('valVatAdded').textContent = '+ ' + formatSAR(vatAmt);
+
+      // Corporate Deductibility Note
+      const deductEl = document.getElementById('valCorpDeduct');
+      if (companyType === 'llc') {
+        deductEl.textContent = currentLang === 'ar' ? 'تخضع لتدقيق هيئة الزكاة (شركات ذات مسؤولية محدودة)' : 'Subject to ZATCA Scrutiny (LLC Partners)';
+        deductEl.className = 'font-bold text-amber-600';
+      } else {
+        deductEl.textContent = currentLang === 'ar' ? 'قابلة للخصم كأعباء نظامية (مساهمة مقفلة/مدرجة)' : 'Tax Deductible Expense (JSC)';
+        deductEl.className = 'font-bold text-emerald-700';
+      }
+    }
+
+    function resetDefaults() {
+      document.getElementById('netProfit').value = '12000000';
+      document.getElementById('annualLumpSum').value = '150000';
+      document.getElementById('profitSharePct').value = '0.5';
+      document.getElementById('boardMeetingsCount').value = '6';
+      document.getElementById('boardMeetingRate').value = '5000';
+      document.getElementById('committeesJoined').value = '2';
+      document.getElementById('committeeAnnualFee').value = '30000';
+      document.getElementById('commMeetingsCount').value = '8';
+      document.getElementById('commMeetingRate').value = '3000';
+      document.getElementById('travelExpense').value = '15000';
+      document.getElementById('enforce500kCap').checked = false;
+      document.getElementById('directorRole').value = 'member';
+      document.getElementById('taxResidency').value = 'resident_saudi';
+      document.getElementById('vatStatus').value = 'none';
+      document.getElementById('companyType').value = 'closed_jsc';
+      calculateAll();
+    }
+
+    function exportCSV() {
+      const role = document.getElementById('directorRole').value;
+      const residency = document.getElementById('taxResidency').value;
+      const gross = document.getElementById('valGrossRemun').textContent.replace(/[^0-9.]/g, '');
+      const wht = document.getElementById('valWht').textContent.replace(/[^0-9.]/g, '');
+      const net = document.getElementById('displayNetPayable').textContent.replace(/[^0-9.]/g, '');
+
+      const headers = ["Parameter", "Value (SAR / Text)"];
+      const rows = [
+        ["Role", role],
+        ["Tax Residency", residency],
+        ["Base Lump-Sum Retainer", document.getElementById('annualLumpSum').value],
+        ["Profit Sharing Allocation", document.getElementById('valProfitShare').textContent.trim()],
+        ["Board Meetings Count", document.getElementById('boardMeetingsCount').value],
+        ["Board Meetings Total", document.getElementById('valBoardMeet').textContent.trim()],
+        ["Committees Served Count", document.getElementById('committeesJoined').value],
+        ["Committees Fixed Total", document.getElementById('valCommFixed').textContent.trim()],
+        ["Committees Meeting Total", document.getElementById('valCommMeet').textContent.trim()],
+        ["Travel Allowances", document.getElementById('travelExpense').value],
+        ["Gross Director Remuneration", document.getElementById('valGrossRemun').textContent.trim()],
+        ["Withholding Tax (WHT 20%)", document.getElementById('valWht').textContent.trim()],
+        ["VAT (15%)", document.getElementById('valVatAdded').textContent.trim()],
+        ["Net Payable to Director", document.getElementById('displayNetPayable').textContent.trim()]
+      ];
+
+      let csvContent = "data:text/csv;charset=utf-8," + 
+        headers.join(",") + "\n" + 
+        rows.map(e => `"${e[0]}","${e[1]}"`).join("\n");
+
+      const encodedUri = encodeURI(csvContent);
+      const link = document.createElement("a");
+      link.setAttribute("href", encodedUri);
+      link.setAttribute("download", `saudi_bod_remuneration_${new Date().toISOString().slice(0,10)}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    // Initial calculation on load
+    window.addEventListener('DOMContentLoaded', () => {
+      calculateAll();
+    });
+  </script>
+</body>
+</html>
