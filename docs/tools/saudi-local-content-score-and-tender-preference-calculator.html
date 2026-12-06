@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Saudi LCGPA Local Content Score & Tender Preference Calculator</title>
+  <meta name="description" content="Calculate Saudi LCGPA Local Content Score, tender price preference, and penalty exposure for government procurement tenders under GTPL." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#f0fdf4',
+              100: '#dcfce7',
+              500: '#16a34a',
+              600: '#15803d',
+              700: '#166534',
+              800: '#14532d',
+              900: '#052e16',
+              gold: '#b45309'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'Cairo', 'sans-serif'],
+            arabic: ['Cairo', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    .no-spinners::-webkit-inner-spin-button, 
+    .no-spinners::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    .no-spinners {
+      -moz-appearance: textfield;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 font-sans antialiased selection:bg-brand-500 selection:text-white">
+
+  <!-- Top Promo Banner -->
+  <div class="bg-gradient-to-r from-slate-900 via-brand-900 to-slate-900 text-white px-4 py-2.5 text-xs sm:text-sm font-medium border-b border-brand-800/40 sticky top-0 z-50 shadow-md">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-amber-400 text-slate-950 uppercase tracking-wide">LCGPA GTPL 2024</span>
+        <span data-i18n="banner-text">Looking for audited Local Content reporting templates & audit-ready models?</span>
+      </div>
+      <a href="https://gumroad.com" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-amber-400 text-slate-950 font-semibold hover:bg-amber-300 transition-colors shadow-sm text-xs">
+        <span data-i18n="banner-cta">Get LCGPA Master Template ($29)</span>
+        <svg class="w-3.5 h-3.5 rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+      </a>
+    </div>
+  </div>
+
+  <!-- Navigation Bar -->
+  <header class="bg-white border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-brand-700 flex items-center justify-center text-white font-black text-xl shadow-inner shadow-brand-900">
+          LC
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold text-slate-900 leading-tight" data-i18n="brand-title">Saudi LCGPA Local Content Calculator</h1>
+          <p class="text-xs text-slate-500 font-medium" data-i18n="brand-subtitle">Government Tenders & GTPL Preference Engine</p>
+        </div>
+      </div>
+      
+      <!-- Language Selector -->
+      <div class="flex items-center gap-2">
+        <button id="langToggle" onclick="toggleLanguage()" class="inline-flex items-center gap-1.5 px-3 py-1.5 border border-slate-300 text-slate-700 rounded-lg text-xs sm:text-sm font-semibold hover:bg-slate-100 transition shadow-sm">
+          <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"/></svg>
+          <span id="langLabel">العربية</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Layout -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+    
+    <!-- Page Headline & Intro -->
+    <div class="mb-8">
+      <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-emerald-100 text-brand-800 text-xs font-semibold mb-3">
+        <span class="w-2 h-2 rounded-full bg-brand-600 animate-pulse"></span>
+        <span data-i18n="badge-version">LCGPA Unified Guidelines & GTPL Baseline Engine</span>
+      </div>
+      <h2 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 tracking-tight leading-snug" data-i18n="main-headline">
+        Saudi Local Content Baseline & Tender Bid Preference
+      </h2>
+      <p class="mt-2 text-sm sm:text-base text-slate-600 max-w-3xl leading-relaxed" data-i18n="main-desc">
+        Compute your enterprise or contract Local Content Score according to the Local Content and Government Procurement Authority (LCGPA) methodology. Audit national price preference adjustments and potential breach penalty liabilities in Saudi government tenders.
+      </p>
+    </div>
+
+    <!-- Calculator Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      
+      <!-- Input Column (7 cols) -->
+      <div class="lg:col-span-7 space-y-6">
+        
+        <!-- Card 1: Core Spend Elements -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm">
+          <div class="flex items-center justify-between pb-4 mb-5 border-b border-slate-100">
+            <div class="flex items-center gap-2.5">
+              <div class="w-7 h-7 rounded-lg bg-brand-100 text-brand-700 flex items-center justify-center font-bold text-sm">1</div>
+              <h3 class="font-bold text-slate-900 text-base" data-i18n="card1-title">Local Content Expenditure Breakdown (SAR)</h3>
+            </div>
+            <span class="text-xs text-slate-400 font-mono">Formulas A to E</span>
+          </div>
+
+          <div class="space-y-4">
+            <!-- Goods -->
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1 flex justify-between">
+                <span data-i18n="lbl-goods">Locally Manufactured Goods & Materials (SAR)</span>
+                <span class="text-slate-400 font-normal" data-i18n="hint-goods">National products with factory ID</span>
+              </label>
+              <div class="relative rounded-lg shadow-sm">
+                <div class="pointer-events-none absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 font-medium text-xs">SAR</div>
+                <input type="number" id="inpGoods" min="0" value="1450000" oninput="calculateAll()" class="block w-full pl-12 pr-4 py-2.5 text-sm rounded-lg border-slate-200 border focus:border-brand-500 focus:ring-1 focus:ring-brand-500 font-mono text-slate-800 no-spinners">
+              </div>
+            </div>
+
+            <!-- Subcontractors & Services -->
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1 flex justify-between">
+                <span data-i18n="lbl-services">Local Services & Subcontracts (SAR)</span>
+                <span class="text-slate-400 font-normal" data-i18n="hint-services">Saudi-registered local service providers</span>
+              </label>
+              <div class="relative rounded-lg shadow-sm">
+                <div class="pointer-events-none absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 font-medium text-xs">SAR</div>
+                <input type="number" id="inpServices" min="0" value="850000" oninput="calculateAll()" class="block w-full pl-12 pr-4 py-2.5 text-sm rounded-lg border-slate-200 border focus:border-brand-500 focus:ring-1 focus:ring-brand-500 font-mono text-slate-800 no-spinners">
+              </div>
+            </div>
+
+            <!-- Saudi Workforce Compensation -->
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1 flex justify-between">
+                <span data-i18n="lbl-saudi-wages">Saudi National Salaries & Benefits (SAR)</span>
+                <span class="text-slate-400 font-normal" data-i18n="hint-saudi-wages">GOSI wage records for Saudis</span>
+              </label>
+              <div class="relative rounded-lg shadow-sm">
+                <div class="pointer-events-none absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 font-medium text-xs">SAR</div>
+                <input type="number" id="inpSaudiWages" min="0" value="1200000" oninput="calculateAll()" class="block w-full pl-12 pr-4 py-2.5 text-sm rounded-lg border-slate-200 border focus:border-brand-500 focus:ring-1 focus:ring-brand-500 font-mono text-slate-800 no-spinners">
+              </div>
+            </div>
+
+            <!-- Local Asset Depreciation -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="lbl-deprec">Local Asset Depreciation (SAR)</label>
+                <div class="relative rounded-lg shadow-sm">
+                  <div class="pointer-events-none absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 font-medium text-xs">SAR</div>
+                  <input type="number" id="inpDeprec" min="0" value="250000" oninput="calculateAll()" class="block w-full pl-12 pr-4 py-2.5 text-sm rounded-lg border-slate-200 border focus:border-brand-500 focus:ring-1 focus:ring-brand-500 font-mono text-slate-800 no-spinners">
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="lbl-training">Training, R&D & Supplier Dev (SAR)</label>
+                <div class="relative rounded-lg shadow-sm">
+                  <div class="pointer-events-none absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 font-medium text-xs">SAR</div>
+                  <input type="number" id="inpTraining" min="0" value="120000" oninput="calculateAll()" class="block w-full pl-12 pr-4 py-2.5 text-sm rounded-lg border-slate-200 border focus:border-brand-500 focus:ring-1 focus:ring-brand-500 font-mono text-slate-800 no-spinners">
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 2: Foreign Costs & Total Contract Spend -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm">
+          <div class="flex items-center justify-between pb-4 mb-5 border-b border-slate-100">
+            <div class="flex items-center gap-2.5">
+              <div class="w-7 h-7 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center font-bold text-sm">2</div>
+              <h3 class="font-bold text-slate-900 text-base" data-i18n="card2-title">Expatriate Wages & Imported Operational Costs</h3>
+            </div>
+            <span class="text-xs text-slate-400 font-mono">Deductions / Total Spend</span>
+          </div>
+
+          <div class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="lbl-expat-wages">Expatriate Payroll & Benefits (SAR)</label>
+                <div class="relative rounded-lg shadow-sm">
+                  <div class="pointer-events-none absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 font-medium text-xs">SAR</div>
+                  <input type="number" id="inpExpatWages" min="0" value="900000" oninput="calculateAll()" class="block w-full pl-12 pr-4 py-2.5 text-sm rounded-lg border-slate-200 border focus:border-brand-500 focus:ring-1 focus:ring-brand-500 font-mono text-slate-800 no-spinners">
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="lbl-imports">Imported Goods & Foreign Services (SAR)</label>
+                <div class="relative rounded-lg shadow-sm">
+                  <div class="pointer-events-none absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 font-medium text-xs">SAR</div>
+                  <input type="number" id="inpImports" min="0" value="1180000" oninput="calculateAll()" class="block w-full pl-12 pr-4 py-2.5 text-sm rounded-lg border-slate-200 border focus:border-brand-500 focus:ring-1 focus:ring-brand-500 font-mono text-slate-800 no-spinners">
+                </div>
+              </div>
+            </div>
+
+            <!-- Calculation Base Mode -->
+            <div class="pt-2">
+              <div class="flex items-center justify-between text-xs font-semibold text-slate-700 mb-2">
+                <span data-i18n="lbl-total-calc-mode">Total Deductible Spend Calculation Base</span>
+                <span class="text-brand-600" id="autoTotalDisplay">Auto-sum: SAR 6,000,000</span>
+              </div>
+              <div class="grid grid-cols-2 gap-3 text-xs">
+                <label class="border rounded-lg p-2.5 flex items-center gap-2 cursor-pointer bg-slate-50 hover:bg-slate-100 transition border-slate-200">
+                  <input type="radio" name="baseMode" value="sum" checked onchange="toggleBaseMode()" class="text-brand-600 focus:ring-brand-500">
+                  <span data-i18n="opt-auto-sum">Use Sum of Line Items</span>
+                </label>
+                <label class="border rounded-lg p-2.5 flex items-center gap-2 cursor-pointer bg-slate-50 hover:bg-slate-100 transition border-slate-200">
+                  <input type="radio" name="baseMode" value="manual" onchange="toggleBaseMode()" class="text-brand-600 focus:ring-brand-500">
+                  <span data-i18n="opt-custom-contract">Override Contract / Spend Total</span>
+                </label>
+              </div>
+              <div id="customTotalContainer" class="hidden mt-3">
+                <label class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="lbl-custom-total">Contract / Audited Total Operational Spend (SAR)</label>
+                <input type="number" id="inpCustomTotal" min="1" value="6000000" oninput="calculateAll()" class="block w-full px-3 py-2 text-sm rounded-lg border-slate-200 border focus:border-brand-500 focus:ring-1 focus:ring-brand-500 font-mono text-slate-800 no-spinners">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 3: GTPL Tender Comparison & Shortfall Check -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm">
+          <div class="flex items-center justify-between pb-4 mb-5 border-b border-slate-100">
+            <div class="flex items-center gap-2.5">
+              <div class="w-7 h-7 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center font-bold text-sm">3</div>
+              <h3 class="font-bold text-slate-900 text-base" data-i18n="card3-title">GTPL Tender Bid Preference & Penalty Evaluation</h3>
+            </div>
+            <span class="text-xs text-slate-400 font-mono">Article 63 / LCGPA</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="lbl-my-tender-bid">Your Tender Bid Price (SAR)</label>
+              <div class="relative rounded-lg shadow-sm">
+                <div class="pointer-events-none absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 font-medium text-xs">SAR</div>
+                <input type="number" id="inpMyBid" min="0" value="5000000" oninput="calculateAll()" class="block w-full pl-12 pr-4 py-2.5 text-sm rounded-lg border-slate-200 border focus:border-brand-500 focus:ring-1 focus:ring-brand-500 font-mono text-slate-800 no-spinners">
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="lbl-comp-bid">Lowest Foreign / Non-Local Competitor Bid (SAR)</label>
+              <div class="relative rounded-lg shadow-sm">
+                <div class="pointer-events-none absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 font-medium text-xs">SAR</div>
+                <input type="number" id="inpCompBid" min="0" value="4650000" oninput="calculateAll()" class="block w-full pl-12 pr-4 py-2.5 text-sm rounded-lg border-slate-200 border focus:border-brand-500 focus:ring-1 focus:ring-brand-500 font-mono text-slate-800 no-spinners">
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="lbl-target-commitment">Contractual LC Commitment Target (%)</label>
+              <div class="relative rounded-lg shadow-sm">
+                <input type="number" id="inpTargetCommitment" min="0" max="100" value="60.0" step="0.5" oninput="calculateAll()" class="block w-full pl-4 pr-10 py-2.5 text-sm rounded-lg border-slate-200 border focus:border-brand-500 focus:ring-1 focus:ring-brand-500 font-mono text-slate-800 no-spinners">
+                <div class="pointer-events-none absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 font-medium text-xs">%</div>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="lbl-penalty-rate">Penalty Multiplier on Shortfall</label>
+              <select id="selPenaltyRate" onchange="calculateAll()" class="block w-full px-3 py-2.5 text-sm rounded-lg border-slate-200 border bg-white focus:border-brand-500 focus:ring-1 focus:ring-brand-500 font-medium text-slate-800">
+                <option value="0.10">10% of Contract Shortfall (GTPL Standard)</option>
+                <option value="0.15">15% Enhanced Penalty (Strategic Sectors)</option>
+                <option value="0.05">5% Soft Cap / SME Exemption</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Results Column (5 cols sticky) -->
+      <div class="lg:col-span-5 space-y-6 lg:sticky lg:top-20">
+        
+        <div class="bg-slate-900 text-white rounded-3xl p-6 sm:p-7 shadow-xl border border-slate-800 relative overflow-hidden">
+          <!-- Background decorative glow -->
+          <div class="absolute -right-16 -top-16 w-48 h-48 bg-brand-500/20 rounded-full blur-3xl pointer-events-none"></div>
+          <div class="absolute -left-16 -bottom-16 w-48 h-48 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+          <div class="flex items-center justify-between border-b border-slate-800 pb-4 mb-6 relative z-10">
+            <div>
+              <span class="text-xs uppercase tracking-wider text-brand-400 font-bold" data-i18n="res-title-badge">Audited Metric</span>
+              <h4 class="text-xl font-extrabold text-white" data-i18n="res-main-heading">LCGPA Local Content Score</h4>
+            </div>
+            <span id="scoreTierBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-brand-500/20 text-brand-300 border border-brand-500/30">
+              High Local Content
+            </span>
+          </div>
+
+          <!-- Score KPI Circle / Box -->
+          <div class="bg-slate-800/80 rounded-2xl p-5 border border-slate-700/60 text-center relative z-10 mb-6">
+            <p class="text-xs text-slate-400 uppercase tracking-widest font-semibold mb-1" data-i18n="res-computed-score-lbl">Certified Local Content Ratio</p>
+            <div class="flex items-baseline justify-center gap-1.5">
+              <span id="resScorePercent" class="text-5xl sm:text-6xl font-black text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-teal-300 to-amber-300 font-mono">64.50</span>
+              <span class="text-2xl font-bold text-emerald-400">%</span>
+            </div>
+            <p class="text-xs text-slate-400 mt-2" id="resRatioBreakdown">
+              SAR 3,870,000 local components out of SAR 6,000,000 total baseline
+            </p>
+          </div>
+
+          <!-- Detail Metrics -->
+          <div class="space-y-3.5 text-xs sm:text-sm relative z-10 border-b border-slate-800 pb-5 mb-5">
+            <div class="flex justify-between items-center text-slate-300">
+              <span class="flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                <span data-i18n="res-lbl-goods-services">Local Goods & Services:</span>
+              </span>
+              <span class="font-mono font-bold text-white" id="resGoodsServicesSum">SAR 2,300,000</span>
+            </div>
+            <div class="flex justify-between items-center text-slate-300">
+              <span class="flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-teal-400"></span>
+                <span data-i18n="res-lbl-saudi-human">Saudi Labor & Training:</span>
+              </span>
+              <span class="font-mono font-bold text-white" id="resHumanCapSum">SAR 1,320,000</span>
+            </div>
+            <div class="flex justify-between items-center text-slate-300">
+              <span class="flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                <span data-i18n="res-lbl-local-deprec">Local Depreciation:</span>
+              </span>
+              <span class="font-mono font-bold text-white" id="resLocalDeprec">SAR 250,000</span>
+            </div>
+          </div>
+
+          <!-- Tender Advantage / Penalty Analysis -->
+          <div class="space-y-3 relative z-10 text-xs sm:text-sm mb-6">
+            <div class="p-3.5 rounded-xl bg-slate-800/90 border border-slate-700">
+              <div class="flex justify-between items-center mb-1">
+                <span class="font-semibold text-slate-300" data-i18n="res-tender-cap-lbl">GTPL 10% Price Preference Floor</span>
+                <span id="resPrefAdvantageBadge" class="text-xs font-bold px-2 py-0.5 rounded bg-emerald-950 text-emerald-400 border border-emerald-700/50">Advantaged</span>
+              </div>
+              <div class="text-slate-400 text-xs leading-relaxed" id="resTenderVerdict">
+                Foreign bid evaluated with 10% statutory loading: SAR 5,115,000 vs your bid SAR 5,000,000.
+              </div>
+            </div>
+
+            <!-- Breach Penalty Exposure -->
+            <div class="p-3.5 rounded-xl bg-slate-800/90 border border-slate-700">
+              <div class="flex justify-between items-center mb-1">
+                <span class="font-semibold text-slate-300" data-i18n="res-penalty-lbl">Commitment Variance & Penalty</span>
+                <span id="resPenaltyBadge" class="text-xs font-bold px-2 py-0.5 rounded bg-slate-700 text-slate-300">No Breach</span>
+              </div>
+              <div class="text-slate-400 text-xs leading-relaxed" id="resPenaltyVerdict">
+                Score meets your target of 60.0%. Financial penalty exposure: SAR 0.00.
+              </div>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="grid grid-cols-2 gap-3 relative z-10">
+            <button onclick="window.print()" class="w-full py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+              <span data-i18n="btn-print">Print / PDF</span>
+            </button>
+            <button onclick="exportCSV()" class="w-full py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+              <span data-i18n="btn-csv">Export CSV</span>
+            </button>
+          </div>
+
+          <!-- Direct Gumroad CTA in Card -->
+          <div class="mt-4 pt-4 border-t border-slate-800 relative z-10">
+            <a href="https://gumroad.com" target="_blank" rel="noopener" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 shadow-lg shadow-amber-500/20 transition-all">
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M3 1a1 1 0 000 2h1.22l.305 1.222a.997.997 0 00.01.042l1.358 5.43-.893.892C3.74 11.846 4.632 14 6.414 14H15a1 1 0 000-2H6.414l1-1H14a1 1 0 00.894-.553l3-6A1 1 0 0017 3H6.28l-.228-.912A1 1 0 005.05 1H3z"/></svg>
+              <span data-i18n="cta-card">Download Automated LCGPA Excel Model ($29)</span>
+            </a>
+            <p class="text-[11px] text-center text-slate-400 mt-2" data-i18n="cta-card-sub">Includes IKTVA cross-mapping, supplier survey forms, and audit trail.</p>
+          </div>
+        </div>
+
+        <!-- Bilingual Mandatory Legal Disclaimer -->
+        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-xs text-amber-900 leading-relaxed">
+          <div class="flex items-start gap-2.5">
+            <svg class="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+            <div>
+              <p class="font-bold mb-1" data-i18n="disclaimer-title">Statutory Disclaimer / إخلاء مسؤولية نظامي</p>
+              <p data-i18n="disclaimer-body">
+                This tool provides operational estimates based on the unified LCGPA guidelines and Saudi Government Tender and Procurement Law (GTPL). Official local content certificates must be audited and certified by an LCGPA-accredited accounting firm. Verify all figures against current ministerial circulars prior to submitting formal government bids.
+              </p>
+              <p class="mt-1 text-[11px] text-amber-800 rtl:text-right" dir="rtl">
+                تُعد مخرجات هذه الحاسبة تقديرات استرشادية مبنية على القواعد العامة لهيئة المحتوى المحلي والمشتريات الحكومية ونظام المنافسات والمشتريات الحكومية ولائحته التنفيذية. يتطلب الحصول على الشهادة الرسمية مراجعة وتدقيقاً من مكتب محاسبي معتمد ومرخص من الهيئة.
+              </p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Comprehensive SEO Guide, Formula Breakdown, and FAQs (800+ words) -->
+    <section class="mt-16 bg-white border border-slate-200 rounded-3xl p-6 sm:p-10 shadow-sm">
+      <div class="max-w-4xl mx-auto space-y-12">
+        
+        <!-- Header -->
+        <div class="border-b border-slate-200 pb-6">
+          <h3 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight" data-i18n="guide-title">
+            Comprehensive Guide to Saudi Local Content (LCGPA) in Government Procurement
+          </h3>
+          <p class="text-sm text-slate-600 mt-2" data-i18n="guide-subtitle">
+            Understanding baseline certification, mandatory price preferences, formula components, and breach penalties under Saudi Vision 2030.
+          </p>
+        </div>
+
+        <!-- Section 1: The Core Formula -->
+        <div class="space-y-4">
+          <h4 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+            <span class="text-brand-600">01.</span>
+            <span data-i18n="guide-h1">The Unified LCGPA Local Content Formula Explained</span>
+          </h4>
+          <p class="text-sm text-slate-700 leading-relaxed" data-i18n="guide-p1">
+            The Local Content and Government Procurement Authority (هيئة المحتوى المحلي والمشتريات الحكومية - LCGPA) defines local content as the total share of spending on Saudi elements within the Kingdom relative to total operational expenditure. The standard formula for establishing a contractor or supplier baseline score is:
+          </p>
+          <div class="bg-slate-900 text-emerald-400 p-4 sm:p-5 rounded-2xl font-mono text-xs sm:text-sm overflow-x-auto shadow-inner leading-relaxed">
+            Local Content Score (%) = [ (Goods + Services + Depreciation + Saudi Payroll + Training/R&D) / Total Eligible Cost Base ] &times; 100
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 text-xs text-slate-700 leading-relaxed">
+            <div class="border border-slate-200 p-3.5 rounded-xl bg-slate-50">
+              <strong class="text-slate-900 block mb-1 font-bold">1. National Goods & Materials (A):</strong>
+              Raw materials and finished products manufactured inside the Kingdom with a recognized national factory license. Goods purchased from foreign distributors without local manufacturing do not qualify.
+            </div>
+            <div class="border border-slate-200 p-3.5 rounded-xl bg-slate-50">
+              <strong class="text-slate-900 block mb-1 font-bold">2. Local Services & Subcontracting (B):</strong>
+              Services procured from Saudi-registered commercial entities operating locally. When a tier-1 subcontractor itself possesses an LCGPA certificate, its certified percentage is multiplied by the subcontract value.
+            </div>
+            <div class="border border-slate-200 p-3.5 rounded-xl bg-slate-50">
+              <strong class="text-slate-900 block mb-1 font-bold">3. Workforce & Talent Development (C & D):</strong>
+              Wages, GOSI social security contributions, medical insurance, and allowances paid strictly to Saudi nationals. This also includes expenditures dedicated to training Saudi staff, sponsoring R&D in local institutions, and supplier localization programs.
+            </div>
+            <div class="border border-slate-200 p-3.5 rounded-xl bg-slate-50">
+              <strong class="text-slate-900 block mb-1 font-bold">4. Locally Sourced Asset Depreciation (E):</strong>
+              Annual financial accounting depreciation incurred on capital assets, production equipment, and facilities built or acquired inside Saudi Arabia.
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 2: GTPL Price Preference Mechanism -->
+        <div class="space-y-4">
+          <h4 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+            <span class="text-brand-600">02.</span>
+            <span data-i18n="guide-h2">How the 10% GTPL National Product Preference Works</span>
+          </h4>
+          <p class="text-sm text-slate-700 leading-relaxed" data-i18n="guide-p2">
+            Under the Government Tender and Procurement Law (نظام المنافسات والمشتريات الحكومية) and its executive regulations for local preference, public sector purchasing committees apply financial adjustments when analyzing competitive proposals:
+          </p>
+          <ul class="list-disc list-inside text-sm text-slate-700 space-y-2 leading-relaxed">
+            <li><strong>Mandatory List Compliance (القائمة الإلزامية):</strong> Certain goods, construction materials, and foodstuffs must be purchased exclusively from Saudi producers. Foreign alternatives cannot be selected unless an official exception applies.</li>
+            <li><strong>10% Price Advantage Mechanism:</strong> In supply bids where foreign products compete against national items, the price of foreign bids is theoretically increased by 10% during financial evaluation. If the Saudi contractor’s offer is within this 10% band, the contract is awarded to the local bidder.</li>
+            <li><strong>Local Content Weighting in Mega Tenders (Contracts &ge; SAR 50 Million):</strong> In complex high-value procurements, tenders deploy a dual-envelope system (typically 60% Financial evaluation and 40% Technical evaluation). Up to 30% to 40% of the overall evaluation score is directly linked to the bidder’s certified Local Content Baseline and contract commitment ratio.</li>
+          </ul>
+        </div>
+
+        <!-- Section 3: Penalties & Compliance Auditing -->
+        <div class="space-y-4">
+          <h4 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+            <span class="text-brand-600">03.</span>
+            <span data-i18n="guide-h3">Contractual Shortfall Penalties & Auditing Cycle</span>
+          </h4>
+          <p class="text-sm text-slate-700 leading-relaxed" data-i18n="guide-p3">
+            Winning a Saudi government contract with a committed local content target binds the contractor legally. Failure to deliver the committed local content score by contract completion triggers statutory financial penalties:
+          </p>
+          <div class="p-4 rounded-xl border border-rose-200 bg-rose-50 text-rose-950 text-sm leading-relaxed">
+            <strong>Statutory Breach Formula:</strong> If an awarded enterprise pledged a 60% Local Content score on a SAR 20,000,000 agreement but only achieved 45%, the shortfall is 15 percentage points (representing SAR 3,000,000 in local spend deficit). Under standard GTPL contract clauses, a financial penalty (commonly 10% of the shortfall value, equating to SAR 300,000) is deducted from the final payment certificate or retention guarantee, accompanied by potential exclusion from future tenders on the Etimad portal.
+          </div>
+        </div>
+
+        <!-- Section 4: Frequently Asked Questions (FAQ) -->
+        <div class="space-y-4">
+          <h4 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+            <span class="text-brand-600">04.</span>
+            <span data-i18n="guide-h4">Frequently Asked Questions (FAQ)</span>
+          </h4>
+          <div class="space-y-3">
+            <details class="group border border-slate-200 rounded-xl bg-slate-50 p-4 transition">
+              <summary class="cursor-pointer font-bold text-sm text-slate-800 list-none flex justify-between items-center">
+                <span data-i18n="faq-q1">Who issues the official Local Content Certificate in Saudi Arabia?</span>
+                <span class="text-slate-400 group-open:rotate-180 transition-transform">▼</span>
+              </summary>
+              <p class="mt-3 text-xs sm:text-sm text-slate-600 leading-relaxed" data-i18n="faq-a1">
+                The certificate is officially authorized by the Local Content and Government Procurement Authority (LCGPA). However, the auditing must be conducted by independent audit firms registered and accredited on the LCGPA portal. Once the auditor validates your general ledger, payroll records, and invoices, the official certificate is published with a 1-year validity.
+              </p>
+            </details>
+
+            <details class="group border border-slate-200 rounded-xl bg-slate-50 p-4 transition">
+              <summary class="cursor-pointer font-bold text-sm text-slate-800 list-none flex justify-between items-center">
+                <span data-i18n="faq-q2">How does LCGPA differ from Saudi Aramco's IKTVA program?</span>
+                <span class="text-slate-400 group-open:rotate-180 transition-transform">▼</span>
+              </summary>
+              <p class="mt-3 text-xs sm:text-sm text-slate-600 leading-relaxed" data-i18n="faq-a2">
+                IKTVA (In-Kingdom Total Value Add) is specifically designed and enforced by Saudi Aramco for its oil, gas, and energy supply chains. LCGPA is the federal regulatory body governing all Saudi government ministries, public institutions, municipalities, and entities subject to the GTPL. While their mathematical philosophies are very similar, LCGPA utilizes specific guidelines, mandatory lists, and Etimad bidding portals.
+              </p>
+            </details>
+
+            <details class="group border border-slate-200 rounded-xl bg-slate-50 p-4 transition">
+              <summary class="cursor-pointer font-bold text-sm text-slate-800 list-none flex justify-between items-center">
+                <span data-i18n="faq-q3">Are Small and Medium Enterprises (SMEs / Monsha'at) exempt?</span>
+                <span class="text-slate-400 group-open:rotate-180 transition-transform">▼</span>
+              </summary>
+              <p class="mt-3 text-xs sm:text-sm text-slate-600 leading-relaxed" data-i18n="faq-a3">
+                Under specific GTPL provisions, Micro and Small enterprises (defined by Monsha'at revenue thresholds) enjoy simplified local content documentation requirements for contracts under designated financial thresholds. However, when bidding for major tenders, having an audited high score offers an immense competitive edge over multinational competitors.
+              </p>
+            </details>
+
+            <details class="group border border-slate-200 rounded-xl bg-slate-50 p-4 transition">
+              <summary class="cursor-pointer font-bold text-sm text-slate-800 list-none flex justify-between items-center">
+                <span data-i18n="faq-q4">Can expatriate employees count toward the local content workforce spend?</span>
+                <span class="text-slate-400 group-open:rotate-180 transition-transform">▼</span>
+              </summary>
+              <p class="mt-3 text-xs sm:text-sm text-slate-600 leading-relaxed" data-i18n="faq-a4">
+                No. Expatriate salaries, allowances, exit-reentry fees, and expat levies are classified as foreign/deductible components and cannot be counted inside the numerator of the Local Content calculation. Only Saudi national compensation (registered under GOSI) qualifies under workforce localization.
+              </p>
+            </details>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Bottom Marketing Card for Gumroad Master Template -->
+    <div class="mt-12 bg-gradient-to-r from-slate-900 via-brand-900 to-slate-900 rounded-3xl p-6 sm:p-10 text-white shadow-xl flex flex-col md:flex-row items-center justify-between gap-6">
+      <div class="max-w-2xl">
+        <span class="px-2.5 py-1 rounded bg-amber-400 text-slate-950 text-xs font-black uppercase tracking-wider">B2B Enterprise Toolkit</span>
+        <h3 class="text-2xl sm:text-3xl font-extrabold mt-2 tracking-tight" data-i18n="bottom-cta-heading">Download Complete LCGPA & GTPL Automated Excel Master Suite</h3>
+        <p class="text-slate-300 text-xs sm:text-sm mt-2 leading-relaxed" data-i18n="bottom-cta-desc">
+          Includes automated audit-ready workbooks, supplier certificate tracking tables, Etimad tender financial weight simulation models, and contract shortfall penalty mitigators. Instant download for $29.
+        </p>
+      </div>
+      <a href="https://gumroad.com" target="_blank" rel="noopener" class="whitespace-nowrap px-6 py-3.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-sm shadow-md hover:shadow-lg transition flex items-center gap-2">
+        <span data-i18n="bottom-cta-btn">Get Instant Access ($29)</span>
+        <svg class="w-4 h-4 rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+      </a>
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 mt-16 py-8 text-center text-xs text-slate-500">
+    <div class="max-w-7xl mx-auto px-4 space-y-2">
+      <p>&copy; <span id="currentYear"></span> Saudi Local Content & GTPL Decision Engine. All rights reserved.</p>
+      <p class="text-[11px] text-slate-400">Independent calculation tool. Not affiliated with or endorsed by LCGPA or the Ministry of Finance.</p>
+    </div>
+  </footer>
+
+  <!-- JavaScript Application Engine -->
+  <script>
+    // Language Dictionary
+    let currentLang = 'en';
+    const translations = {
+      en: {
+        'banner-text': 'Looking for audited Local Content reporting templates & audit-ready models?',
+        'banner-cta': 'Get LCGPA Master Template ($29)',
+        'brand-title': 'Saudi LCGPA Local Content Calculator',
+        'brand-subtitle': 'Government Tenders & GTPL Preference Engine',
+        'badge-version': 'LCGPA Unified Guidelines & GTPL Baseline Engine',
+        'main-headline': 'Saudi Local Content Baseline & Tender Bid Preference',
+        'main-desc': 'Compute your enterprise or contract Local Content Score according to the Local Content and Government Procurement Authority (LCGPA) methodology. Audit national price preference adjustments and potential breach penalty liabilities in Saudi government tenders.',
+        'card1-title': 'Local Content Expenditure Breakdown (SAR)',
+        'lbl-goods': 'Locally Manufactured Goods & Materials (SAR)',
+        'hint-goods': 'National products with factory ID',
+        'lbl-services': 'Local Services & Subcontracts (SAR)',
+        'hint-services': 'Saudi-registered local service providers',
+        'lbl-saudi-wages': 'Saudi National Salaries & Benefits (SAR)',
+        'hint-saudi-wages': 'GOSI wage records for Saudis',
+        'lbl-deprec': 'Local Asset Depreciation (SAR)',
+        'lbl-training': 'Training, R&D & Supplier Dev (SAR)',
+        'card2-title': 'Expatriate Wages & Imported Operational Costs',
+        'lbl-expat-wages': 'Expatriate Payroll & Benefits (SAR)',
+        'lbl-imports': 'Imported Goods & Foreign Services (SAR)',
+        'lbl-total-calc-mode': 'Total Deductible Spend Calculation Base',
+        'opt-auto-sum': 'Use Sum of Line Items',
+        'opt-custom-contract': 'Override Contract / Spend Total',
+        'lbl-custom-total': 'Contract / Audited Total Operational Spend (SAR)',
+        'card3-title': 'GTPL Tender Bid Preference & Penalty Evaluation',
+        'lbl-my-tender-bid': 'Your Tender Bid Price (SAR)',
+        'lbl-comp-bid': 'Lowest Foreign / Non-Local Competitor Bid (SAR)',
+        'lbl-target-commitment': 'Contractual LC Commitment Target (%)',
+        'lbl-penalty-rate': 'Penalty Multiplier on Shortfall',
+        'res-title-badge': 'Audited Metric',
+        'res-main-heading': 'LCGPA Local Content Score',
+        'res-computed-score-lbl': 'Certified Local Content Ratio',
+        'res-lbl-goods-services': 'Local Goods & Services:',
+        'res-lbl-saudi-human': 'Saudi Labor & Training:',
+        'res-lbl-local-deprec': 'Local Depreciation:',
+        'res-tender-cap-lbl': 'GTPL 10% Price Preference Floor',
+        'res-penalty-lbl': 'Commitment Variance & Penalty',
+        'btn-print': 'Print / PDF',
+        'btn-csv': 'Export CSV',
+        'cta-card': 'Download Automated LCGPA Excel Model ($29)',
+        'cta-card-sub': 'Includes IKTVA cross-mapping, supplier survey forms, and audit trail.',
+        'disclaimer-title': 'Statutory Disclaimer / إخلاء مسؤولية نظامي',
+        'disclaimer-body': 'This tool provides operational estimates based on the unified LCGPA guidelines and Saudi Government Tender and Procurement Law (GTPL). Official local content certificates must be audited and certified by an LCGPA-accredited accounting firm. Verify all figures against current ministerial circulars prior to submitting formal government bids.',
+        'guide-title': 'Comprehensive Guide to Saudi Local Content (LCGPA) in Government Procurement',
+        'guide-subtitle': 'Understanding baseline certification, mandatory price preferences, formula components, and breach penalties under Saudi Vision 2030.',
+        'guide-h1': 'The Unified LCGPA Local Content Formula Explained',
+        'guide-p1': 'The Local Content and Government Procurement Authority (LCGPA) defines local content as the total share of spending on Saudi elements within the Kingdom relative to total operational expenditure. The standard formula for establishing a contractor or supplier baseline score is:',
+        'guide-h2': 'How the 10% GTPL National Product Preference Works',
+        'guide-p2': 'Under the Government Tender and Procurement Law and its executive regulations for local preference, public sector purchasing committees apply financial adjustments when analyzing competitive proposals:',
+        'guide-h3': 'Contractual Shortfall Penalties & Auditing Cycle',
+        'guide-p3': 'Winning a Saudi government contract with a committed local content target binds the contractor legally. Failure to deliver the committed local content score by contract completion triggers statutory financial penalties:',
+        'guide-h4': 'Frequently Asked Questions (FAQ)',
+        'faq-q1': 'Who issues the official Local Content Certificate in Saudi Arabia?',
+        'faq-a1': 'The certificate is officially authorized by the Local Content and Government Procurement Authority (LCGPA). However, the auditing must be conducted by independent audit firms registered and accredited on the LCGPA portal. Once the auditor validates your general ledger, payroll records, and invoices, the official certificate is published with a 1-year validity.',
+        'faq-q2': 'How does LCGPA differ from Saudi Aramco\'s IKTVA program?',
+        'faq-a2': 'IKTVA (In-Kingdom Total Value Add) is specifically designed and enforced by Saudi Aramco for its oil, gas, and energy supply chains. LCGPA is the federal regulatory body governing all Saudi government ministries, public institutions, municipalities, and entities subject to the GTPL. While their mathematical philosophies are very similar, LCGPA utilizes specific guidelines, mandatory lists, and Etimad bidding portals.',
+        'faq-q3': 'Are Small and Medium Enterprises (SMEs / Monsha\'at) exempt?',
+        'faq-a3': 'Under specific GTPL provisions, Micro and Small enterprises enjoy simplified local content documentation requirements for contracts under designated financial thresholds. However, when bidding for major tenders, having an audited high score offers an immense competitive edge over multinational competitors.',
+        'faq-q4': 'Can expatriate employees count toward the local content workforce spend?',
+        'faq-a4': 'No. Expatriate salaries, allowances, exit-reentry fees, and expat levies are classified as foreign/deductible components and cannot be counted inside the numerator of the Local Content calculation. Only Saudi national compensation qualifies under workforce localization.',
+        'bottom-cta-heading': 'Download Complete LCGPA & GTPL Automated Excel Master Suite',
+        'bottom-cta-desc': 'Includes automated audit-ready workbooks, supplier certificate tracking tables, Etimad tender financial weight simulation models, and contract shortfall penalty mitigators. Instant download for $29.',
+        'bottom-cta-btn': 'Get Instant Access ($29)'
+      },
+      ar: {
+        'banner-text': 'هل تبحث عن نماذج إكسل معتمدة ومؤتمتة لتدقيق وحساب المحتوى المحلي؟',
+        'banner-cta': 'احصل على نموذج LCGPA الشامل ($29)',
+        'brand-title': 'حاسبة نسبة المحتوى المحلي وتفضيل المنافسات (LCGPA)',
+        'brand-subtitle': 'محرك احتساب نظام المنافسات والمشتريات الحكومية',
+        'badge-version': 'إرشادات هيئة المحتوى المحلي ونظام GTPL 2024',
+        'main-headline': 'احتساب خط الأساس وتفضيل الأسعار في المناقصات الحكومية',
+        'main-desc': 'احسب نسبة المحتوى المحلي لشركتك أو لعقدك التشغيلي وفق معادلة هيئة المحتوى المحلي والمشتريات الحكومية، مع محاكاة أفضلية السعر 10% وغرامات الإخلال بالالتزام التعاقدي.',
+        'card1-title': 'تفصيل عناصر الإنفاق المحلي داخل المملكة (ريال)',
+        'lbl-goods': 'المشتريات من السلع والمصنوعات الوطنية (ريال)',
+        'hint-goods': 'منتجات بمصانع وطنية مرخصة',
+        'lbl-services': 'الخدمات ومقاولو الباطن المحليون (ريال)',
+        'hint-services': 'مقدمو خدمات بسجلات سعودية سارية',
+        'lbl-saudi-wages': 'رواتب ومزايا الموظفين السعوديين (ريال)',
+        'hint-saudi-wages': 'أجور مسجلة في التأمينات الاجتماعية GOSI',
+        'lbl-deprec': 'إهلاك الأصول والمعدات المحلية (ريال)',
+        'lbl-training': 'تدريب السعوديين والبحث والتطوير (ريال)',
+        'card2-title': 'أجور غير السعوديين والمصروفات الخارجية والمستوردات',
+        'lbl-expat-wages': 'رواتب ومزايا الموظفين الوافدين (ريال)',
+        'lbl-imports': 'السلع المستوردة والخدمات الأجنبية (ريال)',
+        'lbl-total-calc-mode': 'آلية تحديد قاعدة التكاليف التشغيلية الكلية',
+        'opt-auto-sum': 'مجموع البنود تلقائياً',
+        'opt-custom-contract': 'تحديد إجمالي العقد أو المصروفات يدوياً',
+        'lbl-custom-total': 'إجمالي قيمة العقد أو التكاليف التشغيلية المعتمدة (ريال)',
+        'card3-title': 'تقييم أفضلية المناقصات وغرامة الإخلال بالالتزام',
+        'lbl-my-tender-bid': 'قيمة عطائك المالي في المناقصة (ريال)',
+        'lbl-comp-bid': 'أقل عطاء منافس (أجنبي أو غير مستوفٍ) (ريال)',
+        'lbl-target-commitment': 'نسبة الالتزام المستهدفة في العقد (%)',
+        'lbl-penalty-rate': 'نسبة الغرامة المالية على العجز',
+        'res-title-badge': 'مؤشر معتمد',
+        'res-main-heading': 'نسبة المحتوى المحلي المحققة',
+        'res-computed-score-lbl': 'نسبة خط الأساس المعتمدة',
+        'res-lbl-goods-services': 'السلع والخدمات المحلية:',
+        'res-lbl-saudi-human': 'الكوادر السعودية والتدريب:',
+        'res-lbl-local-deprec': 'الإهلاك المحلي:',
+        'res-tender-cap-lbl': 'هامش أفضلية المنتج الوطني 10%',
+        'res-penalty-lbl': 'فارق الالتزام والتعويض المالي',
+        'btn-print': 'طباعة / حفظ PDF',
+        'btn-csv': 'تصدير كملف CSV',
+        'cta-card': 'تحميل قالب الإكسل المتقدم للتدقيق ($29)',
+        'cta-card-sub': 'يشمل نماذج الموردين ومطابقة إكتفاء IKTVA وحسابات الاعتماد.',
+        'disclaimer-title': 'إخلاء مسؤولية نظامي',
+        'disclaimer-body': 'تُعد مخرجات هذه الحاسبة تقديرات استرشادية مبنية على الإرشادات الموحدة لهيئة المحتوى المحلي والمشتريات الحكومية ونظام المنافسات والمشتريات الحكومية. للحصول على الشهادة الرسمية، يتعين التعاقد مع مكتب تدقيق ومحاسبة معتمد ومرخص لدى الهيئة.',
+        'guide-title': 'دليل شامل لمتطلبات المحتوى المحلي والمنافسات الحكومية (LCGPA)',
+        'guide-subtitle': 'شرح شامل لمعادلات خط الأساس، لائحة تفضيل المحتوى المحلي، والتزامات العقود الحكومية في ضوء رؤية 2030.',
+        'guide-h1': 'شرح المعادلة الرسمية لاحتساب نسبة المحتوى المحلي',
+        'guide-p1': 'تحدد هيئة المحتوى المحلي والمشتريات الحكومية المحتوى المحلي بأنه إجمالي الإنفاق على العناصر السعودية داخل المملكة مقارنة بإجمالي الإنفاق التشغيلي. وتحسب المعادلة كالتالي:',
+        'guide-h2': 'كيف تعمل أفضلية السعر بنسبة 10% للمنتجات الوطنية؟',
+        'guide-p2': 'تمنح اللائحة التنفيذية لنظام المنافسات والمشتريات الحكومية تفضيلاً سعرياً للمنتجات والشركات الوطنية وفق الضوابط التالية:',
+        'guide-h3': 'غرامات التقصير في تحقيق النسبة المستهدفة بالعقد',
+        'guide-p3': 'يعد الالتزام بنسبة المحتوى المحلي في العقود الحكومية التزاماً تعاقدياً صارماً؛ حيث تفرض الهيئة والجهات المالكة غرامات مالية على العجز الحاصل عند إقفال العقد النهائي:',
+        'guide-h4': 'الأسئلة الشائعة (FAQ)',
+        'faq-q1': 'من هي الجهة المصدرة لشهادة المحتوى المحلي في المملكة؟',
+        'faq-a1': 'تصدر الشهادة الرسمية حصرياً عن طريق هيئة المحتوى المحلي والمشتريات الحكومية (LCGPA) بعد مراجعة تقرير خط الأساس المعد من قبل مكتب محاسبي قانوني مرخص ومسجل لدى الهيئة.',
+        'faq-q2': 'ما الفرق بين متطلبات الهيئة (LCGPA) وبرنامج أرامكو (IKTVA)؟',
+        'faq-a2': 'برنامج اكتفاء يتبع لشركة أرامكو السعودية ويخص سلاسل إمداد النفط والغاز، بينما هيئة المحتوى المحلي تنظم جميع الوزارات والهيئات الحكومية الخاضعة لنظام المنافسات والمشتريات الحكومية.',
+        'faq-q3': 'هل المنشآت الصغيرة والمتوسطة مستثناة من المتطلبات؟',
+        'faq-a3': 'تتمتع المنشآت الصغيرة ومتناهية الصغر بإعفاءات وتسهيلات في المنافسات ذات القيم المحدودة، ولكن تقديم شهادة بنسبة مرتفعة يمنح المنشأة ميزة تنافسية حاسمة في العقود الكبرى.',
+        'faq-q4': 'هل تُحتسب أجور الموظفين الوافدين ضمن الإنفاق المحلي؟',
+        'faq-a4': 'لا؛ أجور ومستحقات الموظفين غير السعوديين تصنف كعنصر خارجي/خصم ولا تدخل في بسط المعادلة الداعم لنسبة المحتوى المحلي، حيث تقتصر المزايا على المواطنين السعوديين المسجلين في التأمينات.',
+        'bottom-cta-heading': 'احصل على حقيبة إكسل المتكاملة لحسابات وتدقيق المحتوى المحلي',
+        'bottom-cta-desc': 'نماذج محاسبية أوتوماتيكية، استبيانات حصر الموردين، محاكاة نقاط منصة اعتماد وتفادي غرامات العقود. تحميل مباشر بسعر $29.',
+        'bottom-cta-btn': 'تحميل الحقيبة الكاملة ($29)'
+      }
+    };
+
+    function toggleLanguage() {
+      currentLang = currentLang === 'en' ? 'ar' : 'en';
+      const htmlTag = document.documentElement;
+      
+      if (currentLang === 'ar') {
+        htmlTag.setAttribute('dir', 'rtl');
+        htmlTag.setAttribute('lang', 'ar');
+        document.getElementById('langLabel').textContent = 'English';
+      } else {
+        htmlTag.setAttribute('dir', 'ltr');
+        htmlTag.setAttribute('lang', 'en');
+        document.getElementById('langLabel').textContent = 'العربية';
+      }
+
+      // Translate text nodes
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (translations[currentLang][key]) {
+          el.textContent = translations[currentLang][key];
+        }
+      });
+
+      calculateAll();
+    }
+
+    function formatSAR(val) {
+      return new Intl.NumberFormat(currentLang === 'ar' ? 'ar-SA' : 'en-US', {
+        style: 'currency',
+        currency: 'SAR',
+        maximumFractionDigits: 0
+      }).format(val);
+    }
+
+    function toggleBaseMode() {
+      const mode = document.querySelector('input[name="baseMode"]:checked').value;
+      const container = document.getElementById('customTotalContainer');
+      if (mode === 'manual') {
+        container.classList.remove('hidden');
+      } else {
+        container.classList.add('hidden');
+      }
+      calculateAll();
+    }
+
+    function calculateAll() {
+      // Inputs
+      const goods = Math.max(0, parseFloat(document.getElementById('inpGoods').value) || 0);
+      const services = Math.max(0, parseFloat(document.getElementById('inpServices').value) || 0);
+      const saudiWages = Math.max(0, parseFloat(document.getElementById('inpSaudiWages').value) || 0);
+      const deprec = Math.max(0, parseFloat(document.getElementById('inpDeprec').value) || 0);
+      const training = Math.max(0, parseFloat(document.getElementById('inpTraining').value) || 0);
+      
+      const expatWages = Math.max(0, parseFloat(document.getElementById('inpExpatWages').value) || 0);
+      const imports = Math.max(0, parseFloat(document.getElementById('inpImports').value) || 0);
+
+      const autoSum = goods + services + saudiWages + deprec + training + expatWages + imports;
+      document.getElementById('autoTotalDisplay').textContent = (currentLang === 'ar' ? 'المجموع الآلي: ' : 'Auto-sum: ') + formatSAR(autoSum);
+
+      // Calculation Base
+      const mode = document.querySelector('input[name="baseMode"]:checked').value;
+      let totalBase = autoSum;
+      if (mode === 'manual') {
+        const custom = parseFloat(document.getElementById('inpCustomTotal').value) || 0;
+        if (custom > 0) totalBase = custom;
+      }
+
+      // Numerator: local content elements
+      const totalLocalSpend = goods + services + saudiWages + deprec + training;
+      
+      let scorePercent = 0;
+      if (totalBase > 0) {
+        scorePercent = (totalLocalSpend / totalBase) * 100;
+      }
+      if (scorePercent > 100) scorePercent = 100;
+
+      // Render Score
+      document.getElementById('resScorePercent').textContent = scorePercent.toFixed(2);
+      
+      // Sub-aggregates
+      const goodsServicesSum = goods + services;
+      const humanCapSum = saudiWages + training;
+      
+      document.getElementById('resGoodsServicesSum').textContent = formatSAR(goodsServicesSum);
+      document.getElementById('resHumanCapSum').textContent = formatSAR(humanCapSum);
+      document.getElementById('resLocalDeprec').textContent = formatSAR(deprec);
+      
+      if (currentLang === 'ar') {
+        document.getElementById('resRatioBreakdown').textContent = 
+          `${formatSAR(totalLocalSpend)} عناصر محلية من إجمالي تكاليف قدرها ${formatSAR(totalBase)}`;
+      } else {
+        document.getElementById('resRatioBreakdown').textContent = 
+          `${formatSAR(totalLocalSpend)} local components out of ${formatSAR(totalBase)} total baseline`;
+      }
+
+      // Tier Badge
+      const tierBadge = document.getElementById('scoreTierBadge');
+      if (scorePercent >= 60) {
+        tierBadge.textContent = currentLang === 'ar' ? 'محتوى محلي مرتفع' : 'High Local Content';
+        tierBadge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+      } else if (scorePercent >= 35) {
+        tierBadge.textContent = currentLang === 'ar' ? 'محتوى محلي متوسط' : 'Moderate Local Content';
+        tierBadge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30';
+      } else {
+        tierBadge.textContent = currentLang === 'ar' ? 'محتوى محلي منخفض' : 'Low Local Content';
+        tierBadge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-500/30';
+      }
+
+      // Tender Preference Simulation
+      const myBid = Math.max(0, parseFloat(document.getElementById('inpMyBid').value) || 0);
+      const compBid = Math.max(0, parseFloat(document.getElementById('inpCompBid').value) || 0);
+      const loadedForeignBid = compBid * 1.10; // 10% preference under GTPL
+
+      const prefBadge = document.getElementById('resPrefAdvantageBadge');
+      const tenderVerdict = document.getElementById('resTenderVerdict');
+      
+      if (myBid <= loadedForeignBid) {
+        prefBadge.textContent = currentLang === 'ar' ? 'مؤهل للفوز بالأفضلية' : 'Advantaged';
+        prefBadge.className = 'text-xs font-bold px-2 py-0.5 rounded bg-emerald-950 text-emerald-400 border border-emerald-700/50';
+        if (currentLang === 'ar') {
+          tenderVerdict.textContent = `عطاء المنافس الأجنبي بعد زيادة 10%: ${formatSAR(loadedForeignBid)} مقابل عطائك ${formatSAR(myBid)}. عطاؤك يفوز بالمنافسة بفضل الأفضلية السعرية.`;
+        } else {
+          tenderVerdict.textContent = `Foreign competitor bid evaluated with 10% statutory loading: ${formatSAR(loadedForeignBid)} vs your bid ${formatSAR(myBid)}. You win tender under GTPL preference!`;
+        }
+      } else {
+        prefBadge.textContent = currentLang === 'ar' ? 'خارج نطاق الأفضلية' : 'Over Price Cap';
+        prefBadge.className = 'text-xs font-bold px-2 py-0.5 rounded bg-rose-950 text-rose-400 border border-rose-700/50';
+        const diff = myBid - loadedForeignBid;
+        if (currentLang === 'ar') {
+          tenderVerdict.textContent = `عطاؤك يتجاوز سقف الأفضلية (10%) بمقدار ${formatSAR(diff)}. يلزم تخفيض السعر ليقل عن ${formatSAR(loadedForeignBid)}.`;
+        } else {
+          tenderVerdict.textContent = `Your tender bid exceeds the 10% preference limit by ${formatSAR(diff)}. Must be below ${formatSAR(loadedForeignBid)} to defeat competitor.`;
+        }
+      }
+
+      // Penalty Evaluation
+      const targetCommitment = parseFloat(document.getElementById('inpTargetCommitment').value) || 0;
+      const penaltyRate = parseFloat(document.getElementById('selPenaltyRate').value) || 0.10;
+      const penaltyBadge = document.getElementById('resPenaltyBadge');
+      const penaltyVerdict = document.getElementById('resPenaltyVerdict');
+
+      if (scorePercent >= targetCommitment) {
+        penaltyBadge.textContent = currentLang === 'ar' ? 'ملتزم بالعقد' : 'Compliant';
+        penaltyBadge.className = 'text-xs font-bold px-2 py-0.5 rounded bg-emerald-900/50 text-emerald-300 border border-emerald-700/50';
+        if (currentLang === 'ar') {
+          penaltyVerdict.textContent = `نسبتك المحققة (${scorePercent.toFixed(2)}%) تتجاوز أو تطابق النسبة المستهدفة (${targetCommitment.toFixed(2)}%). لا توجد غرامات مالية.`;
+        } else {
+          penaltyVerdict.textContent = `Score meets contract commitment target (${targetCommitment.toFixed(1)}%). Breach penalty exposure: SAR 0.00.`;
+        }
+      } else {
+        const shortfallPoints = targetCommitment - scorePercent;
+        // Shortfall amount in SAR on the total contract spend
+        const shortfallAmountSAR = (shortfallPoints / 100) * totalBase;
+        const penaltySAR = shortfallAmountSAR * penaltyRate;
+
+        penaltyBadge.textContent = currentLang === 'ar' ? 'عجز تعاقدي' : 'Commitment Deficit';
+        penaltyBadge.className = 'text-xs font-bold px-2 py-0.5 rounded bg-rose-900/50 text-rose-300 border border-rose-700/50';
+        
+        if (currentLang === 'ar') {
+          penaltyVerdict.textContent = `فارق العجز: ${shortfallPoints.toFixed(2)} نقطة مئوية. عجز الإنفاق المحلي: ${formatSAR(shortfallAmountSAR)}. الغرامة المالية المقدرة (${(penaltyRate*100).toFixed(0)}%): ${formatSAR(penaltySAR)}.`;
+        } else {
+          penaltyVerdict.textContent = `Deficit of ${shortfallPoints.toFixed(2)}% (equal to ${formatSAR(shortfallAmountSAR)} local spend deficit). Estimated penalty liability: ${formatSAR(penaltySAR)}.`;
+        }
+      }
+    }
+
+    function exportCSV() {
+      const goods = document.getElementById('inpGoods').value;
+      const services = document.getElementById('inpServices').value;
+      const saudiWages = document.getElementById('inpSaudiWages').value;
+      const deprec = document.getElementById('inpDeprec').value;
+      const training = document.getElementById('inpTraining').value;
+      const expatWages = document.getElementById('inpExpatWages').value;
+      const imports = document.getElementById('inpImports').value;
+      const score = document.getElementById('resScorePercent').textContent;
+
+      const rows = [
+        ['Metric / Item', 'Amount (SAR)'],
+        ['Local Goods & Materials', goods],
+        ['Local Services & Subcontracts', services],
+        ['Saudi National Salaries', saudiWages],
+        ['Local Asset Depreciation', deprec],
+        ['Training & Local R&D', training],
+        ['Expatriate Payroll', expatWages],
+        ['Imported Materials & Foreign Services', imports],
+        ['Calculated Local Content Score (%)', score + '%']
+      ];
+
+      let csvContent = 'data:text/csv;charset=utf-8,' + rows.map(e => e.join(',')).join('\n');
+      const encodedUri = encodeURI(csvContent);
+      const link = document.createElement('a');
+      link.setAttribute('href', encodedUri);
+      link.setAttribute('download', 'LCGPA_Local_Content_Assessment.csv');
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('currentYear').textContent = new Date().getFullYear();
+      calculateAll();
+    });
+  </script>
+</body>
+</html>

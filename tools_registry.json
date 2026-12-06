@@ -474,5 +474,12 @@
     "title_ar": "حاسبة مكافآت وبدلات مجلس الإدارة واللجان والضريبة المستقطعة للشركات السعودية",
     "description_en": "Calculate Saudi Board of Directors (BoD) & committee annual fees, meeting allowances, 20% non-resident WHT, 15% VAT, and Companies Law statutory limits.",
     "date": "2026-12-06"
+  },
+  {
+    "slug": "saudi-local-content-score-and-tender-preference-calculator",
+    "title_en": "Saudi LCGPA Local Content Score & Tender Preference Calculator",
+    "title_ar": "حاسبة نسبة المحتوى المحلي وتفضيل المنافسات الحكومية (LCGPA)",
+    "description_en": "Calculate your Saudi LCGPA Local Content Score, tender price preference adjustments, and contract commitment shortfalls under GTPL regulations.",
+    "date": "2026-12-06"
   }
 ]
