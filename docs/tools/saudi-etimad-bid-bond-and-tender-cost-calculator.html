@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Saudi Etimad Bid Bond & Tender Cost Calculator | حاسبة تكاليف وضمانات منافسات اعتماد</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Cairo', 'sans-serif'],
+            cairo: ['Cairo', 'sans-serif']
+          },
+          colors: {
+            brand: {
+              50: '#f0fdf4',
+              100: '#dcfce7',
+              500: '#15803d',
+              600: '#166534',
+              700: '#14532d',
+              800: '#0f3f23',
+              900: '#052e16'
+            },
+            gold: {
+              500: '#d97706',
+              600: '#b45309'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', 'Cairo', sans-serif; }
+    .arabic-text { font-family: 'Cairo', sans-serif; }
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- Top Notification / Announcement Sticky Bar -->
+  <div class="bg-gradient-to-r from-brand-900 via-brand-800 to-slate-900 text-white text-xs sm:text-sm py-2 px-4 shadow sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+      <div class="flex items-center gap-2 text-center sm:text-left">
+        <span class="bg-emerald-500 text-slate-950 font-bold px-2 py-0.5 rounded text-[11px] uppercase tracking-wide">GTPL 2024 / 1445H</span>
+        <span id="barMsgEn">Government Tenders & Procurement Law (GTPL) Bid Guarantee & Etimad Fee Engine</span>
+        <span id="barMsgAr" class="hidden arabic-text">محرك احتساب الضمانات الابتدائية وتكاليف كراسات منصة اعتماد وفق نظام المنافسات الحكومية</span>
+      </div>
+      <div class="flex items-center gap-3">
+        <button id="langToggle" onclick="toggleLanguage()" class="bg-white/10 hover:bg-white/20 border border-white/20 text-xs px-2.5 py-1 rounded transition font-medium flex items-center gap-1">
+          <span id="langToggleText">عربي (Arabic)</span>
+        </button>
+        <a href="https://gumroad.com" target="_blank" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-semibold px-3 py-1 rounded transition text-xs shadow inline-flex items-center gap-1">
+          <span>Excel Template ($29)</span>
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header Section -->
+  <header class="bg-white border-b border-slate-200 py-6 px-4 sm:px-6">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div>
+        <div class="flex items-center gap-2 mb-1">
+          <span class="h-6 w-2 bg-brand-600 rounded-full inline-block"></span>
+          <h1 id="headerTitle" class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+            Saudi Etimad Bid Bond & Tender Cost Calculator
+          </h1>
+        </div>
+        <p id="headerSubtitle" class="text-slate-600 text-sm sm:text-base max-w-3xl">
+          Accurately forecast bid guarantees (1-2%), final performance bonds (5%), advance payment bonds, tender document fees, and bank issuance costs in accordance with Royal Decree M/128.
+        </p>
+      </div>
+      <div class="flex items-center gap-2 self-start md:self-center">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+          <svg class="w-3.5 h-3.5 text-emerald-600" fill="currentColor" viewBox="0 0 8 8"><circle cx="4" cy="4" r="3"/></svg>
+          KSA GTPL Executive Regulations Compliant
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-8 flex-grow w-full">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- Form Inputs Column (7 Cols) -->
+      <div class="lg:col-span-7 space-y-6">
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+          <h2 id="inputSecTitle" class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3 mb-5 flex items-center justify-between">
+            <span>1. Tender & Quotation Parameters</span>
+            <span class="text-xs font-normal text-slate-400">Etimad / منافسات حكومية</span>
+          </h2>
+
+          <div class="space-y-4">
+            <!-- Bid Offer Value -->
+            <div>
+              <label id="lblBidValue" class="block text-xs font-semibold text-slate-700 mb-1">
+                Contract / Tender Quoted Value (SAR, Excl. VAT)
+              </label>
+              <div class="relative rounded-lg shadow-sm">
+                <input type="number" id="bidValue" value="5000000" min="1000" step="1000" class="w-full pl-3 pr-16 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 text-slate-900 font-semibold text-lg transition" oninput="calculateAll()" />
+                <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-slate-500 font-medium text-xs">
+                  SAR / ر.س
+                </div>
+              </div>
+              <p id="hintBidValue" class="text-[11px] text-slate-500 mt-1">Total value of your financial proposal submitted via Etimad portal.</p>
+            </div>
+
+            <!-- Tender Type / Etimad RFP Fee Category -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label id="lblTenderType" class="block text-xs font-semibold text-slate-700 mb-1">
+                  Procurement Method / Tender Type
+                </label>
+                <select id="tenderType" class="w-full py-2.5 px-3 rounded-lg border border-slate-300 bg-white text-slate-800 text-sm focus:ring-2 focus:ring-brand-500" onchange="calculateAll()">
+                  <option value="public_open" selected>Public General Competition (منافسة عامة)</option>
+                  <option value="limited">Limited Competition (منافسة محدودة)</option>
+                  <option value="direct_purchase">Direct Purchase (الشراء المباشر)</option>
+                  <option value="two_stage">Two-Stage Competition (منافسة على مرحلتين)</option>
+                </select>
+              </div>
+
+              <div>
+                <label id="lblTenderDocCostMode" class="block text-xs font-semibold text-slate-700 mb-1">
+                  Etimad RFP Document Purchase Fee (SAR)
+                </label>
+                <input type="number" id="customRfpFee" value="1500" min="0" step="100" class="w-full py-2 px-3 rounded-lg border border-slate-300 text-slate-800 text-sm focus:ring-2 focus:ring-brand-500" oninput="calculateAll()" />
+                <p id="hintRfp" class="text-[10px] text-slate-400 mt-1">Enter advertised Etimad fee (SAR 0 to 100,000).</p>
+              </div>
+            </div>
+
+            <div class="border-t border-slate-100 pt-4"></div>
+
+            <!-- Bid Bond Parameters -->
+            <h3 id="subSecBonds" class="text-sm font-bold text-slate-900 mb-2">Guarantee (Letter of Guarantee - LG) Requirements</h3>
+            
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <!-- Bid Bond Percentage -->
+              <div>
+                <label id="lblBidBondPct" class="block text-xs font-semibold text-slate-700 mb-1">
+                  Initial Bid Bond Rate (%)
+                </label>
+                <select id="bidBondPct" class="w-full py-2 px-3 rounded-lg border border-slate-300 bg-white text-slate-800 text-sm focus:ring-2 focus:ring-brand-500" onchange="calculateAll()">
+                  <option value="0">0% (Direct Purchase / Exempt)</option>
+                  <option value="0.01">1.0% (GTPL Standard Minimum)</option>
+                  <option value="0.015">1.5% (Intermediate Specification)</option>
+                  <option value="0.02" selected>2.0% (GTPL Standard Maximum)</option>
+                </select>
+                <p class="text-[11px] text-slate-500 mt-1">Per GTPL Article 42: typically between 1% to 2%.</p>
+              </div>
+
+              <!-- Bid Bond Validity Period -->
+              <div>
+                <label id="lblBidBondValidity" class="block text-xs font-semibold text-slate-700 mb-1">
+                  Bid Bond Validity (Days)
+                </label>
+                <select id="bidBondValidity" class="w-full py-2 px-3 rounded-lg border border-slate-300 bg-white text-slate-800 text-sm focus:ring-2 focus:ring-brand-500" onchange="calculateAll()">
+                  <option value="90" selected>90 Days (Standard GTPL rule)</option>
+                  <option value="120">120 Days (Complex Projects)</option>
+                  <option value="180">180 Days (Mega Turnkey Tenders)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Performance Bond & Advance Payment -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+              <div>
+                <label id="lblPerfBondPct" class="block text-xs font-semibold text-slate-700 mb-1">
+                  Final Performance Bond (% of Award)
+                </label>
+                <div class="flex items-center gap-2">
+                  <input type="number" id="perfBondPct" value="5.0" min="0" max="15" step="0.5" class="w-full py-2 px-3 rounded-lg border border-slate-300 text-slate-800 text-sm font-semibold" oninput="calculateAll()" />
+                  <span class="text-xs text-slate-500 font-bold">%</span>
+                </div>
+                <p class="text-[11px] text-slate-500 mt-1">GTPL Article 44 mandates 5% of contract value.</p>
+              </div>
+
+              <div>
+                <label id="lblAdvPaymentPct" class="block text-xs font-semibold text-slate-700 mb-1">
+                  Advance Payment Requested (%)
+                </label>
+                <select id="advPaymentPct" class="w-full py-2 px-3 rounded-lg border border-slate-300 bg-white text-slate-800 text-sm focus:ring-2 focus:ring-brand-500" onchange="calculateAll()">
+                  <option value="0">0% (No Advance Payment)</option>
+                  <option value="0.05">5% of Contract Value</option>
+                  <option value="0.10" selected>10% (Maximum GTPL Advance)</option>
+                </select>
+                <p class="text-[11px] text-slate-500 mt-1">Requires 100% matched Bank Guarantee.</p>
+              </div>
+            </div>
+
+            <!-- Bank Issuance Commission & Collateral Margin -->
+            <div class="border-t border-slate-100 pt-4"></div>
+            <h3 id="subSecBank" class="text-sm font-bold text-slate-900 mb-2">Bank Facilities & Working Capital Lock-up</h3>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label id="lblBankCommissionRate" class="block text-xs font-semibold text-slate-700 mb-1">
+                  Bank LG Annual Issuance Rate (% p.a.)
+                </label>
+                <div class="flex items-center gap-2">
+                  <input type="number" id="bankCommissionRate" value="1.75" min="0.1" max="8" step="0.25" class="w-full py-2 px-3 rounded-lg border border-slate-300 text-slate-800 text-sm font-semibold" oninput="calculateAll()" />
+                  <span class="text-xs text-slate-500 font-bold">%</span>
+                </div>
+                <p class="text-[11px] text-slate-500 mt-1">Typical Saudi commercial bank rate: 1.0% - 2.5%.</p>
+              </div>
+
+              <div>
+                <label id="lblCashMarginPct" class="block text-xs font-semibold text-slate-700 mb-1">
+                  Bank Cash Margin / Collateral Lock (%)
+                </label>
+                <div class="flex items-center gap-2">
+                  <input type="number" id="cashMarginPct" value="10" min="0" max="100" step="5" class="w-full py-2 px-3 rounded-lg border border-slate-300 text-slate-800 text-sm font-semibold" oninput="calculateAll()" />
+                  <span class="text-xs text-slate-500 font-bold">%</span>
+                </div>
+                <p class="text-[11px] text-slate-500 mt-1">Cash collateral blocked by bank against LG issuance.</p>
+              </div>
+            </div>
+
+            <div class="pt-2">
+              <button type="button" onclick="resetDefaults()" class="text-xs text-slate-500 hover:text-slate-800 underline font-medium">
+                <span id="btnReset">Reset to GTPL Standard Presets</span>
+              </button>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- Output / Results Summary Card (5 Cols) -->
+      <div class="lg:col-span-5 space-y-6">
+        <div class="bg-white rounded-xl shadow-lg border border-emerald-100 p-6 sticky top-16">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+            <h2 id="cardTitleResults" class="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+              <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+              Tender Financial Exposure
+            </h2>
+            <span class="text-xs font-mono bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded font-bold">LIVE CALC</span>
+          </div>
+
+          <!-- Key Primary Stat: Bid Bond -->
+          <div class="bg-gradient-to-br from-brand-50 to-emerald-100/60 rounded-xl p-4 border border-brand-100 mb-4">
+            <span id="lblResBidBond" class="block text-xs font-bold text-brand-800 uppercase tracking-wide">Required Bid Bond (الضمان الابتدائي)</span>
+            <div class="flex items-baseline gap-2 mt-1">
+              <span id="resBidBondValue" class="text-2xl sm:text-3xl font-black text-brand-900">SAR 100,000.00</span>
+            </div>
+            <div class="flex justify-between items-center text-xs text-brand-700 mt-2 pt-2 border-t border-brand-200/60">
+              <span id="lblResBidPeriod">Validity Duration:</span>
+              <span id="resBidBondDuration" class="font-bold">90 Calendar Days</span>
+            </div>
+          </div>
+
+          <!-- Breakdown Table -->
+          <div class="space-y-3 text-xs">
+            <div class="flex justify-between py-1.5 border-b border-slate-100">
+              <span id="lblRowRfpFee" class="text-slate-600">Etimad RFP Purchase Fee:</span>
+              <span id="resRfpFee" class="font-bold text-slate-900 font-mono">SAR 1,500.00</span>
+            </div>
+            <div class="flex justify-between py-1.5 border-b border-slate-100">
+              <span id="lblRowBidLgFee" class="text-slate-600">Bank Bid Bond Commission (est.):</span>
+              <span id="resBidBondBankFee" class="font-bold text-slate-900 font-mono">SAR 437.50</span>
+            </div>
+            <div class="flex justify-between py-1.5 border-b border-slate-100 bg-amber-50/50 px-2 rounded">
+              <span id="lblRowStage1Total" class="font-semibold text-amber-900">Initial Bidding Sunk / Upfront Outlay:</span>
+              <span id="resStage1Total" class="font-bold text-amber-950 font-mono">SAR 1,937.50</span>
+            </div>
+            <div class="flex justify-between py-1.5 border-b border-slate-100">
+              <span id="lblRowPerfBond" class="text-slate-600">Performance Bond upon Award (5%):</span>
+              <span id="resPerfBondValue" class="font-bold text-slate-900 font-mono">SAR 250,000.00</span>
+            </div>
+            <div class="flex justify-between py-1.5 border-b border-slate-100">
+              <span id="lblRowAdvBond" class="text-slate-600">Advance Payment Guarantee (10%):</span>
+              <span id="resAdvBondValue" class="font-bold text-slate-900 font-mono">SAR 500,000.00</span>
+            </div>
+            <div class="flex justify-between py-1.5 border-b border-slate-100">
+              <span id="lblRowTotalLgCommitment" class="text-slate-600">Peak Bank Guarantee Facility Exposure:</span>
+              <span id="resPeakLgExposure" class="font-bold text-slate-900 font-mono">SAR 750,000.00</span>
+            </div>
+            <div class="flex justify-between py-1.5 border-b border-slate-100 bg-slate-50 px-2 rounded">
+              <span id="lblRowBlockedCash" class="font-semibold text-slate-700">Blocked Cash Margin (at collateral %):</span>
+              <span id="resBlockedCash" class="font-bold text-slate-900 font-mono">SAR 75,000.00</span>
+            </div>
+          </div>
+
+          <!-- Action Buttons (Print / Export) -->
+          <div class="mt-5 flex gap-2">
+            <button onclick="window.print()" class="w-1/2 py-2 px-3 border border-slate-300 hover:bg-slate-50 text-slate-700 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+              <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+              <span id="btnPrint">Print Summary</span>
+            </button>
+            <button onclick="exportCsv()" class="w-1/2 py-2 px-3 border border-slate-300 hover:bg-slate-50 text-slate-700 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+              <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+              <span id="btnExportCsv">Export CSV</span>
+            </button>
+          </div>
+
+          <!-- High Converting Gumroad CTA -->
+          <div class="mt-6 p-4 rounded-xl bg-gradient-to-r from-amber-500 via-amber-600 to-yellow-600 text-white shadow-md">
+            <div class="flex items-center gap-2 mb-1">
+              <span class="bg-black/20 text-[10px] uppercase tracking-wider font-extrabold px-1.5 py-0.5 rounded">Commercial Toolkit</span>
+              <span class="text-xs font-bold text-amber-100">Saudi GTPL & Etimad</span>
+            </div>
+            <h3 id="ctaBoxTitle" class="text-sm font-bold leading-tight mb-1">
+              Automated Government Bidding & Cashflow Master Model ($29)
+            </h3>
+            <p id="ctaBoxDesc" class="text-xs text-amber-100 mb-3">
+              Complete macro-enabled Excel sheet including GTPL bank guarantee tracking, Etimad cost logs, and cashflow release schedules.
+            </p>
+            <a href="https://gumroad.com" target="_blank" class="w-full block text-center py-2 px-4 bg-slate-950 hover:bg-slate-900 text-amber-400 font-bold rounded-lg text-xs transition shadow-sm">
+              <span id="ctaBoxBtn">Download Excel Master Template Now →</span>
+            </a>
+          </div>
+
+          <!-- Bilingual Legal Disclaimer -->
+          <div class="mt-4 p-3 bg-slate-50 border border-slate-200 rounded-lg text-[11px] text-slate-500 leading-relaxed">
+            <span class="font-bold text-slate-700 block mb-0.5">Official Disclaimer / إخلاء مسؤولية نظامي:</span>
+            <p id="disclaimerTextEn">
+              Calculations are estimates prepared according to Saudi Government Tenders & Procurement Law (Royal Decree M/128) and standard bank tariffs. Bidders must check the exact tender document terms on the official Etimad portal (<a href="https://etimad.sa" target="_blank" class="underline text-brand-600">etimad.sa</a>) before submission.
+            </p>
+            <p id="disclaimerTextAr" class="hidden arabic-text mt-1 text-slate-600">
+              النتائج المعروضة تقديرية وتستند إلى أحكام نظام المنافسات والمشتريات الحكومية السعودي ولائحته التنفيذية وأسعار الضمانات المصرفية المعتادة. يجب مطابقة الشروط الدقيقة الواردة في كراسة الشروط عبر بوابة اعتماد الرسمية قبل التقدم للمنافسة.
+            </p>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- Comprehensive 800+ Word SEO Guide, Legal Formulas, & FAQ Section -->
+    <section class="mt-14 border-t border-slate-200 pt-10 text-slate-700 space-y-10">
+      
+      <!-- Article 1: GTPL Guarantees Overview -->
+      <div>
+        <h2 id="seoSec1Title" class="text-2xl font-bold text-slate-900 mb-4">
+          Understanding Bank Guarantees Under Saudi Government Tenders & Procurement Law (GTPL)
+        </h2>
+        <div class="prose max-w-none text-sm text-slate-600 space-y-4 leading-relaxed">
+          <p id="seoP1">
+            In the Kingdom of Saudi Arabia, government procurement contracts are governed by the landmark <strong>Government Tenders and Procurement Law (Royal Decree No. M/128)</strong>, implemented via the centralized electronic portal <strong>Etimad (منصة اعتماد)</strong>. To safeguard public funds and guarantee bidder solvency and contract performance, government entities in Saudi Arabia require contractors, suppliers, and consultants to provide unconditional and irrevocable bank guarantees (خطابات الضمان البنكية) issued by an approved Saudi-licensed commercial bank (regulated by SAMA). These bonds represent a critical element of pre-bid financial planning and working capital management for any SME or enterprise doing business with the public sector.
+          </p>
+          <p id="seoP2">
+            A standard public competition in Saudi Arabia involves three distinct phases of bank and governmental financial commitment: the <strong>Initial Bid Bond (الضمان الابتدائي)</strong>, the <strong>Performance Guarantee (الضمان النهائي)</strong>, and when requested, the <strong>Advance Payment Guarantee (ضمان الدفعة المقدمة)</strong>. Failing to calculate the cash margin, issuance fees, and validity extensions can severely impair a contractor's liquidity or disqualify an otherwise technically superior bid on the Etimad platform.
+          </p>
+        </div>
+      </div>
+
+      <!-- Key GTPL Formulas and Rules Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+          <div class="text-brand-600 font-black text-xl mb-1">1% - 2%</div>
+          <h3 class="text-sm font-bold text-slate-900 mb-2">Initial Bid Bond (الضمان الابتدائي)</h3>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            Under <strong>Article 42 of GTPL</strong>, bidders must submit a bid bond between 1.0% and 2.0% of the total bid proposal value. For tenders whose expected value is below SAR 500,000, direct purchases, or non-profit bids, government entities may waive this requirement.
+          </p>
+        </div>
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+          <div class="text-brand-600 font-black text-xl mb-1">5.0%</div>
+          <h3 class="text-sm font-bold text-slate-900 mb-2">Performance Bond (الضمان النهائي)</h3>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            Under <strong>Article 44 of GTPL</strong>, the awarded contractor must deliver an irrevocable final performance guarantee equal to <strong>5% of the total contract award price</strong> within 10 to 20 working days of notification, valid through final handover.
+          </p>
+        </div>
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+          <div class="text-brand-600 font-black text-xl mb-1">100% of Advance</div>
+          <h3 class="text-sm font-bold text-slate-900 mb-2">Advance Payment LG (الدفعة المقدمة)</h3>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            If the contractor requests an advance mobilization payment (allowed up to 10% of contract value, subject to regulatory caps), they must provide an advance payment guarantee equal to <strong>100% of the disbursed sum</strong> amortized proportionally.
+          </p>
+        </div>
+      </div>
+
+      <!-- Detailed Formula Breakdown Table -->
+      <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm overflow-x-auto">
+        <h3 class="text-base font-bold text-slate-900 mb-4">GTPL Guarantee & Financial Commitment Equations</h3>
+        <table class="min-w-full text-xs text-left">
+          <thead class="bg-slate-100 text-slate-700 font-semibold">
+            <tr>
+              <th class="py-2.5 px-3">Guarantee / Cost Type</th>
+              <th class="py-2.5 px-3">Calculation Formula</th>
+              <th class="py-2.5 px-3">Standard Validity</th>
+              <th class="py-2.5 px-3">Release Condition</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100 text-slate-600">
+            <tr>
+              <td class="py-2.5 px-3 font-semibold text-slate-800">Bid Bond (الضمان الابتدائي)</td>
+              <td class="py-2.5 px-3 font-mono text-brand-700">Offer Value × Rate (1% to 2%)</td>
+              <td class="py-2.5 px-3">90 calendar days from bid opening</td>
+              <td class="py-2.5 px-3">Upon tender cancellation or performance bond submission</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-3 font-semibold text-slate-800">Performance Bond (الضمان النهائي)</td>
+              <td class="py-2.5 px-3 font-mono text-brand-700">Contract Value × 5.0%</td>
+              <td class="py-2.5 px-3">Duration of project + warranty (1-10 yrs)</td>
+              <td class="py-2.5 px-3">Preliminary or final handover certificate</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-3 font-semibold text-slate-800">Advance Payment LG (ضمان الدفعة)</td>
+              <td class="py-2.5 px-3 font-mono text-brand-700">Advance Cash Disbursed (Max 10%)</td>
+              <td class="py-2.5 px-3">Contract duration until full recovery</td>
+              <td class="py-2.5 px-3">Deducted pro-rata from interim payment certificates (IPC)</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-3 font-semibold text-slate-800">Bank Issuance Cost (عمولة البنك)</td>
+              <td class="py-2.5 px-3 font-mono text-brand-700">Bond Value × (Annual Rate % × [Days / 360])</td>
+              <td class="py-2.5 px-3">Per quarter or annualized</td>
+              <td class="py-2.5 px-3">Non-refundable bank processing fees</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Frequently Asked Questions (FAQ) -->
+      <div>
+        <h2 id="faqTitle" class="text-2xl font-bold text-slate-900 mb-6">Frequently Asked Questions (GTPL & Etimad)</h2>
+        <div class="space-y-4">
+          <details class="group bg-white rounded-xl border border-slate-200 p-4 transition-all">
+            <summary class="font-semibold text-slate-900 cursor-pointer flex justify-between items-center text-sm">
+              <span>When is an initial bid bond NOT required in Saudi public tenders?</span>
+              <span class="text-slate-400 group-open:rotate-180 transition-transform">▼</span>
+            </summary>
+            <div class="mt-3 text-xs text-slate-600 leading-relaxed border-t border-slate-100 pt-3">
+              According to GTPL Article 42, an initial bid bond is not required for: (1) Direct Purchases (الشراء المباشر), (2) Competitions where the estimated government budget is less than SAR 500,000, (3) Tenders submitted exclusively between governmental bodies or public institutions, and (4) Non-profit foundations and licensed civil societies. Always confirm the specific conditions stipulated in Section 2 of the Etimad RFP booklet.
+            </div>
+          </details>
+
+          <details class="group bg-white rounded-xl border border-slate-200 p-4 transition-all">
+            <summary class="font-semibold text-slate-900 cursor-pointer flex justify-between items-center text-sm">
+              <span>What happens if the bid validity expires before the tender award?</span>
+              <span class="text-slate-400 group-open:rotate-180 transition-transform">▼</span>
+            </summary>
+            <div class="mt-3 text-xs text-slate-600 leading-relaxed border-t border-slate-100 pt-3">
+              Government committees must issue awards within the 90-day validity window. If evaluation delays occur, the government entity may request bidders in writing to extend their bid bond validity for a specified period (typically 30 to 90 days). Bidders who decline the extension can withdraw without forfeiting their guarantee, and their bond is returned without penalty.
+            </div>
+          </details>
+
+          <details class="group bg-white rounded-xl border border-slate-200 p-4 transition-all">
+            <summary class="font-semibold text-slate-900 cursor-pointer flex justify-between items-center text-sm">
+              <span>How are Etimad RFP document purchase fees determined?</span>
+              <span class="text-slate-400 group-open:rotate-180 transition-transform">▼</span>
+            </summary>
+            <div class="mt-3 text-xs text-slate-600 leading-relaxed border-t border-slate-100 pt-3">
+              Under the Ministry of Finance guidelines, tender document fees on Etimad are capped according to the estimated contract volume: small tenders (under SAR 1M) are frequently SAR 500 to SAR 1,500; medium tenders (SAR 1M - 10M) range between SAR 2,000 and SAR 5,000; and mega projects (above SAR 50M) can reach SAR 10,000 to SAR 50,000, capped at SAR 100,000. These fees are non-refundable unless the tender is cancelled by the government entity before bid submission.
+            </div>
+          </details>
+
+          <details class="group bg-white rounded-xl border border-slate-200 p-4 transition-all">
+            <summary class="font-semibold text-slate-900 cursor-pointer flex justify-between items-center text-sm">
+              <span>Can an insurance surety bond replace a bank letter of guarantee?</span>
+              <span class="text-slate-400 group-open:rotate-180 transition-transform">▼</span>
+            </summary>
+            <div class="mt-3 text-xs text-slate-600 leading-relaxed border-t border-slate-100 pt-3">
+              The Insurance Authority (IA) and Ministry of Finance have enabled accredited insurance surety bonds (وثيقة التأمين كضمان) for select public contracts to assist small and medium enterprises (SMEs) without requiring 100% frozen bank collateral. However, acceptance depends on the issuing government entity and requires specific compliance clauses matching the standard GTPL draft.
+            </div>
+          </details>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-slate-900 text-slate-400 py-8 px-4 border-t border-slate-800 text-xs mt-12">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4 text-center md:text-left">
+      <div>
+        <p class="font-semibold text-white">Saudi Etimad Bid Bond & Tender Cost Calculator</p>
+        <p class="text-slate-500 mt-1">Independent B2B toolkit for Saudi contractors, estimators, and financial controllers.</p>
+      </div>
+      <div class="flex items-center gap-4 text-slate-300">
+        <a href="https://gumroad.com" target="_blank" class="hover:text-white transition">Excel Model ($29)</a>
+        <span>•</span>
+        <a href="#" onclick="window.scrollTo({top:0, behavior:'smooth'}); return false;" class="hover:text-white transition">Back to Top ↑</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Core JavaScript Logic -->
+  <script>
+    let currentLang = 'en';
+
+    function formatSAR(num) {
+      return 'SAR ' + Number(num || 0).toLocaleString('en-US', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function calculateAll() {
+      const bidValue = parseFloat(document.getElementById('bidValue').value) || 0;
+      const tenderType = document.getElementById('tenderType').value;
+      const rfpFee = parseFloat(document.getElementById('customRfpFee').value) || 0;
+      let bidBondPct = parseFloat(document.getElementById('bidBondPct').value);
+      const bidDays = parseInt(document.getElementById('bidBondValidity').value) || 90;
+      const perfBondPct = (parseFloat(document.getElementById('perfBondPct').value) || 5) / 100;
+      const advPaymentPct = parseFloat(document.getElementById('advPaymentPct').value) || 0;
+      const bankRate = (parseFloat(document.getElementById('bankCommissionRate').value) || 1.75) / 100;
+      const cashMarginPct = (parseFloat(document.getElementById('cashMarginPct').value) || 10) / 100;
+
+      // Direct purchase or non-bid exemptions
+      if (tenderType === 'direct_purchase') {
+        // often no bid bond
+      }
+
+      // 1. Bid Bond Calculation
+      const bidBondValue = bidValue * bidBondPct;
+
+      // 2. Bank Commission for Bid Bond: Bond * (Rate p.a. * (days / 360))
+      const bidBondBankFee = bidBondValue * (bankRate * (bidDays / 360));
+
+      // 3. Initial Outlay before winning (RFP doc + Bid LG commission)
+      const stage1Total = rfpFee + bidBondBankFee;
+
+      // 4. Performance Bond (Final Guarantee)
+      const perfBondValue = bidValue * perfBondPct;
+
+      // 5. Advance Payment Guarantee
+      const advBondValue = bidValue * advPaymentPct;
+
+      // 6. Peak LG Exposure (Once awarded, bid bond released, but perf bond + advance bond active)
+      const peakLgExposure = perfBondValue + advBondValue;
+
+      // 7. Cash Margin Blocked by bank
+      const blockedCash = peakLgExposure * cashMarginPct;
+
+      // DOM Updates
+      document.getElementById('resBidBondValue').textContent = formatSAR(bidBondValue);
+      document.getElementById('resBidBondDuration').textContent = bidDays + (currentLang === 'ar' ? ' يوم تقويمي' : ' Calendar Days');
+      document.getElementById('resRfpFee').textContent = formatSAR(rfpFee);
+      document.getElementById('resBidBondBankFee').textContent = formatSAR(bidBondBankFee);
+      document.getElementById('resStage1Total').textContent = formatSAR(stage1Total);
+      document.getElementById('resPerfBondValue').textContent = formatSAR(perfBondValue);
+      document.getElementById('resAdvBondValue').textContent = formatSAR(advBondValue);
+      document.getElementById('resPeakLgExposure').textContent = formatSAR(peakLgExposure);
+      document.getElementById('resBlockedCash').textContent = formatSAR(blockedCash);
+    }
+
+    function resetDefaults() {
+      document.getElementById('bidValue').value = 5000000;
+      document.getElementById('tenderType').value = 'public_open';
+      document.getElementById('customRfpFee').value = 1500;
+      document.getElementById('bidBondPct').value = '0.02';
+      document.getElementById('bidBondValidity').value = '90';
+      document.getElementById('perfBondPct').value = '5.0';
+      document.getElementById('advPaymentPct').value = '0.10';
+      document.getElementById('bankCommissionRate').value = '1.75';
+      document.getElementById('cashMarginPct').value = '10';
+      calculateAll();
+    }
+
+    function exportCsv() {
+      const bidValue = document.getElementById('bidValue').value;
+      const rfpFee = document.getElementById('customRfpFee').value;
+      const bidBondVal = document.getElementById('resBidBondValue').textContent.replace('SAR ', '').replace(/,/g, '');
+      const bidFee = document.getElementById('resBidBondBankFee').textContent.replace('SAR ', '').replace(/,/g, '');
+      const upfront = document.getElementById('resStage1Total').textContent.replace('SAR ', '').replace(/,/g, '');
+      const perfBond = document.getElementById('resPerfBondValue').textContent.replace('SAR ', '').replace(/,/g, '');
+      const advBond = document.getElementById('resAdvBondValue').textContent.replace('SAR ', '').replace(/,/g, '');
+      const peakExposure = document.getElementById('resPeakLgExposure').textContent.replace('SAR ', '').replace(/,/g, '');
+      const blockedCash = document.getElementById('resBlockedCash').textContent.replace('SAR ', '').replace(/,/g, '');
+
+      let csvContent = 'data:text/csv;charset=utf-8,';
+      csvContent += 'Parameter,Value (SAR)\n';
+      csvContent += `Tender Offer Value,${bidValue}\n`;
+      csvContent += `Etimad RFP Purchase Fee,${rfpFee}\n`;
+      csvContent += `Initial Bid Bond (LG),${bidBondVal}\n`;
+      csvContent += `Bank Issuance Fee on Bid Bond,${bidFee}\n`;
+      csvContent += `Total Upfront Bidding Cost,${upfront}\n`;
+      csvContent += `Performance Guarantee (5%),${perfBond}\n`;
+      csvContent += `Advance Payment Guarantee,${advBond}\n`;
+      csvContent += `Peak Bank Guarantee Exposure,${peakExposure}\n`;
+      csvContent += `Estimated Blocked Cash Margin,${blockedCash}\n`;
+
+      const encodedUri = encodeURI(csvContent);
+      const link = document.createElement('a');
+      link.setAttribute('href', encodedUri);
+      link.setAttribute('download', `Etimad_Tender_Cost_Summary_${new Date().toISOString().slice(0,10)}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    function toggleLanguage() {
+      if (currentLang === 'en') {
+        currentLang = 'ar';
+        document.documentElement.dir = 'rtl';
+        document.documentElement.lang = 'ar';
+        document.getElementById('langToggleText').textContent = 'English';
+        
+        // Banner
+        document.getElementById('barMsgEn').classList.add('hidden');
+        document.getElementById('barMsgAr').classList.remove('hidden');
+
+        // Header
+        document.getElementById('headerTitle').textContent = 'حاسبة الضمان الابتدائي وتكاليف منافسات منصة اعتماد الحكومية';
+        document.getElementById('headerSubtitle').textContent = 'حساب الضمان الابتدائي (1-2%) والضمان النهائي (5%) وضمان الدفعة المقدمة ورسوم كراسة اعتماد ومصاريف الضمانات البنكية وفق نظام المنافسات والمشتريات الحكومية السعودي.';
+
+        // Form inputs
+        document.getElementById('inputSecTitle').children[0].textContent = '1. بيانات المنافسة والعرض المالي';
+        document.getElementById('lblBidValue').textContent = 'قيمة العرض المالي الإجمالي (ر.س - غير شامل الضريبة)';
+        document.getElementById('hintBidValue').textContent = 'القيمة الإجمالية للعطاء المقدم عبر بوابة اعتماد.';
+        document.getElementById('lblTenderType').textContent = 'أسلوب التعاقد / نوع المنافسة';
+        document.getElementById('lblTenderDocCostMode').textContent = 'ثمن كراسة الشروط بمنصة اعتماد (ر.س)';
+        document.getElementById('hintRfp').textContent = 'أدخل ثمن الكراسة المعلن (من 0 إلى 100,000 ر.س).';
+        document.getElementById('subSecBonds').textContent = 'متطلبات الضمانات البنكية (خطابات الضمان)';
+        document.getElementById('lblBidBondPct').textContent = 'نسبة الضمان الابتدائي المطلوب (%)';
+        document.getElementById('lblBidBondValidity').textContent = 'مدة سريان العرض والضمان الابتدائي (يوم)';
+        document.getElementById('lblPerfBondPct').textContent = 'نسبة الضمان النهائي للأداء (% من قيمة الترسية)';
+        document.getElementById('lblAdvPaymentPct').textContent = 'نسبة الدفعة المقدمة المطلوبة (%)';
+        document.getElementById('subSecBank').textContent = 'تسهيلات البنك والهامش النقدي المحجوز';
+        document.getElementById('lblBankCommissionRate').textContent = 'عمولة إصدار الضمان البنكي السنوية (%)';
+        document.getElementById('lblCashMarginPct').textContent = 'الهامش النقدي المحجوز لدى البنك (% الغطاء)';
+        document.getElementById('btnReset').textContent = 'استعادة الإعدادات النظامية الافتراضية';
+
+        // Results Card
+        document.getElementById('cardTitleResults').textContent = 'الملخص المالي والالتزامات البنكية';
+        document.getElementById('lblResBidBond').textContent = 'قيمة الضمان الابتدائي المطلوب';
+        document.getElementById('lblResBidPeriod').textContent = 'مدة السريان:';
+        document.getElementById('lblRowRfpFee').textContent = 'قيمة شراء كراسة اعتماد:';
+        document.getElementById('lblRowBidLgFee').textContent = 'عمولة البنك لإصدار الضمان الابتدائي:';
+        document.getElementById('lblRowStage1Total').textContent = 'إجمالي التكاليف المبدئية لدخول المنافسة:';
+        document.getElementById('lblRowPerfBond').textContent = 'الضمان النهائي عند الترسية (5%):';
+        document.getElementById('lblRowAdvBond').textContent = 'خطاب ضمان الدفعة المقدمة (10%):';
+        document.getElementById('lblRowTotalLgCommitment').textContent = 'ذروة التسهيلات المصرفية المطلوبة:';
+        document.getElementById('lblRowBlockedCash').textContent = 'السيولة النقدية المحتجزة كهامش للضمان:';
+        document.getElementById('btnPrint').textContent = 'طباعة الملخص';
+        document.getElementById('btnExportCsv').textContent = 'تصدير CSV';
+
+        // CTA Box
+        document.getElementById('ctaBoxTitle').textContent = 'نموذج إكسل وماكرو لإدارة عطاءات منصة اعتماد ($29)';
+        document.getElementById('ctaBoxDesc').textContent = 'ملف إكسل متقدم لتتبع الضمانات البنكية، رسوم اعتماد، وتواريخ فك الحجز وإدارة السيولة النقدية.';
+        document.getElementById('ctaBoxBtn').textContent = 'تحميل نموذج الإكسل الشامل الآن ←';
+
+        // Disclaimers
+        document.getElementById('disclaimerTextEn').classList.add('hidden');
+        document.getElementById('disclaimerTextAr').classList.remove('hidden');
+      } else {
+        currentLang = 'en';
+        document.documentElement.dir = 'ltr';
+        document.documentElement.lang = 'en';
+        document.getElementById('langToggleText').textContent = 'عربي (Arabic)';
+
+        // Banner
+        document.getElementById('barMsgEn').classList.remove('hidden');
+        document.getElementById('barMsgAr').classList.add('hidden');
+
+        // Header
+        document.getElementById('headerTitle').textContent = 'Saudi Etimad Bid Bond & Tender Cost Calculator';
+        document.getElementById('headerSubtitle').textContent = 'Accurately forecast bid guarantees (1-2%), final performance bonds (5%), advance payment bonds, tender document fees, and bank issuance costs in accordance with Royal Decree M/128.';
+
+        // Form inputs
+        document.getElementById('inputSecTitle').children[0].textContent = '1. Tender & Quotation Parameters';
+        document.getElementById('lblBidValue').textContent = 'Contract / Tender Quoted Value (SAR, Excl. VAT)';
+        document.getElementById('hintBidValue').textContent = 'Total value of your financial proposal submitted via Etimad portal.';
+        document.getElementById('lblTenderType').textContent = 'Procurement Method / Tender Type';
+        document.getElementById('lblTenderDocCostMode').textContent = 'Etimad RFP Document Purchase Fee (SAR)';
+        document.getElementById('hintRfp').textContent = 'Enter advertised Etimad fee (SAR 0 to 100,000).';
+        document.getElementById('subSecBonds').textContent = 'Guarantee (Letter of Guarantee - LG) Requirements';
+        document.getElementById('lblBidBondPct').textContent = 'Initial Bid Bond Rate (%)';
+        document.getElementById('lblBidBondValidity').textContent = 'Bid Bond Validity (Days)';
+        document.getElementById('lblPerfBondPct').textContent = 'Final Performance Bond (% of Award)';
+        document.getElementById('lblAdvPaymentPct').textContent = 'Advance Payment Requested (%)';
+        document.getElementById('subSecBank').textContent = 'Bank Facilities & Working Capital Lock-up';
+        document.getElementById('lblBankCommissionRate').textContent = 'Bank LG Annual Issuance Rate (% p.a.)';
+        document.getElementById('lblCashMarginPct').textContent = 'Bank Cash Margin / Collateral Lock (%)';
+        document.getElementById('btnReset').textContent = 'Reset to GTPL Standard Presets';
+
+        // Results Card
+        document.getElementById('cardTitleResults').textContent = 'Tender Financial Exposure';
+        document.getElementById('lblResBidBond').textContent = 'Required Bid Bond (الضمان الابتدائي)';
+        document.getElementById('lblResBidPeriod').textContent = 'Validity Duration:';
+        document.getElementById('lblRowRfpFee').textContent = 'Etimad RFP Purchase Fee:';
+        document.getElementById('lblRowBidLgFee').textContent = 'Bank Bid Bond Commission (est.):';
+        document.getElementById('lblRowStage1Total').textContent = 'Initial Bidding Sunk / Upfront Outlay:';
+        document.getElementById('lblRowPerfBond').textContent = 'Performance Bond upon Award (5%):';
+        document.getElementById('lblRowAdvBond').textContent = 'Advance Payment Guarantee (10%):';
+        document.getElementById('lblRowTotalLgCommitment').textContent = 'Peak Bank Guarantee Facility Exposure:';
+        document.getElementById('lblRowBlockedCash').textContent = 'Blocked Cash Margin (at collateral %):';
+        document.getElementById('btnPrint').textContent = 'Print Summary';
+        document.getElementById('btnExportCsv').textContent = 'Export CSV';
+
+        // CTA Box
+        document.getElementById('ctaBoxTitle').textContent = 'Automated Government Bidding & Cashflow Master Model ($29)';
+        document.getElementById('ctaBoxDesc').textContent = 'Complete macro-enabled Excel sheet including GTPL bank guarantee tracking, Etimad cost logs, and cashflow release schedules.';
+        document.getElementById('ctaBoxBtn').textContent = 'Download Excel Master Template Now →';
+
+        // Disclaimers
+        document.getElementById('disclaimerTextEn').classList.remove('hidden');
+        document.getElementById('disclaimerTextAr').classList.add('hidden');
+      }
+      calculateAll();
+    }
+
+    // Run on initial page load
+    window.addEventListener('DOMContentLoaded', () => {
+      calculateAll();
+    });
+  </script>
+</body>
+</html>

@@ -488,5 +488,12 @@
     "title_ar": "حاسبة شطب واسترداد ديون الضريبة المعدومة وفق اللائحة التنفيذية لضريبة القيمة المضافة",
     "description_en": "Calculate bad debt VAT relief write-offs and customer payment recovery adjustments under Saudi ZATCA Article 40 regulations with exportable summaries.",
     "date": "2026-12-09"
+  },
+  {
+    "slug": "saudi-etimad-bid-bond-and-tender-cost-calculator",
+    "title_en": "Saudi Etimad Bid Bond & Government Tender Cost Calculator",
+    "title_ar": "حاسبة الضمان الابتدائي وتكاليف منافسات منصة اعتماد الحكومية",
+    "description_en": "Calculate Saudi Etimad RFP tender fees, bid bonds (1-2%), performance guarantees (5%), advance payment bonds, and bank LG costs under the GTPL law.",
+    "date": "2026-12-09"
   }
 ]
