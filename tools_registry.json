@@ -481,5 +481,12 @@
     "title_ar": "حاسبة نسبة المحتوى المحلي وتفضيل المنافسات الحكومية (LCGPA)",
     "description_en": "Calculate your Saudi LCGPA Local Content Score, tender price preference adjustments, and contract commitment shortfalls under GTPL regulations.",
     "date": "2026-12-06"
+  },
+  {
+    "slug": "saudi-vat-bad-debt-write-off-and-recovery-calculator",
+    "title_en": "Saudi VAT Bad Debt Relief & Recovery Calculator (ZATCA Article 40)",
+    "title_ar": "حاسبة شطب واسترداد ديون الضريبة المعدومة وفق اللائحة التنفيذية لضريبة القيمة المضافة",
+    "description_en": "Calculate bad debt VAT relief write-offs and customer payment recovery adjustments under Saudi ZATCA Article 40 regulations with exportable summaries.",
+    "date": "2026-12-09"
   }
 ]
