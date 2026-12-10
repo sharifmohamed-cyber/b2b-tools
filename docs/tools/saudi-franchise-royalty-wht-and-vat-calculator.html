@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Saudi Franchise Royalty, WHT & VAT Calculator | حاسبة رسوم الامتياز والضريبة المستقطعة</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', 'Cairo', sans-serif;
+    }
+    .font-cairo {
+      font-family: 'Cairo', sans-serif;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 flex flex-col min-h-screen">
+
+  <!-- Top Banner CTA -->
+  <div class="bg-emerald-900 text-white text-xs sm:text-sm py-2.5 px-4 text-center font-medium shadow-inner flex items-center justify-center gap-2 flex-wrap">
+    <span class="bg-emerald-700 text-emerald-100 text-[10px] uppercase font-bold px-2 py-0.5 rounded tracking-wide" id="banner-badge">Pro Tool</span>
+    <span id="banner-text">Need offline financial modeling? Get the Enterprise KSA Franchise & WHT Accounting Master Excel Template ($29)</span>
+    <a href="https://gumroad.com" target="_blank" rel="noopener" class="bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold px-3 py-1 rounded transition text-xs shadow-sm">
+      <span id="banner-btn">Get Template</span> &rarr;
+    </a>
+  </div>
+
+  <!-- Main Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-emerald-700 text-white flex items-center justify-center font-black text-xl shadow-md">
+          𝔽
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight" id="nav-title">Saudi Franchise Royalty & Tax Calculator</h1>
+          <p class="text-xs text-slate-500" id="nav-subtitle">ZATCA WHT & Reverse Charge VAT Compliance</p>
+        </div>
+      </div>
+      <button id="lang-toggle-btn" onclick="toggleLanguage()" class="flex items-center gap-2 px-3 py-1.5 border border-slate-300 rounded-lg text-xs font-semibold text-slate-700 hover:bg-slate-100 transition shadow-sm">
+        <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"></path></svg>
+        <span id="lang-btn-text">عربي</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Calculator & Content Area -->
+  <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
+    
+    <!-- Main Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- Input Section (Left 7 cols) -->
+      <div class="lg:col-span-7 bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-slate-200">
+        <div class="border-b border-slate-100 pb-4 mb-6 flex justify-between items-center">
+          <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+            <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
+            <span id="form-title">Contract & Revenue Parameters</span>
+          </h2>
+          <span class="text-xs bg-slate-100 text-slate-600 font-medium px-2.5 py-1 rounded-full" id="form-badge">SAR (Riyal)</span>
+        </div>
+
+        <form id="calc-form" class="space-y-5" oninput="calculateResults()">
+          
+          <!-- Gross Revenue -->
+          <div>
+            <label class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1.5" id="label-revenue">
+              Gross Sales / Revenue Subject to Royalty (SAR)
+            </label>
+            <div class="relative rounded-lg shadow-sm">
+              <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400 font-semibold text-sm">
+                SAR
+              </div>
+              <input type="number" id="revenue" value="500000" step="1000" min="0" class="w-full pl-12 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-lg text-slate-900 font-bold focus:ring-2 focus:ring-emerald-600 focus:bg-white focus:outline-none transition text-base">
+            </div>
+            <p class="text-[11px] text-slate-500 mt-1" id="help-revenue">Total gross revenue for the period before deductions.</p>
+          </div>
+
+          <!-- Grid 2 Col for Rates -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <!-- Royalty Rate -->
+            <div>
+              <label class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1.5" id="label-royalty-rate">
+                Franchise Royalty Fee (%)
+              </label>
+              <div class="relative rounded-lg shadow-sm">
+                <input type="number" id="royalty-rate" value="6.0" step="0.1" min="0" max="100" class="w-full pr-8 pl-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-slate-900 font-semibold focus:ring-2 focus:ring-emerald-600 focus:bg-white focus:outline-none transition">
+                <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-slate-400 font-bold text-xs">
+                  %
+                </div>
+              </div>
+            </div>
+
+            <!-- Marketing / Ad Rate -->
+            <div>
+              <label class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1.5" id="label-marketing-rate">
+                Marketing / Brand Fee (%)
+              </label>
+              <div class="relative rounded-lg shadow-sm">
+                <input type="number" id="marketing-rate" value="2.0" step="0.1" min="0" max="100" class="w-full pr-8 pl-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-slate-900 font-semibold focus:ring-2 focus:ring-emerald-600 focus:bg-white focus:outline-none transition">
+                <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-slate-400 font-bold text-xs">
+                  %
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Technical / Management Fee -->
+          <div>
+            <label class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1.5" id="label-tech-fee">
+              Technical Assistance / Management Services Fee (Fixed SAR / Period)
+            </label>
+            <div class="relative rounded-lg shadow-sm">
+              <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400 font-semibold text-sm">
+                SAR
+              </div>
+              <input type="number" id="tech-fee" value="15000" step="500" min="0" class="w-full pl-12 pr-4 py-2 bg-slate-50 border border-slate-300 rounded-lg text-slate-900 font-semibold focus:ring-2 focus:ring-emerald-600 focus:bg-white focus:outline-none transition">
+            </div>
+          </div>
+
+          <!-- Franchisor Origin -->
+          <div class="border-t border-slate-100 pt-4">
+            <label class="block text-xs sm:text-sm font-semibold text-slate-700 mb-2" id="label-origin">
+              Franchisor Tax Jurisdiction & Origin
+            </label>
+            <div class="grid grid-cols-2 gap-3">
+              <label class="cursor-pointer border border-slate-300 rounded-lg p-3 flex items-center gap-2 hover:bg-slate-50 transition has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50/50">
+                <input type="radio" name="origin" value="foreign" checked class="accent-emerald-700" onchange="calculateResults()">
+                <span class="text-xs font-semibold text-slate-800" id="opt-foreign">Foreign / Non-Resident (International)</span>
+              </label>
+              <label class="cursor-pointer border border-slate-300 rounded-lg p-3 flex items-center gap-2 hover:bg-slate-50 transition has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50/50">
+                <input type="radio" name="origin" value="domestic" class="accent-emerald-700" onchange="calculateResults()">
+                <span class="text-xs font-semibold text-slate-800" id="opt-domestic">Domestic (Saudi Resident)</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- WHT Tax Gross-Up Clause -->
+          <div id="wht-clause-wrapper" class="border-t border-slate-100 pt-4">
+            <label class="block text-xs sm:text-sm font-semibold text-slate-700 mb-2" id="label-grossup-option">
+              Contract Tax Clause (Withholding Tax Allocation)
+            </label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <label class="cursor-pointer border border-slate-300 rounded-lg p-3 flex items-center gap-2 hover:bg-slate-50 transition has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50/50">
+                <input type="radio" name="grossup" value="grossup" checked class="accent-emerald-700" onchange="calculateResults()">
+                <div>
+                  <div class="text-xs font-semibold text-slate-800" id="opt-grossup-title">Tax Gross-Up Clause</div>
+                  <div class="text-[10px] text-slate-500" id="opt-grossup-desc">Franchisee absorbs WHT; franchisor receives 100% net agreement fee.</div>
+                </div>
+              </label>
+              <label class="cursor-pointer border border-slate-300 rounded-lg p-3 flex items-center gap-2 hover:bg-slate-50 transition has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50/50">
+                <input type="radio" name="grossup" value="deduct" class="accent-emerald-700" onchange="calculateResults()">
+                <div>
+                  <div class="text-xs font-semibold text-slate-800" id="opt-deduct-title">WHT Deducted from Payout</div>
+                  <div class="text-[10px] text-slate-500" id="opt-deduct-desc">WHT is withheld from payment sent to foreign franchisor.</div>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <!-- Applicable WHT Rates -->
+          <div id="wht-rates-container" class="bg-slate-50 p-4 rounded-xl border border-slate-200 grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1" id="label-wht-royalty">
+                Royalty WHT Rate
+              </label>
+              <select id="wht-royalty-rate" class="w-full text-xs py-1.5 px-2 bg-white border border-slate-300 rounded font-semibold text-slate-800" onchange="calculateResults()">
+                <option value="0.15">15% (Standard Royalty)</option>
+                <option value="0.10">10% (DTA Treaty Rate)</option>
+                <option value="0.07">7% (DTA Treaty Rate)</option>
+                <option value="0.05">5% (DTA Treaty Rate)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1" id="label-wht-marketing">
+                Ad/Brand WHT Rate
+              </label>
+              <select id="wht-marketing-rate" class="w-full text-xs py-1.5 px-2 bg-white border border-slate-300 rounded font-semibold text-slate-800" onchange="calculateResults()">
+                <option value="0.15">15% (Royalty / Brand)</option>
+                <option value="0.20">20% (Management Service)</option>
+                <option value="0.05">5% (Technical / Promo)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1" id="label-wht-tech">
+                Tech/Mgmt WHT Rate
+              </label>
+              <select id="wht-tech-rate" class="w-full text-xs py-1.5 px-2 bg-white border border-slate-300 rounded font-semibold text-slate-800" onchange="calculateResults()">
+                <option value="0.05">5% (Technical Support)</option>
+                <option value="0.20">20% (Management Fees)</option>
+                <option value="0.15">15% (Standard Fee)</option>
+              </select>
+            </div>
+          </div>
+
+        </form>
+      </div>
+
+      <!-- Summary & Output Section (Right 5 cols) -->
+      <div class="lg:col-span-5 space-y-6">
+        
+        <div class="bg-slate-900 text-white p-6 sm:p-7 rounded-2xl shadow-lg border border-slate-800 relative overflow-hidden">
+          <div class="absolute top-0 right-0 w-32 h-32 bg-emerald-500/10 rounded-full blur-2xl pointer-events-none"></div>
+          
+          <h3 class="text-sm uppercase tracking-wider text-emerald-400 font-bold mb-4 flex items-center justify-between">
+            <span id="res-header">Settlement & Tax Summary</span>
+            <span class="text-[10px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded border border-slate-700" id="res-period">Per Period</span>
+          </h3>
+
+          <div class="space-y-4">
+            <!-- Net Payable to Franchisor -->
+            <div class="bg-slate-800/80 p-4 rounded-xl border border-slate-700/60">
+              <div class="text-xs text-slate-400 mb-1" id="res-label-payout">Net Cash Payout to Franchisor</div>
+              <div class="text-2xl sm:text-3xl font-extrabold text-white flex items-baseline gap-1.5">
+                <span id="out-payout">SAR 0.00</span>
+              </div>
+              <div class="text-[11px] text-emerald-400 mt-1" id="res-hint-payout">Amount wire-transferred out of KSA</div>
+            </div>
+
+            <!-- Breakdown grid -->
+            <div class="grid grid-cols-2 gap-3">
+              <div class="bg-slate-800/50 p-3 rounded-lg border border-slate-700/40">
+                <div class="text-[11px] text-slate-400" id="res-label-wht">ZATCA WHT Liability</div>
+                <div class="text-lg font-bold text-amber-400 mt-0.5" id="out-wht">SAR 0.00</div>
+                <div class="text-[10px] text-slate-500" id="res-sub-wht">Withholding Tax</div>
+              </div>
+              <div class="bg-slate-800/50 p-3 rounded-lg border border-slate-700/40">
+                <div class="text-[11px] text-slate-400" id="res-label-vat">Reverse Charge VAT (15%)</div>
+                <div class="text-lg font-bold text-sky-400 mt-0.5" id="out-vat">SAR 0.00</div>
+                <div class="text-[10px] text-slate-500" id="res-sub-vat">ZATCA Input/Output VAT</div>
+              </div>
+            </div>
+
+            <!-- Total Landed Cost -->
+            <div class="border-t border-slate-800 pt-3 flex justify-between items-center">
+              <div>
+                <div class="text-xs font-semibold text-slate-300" id="res-label-total-cost">Total Effective Expense</div>
+                <div class="text-[10px] text-slate-400" id="res-sub-total-cost">Base Fees + Tax Gross-up</div>
+              </div>
+              <div class="text-xl font-bold text-emerald-300" id="out-total-cost">SAR 0.00</div>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="mt-6 pt-4 border-t border-slate-800 grid grid-cols-2 gap-3">
+            <button onclick="exportCSV()" class="w-full bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold py-2.5 px-3 rounded-lg border border-slate-700 transition flex items-center justify-center gap-1.5">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+              <span id="btn-csv">Export CSV</span>
+            </button>
+            <button onclick="window.print()" class="w-full bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-semibold py-2.5 px-3 rounded-lg transition flex items-center justify-center gap-1.5 shadow-sm">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+              <span id="btn-print">Print Audit File</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- High-Converting Excel Template Offer Banner -->
+        <div class="bg-gradient-to-br from-amber-50 to-orange-50 border border-amber-200 p-5 rounded-2xl shadow-sm text-slate-800 space-y-3">
+          <div class="flex items-start gap-3">
+            <div class="p-2 bg-amber-500 text-slate-900 rounded-lg font-black text-lg">
+              📊
+            </div>
+            <div>
+              <h4 class="text-xs font-extrabold uppercase tracking-wide text-amber-900" id="offer-title">Master Excel & VBA Toolkit</h4>
+              <p class="text-xs font-bold text-slate-900 mt-0.5" id="offer-subtitle">KSA Franchise Accounting & ZATCA Tax Compliance Template</p>
+            </div>
+          </div>
+          <p class="text-xs text-slate-600 leading-relaxed" id="offer-desc">
+            Includes automated ZATCA WHT Return monthly XML/CSV generator, Multi-unit Franchise Royalties Reconciliation Sheet, and Double Taxation Treaty (DTA) rate lookup database.
+          </p>
+          <a href="https://gumroad.com" target="_blank" rel="noopener" class="block w-full text-center bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs py-2.5 px-4 rounded-xl shadow transition">
+            <span id="offer-cta">Download Excel Master Template ($29)</span>
+          </a>
+        </div>
+
+        <!-- Regulatory Compliance Disclaimer -->
+        <div class="p-4 rounded-xl bg-slate-100 border border-slate-200 text-slate-600 text-[11px] leading-relaxed">
+          <strong class="font-bold text-slate-800 block mb-1" id="disc-title">⚠️ Regulatory & Legal Disclaimer</strong>
+          <span id="disc-text">
+            This calculator provides operational estimates based on standard interpretation of the KSA Income Tax Law (Article 68) and ZATCA VAT Regulations regarding imported services. Actual tax liabilities depend on applicable Double Taxation Avoidance Treaties (DTT), ZATCA private rulings, and precise contract wording. Always verify tax filings with a certified Saudi SOCPA auditor.
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- SEO & Detailed Guide Section -->
+    <article class="mt-12 bg-white p-6 sm:p-10 rounded-2xl border border-slate-200 shadow-sm text-slate-700 space-y-8">
+      
+      <header class="border-b border-slate-200 pb-6">
+        <h2 class="text-2xl font-bold text-slate-900 mb-2" id="guide-head-title">
+          Complete Guide to Saudi Commercial Franchise Royalties, WHT & VAT Compliance
+        </h2>
+        <p class="text-sm text-slate-500" id="guide-head-sub">
+          Navigating KSA Commercial Franchise Law (Royal Decree No. M/22) and ZATCA Cross-Border Tax Regulations
+        </p>
+      </header>
+
+      <!-- Article Content -->
+      <div class="prose prose-slate max-w-none text-xs sm:text-sm leading-relaxed space-y-6">
+        
+        <section class="space-y-3">
+          <h3 class="text-base font-bold text-slate-900" id="guide-sec1-title">1. KSA Commercial Franchise Legal Framework</h3>
+          <p id="guide-sec1-p1">
+            Under the <strong>Saudi Commercial Franchise Law</strong> (promulgated by Royal Decree No. M/22 and enforced by the Ministry of Commerce), franchising has expanded rapidly across retail, F&B, automotive, and specialized services. Local franchisees operating under foreign brand systems (Franchisors) are contractually obligated to pay ongoing fees, typically structured as:
+          </p>
+          <ul class="list-disc pl-5 space-y-1 text-slate-600">
+            <li><strong>Royalty Fees:</strong> Recurring fee for brand usage, patents, and operational know-how (usually 4% to 8% of gross revenue).</li>
+            <li><strong>Marketing & Brand Development Fees:</strong> Contributions to regional/global advertising funds (1% to 3%).</li>
+            <li><strong>Technical Support & Management Fees:</strong> Fees for software licenses, staff training, quality audits, or advisory services.</li>
+          </ul>
+        </section>
+
+        <section class="space-y-3">
+          <h3 class="text-base font-bold text-slate-900" id="guide-sec2-title">2. ZATCA Withholding Tax (WHT) Requirements (Article 68)</h3>
+          <p id="guide-sec2-p1">
+            According to Article 68 of the Saudi Income Tax Law, any resident entity (or permanent establishment) making payments to non-resident entities for services derived from Saudi Arabia must withhold tax at source and remit it to ZATCA within the first 10 days of the month following the payment.
+          </p>
+          <div class="overflow-x-auto">
+            <table class="min-w-full border border-slate-200 rounded-lg text-left text-xs">
+              <thead class="bg-slate-100 text-slate-800 font-bold">
+                <tr>
+                  <th class="p-2.5 border-b">Payment Category</th>
+                  <th class="p-2.5 border-b">Standard Statutory WHT Rate</th>
+                  <th class="p-2.5 border-b">Tax Base & Scope</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+                <tr>
+                  <td class="p-2.5 font-semibold text-slate-900">Royalties (إتاوات)</td>
+                  <td class="p-2.5 text-emerald-700 font-bold">15%</td>
+                  <td class="p-2.5 text-slate-600">Payments for use of trademarks, software licenses, patents, IP, and technical know-how.</td>
+                </tr>
+                <tr>
+                  <td class="p-2.5 font-semibold text-slate-900">Technical & Consultative Services</td>
+                  <td class="p-2.5 text-emerald-700 font-bold">5%</td>
+                  <td class="p-2.5 text-slate-600">Technical assistance, engineering support, IT setup, and direct operational training.</td>
+                </tr>
+                <tr>
+                  <td class="p-2.5 font-semibold text-slate-900">Management Fees (أجور إدارة)</td>
+                  <td class="p-2.5 text-emerald-700 font-bold">20%</td>
+                  <td class="p-2.5 text-slate-600">Central corporate management recharges, executive oversight, and general head-office fees.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="space-y-3">
+          <h3 class="text-base font-bold text-slate-900" id="guide-sec3-title">3. Tax Gross-Up Clause Mechanics</h3>
+          <p id="guide-sec3-p1">
+            Most international master franchise contracts mandate a <em>“Tax Gross-Up Clause”</em>. Under this clause, the foreign franchisor demands that all royalty remittances be received net of local taxes. Therefore, the Saudi franchisee must gross-up the royalty calculation so that after ZATCA WHT is deducted, the foreign franchisor receives 100% of the agreed contract fee.
+          </p>
+          <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 font-mono text-xs text-slate-800">
+            <p class="font-bold mb-1">Gross-Up Calculation Formula:</p>
+            <p class="text-emerald-700">Grossed-Up Fee = Agreed Net Royalty / (1 - Applicable WHT Rate)</p>
+            <p class="text-amber-700 mt-1">WHT Remitted to ZATCA = Grossed-Up Fee × Applicable WHT Rate</p>
+          </div>
+        </section>
+
+        <section class="space-y-3">
+          <h3 class="text-base font-bold text-slate-900" id="guide-sec4-title">4. ZATCA Reverse Charge Mechanism (RCM) for VAT</h3>
+          <p id="guide-sec4-p1">
+            Under Article 47 of the KSA VAT Implementing Regulations, imported services (including franchise royalties from abroad) are subject to the <strong>Reverse Charge Mechanism (RCM)</strong> at the standard 15% rate.
+          </p>
+          <p id="guide-sec4-p2">
+            The Saudi franchisee declares output VAT on the imported royalty service in Box 9 of their ZATCA VAT Return. If the franchisee conducts fully taxable economic activities, they simultaneously claim the exact same amount as input VAT in Box 14, resulting in a net cash-neutral VAT position, while ensuring full regulatory compliance.
+          </p>
+        </section>
+
+        <section class="space-y-3">
+          <h3 class="text-base font-bold text-slate-900" id="guide-faq-title">Frequently Asked Questions (FAQs)</h3>
+          
+          <div class="space-y-4">
+            <div class="border border-slate-200 rounded-lg p-4 bg-slate-50/50">
+              <h4 class="font-bold text-slate-900 text-xs sm:text-sm" id="faq1-q">Q: Can Double Taxation Avoidance Treaties (DTT) reduce the 15% Royalty WHT?</h4>
+              <p class="text-xs text-slate-600 mt-1" id="faq1-a">
+                Yes. Saudi Arabia has signed over 50 bilateral Double Taxation Avoidance Agreements (e.g., with UAE, UK, France, China). If a treaty stipulates a lower royalty rate (e.g., 5% or 10%), the franchisee can apply the reduced treaty rate upon providing ZATCA with a valid Tax Residency Certificate (TRC) from the franchisor.
+              </p>
+            </div>
+
+            <div class="border border-slate-200 rounded-lg p-4 bg-slate-50/50">
+              <h4 class="font-bold text-slate-900 text-xs sm:text-sm" id="faq2-q">Q: What is the deadline for paying WHT to ZATCA?</h4>
+              <p class="text-xs text-slate-600 mt-1" id="faq2-a">
+                Withholding tax returns must be filed and paid electronically via the ZATCA portal within the first <strong>10 calendar days</strong> of the month following the payment transaction.
+              </p>
+            </div>
+
+            <div class="border border-slate-200 rounded-lg p-4 bg-slate-50/50">
+              <h4 class="font-bold text-slate-900 text-xs sm:text-sm" id="faq3-q">Q: Is marketing contribution considered a royalty or a service fee?</h4>
+              <p class="text-xs text-slate-600 mt-1" id="faq3-a">
+                If the marketing fund is pooled globally for brand management and IP protection, ZATCA generally classifies it as part of the royalty (15% WHT). If it is a direct reimbursement for documented local advertising services executed by third parties, it may qualify for alternative service tax treatment (5% WHT).
+              </p>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </article>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 mt-12 py-6 text-center text-xs text-slate-500">
+    <div class="max-w-7xl mx-auto px-4">
+      <p id="footer-copy">© 2025 KSA B2B SaaS Tools. Built for Saudi CFOs, Accountants & Franchise Operators.</p>
+      <p class="mt-1 text-[11px] text-slate-400" id="footer-compliance">Compliant with ZATCA Income Tax Law & KSA Commercial Franchise Regulations.</p>
+    </div>
+  </footer>
+
+  <script>
+    // Language translations dictionary
+    const i18n = {
+      en: {
+        navTitle: "Saudi Franchise Royalty & Tax Calculator",
+        navSubtitle: "ZATCA WHT & Reverse Charge VAT Compliance",
+        bannerBadge: "Pro Tool",
+        bannerText: "Need offline financial modeling? Get the Enterprise KSA Franchise & WHT Accounting Master Excel Template ($29)",
+        bannerBtn: "Get Template",
+        langBtnText: "عربي",
+        formTitle: "Contract & Revenue Parameters",
+        formBadge: "SAR (Riyal)",
+        labelRevenue: "Gross Sales / Revenue Subject to Royalty (SAR)",
+        helpRevenue: "Total gross revenue for the period before deductions.",
+        labelRoyaltyRate: "Franchise Royalty Fee (%)",
+        labelMarketingRate: "Marketing / Brand Fee (%)",
+        labelTechFee: "Technical Assistance / Management Services Fee (Fixed SAR / Period)",
+        labelOrigin: "Franchisor Tax Jurisdiction & Origin",
+        optForeign: "Foreign / Non-Resident (International)",
+        optDomestic: "Domestic (Saudi Resident)",
+        labelGrossupOption: "Contract Tax Clause (Withholding Tax Allocation)",
+        optGrossupTitle: "Tax Gross-Up Clause",
+        optGrossupDesc: "Franchisee absorbs WHT; franchisor receives 100% net agreement fee.",
+        optDeductTitle: "WHT Deducted from Payout",
+        optDeductDesc: "WHT is withheld from payment sent to foreign franchisor.",
+        labelWhtRoyalty: "Royalty WHT Rate",
+        labelWhtMarketing: "Ad/Brand WHT Rate",
+        labelWhtTech: "Tech/Mgmt WHT Rate",
+        resHeader: "Settlement & Tax Summary",
+        resPeriod: "Per Period",
+        resLabelPayout: "Net Cash Payout to Franchisor",
+        resHintPayout: "Amount wire-transferred out of KSA",
+        resLabelWht: "ZATCA WHT Liability",
+        resSubWht: "Withholding Tax",
+        resLabelVat: "Reverse Charge VAT (15%)",
+        resSubVat: "ZATCA Input/Output VAT",
+        resLabelTotalCost: "Total Effective Expense",
+        resSubTotalCost: "Base Fees + Tax Gross-up",
+        btnCsv: "Export CSV",
+        btnPrint: "Print Audit File",
+        offerTitle: "Master Excel & VBA Toolkit",
+        offerSubtitle: "KSA Franchise Accounting & ZATCA Tax Compliance Template",
+        offerDesc: "Includes automated ZATCA WHT Return monthly XML/CSV generator, Multi-unit Franchise Royalties Reconciliation Sheet, and Double Taxation Treaty (DTA) rate lookup database.",
+        offerCta: "Download Excel Master Template ($29)",
+        discTitle: "⚠️ Regulatory & Legal Disclaimer",
+        discText: "This calculator provides operational estimates based on standard interpretation of the KSA Income Tax Law (Article 68) and ZATCA VAT Regulations regarding imported services. Actual tax liabilities depend on applicable Double Taxation Avoidance Treaties (DTT), ZATCA private rulings, and precise contract wording. Always verify tax filings with a certified Saudi SOCPA auditor.",
+        guideHeadTitle: "Complete Guide to Saudi Commercial Franchise Royalties, WHT & VAT Compliance",
+        guideHeadSub: "Navigating KSA Commercial Franchise Law (Royal Decree No. M/22) and ZATCA Cross-Border Tax Regulations",
+        guideSec1Title: "1. KSA Commercial Franchise Legal Framework",
+        guideSec1P1: "Under the Saudi Commercial Franchise Law (promulgated by Royal Decree No. M/22 and enforced by the Ministry of Commerce), franchising has expanded rapidly across retail, F&B, automotive, and specialized services. Local franchisees operating under foreign brand systems (Franchisors) are contractually obligated to pay ongoing fees, typically structured as:",
+        guideSec2Title: "2. ZATCA Withholding Tax (WHT) Requirements (Article 68)",
+        guideSec2P1: "According to Article 68 of the Saudi Income Tax Law, any resident entity (or permanent establishment) making payments to non-resident entities for services derived from Saudi Arabia must withhold tax at source and remit it to ZATCA within the first 10 days of the month following the payment.",
+        guideSec3Title: "3. Tax Gross-Up Clause Mechanics",
+        guideSec3P1: "Most international master franchise contracts mandate a 'Tax Gross-Up Clause'. Under this clause, the foreign franchisor demands that all royalty remittances be received net of local taxes. Therefore, the Saudi franchisee must gross-up the royalty calculation so that after ZATCA WHT is deducted, the foreign franchisor receives 100% of the agreed contract fee.",
+        guideSec4Title: "4. ZATCA Reverse Charge Mechanism (RCM) for VAT",
+        guideSec4P1: "Under Article 47 of the KSA VAT Implementing Regulations, imported services (including franchise royalties from abroad) are subject to the Reverse Charge Mechanism (RCM) at the standard 15% rate.",
+        guideSec4P2: "The Saudi franchisee declares output VAT on the imported royalty service in Box 9 of their ZATCA VAT Return. If the franchisee conducts fully taxable economic activities, they simultaneously claim the exact same amount as input VAT in Box 14, resulting in a net cash-neutral VAT position, while ensuring full regulatory compliance.",
+        guideFaqTitle: "Frequently Asked Questions (FAQs)",
+        faq1Q: "Q: Can Double Taxation Avoidance Treaties (DTT) reduce the 15% Royalty WHT?",
+        faq1A: "Yes. Saudi Arabia has signed over 50 bilateral Double Taxation Avoidance Agreements (e.g., with UAE, UK, France, China). If a treaty stipulates a lower royalty rate (e.g., 5% or 10%), the franchisee can apply the reduced treaty rate upon providing ZATCA with a valid Tax Residency Certificate (TRC) from the franchisor.",
+        faq2Q: "Q: What is the deadline for paying WHT to ZATCA?",
+        faq2A: "Withholding tax returns must be filed and paid electronically via the ZATCA portal within the first 10 calendar days of the month following the payment transaction.",
+        faq3Q: "Q: Is marketing contribution considered a royalty or a service fee?",
+        faq3A: "If the marketing fund is pooled globally for brand management and IP protection, ZATCA generally classifies it as part of the royalty (15% WHT). If it is a direct reimbursement for documented local advertising services executed by third parties, it may qualify for alternative service tax treatment (5% WHT).",
+        footerCopy: "© 2025 KSA B2B SaaS Tools. Built for Saudi CFOs, Accountants & Franchise Operators.",
+        footerCompliance: "Compliant with ZATCA Income Tax Law & KSA Commercial Franchise Regulations."
+      },
+      ar: {
+        navTitle: "حاسبة رسوم الامتياز والضريبة المستقطعة والـ VAT",
+        navSubtitle: "الامتثال للضريبة المستقطعة وآلية الاحتساب العكسي - زكاتي وهيئة الزكاة",
+        bannerBadge: "نسخة المحترفين",
+        bannerText: "هل تحتاج نموذج ماليات أوفلاين؟ احصل على قالب إكسل المحترف لإتاوات الامتياز والضريبة المستقطعة ($29)",
+        bannerBtn: "تحميل القالب",
+        langBtnText: "English",
+        formTitle: "معطيات العقد والإيرادات",
+        formBadge: "ريال سعودي",
+        labelRevenue: "إجمالي المبيعات / الإيرادات الخاضعة للإتاوة (ريال)",
+        helpRevenue: "إجمالي الإيرادات للفترة قبل أي خصومات.",
+        labelRoyaltyRate: "نسبة إتاوة الامتياز التجاري (%)",
+        labelMarketingRate: "نسبة التسويق ودعم العلامة (%)",
+        labelTechFee: "رسوم الدعم الفني / الإداري (مبلغ ثابت / الفترة)",
+        labelOrigin: "النطاق الضريبي وبلد مانح الامتياز",
+        optForeign: "أجنبي / غير مقيم (امتياز دولي)",
+        optDomestic: "محلي (مقيم في السعودية)",
+        labelGrossupOption: "بند الضريبة في العقد (تحمل الضريبة المستقطعة)",
+        optGrossupTitle: "بند إجمالي الضريبة (Gross-Up)",
+        optGrossupDesc: "يتكفل الممنوح بالضريبة؛ ويستلم المانح 100% من مبلغ العقد صافياً.",
+        optDeductTitle: "خصم الضريبة من الحوالة",
+        optDeductDesc: "تُخصم الضريبة المستقطعة من المبلغ المحول للمانح الأجنبي.",
+        labelWhtRoyalty: "ضريبة الإتاوة",
+        labelWhtMarketing: "ضريبة التسويق",
+        labelWhtTech: "ضريبة الدعم الفني",
+        resHeader: "ملخص التسوية والالتزام الضريبي",
+        resPeriod: "عن الفترة",
+        resLabelPayout: "صافي المبلغ المحول لمانح الامتياز",
+        resHintPayout: "المبلغ المحول خارج المملكة بانكيا",
+        resLabelWht: "مستحقات الضريبة المستقطعة (ZATCA)",
+        resSubWht: "ضريبة الاستقطاع",
+        resLabelVat: "القيمة المضافة - الاحتساب العكسي (15%)",
+        resSubVat: "مخرجات/مدخلات الهيئة",
+        resLabelTotalCost: "التكلفة الإجمالية الفعلية",
+        resSubTotalCost: "رسوم العقد + تضخيم الضريبة",
+        btnCsv: "تصدير CSV",
+        btnPrint: "طباعة ملف التدقيق",
+        offerTitle: "حزمة إكسل وماكرو الاحترافية",
+        offerSubtitle: "قالب المحاسبة للامتياز التجاري والامتثال الضريبي للزكاة والضريبة",
+        offerDesc: "يتضمن منشئ الإقرار الشهري للضريبة المستقطعة، شيت مطابقة الإتاوات للفروع المتعددة، وجدول الاتفاقيات الضريبية الدولية (DTA).",
+        offerCta: "تحميل قالب الإكسل الشامل ($29)",
+        discTitle: "⚠️ إخلاء مسؤولية قانونية وضريبية",
+        discText: "تعتمد هذه الحاسبة على التقديرات التشغيلية بناءً على المادة 68 من نظام ضريبة الدخل واللائحة التنفيذية لضريبة القيمة المضافة لـ ZATCA. تعتمد الالتزامات الفعلية على اتفاقيات منع التزدوج الضريبي والقرارات الخاصة. يرجى مراجعة محاسب قانوني معتمد (SOCPA).",
+        guideHeadTitle: "الدليل الشامل لإتاوات الامتياز التجاري والضريبة المستقطعة والقيمة المضافة في السعودية",
+        guideHeadSub: "شرح نظام الامتياز التجاري (المرسوم الملكي م/22) ولائحة هيئة الزكاة والضريبة والجمارك",
+        guideSec1Title: "1. الإطار القانوني للامتياز التجاري في المملكة",
+        guideSec1P1: "وفقاً لنظام الامتياز التجاري الصادر بالمرسوم الملكي رقم (م/22)، شهدت المملكة نمواً كبيراً في الامتيازات التجارية. يلتزم صاحب الامتياز (الممنوح) بدفع دفعات دورية للمانح الأجنبي تشمل عادة:",
+        guideSec2Title: "2. متطلبات الضريبة المستقطعة حسب هيئة الزكاة (المادة 68)",
+        guideSec2P1: "تنص المادة 68 من نظام ضريبة الدخل على أن أي شخص مقيم يدفع مبالغ لجهة غير مقيمة عن خدمات تمت استفادتها داخل المملكة ملزم باستقطاع الضريبة وتوريدها للهيئة خلال الأيام العشرة الأولى من الشهر التالي.",
+        guideSec3Title: "3. آلية شرط تضخيم الضريبة (Gross-Up Clause)",
+        guideSec3P1: "تشترط عقود الامتياز العالمية نص 'Gross-Up' لضمان حصول المانح على كامل المستحقات صافية، مما يوجب على الشركة السعودية تضخيم المبلغ لحساب الضريبة المستقطعة وتوريدها لحساب الهيئة.",
+        guideSec4Title: "4. آلية الاحتساب العكسي لضريبة القيمة المضافة (RCM)",
+        guideSec4P1: "بموجب المادة 47 من اللائحة التنفيذية لضريبة القيمة المضافة، تخضع الخدمات المستوردة (كإتاوات الامتياز) لآلية الاحتساب العكسي بنسبة 15%.",
+        guideSec4P2: "يقوم الممنوح بتسجيل ضريبة المخرجات في الخانة 9 من الإقرار الضريبي، واحتسابها كضريبة مدخلات قابلة للخصم في الخانة 14 في حال كانت أنشطته خاضعة بالكامل.",
+        guideFaqTitle: "الأسئلة الشائعة",
+        faq1Q: "س: هل تخفض اتفاقيات منع التزدوج الضريبي (DTT) نسبة الـ 15% للإتاوات؟",
+        faq1A: "نعم، وقعت المملكة أكثر من 50 اتفاقية دولية. في حال وجود نسبة مخفضة في الاتفاقية، يمكن تطبيقها بشرط تقديم شهادة الإقامة الضريبية للمانح.",
+        faq2Q: "س: ما هو الموعد النهائي لتوريد الضريبة المستقطعة؟",
+        faq2A: "يجب تقديم نموذج الضريبة المستقطعة وسدادها عبر بوابة ZATCA خلال أول 10 أيام تقويمية من الشهر التالي لدفع المبلغ.",
+        faq3Q: "س: هل تُعامل مساهمة التسويق كإتاوة أم كخدمة؟",
+        faq3A: "إذا كانت مبالغ التسويق تجمع مركزياً لدعم العلامة التجارية، تعامل كإتاوة (15%). أما إذا كانت استرداد تكاليف إعلانات محلية موثقة، فقد تخضع لنسبة الخدمات (5%).",
+        footerCopy: "© 2025 أدوات SaaS للأعمال في السعودية. صممت للمدراء الماليين والمحاسبين.",
+        footerCompliance: "متوافق مع أنظمة هيئة الزكاة والضريبة والجمارك ونظام الامتياز التجاري السعودي."
+      }
+    };
+
+    let currentLang = 'en';
+
+    function toggleLanguage() {
+      currentLang = currentLang === 'en' ? 'ar' : 'en';
+      document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+      document.documentElement.lang = currentLang;
+      
+      const langClass = currentLang === 'ar' ? 'font-cairo' : '';
+      document.body.className = `bg-slate-50 text-slate-800 flex flex-col min-h-screen ${langClass}`;
+
+      const dict = i18n[currentLang];
+      
+      // Text updates
+      document.getElementById('nav-title').innerText = dict.navTitle;
+      document.getElementById('nav-subtitle').innerText = dict.navSubtitle;
+      document.getElementById('banner-badge').innerText = dict.bannerBadge;
+      document.getElementById('banner-text').innerText = dict.bannerText;
+      document.getElementById('banner-btn').innerText = dict.bannerBtn;
+      document.getElementById('lang-btn-text').innerText = dict.langBtnText;
+      document.getElementById('form-title').innerText = dict.formTitle;
+      document.getElementById('form-badge').innerText = dict.formBadge;
+      document.getElementById('label-revenue').innerText = dict.labelRevenue;
+      document.getElementById('help-revenue').innerText = dict.helpRevenue;
+      document.getElementById('label-royalty-rate').innerText = dict.labelRoyaltyRate;
+      document.getElementById('label-marketing-rate').innerText = dict.labelMarketingRate;
+      document.getElementById('label-tech-fee').innerText = dict.labelTechFee;
+      document.getElementById('label-origin').innerText = dict.labelOrigin;
+      document.getElementById('opt-foreign').innerText = dict.optForeign;
+      document.getElementById('opt-domestic').innerText = dict.optDomestic;
+      document.getElementById('label-grossup-option').innerText = dict.labelGrossupOption;
+      document.getElementById('opt-grossup-title').innerText = dict.optGrossupTitle;
+      document.getElementById('opt-grossup-desc').innerText = dict.optGrossupDesc;
+      document.getElementById('opt-deduct-title').innerText = dict.optDeductTitle;
+      document.getElementById('opt-deduct-desc').innerText = dict.optDeductDesc;
+      document.getElementById('label-wht-royalty').innerText = dict.labelWhtRoyalty;
+      document.getElementById('label-wht-marketing').innerText = dict.labelWhtMarketing;
+      document.getElementById('label-wht-tech').innerText = dict.labelWhtTech;
+      
+      document.getElementById('res-header').innerText = dict.resHeader;
+      document.getElementById('res-period').innerText = dict.resPeriod;
+      document.getElementById('res-label-payout').innerText = dict.resLabelPayout;
+      document.getElementById('res-hint-payout').innerText = dict.resHintPayout;
+      document.getElementById('res-label-wht').innerText = dict.resLabelWht;
+      document.getElementById('res-sub-wht').innerText = dict.resSubWht;
+      document.getElementById('res-label-vat').innerText = dict.resLabelVat;
+      document.getElementById('res-sub-vat').innerText = dict.resSubVat;
+      document.getElementById('res-label-total-cost').innerText = dict.resLabelTotalCost;
+      document.getElementById('res-sub-total-cost').innerText = dict.resSubTotalCost;
+      document.getElementById('btn-csv').innerText = dict.btnCsv;
+      document.getElementById('btn-print').innerText = dict.btnPrint;
+      
+      document.getElementById('offer-title').innerText = dict.offerTitle;
+      document.getElementById('offer-subtitle').innerText = dict.offerSubtitle;
+      document.getElementById('offer-desc').innerText = dict.offerDesc;
+      document.getElementById('offer-cta').innerText = dict.offerCta;
+      document.getElementById('disc-title').innerText = dict.discTitle;
+      document.getElementById('disc-text').innerText = dict.discText;
+      
+      document.getElementById('guide-head-title').innerText = dict.guideHeadTitle;
+      document.getElementById('guide-head-sub').innerText = dict.guideHeadSub;
+      document.getElementById('guide-sec1-title').innerText = dict.guideSec1Title;
+      document.getElementById('guide-sec1-p1').innerText = dict.guideSec1P1;
+      document.getElementById('guide-sec2-title').innerText = dict.guideSec2Title;
+      document.getElementById('guide-sec2-p1').innerText = dict.guideSec2P1;
+      document.getElementById('guide-sec3-title').innerText = dict.guideSec3Title;
+      document.getElementById('guide-sec3-p1').innerText = dict.guideSec3P1;
+      document.getElementById('guide-sec4-title').innerText = dict.guideSec4Title;
+      document.getElementById('guide-sec4-p1').innerText = dict.guideSec4P1;
+      document.getElementById('guide-sec4-p2').innerText = dict.guideSec4P2;
+      document.getElementById('guide-faq-title').innerText = dict.guideFaqTitle;
+      
+      document.getElementById('faq1-q').innerText = dict.faq1Q;
+      document.getElementById('faq1-a').innerText = dict.faq1A;
+      document.getElementById('faq2-q').innerText = dict.faq2Q;
+      document.getElementById('faq2-a').innerText = dict.faq2A;
+      document.getElementById('faq3-q').innerText = dict.faq3Q;
+      document.getElementById('faq3-a').innerText = dict.faq3A;
+      
+      document.getElementById('footer-copy').innerText = dict.footerCopy;
+      document.getElementById('footer-compliance').innerText = dict.footerCompliance;
+
+      calculateResults();
+    }
+
+    function formatSAR(val) {
+      return 'SAR ' + val.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function calculateResults() {
+      const revenue = parseFloat(document.getElementById('revenue').value) || 0;
+      const royaltyRate = (parseFloat(document.getElementById('royalty-rate').value) || 0) / 100;
+      const marketingRate = (parseFloat(document.getElementById('marketing-rate').value) || 0) / 100;
+      const techFee = parseFloat(document.getElementById('tech-fee').value) || 0;
+      
+      const isForeign = document.querySelector('input[name="origin"]:checked').value === 'foreign';
+      const isGrossUp = document.querySelector('input[name="grossup"]:checked').value === 'grossup';
+
+      // Show / hide foreign-specific UI controls
+      const whtClauseWrapper = document.getElementById('wht-clause-wrapper');
+      const whtRatesContainer = document.getElementById('wht-rates-container');
+      if (isForeign) {
+        whtClauseWrapper.style.display = 'block';
+        whtRatesContainer.style.display = 'grid';
+      } else {
+        whtClauseWrapper.style.display = 'none';
+        whtRatesContainer.style.display = 'none';
+      }
+
+      // Rates
+      const whtRoyaltyRate = isForeign ? parseFloat(document.getElementById('wht-royalty-rate').value) : 0;
+      const whtMarketingRate = isForeign ? parseFloat(document.getElementById('wht-marketing-rate').value) : 0;
+      const whtTechRate = isForeign ? parseFloat(document.getElementById('wht-tech-rate').value) : 0;
+
+      // Base contract amounts
+      const baseRoyalty = revenue * royaltyRate;
+      const baseMarketing = revenue * marketingRate;
+      const baseTech = techFee;
+      const totalBaseFees = baseRoyalty + baseMarketing + baseTech;
+
+      let totalWHT = 0;
+      let netPayout = 0;
+      let grossedUpTotal = 0;
+
+      if (!isForeign) {
+        // Domestic Franchisor: No WHT
+        totalWHT = 0;
+        netPayout = totalBaseFees;
+        grossedUpTotal = totalBaseFees;
+      } else {
+        if (isGrossUp) {
+          // Franchisor receives full base fees; Franchisee gross-up calculation
+          const grossRoyalty = baseRoyalty / (1 - whtRoyaltyRate);
+          const grossMarketing = baseMarketing / (1 - whtMarketingRate);
+          const grossTech = baseTech / (1 - whtTechRate);
+          
+          grossedUpTotal = grossRoyalty + grossMarketing + grossTech;
+          totalWHT = grossedUpTotal - totalBaseFees;
+          netPayout = totalBaseFees;
+        } else {
+          // Deducted WHT from Payout
+          const whtRoyalty = baseRoyalty * whtRoyaltyRate;
+          const whtMarketing = baseMarketing * whtMarketingRate;
+          const whtTech = baseTech * whtTechRate;
+          
+          totalWHT = whtRoyalty + whtMarketing + whtTech;
+          netPayout = totalBaseFees - totalWHT;
+          grossedUpTotal = totalBaseFees;
+        }
+      }
+
+      // Reverse Charge VAT (15% on Grossed-up Fee / Base Fee for imported service)
+      // Standard local KSA sales VAT is 15%
+      const vatRate = 0.15;
+      const reverseChargeVAT = grossedUpTotal * vatRate;
+
+      // Total Effective Expense for Franchisee (Base Fees + WHT Gross-Up)
+      const totalCost = isGrossUp ? grossedUpTotal : totalBaseFees;
+
+      // Update DOM
+      document.getElementById('out-payout').innerText = formatSAR(netPayout);
+      document.getElementById('out-wht').innerText = formatSAR(totalWHT);
+      document.getElementById('out-vat').innerText = formatSAR(reverseChargeVAT);
+      document.getElementById('out-total-cost').innerText = formatSAR(totalCost);
+
+      // Store current state for CSV export
+      window.currentCalcState = {
+        revenue,
+        royaltyRate: royaltyRate * 100,
+        marketingRate: marketingRate * 100,
+        techFee,
+        isForeign,
+        isGrossUp,
+        totalBaseFees,
+        totalWHT,
+        netPayout,
+        reverseChargeVAT,
+        totalCost
+      };
+    }
+
+    function exportCSV() {
+      const s = window.currentCalcState;
+      if (!s) return;
+      
+      let csvContent = "data:text/csv;charset=utf-8,";
+      csvContent += "Parameter,Value (SAR / %)\n";
+      csvContent += `Gross Sales Revenue,${s.revenue}\n`;
+      csvContent += `Royalty Rate (%),${s.royaltyRate}%\n`;
+      csvContent += `Marketing Rate (%),${s.marketingRate}%\n`;
+      csvContent += `Technical / Mgmt Fee,${s.techFee}\n`;
+      csvContent += `Franchisor Jurisdiction,${s.isForeign ? 'Foreign / Non-Resident' : 'Domestic'}\n`;
+      csvContent += `Gross-Up Clause,${s.isGrossUp ? 'Yes' : 'No'}\n`;
+      csvContent += `Net Payout to Franchisor,${s.netPayout.toFixed(2)}\n`;
+      csvContent += `ZATCA WHT Liability,${s.totalWHT.toFixed(2)}\n`;
+      csvContent += `Reverse Charge VAT (15%),${s.reverseChargeVAT.toFixed(2)}\n`;
+      csvContent += `Total Landed Expense for Franchisee,${s.totalCost.toFixed(2)}\n`;
+      
+      const encodedUri = encodeURI(csvContent);
+      const link = document.createElement("a");
+      link.setAttribute("href", encodedUri);
+      link.setAttribute("download", `ksa_franchise_tax_summary_${Date.now()}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    // Initial calculation on page load
+    document.addEventListener('DOMContentLoaded', () => {
+      calculateResults();
+    });
+  </script>
+</body>
+</html>

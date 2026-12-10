@@ -495,5 +495,12 @@
     "title_ar": "حاسبة الضمان الابتدائي وتكاليف منافسات منصة اعتماد الحكومية",
     "description_en": "Calculate Saudi Etimad RFP tender fees, bid bonds (1-2%), performance guarantees (5%), advance payment bonds, and bank LG costs under the GTPL law.",
     "date": "2026-12-09"
+  },
+  {
+    "slug": "saudi-franchise-royalty-wht-and-vat-calculator",
+    "title_en": "Saudi Franchise Royalty, WHT & VAT Calculator",
+    "title_ar": "حاسبة إتاوات الامتياز التجاري والضريبة المستقطعة وضريبة القيمة المضافة في السعودية",
+    "description_en": "Calculate Saudi franchise royalty fees, Withholding Tax (WHT) gross-up, and reverse charge VAT under ZATCA and KSA Commercial Franchise Law.",
+    "date": "2026-12-10"
   }
 ]
