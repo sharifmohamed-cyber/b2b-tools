@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Saudi WPS Salary Deduction & Article 92 Wage Cap Calculator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        cairo: ['Cairo', 'sans-serif'],
+                        inter: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        saudi: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            500: '#16a34a',
+                            600: '#15803d',
+                            700: '#047857',
+                            800: '#065f46',
+                            900: '#064e3b'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .font-ar { font-family: 'Cairo', sans-serif; }
+        .font-en { font-family: 'Inter', sans-serif; }
+        input::-webkit-outer-spin-button, input::-webkit-inner-spin-button {
+            -webkit-appearance: none; margin: 0;
+        }
+        input[type=number] { -moz-appearance: textfield; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-ar transition-colors duration-200">
+
+    <!-- Sticky Promotion Header -->
+    <div class="sticky top-0 z-50 bg-gradient-to-r from-emerald-800 via-teal-900 to-slate-900 text-white shadow-md border-b border-emerald-500/20">
+        <div class="max-w-7xl mx-auto px-4 py-2.5 sm:px-6 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm">
+            <div class="flex items-center gap-2">
+                <span class="bg-amber-400 text-slate-900 font-bold px-2 py-0.5 rounded text-[11px] uppercase tracking-wide">Pro Model</span>
+                <span class="font-medium" id="banner-text">احصل على حقيبة إكسيل الشاملة لنظام حماية الأجور والامتثال لمُدد وحساب الاستقطاعات النظامية (29$)</span>
+            </div>
+            <div class="flex items-center gap-3">
+                <a href="https://gumroad.com" target="_blank" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold px-3 py-1.5 rounded transition shadow-sm">
+                    <span id="banner-cta">تحميل الملف الاحترافي</span> &larr;
+                </a>
+                <button onclick="toggleLanguage()" class="border border-white/30 hover:bg-white/10 px-2.5 py-1 rounded text-xs transition">
+                    <span id="lang-switch-label">English</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <main class="max-w-6xl mx-auto px-4 py-8 sm:px-6">
+        <!-- Title Header -->
+        <div class="text-center mb-8">
+            <span class="inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-semibold mb-2">
+                نظام العمل السعودي - المادة 92 و 93 &bull; ضوابط منصة مُدد ونظام حماية الأجور (WPS)
+            </span>
+            <h1 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900" id="main-title">
+                حاسبة استقطاعات الرواتب وسقف حماية الأجور (WPS)
+            </h1>
+            <p class="mt-2 text-sm sm:text-base text-slate-600 max-w-2xl mx-auto" id="main-subtitle">
+                تحقق من توافق خصومات الموظف مع الحد الأقصى الجائز نظاماً (50%) لتفادي رفض ملف الرواتب في مُدد وغرامات التفتيش العمالي.
+            </p>
+        </div>
+
+        <!-- Interactive Calculator Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <!-- Inputs Column (7 cols) -->
+            <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-7">
+                <h2 class="text-lg font-bold text-slate-900 border-b pb-3 mb-5 flex items-center justify-between">
+                    <span id="card-input-title">بيانات الراتب والخصومات الشهرية</span>
+                    <span class="text-xs font-normal text-slate-500">الريال السعودي (SAR)</span>
+                </h2>
+
+                <div class="space-y-4">
+                    <!-- Wage Inputs -->
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-100 space-y-3">
+                        <h3 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2" id="section-earnings">مفردات الأجر الإجمالي المستحق</h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1" id="lbl-basic">الراتب الأساسي</label>
+                                <div class="relative">
+                                    <input type="number" id="basicSalary" value="6000" min="0" oninput="calculate()" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                                    <span class="absolute inset-y-0 left-0 rtl:left-0 rtl:right-auto ltr:right-0 ltr:left-auto flex items-center px-3 text-slate-400 text-xs">SAR</span>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1" id="lbl-housing">بدل السكن الثابت</label>
+                                <div class="relative">
+                                    <input type="number" id="housingAllowance" value="1500" min="0" oninput="calculate()" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                                    <span class="absolute inset-y-0 left-0 rtl:left-0 rtl:right-auto ltr:right-0 ltr:left-auto flex items-center px-3 text-slate-400 text-xs">SAR</span>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1" id="lbl-transport">بدل النقل والبدلات الثابتة الأخرى</label>
+                                <div class="relative">
+                                    <input type="number" id="transportAllowance" value="500" min="0" oninput="calculate()" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                                    <span class="absolute inset-y-0 left-0 rtl:left-0 rtl:right-auto ltr:right-0 ltr:left-auto flex items-center px-3 text-slate-400 text-xs">SAR</span>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1" id="lbl-variable">العمولات وساعات إضافية للشهر</label>
+                                <div class="relative">
+                                    <input type="number" id="variableAllowances" value="0" min="0" oninput="calculate()" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                                    <span class="absolute inset-y-0 left-0 rtl:left-0 rtl:right-auto ltr:right-0 ltr:left-auto flex items-center px-3 text-slate-400 text-xs">SAR</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Statutory Deductions -->
+                    <div class="bg-blue-50/50 p-4 rounded-xl border border-blue-100 space-y-3">
+                        <h3 class="text-xs font-bold text-blue-900 uppercase tracking-wider mb-2" id="section-statutory">1. استقطاعات التأمينات والجهة الحكومية (خارج سقف المادة 92)</h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1" id="lbl-nationality">جنسية الموظف (للتأمينات GOSI)</label>
+                                <select id="nationality" onchange="updateGosi()" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                                    <option value="saudi">سعودي (حصة الموظف 9.75% بعد ساند)</option>
+                                    <option value="non_saudi">غير سعودي (لا خصم حصة تأمينات تقاعد)</option>
+                                    <option value="custom">إدخال مخصص يدوياً</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1" id="lbl-gosi">خصم حصة الموظف للتأمينات (SAR)</label>
+                                <input type="number" id="gosiDeduction" value="731.25" min="0" oninput="calculate()" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Discretionary Deductions (Under Article 92) -->
+                    <div class="bg-amber-50/50 p-4 rounded-xl border border-amber-100 space-y-3">
+                        <h3 class="text-xs font-bold text-amber-900 uppercase tracking-wider mb-2" id="section-discretionary">2. الخصومات الخاضعة لرقابة المادة 92 وسقف الـ 50%</h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1" id="lbl-absence">غياب وساعات تأخير غير مدفوعة</label>
+                                <input type="number" id="dedAbsence" value="0" min="0" oninput="calculate()" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1" id="lbl-penalty">جزاءات تأديبية (حد أقصى أجر 5 أيام)</label>
+                                <input type="number" id="dedPenalties" value="200" min="0" oninput="calculate()" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1" id="lbl-advance">استرداد سلفة الشركة (حد أقصى 1/6 الأجر)</label>
+                                <input type="number" id="dedAdvance" value="500" min="0" oninput="calculate()" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1" id="lbl-court">أحكام قضائية / نفقة أسرية (بأمر المحكمة)</label>
+                                <input type="number" id="dedJudicial" value="0" min="0" oninput="calculate()" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1" id="lbl-damage">تعويض إتلاف أجهزة ومعدات (المادة 91)</label>
+                                <input type="number" id="dedDamages" value="0" min="0" oninput="calculate()" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1" id="lbl-other">اشتراكات تأمين إضافي / صندوق قروض</label>
+                                <input type="number" id="dedOther" value="0" min="0" oninput="calculate()" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Results & Audit Column (5 cols) -->
+            <div class="lg:col-span-5 space-y-6">
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6">
+                    <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                        <h2 class="text-base font-bold text-slate-900" id="results-title">تقرير التدقيق ونسبة الامتثال</h2>
+                        <span id="complianceBadge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">متوافق مع WPS</span>
+                    </div>
+
+                    <!-- Metric Cards -->
+                    <div class="mt-4 grid grid-cols-2 gap-3 text-center">
+                        <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
+                            <span class="text-[11px] text-slate-500 block mb-1" id="res-gross-lbl">إجمالي الأجر الإجمالي</span>
+                            <span class="text-lg font-bold text-slate-800" id="resGross">8,000.00</span> <span class="text-xs text-slate-400">SAR</span>
+                        </div>
+                        <div class="bg-emerald-50/70 p-3 rounded-xl border border-emerald-100">
+                            <span class="text-[11px] text-emerald-700 block mb-1 font-semibold" id="res-net-lbl">صافي الراتب المستحق للتحويل</span>
+                            <span class="text-lg font-black text-emerald-700" id="resNetPay">6,568.75</span> <span class="text-xs text-emerald-600">SAR</span>
+                        </div>
+                    </div>
+
+                    <!-- Breakdown Bars -->
+                    <div class="mt-5 space-y-3 text-xs">
+                        <div>
+                            <div class="flex justify-between font-semibold mb-1">
+                                <span id="bar-lbl-ded">إجمالي الاستقطاعات</span>
+                                <span><span id="resTotalDeductions">1,431.25</span> SAR (<span id="resDeductionRatio">17.89%</span>)</span>
+                            </div>
+                            <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden flex">
+                                <div id="barGosi" class="bg-blue-500 h-full" style="width: 9.14%"></div>
+                                <div id="barOther" class="bg-amber-500 h-full" style="width: 8.75%"></div>
+                            </div>
+                            <div class="flex justify-between text-[10px] text-slate-400 mt-1">
+                                <span>سقف المادة 92: 50% كحد أقصى</span>
+                                <span>أمان حماية الأجور (WPS)</span>
+                            </div>
+                        </div>
+
+                        <div class="pt-2 border-t border-slate-100 space-y-1.5 text-slate-600">
+                            <div class="flex justify-between py-1">
+                                <span id="item-lbl-gosi">حصة التأمينات الاجتماعية (GOSI):</span>
+                                <span class="font-medium" id="resGosiVal">731.25 SAR</span>
+                            </div>
+                            <div class="flex justify-between py-1">
+                                <span id="item-lbl-art92">استقطاعات المادة 92 المقيدة:</span>
+                                <span class="font-medium" id="resArt92Val">700.00 SAR</span>
+                            </div>
+                            <div class="flex justify-between py-1 text-slate-700 font-semibold">
+                                <span id="item-lbl-cap">سقف الـ 50% المسموح به للمادة 92:</span>
+                                <span id="resMaxAllowed">4,000.00 SAR</span>
+                            </div>
+                            <div class="flex justify-between py-1 text-slate-700 font-semibold">
+                                <span id="item-lbl-excess">المبلغ المتجاوز للسقف النظامي:</span>
+                                <span id="resExcessVal" class="text-emerald-600">0.00 SAR</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Audit Notice Box -->
+                    <div id="auditAlert" class="mt-4 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 leading-relaxed">
+                        <strong>حالة النظام:</strong> كافة الاستقطاعات ضمن السقف القانوني المعتمد في المادة 92. ملف الرواتب سيمر عبر منصة "مُدد" ونظام حماية الأجور دون تسجيل مخالفة تأخير أو نقص حاد بالأجر.
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="mt-5 grid grid-cols-2 gap-2">
+                        <button onclick="window.print()" class="py-2.5 px-3 rounded-lg border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center justify-center gap-1.5">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                            <span id="btn-print">طباعة التقرير</span>
+                        </button>
+                        <button onclick="exportCSV()" class="py-2.5 px-3 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center justify-center gap-1.5 shadow-sm">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                            <span id="btn-export">تصدير CSV للرواتب</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Commercial Template Card -->
+                <div class="bg-gradient-to-br from-amber-50 to-orange-50 rounded-2xl p-5 border border-amber-200 text-slate-800 shadow-sm">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <span class="bg-amber-500 text-white text-[10px] uppercase font-bold px-2 py-0.5 rounded">قالب إكسيل جاهز للمؤسسات</span>
+                            <h3 class="text-sm font-bold text-slate-900 mt-2" id="promo-title">حزمة جداول الرواتب وحماية الأجور WPS المتقدمة</h3>
+                        </div>
+                        <span class="text-lg font-black text-amber-700">$29</span>
+                    </div>
+                    <p class="text-xs text-slate-600 mt-2 leading-relaxed" id="promo-desc">
+                        تتضمن ماكرو أوتوماتيكي لإنشاء ملفات SIF المعتمدة في بنوك الراجحي، الأهلي، والإنماء، مع كشف تلقائي لمخالفات نسب الاستقطاع وأجور الموظفين المسجلين في منصة قوى.
+                    </p>
+                    <a href="https://gumroad.com" target="_blank" class="mt-4 block w-full py-2.5 bg-amber-500 hover:bg-amber-600 text-slate-950 text-center font-bold text-xs rounded-lg transition shadow">
+                        <span id="promo-cta">الحصول على قالب الإكسيل الكامل الآن ($29)</span>
+                    </a>
+                </div>
+
+                <!-- Mandatory Bilingual Disclaimer -->
+                <div class="text-[11px] leading-relaxed text-slate-400 p-3 bg-slate-100/70 rounded-xl border border-slate-200/60">
+                    <span class="font-bold text-slate-500 block mb-0.5">إخلاء مسؤولية نظامي / Regulatory Disclaimer:</span>
+                    المخرجات والأرقام الصادرة عن هذه الأداة هي لأغراض تقديرية واسترشادية وفقاً لمفاهيم نظام العمل السعودي (المواد 91، 92، 93). يجب مراجعة العقود الموثقة في منصة قوى ولوائح المنشأة الداخلية واستشارة مستشار مالي أو قانوني معتمد قبل اتخاذ أي قرار خصم من أجور العاملين.
+                    <div class="mt-1 text-[10px] text-slate-400 ltr:text-left rtl:text-right">
+                        Results provided are approximations for guidance under Saudi Labor Law. Always verify with official MHRSD & GOSI rules before payroll processing.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 800+ Words SEO Article & Formula Explanation -->
+        <article class="mt-16 bg-white rounded-2xl p-6 sm:p-10 border border-slate-200/80 shadow-sm text-slate-700 space-y-8">
+            <section>
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mb-4" id="art-heading-1">دليل استقطاعات الأجور في نظام العمل السعودي وضوابط منصة مُدد (WPS)</h2>
+                <p class="leading-relaxed text-sm sm:text-base text-slate-600 mb-3">
+                    يُعد الالتزام بضوابط استقطاع الأجور في المملكة العربية السعودية أحد أهم أركان الامتثال المالي والإداري للمنشآت. تخضع الشركات بجميع فئاتها لرقابة دقيقة وفورية من قبل وزارة الموارد البشرية والتنمية الاجتماعية بالتعاون مع البنك المركزي السعودي (ساما) عبر منصة "مُدد" ونظام حماية الأجور (Wage Protection System - WPS).
+                </p>
+                <p class="leading-relaxed text-sm sm:text-base text-slate-600">
+                    يهدف النظام إلى ضمان صرف مستحقات العاملين في مواعيدها المحددة وبالقيم المتفق عليها في عقود العمل الموثقة عبر منصة "قوى". إن الخصومات غير النظامية أو المبالغ فيها لا تعرض المنشأة لرفض ملف صرف الرواتب (SIF) فحسب، بل تُدرج المنشأة تلقائياً ضمن قائمة الإنذارات وتوقف عنها بعض الخدمات الحكومية الخاصة بنقل الكفالات وإصدار التأشيرات.
+                </p>
+            </section>
+
+            <section class="border-t border-slate-100 pt-6">
+                <h3 class="text-lg sm:text-xl font-bold text-slate-900 mb-3" id="art-heading-2">تفسير المادة 92 من نظام العمل السعودي وحالات الاستقطاع المسموحة</h3>
+                <p class="leading-relaxed text-sm text-slate-600 mb-4">
+                    تنص المادة (92) من نظام العمل على أنه لا يجوز حسم أي مبلغ من أجور العامل لقاء حقوق خاصة إلا في الحالات التالية، وبما لا يتجاوز الحدود النظامية المنصوص عليها:
+                </p>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                        <strong class="text-slate-900 block mb-1 font-bold">1. استرداد سلف صاحب العمل:</strong>
+                        يشترط ألا يزيد ما يحسم من العامل على 1/6 (سدس) أجره الشهري، ما لم يوافق العامل كتابياً على نسبة أعلى أو يتدخل القضاء العمالي.
+                    </div>
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                        <strong class="text-slate-900 block mb-1 font-bold">2. اشتراكات التأمينات الاجتماعية (GOSI):</strong>
+                        تُحسم الحصة المقررة نظاماً على العامل (9.75% للسعوديين تشمل المعاشات ونظام ساند التعطل عن العمل) وتُخصم من الأجر المسجل دون احتسابها ضمن سقف المادة 92 لكونها التزاماً سيادياً بقوة النظام.
+                    </div>
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                        <strong class="text-slate-900 block mb-1 font-bold">3. الجزاءات التأديبية والغرامات:</strong>
+                        تنص المادة (66) و (70) على ألا يتجاوز الخصم عن المخالفة الواحدة أجر 5 أيام، وألا يقتطع لتسديد الغرامات أكثر من أجر خمسة أيام في الشهر الواحد.
+                    </div>
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                        <strong class="text-slate-900 block mb-1 font-bold">4. ديون الأحكام القضائية والنفقة:</strong>
+                        تُنفذ أوامر محاكم التنفيذ، بحيث لا تتجاوز الديون ربع (25%) أجر العامل، إلا إذا كانت ديون نفقة شرعية فيجوز اقتطاع ما يصل إلى النصف (50%).
+                    </div>
+                </div>
+            </section>
+
+            <section class="border-t border-slate-100 pt-6">
+                <h3 class="text-lg sm:text-xl font-bold text-slate-900 mb-3" id="art-heading-3">سقف الـ 50% وضوابط المادة (93) عند تعدد الديون</h3>
+                <p class="leading-relaxed text-sm text-slate-600 mb-3">
+                    أوضحت المادة (93) من نظام العمل السعودي أنه في جميع الأحوال لا يجوز أن تزيد نسبة المبالغ المحسومة على <strong>نصف (50%) أجر العامل المستحق</strong>، ما لم يثبت لدى المحكمة العمالية إمكان الزيادة في الحسم على تلك النسبة، أو إذا ثبت أن العامل ليس بحاجة إلى أكثر من نصف أجره للوفاء بمتطلبات معيشته الضرورية.
+                </p>
+                <div class="bg-amber-50 p-4 rounded-xl border border-amber-200 text-xs sm:text-sm text-amber-900">
+                    <strong>تنبيه لنظام حماية الأجور (WPS):</strong>
+                    إذا رصد نظام WPS في ملف الراتب المرفوع عبر البنك أن صافي الأجر المحول للموظف يقل عن 50% من إجمالي الأجر المتفق عليه والمسجل في المنصة، يعتبر ملف الرواتب في حالة "ملاحظة امتثال غير مكتمل" مما يلزم صاحب العمل بتقديم مبرر نظامي مشفوعاً بمستندات رسمية (مثل أحكام قضائية نافذة).
+                </div>
+            </section>
+
+            <section class="border-t border-slate-100 pt-6">
+                <h3 class="text-lg sm:text-xl font-bold text-slate-900 mb-3" id="art-heading-4">المعادلات الحسابية المعتمدة في الأداة</h3>
+                <div class="bg-slate-900 text-slate-200 p-4 rounded-xl font-mono text-xs overflow-x-auto space-y-2 dir-ltr text-left">
+                    <div>Total_Gross_Salary = Basic_Salary + Housing_Allowance + Transport_Allowance + Variable_Allowances</div>
+                    <div>GOSI_Share_Saudi = (Basic_Salary + Housing_Allowance) * 9.75%</div>
+                    <div>Article_92_Deductions = Absence + Penalties + Loan_Advance + Judicial + Damages + Others</div>
+                    <div>Max_Allowed_Article_92_Cap = Total_Gross_Salary * 50%</div>
+                    <div>Net_Salary_To_Transfer = Total_Gross_Salary - GOSI_Deduction - Article_92_Deductions</div>
+                </div>
+            </section>
+
+            <section class="border-t border-slate-100 pt-6">
+                <h3 class="text-lg sm:text-xl font-bold text-slate-900 mb-4" id="art-heading-5">الأسئلة الشائعة حول حماية الأجور والاستقطاعات (FAQ)</h3>
+                <div class="space-y-4">
+                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/70">
+                        <h4 class="font-bold text-slate-900 text-sm mb-1" id="faq-q1">هل يعتبر خصم أيام الغياب استقطاعاً مقيداً بسقف الـ 50%؟</h4>
+                        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed" id="faq-a1">
+                            أيام الغياب غير مدفوعة الأجر تُعتبر شرعاً ونظاماً عدم استحقاق للأجر المقابل لتلك الأيام (الأجر مقابل العمل). ومع ذلك، في نظام حماية الأجور WPS، إذا انخفض الأجر المحول عن 80% أو 50% بسبب كثرة الغياب، سيطلب منك النظام في منصة مُدد إدخال سبب النقص واختيار "غياب غير مدفوع" لتفادي تسجيل مخالفة.
+                        </p>
+                    </div>
+                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/70">
+                        <h4 class="font-bold text-slate-900 text-sm mb-1" id="faq-q2">ما الفرق بين سقف استرداد القرض (1/6) وسقف المادة 92 الإجمالي؟</h4>
+                        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed" id="faq-a2">
+                            المادة 92 حددت سقفاً فرعياً خاصاً بقروض وسلف صاحب العمل لا يتعدى سدس (16.66%) الأجر الشهري لمنع إرهاق العامل بدين الشركة. بينما سقف الـ 50% هو الحد الأقصى الإجمالي الشامل لجميع أنواع الحسميات مجتمعة (سلف، جزاءات، أضرار، وغيرها).
+                        </p>
+                    </div>
+                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/70">
+                        <h4 class="font-bold text-slate-900 text-sm mb-1" id="faq-q3">كيف يتم احتساب حصة التأمينات الاجتماعية (GOSI) في الرواتب لعام 2024 وما بعدها؟</h4>
+                        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed" id="faq-a3">
+                            للموظف السعودي، تبلغ حصة الموظف المقتطعة 9% لفرع المعاشات، بالإضافة إلى 0.75% لنظام التعطل عن العمل (ساند)، ليكون الإجمالي 9.75% تُحسب من مجموع (الراتب الأساسي + بدل السكن المعتمد في التأمينات بحد أقصى للأجر الخاضع قدره 45,000 ريال).
+                        </p>
+                    </div>
+                </div>
+            </section>
+        </article>
+    </main>
+
+    <footer class="border-t border-slate-200 bg-white mt-12 py-6 text-center text-xs text-slate-500">
+        <div class="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div>&copy; 2025 Saudi WPS & Labor Law Compliance Tools &bull; منصة الامتثال للرواتب ونظام العمل</div>
+            <div class="flex gap-4">
+                <a href="#" class="hover:text-slate-800 transition">السياسات والخصوصية</a>
+                <a href="#" class="hover:text-slate-800 transition">شروط الاستخدام</a>
+                <a href="https://gumroad.com" target="_blank" class="font-semibold text-emerald-700 hover:text-emerald-800">شراء حزمة Excel المعتمدة</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        let currentLang = 'ar';
+
+        const i18n = {
+            ar: {
+                bannerText: 'احصل على حقيبة إكسيل الشاملة لنظام حماية الأجور والامتثال لمُدد وحساب الاستقطاعات النظامية (29$)',
+                bannerCta: 'تحميل الملف الاحترافي',
+                switchLang: 'English',
+                mainTitle: 'حاسبة استقطاعات الرواتب وسقف حماية الأجور (WPS)',
+                mainSubtitle: 'تحقق من توافق خصومات الموظف مع الحد الأقصى الجائز نظاماً (50%) لتفادي رفض ملف الرواتب في مُدد وغرامات التفتيش العمالي.',
+                cardInputTitle: 'بيانات الراتب والخصومات الشهرية',
+                sectionEarnings: 'مفردات الأجر الإجمالي المستحق',
+                lblBasic: 'الراتب الأساسي',
+                lblHousing: 'بدل السكن الثابت',
+                lblTransport: 'بدل النقل والبدلات الثابتة الأخرى',
+                lblVariable: 'العمولات وساعات إضافية للشهر',
+                sectionStatutory: '1. استقطاعات التأمينات والجهة الحكومية (خارج سقف المادة 92)',
+                lblNationality: 'جنسية الموظف (للتأمينات GOSI)',
+                lblGosi: 'خصم حصة الموظف للتأمينات (SAR)',
+                sectionDiscretionary: '2. الخصومات الخاضعة لرقابة المادة 92 وسقف الـ 50%',
+                lblAbsence: 'غياب وساعات تأخير غير مدفوعة',
+                lblPenalty: 'جزاءات تأديبية (حد أقصى أجر 5 أيام)',
+                lblAdvance: 'استرداد سلفة الشركة (حد أقصى 1/6 الأجر)',
+                lblCourt: 'أحكام قضائية / نفقة أسرية (بأمر المحكمة)',
+                lblDamage: 'تعويض إتلاف أجهزة ومعدات (المادة 91)',
+                lblOther: 'اشتراكات تأمين إضافي / صندوق قروض',
+                resultsTitle: 'تقرير التدقيق ونسبة الامتثال',
+                resGrossLbl: 'إجمالي الأجر الإجمالي',
+                resNetLbl: 'صافي الراتب المستحق للتحويل',
+                barLblDed: 'إجمالي الاستقطاعات',
+                itemLblGosi: 'حصة التأمينات الاجتماعية (GOSI):',
+                itemLblArt92: 'استقطاعات المادة 92 المقيدة:',
+                itemLblCap: 'سقف الـ 50% المسموح به للمادة 92:',
+                itemLblExcess: 'المبلغ المتجاوز للسقف النظامي:',
+                btnPrint: 'طباعة التقرير',
+                btnExport: 'تصدير CSV للرواتب',
+                promoTitle: 'حزمة جداول الرواتب وحماية الأجور WPS المتقدمة',
+                promoDesc: 'تتضمن ماكرو أوتوماتيكي لإنشاء ملفات SIF المعتمدة في بنوك الراجحي، الأهلي، والإنماء، مع كشف تلقائي لمخالفات نسب الاستقطاع وأجور الموظفين المسجلين في منصة قوى.',
+                promoCta: 'الحصول على قالب الإكسيل الكامل الآن ($29)'
+            },
+            en: {
+                bannerText: 'Get the Automated Saudi WPS Compliance & Article 92 Excel/VBA Payroll Pack ($29)',
+                bannerCta: 'Download Pro Template',
+                switchLang: 'العربية',
+                mainTitle: 'Saudi WPS Salary Deduction & Article 92 Wage Cap Calculator',
+                mainSubtitle: 'Verify employee deductions against the statutory 50% limit under Saudi Labor Law to prevent Mudad WPS rejections and inspection penalties.',
+                cardInputTitle: 'Monthly Salary & Deductions Data',
+                sectionEarnings: 'Gross Earned Wage Breakdown',
+                lblBasic: 'Basic Salary',
+                lblHousing: 'Fixed Housing Allowance',
+                lblTransport: 'Fixed Transport & Other Allowances',
+                lblVariable: 'Commissions & Overtime Pay',
+                sectionStatutory: '1. Statutory Deductions (Excluded from Art. 92 Cap)',
+                lblNationality: 'Employee Nationality (GOSI Rule)',
+                lblGosi: 'Employee GOSI Deduction (SAR)',
+                sectionDiscretionary: '2. Deductions Subject to Article 92 & 50% Cap',
+                lblAbsence: 'Unpaid Absence & Lost Work Hours',
+                lblPenalty: 'Disciplinary Fines (Max 5 days salary)',
+                lblAdvance: 'Company Loan Advance Repayment (Max 1/6)',
+                lblCourt: 'Judicial / Child Support Court Order',
+                lblDamage: 'Property Damage Repair (Article 91)',
+                lblOther: 'Additional Health Ins. / Employee Funds',
+                resultsTitle: 'Audit & WPS Compliance Report',
+                resGrossLbl: 'Total Gross Earnings',
+                resNetLbl: 'Net Payable Salary (WPS Transfer)',
+                barLblDed: 'Total Deductions',
+                itemLblGosi: 'GOSI Employee Share:',
+                itemLblArt92: 'Article 92 Restricted Deductions:',
+                itemLblCap: '50% Maximum Article 92 Cap:',
+                itemLblExcess: 'Amount Exceeding Statutory Cap:',
+                btnPrint: 'Print Audit Slip',
+                btnExport: 'Export Payroll CSV',
+                promoTitle: 'Advanced Saudi WPS & SIF Excel Payroll Pack',
+                promoDesc: 'Includes automated VBA macros to build verified SIF text files for AlRajhi, SNB, and Alinma, featuring automatic flagging for cap violations.',
+                promoCta: 'Get Full Excel Template Now ($29)'
+            }
+        };
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'ar' ? 'en' : 'ar';
+            document.documentElement.lang = currentLang;
+            document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+            document.body.className = currentLang === 'ar' ? 'bg-slate-50 text-slate-800 font-ar' : 'bg-slate-50 text-slate-800 font-en';
+
+            const t = i18n[currentLang];
+            document.getElementById('banner-text').textContent = t.bannerText;
+            document.getElementById('banner-cta').textContent = t.bannerCta;
+            document.getElementById('lang-switch-label').textContent = t.switchLang;
+            document.getElementById('main-title').textContent = t.mainTitle;
+            document.getElementById('main-subtitle').textContent = t.mainSubtitle;
+            document.getElementById('card-input-title').textContent = t.cardInputTitle;
+            document.getElementById('section-earnings').textContent = t.sectionEarnings;
+            document.getElementById('lbl-basic').textContent = t.lblBasic;
+            document.getElementById('lbl-housing').textContent = t.lblHousing;
+            document.getElementById('lbl-transport').textContent = t.lblTransport;
+            document.getElementById('lbl-variable').textContent = t.lblVariable;
+            document.getElementById('section-statutory').textContent = t.sectionStatutory;
+            document.getElementById('lbl-nationality').textContent = t.lblNationality;
+            document.getElementById('lbl-gosi').textContent = t.lblGosi;
+            document.getElementById('section-discretionary').textContent = t.sectionDiscretionary;
+            document.getElementById('lbl-absence').textContent = t.lblAbsence;
+            document.getElementById('lbl-penalty').textContent = t.lblPenalty;
+            document.getElementById('lbl-advance').textContent = t.lblAdvance;
+            document.getElementById('lbl-court').textContent = t.lblCourt;
+            document.getElementById('lbl-damage').textContent = t.lblDamage;
+            document.getElementById('lbl-other').textContent = t.lblOther;
+            document.getElementById('results-title').textContent = t.resultsTitle;
+            document.getElementById('res-gross-lbl').textContent = t.resGrossLbl;
+            document.getElementById('res-net-lbl').textContent = t.resNetLbl;
+            document.getElementById('bar-lbl-ded').textContent = t.barLblDed;
+            document.getElementById('item-lbl-gosi').textContent = t.itemLblGosi;
+            document.getElementById('item-lbl-art92').textContent = t.itemLblArt92;
+            document.getElementById('item-lbl-cap').textContent = t.itemLblCap;
+            document.getElementById('item-lbl-excess').textContent = t.itemLblExcess;
+            document.getElementById('btn-print').textContent = t.btnPrint;
+            document.getElementById('btn-export').textContent = t.btnExport;
+            document.getElementById('promo-title').textContent = t.promoTitle;
+            document.getElementById('promo-desc').textContent = t.promoDesc;
+            document.getElementById('promo-cta').textContent = t.promoCta;
+
+            calculate();
+        }
+
+        function updateGosi() {
+            const nat = document.getElementById('nationality').value;
+            const basic = parseFloat(document.getElementById('basicSalary').value) || 0;
+            const housing = parseFloat(document.getElementById('housingAllowance').value) || 0;
+            const gosiInput = document.getElementById('gosiDeduction');
+
+            if (nat === 'saudi') {
+                const gosiWage = Math.min(basic + housing, 45000);
+                gosiInput.value = (gosiWage * 0.0975).toFixed(2);
+                gosiInput.readOnly = false;
+            } else if (nat === 'non_saudi') {
+                gosiInput.value = '0.00';
+                gosiInput.readOnly = true;
+            } else {
+                gosiInput.readOnly = false;
+            }
+            calculate();
+        }
+
+        function calculate() {
+            const basic = parseFloat(document.getElementById('basicSalary').value) || 0;
+            const housing = parseFloat(document.getElementById('housingAllowance').value) || 0;
+            const transport = parseFloat(document.getElementById('transportAllowance').value) || 0;
+            const variable = parseFloat(document.getElementById('variableAllowances').value) || 0;
+            const gross = basic + housing + transport + variable;
+
+            const gosi = parseFloat(document.getElementById('gosiDeduction').value) || 0;
+            const absence = parseFloat(document.getElementById('dedAbsence').value) || 0;
+            const penalty = parseFloat(document.getElementById('dedPenalties').value) || 0;
+            const advance = parseFloat(document.getElementById('dedAdvance').value) || 0;
+            const court = parseFloat(document.getElementById('dedJudicial').value) || 0;
+            const damage = parseFloat(document.getElementById('dedDamages').value) || 0;
+            const other = parseFloat(document.getElementById('dedOther').value) || 0;
+
+            const art92Deductions = absence + penalty + advance + court + damage + other;
+            const totalDeductions = gosi + art92Deductions;
+            const netPay = Math.max(0, gross - totalDeductions);
+
+            const cap50 = gross * 0.50;
+            const advanceCap = gross / 6;
+            const penaltyCap = (basic / 30) * 5;
+
+            const excess = art92Deductions > cap50 ? art92Deductions - cap50 : 0;
+            const totalRatio = gross > 0 ? ((totalDeductions / gross) * 100).toFixed(2) : '0.00';
+
+            // Update UI elements
+            document.getElementById('resGross').textContent = gross.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            document.getElementById('resNetPay').textContent = netPay.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            document.getElementById('resTotalDeductions').textContent = totalDeductions.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            document.getElementById('resDeductionRatio').textContent = totalRatio + '%';
+            document.getElementById('resGosiVal').textContent = gosi.toFixed(2) + ' SAR';
+            document.getElementById('resArt92Val').textContent = art92Deductions.toFixed(2) + ' SAR';
+            document.getElementById('resMaxAllowed').textContent = cap50.toFixed(2) + ' SAR';
+            document.getElementById('resExcessVal').textContent = excess.toFixed(2) + ' SAR';
+
+            // Update progress bars
+            const gosiPct = gross > 0 ? Math.min(100, (gosi / gross) * 100) : 0;
+            const art92Pct = gross > 0 ? Math.min(100 - gosiPct, (art92Deductions / gross) * 100) : 0;
+            document.getElementById('barGosi').style.width = gosiPct + '%';
+            document.getElementById('barOther').style.width = art92Pct + '%';
+
+            // Compliance Check & Badge
+            const badge = document.getElementById('complianceBadge');
+            const alertBox = document.getElementById('auditAlert');
+            const excessElem = document.getElementById('resExcessVal');
+
+            let warnings = [];
+            let isNonCompliant = false;
+
+            if (excess > 0) {
+                isNonCompliant = true;
+                warnings.push(currentLang === 'ar' 
+                    ? `تجاوز الاستقطاع سقف المادة 92 القانوني بمقدار ${excess.toFixed(2)} ريال (أكثر من 50% من الأجر).` 
+                    : `Deductions exceed Article 92 statutory 50% ceiling by ${excess.toFixed(2)} SAR.`);
+            }
+            if (advance > advanceCap && advanceCap > 0) {
+                warnings.push(currentLang === 'ar'
+                    ? `قسط السلفة (${advance.toFixed(2)} ر.س) يتجاوز سدس الأجر (${advanceCap.toFixed(2)} ر.س) المسموح في المادة 92 دون موافقة العامل.`
+                    : `Loan advance (${advance.toFixed(2)} SAR) exceeds statutory 1/6th salary cap (${advanceCap.toFixed(2)} SAR).`);
+            }
+            if (penalty > penaltyCap && penaltyCap > 0) {
+                warnings.push(currentLang === 'ar'
+                    ? `الجزاءات التأديبية تتجاوز أجر 5 أيام في الشهر الواحد (${penaltyCap.toFixed(2)} ر.س).`
+                    : `Disciplinary penalties exceed 5 days salary limit (${penaltyCap.toFixed(2)} SAR).`);
+            }
+
+            if (isNonCompliant) {
+                badge.className = 'px-2.5 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800 border border-rose-200';
+                badge.textContent = currentLang === 'ar' ? 'مخالف لنظام حماية الأجور' : 'WPS Cap Violated';
+                excessElem.className = 'text-rose-600 font-bold';
+                alertBox.className = 'mt-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-900 leading-relaxed';
+                alertBox.innerHTML = `<strong>${currentLang === 'ar' ? 'تنبيه امتثال حرج:' : 'Critical Compliance Warning:'}</strong> ` + warnings.join('<br>&bull; ');
+            } else if (warnings.length > 0) {
+                badge.className = 'px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-200';
+                badge.textContent = currentLang === 'ar' ? 'مقبول مع ملاحظات' : 'Warning / Review Needed';
+                excessElem.className = 'text-emerald-600';
+                alertBox.className = 'mt-4 p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 leading-relaxed';
+                alertBox.innerHTML = `<strong>${currentLang === 'ar' ? 'تنبيه تدقيق داخلي:' : 'Audit Note:'}</strong> ` + warnings.join('<br>&bull; ');
+            } else {
+                badge.className = 'px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200';
+                badge.textContent = currentLang === 'ar' ? 'متوافق مع WPS' : 'WPS Compliant';
+                excessElem.className = 'text-emerald-600';
+                alertBox.className = 'mt-4 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 leading-relaxed';
+                alertBox.innerHTML = currentLang === 'ar' 
+                    ? '<strong>حالة النظام:</strong> كافة الاستقطاعات ضمن السقف القانوني المعتمد في المادة 92. ملف الرواتب سيمر عبر منصة "مُدد" ونظام حماية الأجور دون تسجيل مخالفة تأخير أو نقص حاد بالأجر.'
+                    : '<strong>Status OK:</strong> All deductions comply with Article 92 caps. WPS/Mudad payroll batch will clear without automated salary cut penalties.';
+            }
+        }
+
+        function exportCSV() {
+            const basic = document.getElementById('basicSalary').value;
+            const housing = document.getElementById('housingAllowance').value;
+            const transport = document.getElementById('transportAllowance').value;
+            const gross = document.getElementById('resGross').textContent.replace(/,/g, '');
+            const gosi = document.getElementById('resGosiVal').textContent.replace(' SAR', '');
+            const art92 = document.getElementById('resArt92Val').textContent.replace(' SAR', '');
+            const net = document.getElementById('resNetPay').textContent.replace(/,/g, '');
+
+            let csvContent = "data:text/csv;charset=utf-8,";
+            csvContent += "Category,Field,Amount_SAR\n";
+            csvContent += `Earnings,Basic Salary,${basic}\n`;
+            csvContent += `Earnings,Housing Allowance,${housing}\n`;
+            csvContent += `Earnings,Transport Allowance,${transport}\n`;
+            csvContent += `Summary,Total Gross Salary,${gross}\n`;
+            csvContent += `Deduction,GOSI Statutory,${gosi}\n`;
+            csvContent += `Deduction,Article 92 Total,${art92}\n`;
+            csvContent += `Summary,Net Salary Payable (WPS),${net}\n`;
+
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", `saudi_wps_salary_audit_${new Date().toISOString().slice(0,10)}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // Init
+        window.onload = function() {
+            calculate();
+        };
+    </script>
+</body>
+</html>
