@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Saudi Fixed Asset Tax Depreciation & ZATCA Grouping Calculator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46',
+              900: '#064e3b',
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            arabic: ['Cairo', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    .font-ar { font-family: 'Cairo', sans-serif; }
+    body { font-family: 'Inter', sans-serif; }
+    @media print {
+      .no-print { display: none !important; }
+      .print-only { display: block !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Sticky Monetization Banner -->
+  <div class="no-print sticky top-0 z-50 bg-gradient-to-r from-emerald-900 via-slate-900 to-emerald-950 text-white px-4 py-2.5 shadow-md border-b border-emerald-500/30">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs sm:text-sm">
+      <div class="flex items-center gap-2">
+        <span class="bg-emerald-500/20 text-emerald-300 font-bold px-2 py-0.5 rounded border border-emerald-400/30 uppercase tracking-wide">ZATCA Tax Audit Compliant</span>
+        <span class="hidden md:inline text-slate-300">Need multi-year fixed asset schedules, IFRS 16 reconciliations, & tax pool roll-forwards?</span>
+      </div>
+      <div class="flex items-center gap-3">
+        <a href="https://gumroad.com" target="_blank" rel="noopener" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold px-3 py-1.5 rounded transition shadow flex items-center gap-1.5">
+          <span>Get ZATCA Tax & Book Depreciation Excel Master ($29)</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Nav & Language Toggle -->
+  <header class="bg-white border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-lg bg-emerald-700 flex items-center justify-center text-white font-bold text-xl shadow-sm">
+          FA
+        </div>
+        <div>
+          <h1 class="text-base font-bold text-slate-900 leading-tight" id="nav-title">Saudi Tax Depreciation & ZATCA Asset Pool Engine</h1>
+          <p class="text-xs text-slate-500" id="nav-sub">Income Tax By-Law Article 17 & Zakat Depreciation Rules</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="langToggleBtn" onclick="toggleLanguage()" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-100 flex items-center gap-1.5 transition">
+          <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"></path></svg>
+          <span id="langLabel">عربي</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- Form Input Area (7 cols) -->
+      <div class="lg:col-span-7 space-y-6">
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+          <div class="flex items-center justify-between pb-4 mb-4 border-b border-slate-100">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900" data-i18n="calcTitle">Asset Classification & Tax Pool Details</h2>
+              <p class="text-xs text-slate-500" data-i18n="calcSubtitle">Specify the pool balance, additions, and disposals according to ZATCA Article 17</p>
+            </div>
+            <span class="px-2.5 py-1 text-xs font-semibold rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200" data-i18n="poolMethod">Pooling Method</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+            
+            <!-- ZATCA Asset Group Dropdown -->
+            <div class="md:col-span-2">
+              <label class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="assetGroupLabel">ZATCA Asset Class / Tax Group</label>
+              <select id="assetGroup" onchange="handleGroupChange()" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-slate-800 font-medium focus:ring-2 focus:ring-emerald-500 focus:bg-white text-sm transition">
+                <option value="class1">Group 1: Stationary Buildings (مباني ثابتة) — 5%</option>
+                <option value="class2">Group 2: Movable Industrial / Prefab Buildings (مباني صناعية متنقلة) — 10%</option>
+                <option value="class3">Group 3: Plant, Machinery, Equipment, Heavy Hardware (الآلات والمعدات) — 10%</option>
+                <option value="class4">Group 4: Passenger/Freight Vehicles, Office Furniture, IT (سيارات وأثاث وحواسيب) — 25%</option>
+                <option value="class5">Group 5: Software, Patents, Intangibles, Drilling Assets (أصول غير ملموسة وحفر) — 10%</option>
+              </select>
+              <p class="text-[11px] text-slate-500 mt-1" id="groupDescription">Applies 5% to the remaining unamortized pool base at year-end.</p>
+            </div>
+
+            <!-- Tax Rate Override / Custom indicator -->
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="statutoryRateLabel">Statutory Tax Depreciation Rate (%)</label>
+              <div class="relative">
+                <input type="number" id="taxRate" value="5" readonly class="w-full px-3 py-2 bg-slate-100 border border-slate-300 rounded-lg text-slate-600 font-bold text-sm cursor-not-allowed">
+                <span class="absolute right-3 top-2 text-xs font-bold text-slate-400">%</span>
+              </div>
+              <span class="text-[11px] text-slate-400" data-i18n="fixedByLaw">Fixed by Saudi Income Tax By-law</span>
+            </div>
+
+            <!-- Tax Year Selection -->
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="fiscalYearLabel">Fiscal Tax Year</label>
+              <input type="number" id="fiscalYear" value="2024" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-slate-800 font-medium focus:ring-2 focus:ring-emerald-500 text-sm">
+              <span class="text-[11px] text-slate-400" data-i18n="gregorianYear">Gregorian or Hijri Accounting Year</span>
+            </div>
+
+            <!-- Opening Tax Base Balance (A) -->
+            <div class="md:col-span-2 pt-2 border-t border-slate-100">
+              <label class="block text-xs font-semibold text-slate-700 mb-1">
+                <span data-i18n="openingBaseLabel">1. Opening Unamortized Tax Pool Balance (SAR)</span>
+                <span class="text-emerald-700 font-normal text-[11px] block" data-i18n="openingBaseSub">Carried forward tax value from previous year tax return (ZATCA Form)</span>
+              </label>
+              <div class="relative">
+                <input type="number" id="openingBalance" value="500000" min="0" step="any" oninput="calculate()" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-slate-900 font-semibold focus:ring-2 focus:ring-emerald-500 focus:bg-white text-sm">
+                <span class="absolute right-3 top-2 text-xs font-bold text-slate-400">SAR</span>
+              </div>
+            </div>
+
+            <!-- Additions during the year (B) -->
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">
+                <span data-i18n="additionsLabel">2. Cost of Additions & Improvements (SAR)</span>
+                <span class="text-slate-400 text-[10px] block" data-i18n="additionsSub">Include cap-ex & purchase costs during the year</span>
+              </label>
+              <div class="relative">
+                <input type="number" id="additionsCost" value="150000" min="0" step="any" oninput="calculate()" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-slate-900 font-semibold focus:ring-2 focus:ring-emerald-500 focus:bg-white text-sm">
+                <span class="absolute right-3 top-2 text-xs font-bold text-slate-400">SAR</span>
+              </div>
+              <div class="mt-1 flex items-center gap-1.5 text-[11px] text-emerald-800 bg-emerald-50 p-1.5 rounded">
+                <svg class="w-3.5 h-3.5 flex-shrink-0 text-emerald-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path></svg>
+                <span data-i18n="additionsFiftyRule">50% of cost is taken into tax depreciation pool base</span>
+              </div>
+            </div>
+
+            <!-- Disposals during the year (C) -->
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">
+                <span data-i18n="disposalsLabel">3. Compensation / Proceeds on Disposals (SAR)</span>
+                <span class="text-slate-400 text-[10px] block" data-i18n="disposalsSub">50% of proceeds received/receivable on sale/scrap</span>
+              </label>
+              <div class="relative">
+                <input type="number" id="disposalsProceeds" value="20000" min="0" step="any" oninput="calculate()" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-slate-900 font-semibold focus:ring-2 focus:ring-emerald-500 focus:bg-white text-sm">
+                <span class="absolute right-3 top-2 text-xs font-bold text-slate-400">SAR</span>
+              </div>
+              <div class="mt-1 flex items-center gap-1.5 text-[11px] text-emerald-800 bg-emerald-50 p-1.5 rounded">
+                <svg class="w-3.5 h-3.5 flex-shrink-0 text-emerald-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path></svg>
+                <span data-i18n="disposalsFiftyRule">50% deducted from the group base</span>
+              </div>
+            </div>
+
+            <!-- Financial / IFRS Comparison Section -->
+            <div class="md:col-span-2 pt-4 border-t border-slate-100">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2" data-i18n="bookAccountingHeader">Book Depreciation (IFRS Financial Statements) - Optional</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-medium text-slate-600 mb-1" data-i18n="bookDeprLabel">Book Depreciation in P&amp;L (SAR)</label>
+                  <input type="number" id="bookDepreciation" value="65000" min="0" step="any" oninput="calculate()" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-slate-800 text-sm">
+                  <span class="text-[11px] text-slate-400" data-i18n="bookDeprSub">Accounting straight-line charged in audited income statement</span>
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-600 mb-1" data-i18n="corporateTaxRateLabel">Entity Tax Rate</label>
+                  <select id="corporateTaxRate" onchange="calculate()" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-slate-800 text-sm">
+                    <option value="0.20">20% (Standard Foreign / Mixed Shareholder CIT)</option>
+                    <option value="0.025">2.5% (Pure Saudi/GCC Zakat Payer)</option>
+                    <option value="0.50">50% (Hydrocarbons & Gas)</option>
+                    <option value="0.85">85% (Oil & Hydrocarbon Production)</option>
+                  </select>
+                  <span class="text-[11px] text-slate-400" data-i18n="entityTaxSub">Used to calculate deferred tax / taxable adjustment impact</span>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Action Bar -->
+          <div class="mt-6 pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+            <button onclick="resetForm()" class="px-3 py-2 text-xs font-medium text-slate-600 hover:text-slate-900 border border-slate-300 rounded-lg hover:bg-slate-50 transition" data-i18n="resetBtn">
+              Reset to Defaults
+            </button>
+            <div class="flex items-center gap-2">
+              <button onclick="window.print()" class="px-3.5 py-2 text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 rounded-lg transition flex items-center gap-1.5 shadow-sm">
+                <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span data-i18n="printBtn">Print Schedule</span>
+              </button>
+              <button onclick="exportCSV()" class="px-3.5 py-2 text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800 rounded-lg transition flex items-center gap-1.5 shadow-sm">
+                <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span data-i18n="exportBtn">Export CSV Register</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Output / Results Summary Area (5 cols) -->
+      <div class="lg:col-span-5 space-y-6">
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+          <h2 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3 mb-4" data-i18n="resultsTitle">Tax Depreciation & Pool Summary</h2>
+          
+          <!-- Key Metric Highlights -->
+          <div class="bg-gradient-to-br from-emerald-900 to-slate-900 rounded-xl p-5 text-white shadow-inner mb-4">
+            <p class="text-xs uppercase font-medium text-emerald-300 tracking-wider" data-i18n="allowableDeprLabel">Allowable Tax Depreciation</p>
+            <div class="flex items-baseline gap-2 mt-1">
+              <span class="text-3xl font-extrabold tracking-tight text-white" id="resTaxDepreciation">SAR 0.00</span>
+            </div>
+            <p class="text-xs text-slate-300 mt-2" id="resDeprFormulaHint">Base SAR 0.00 × 5%</p>
+          </div>
+
+          <!-- Detailed Step Breakdown Table -->
+          <div class="space-y-3 text-xs sm:text-sm border-b border-slate-100 pb-4">
+            <div class="flex justify-between items-center py-1">
+              <span class="text-slate-600" data-i18n="rowOpening">1. Opening Tax Pool Base:</span>
+              <span class="font-semibold text-slate-900" id="rowOpeningVal">SAR 0.00</span>
+            </div>
+            <div class="flex justify-between items-center py-1">
+              <span class="text-slate-600" data-i18n="rowAdditions">2. 50% Additions Included:</span>
+              <span class="font-semibold text-emerald-600" id="rowAdditionsVal">+ SAR 0.00</span>
+            </div>
+            <div class="flex justify-between items-center py-1">
+              <span class="text-slate-600" data-i18n="rowDisposals">3. 50% Disposals Deducted:</span>
+              <span class="font-semibold text-rose-600" id="rowDisposalsVal">- SAR 0.00</span>
+            </div>
+            <div class="flex justify-between items-center py-1.5 bg-slate-50 px-2 rounded font-bold border border-slate-200/60">
+              <span class="text-slate-800" data-i18n="rowAdjustedBase">Depreciable Tax Pool Base:</span>
+              <span class="text-slate-900" id="rowDepreciableBase">SAR 0.00</span>
+            </div>
+            <div class="flex justify-between items-center py-1">
+              <span class="text-slate-600" data-i18n="rowDepreciationExpense">Less: Tax Depreciation Allowed:</span>
+              <span class="font-semibold text-rose-600" id="rowDeductionVal">- SAR 0.00</span>
+            </div>
+            <div class="flex justify-between items-center py-1.5 bg-emerald-50 text-emerald-950 px-2 rounded font-bold border border-emerald-200">
+              <span data-i18n="rowClosingBase">Closing Tax Pool Base (Carry-Forward):</span>
+              <span id="rowClosingVal">SAR 0.00</span>
+            </div>
+          </div>
+
+          <!-- Book vs Tax Reconciliation Note -->
+          <div class="mt-4 pt-2">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700 mb-2" data-i18n="taxReconTitle">Book vs. Tax Timing Adjustment</h4>
+            <div class="p-3 bg-slate-50 rounded-lg border border-slate-200 space-y-2 text-xs">
+              <div class="flex justify-between">
+                <span class="text-slate-500" data-i18n="accDeprCharged">Accounting P&amp;L Depreciation:</span>
+                <span class="font-medium text-slate-800" id="rowBookDepr">SAR 0.00</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-500" data-i18n="taxDeprAllowed">ZATCA Allowable Depreciation:</span>
+                <span class="font-medium text-slate-800" id="rowTaxDeprRecon">SAR 0.00</span>
+              </div>
+              <div class="flex justify-between border-t border-slate-200 pt-1.5 font-bold">
+                <span id="adjTitle">Net Tax Adjustment to Profit:</span>
+                <span id="rowTaxDiff">SAR 0.00</span>
+              </div>
+              <div class="flex justify-between text-slate-600">
+                <span data-i18n="taxImpactEstim">Estimated Tax / Zakat Impact:</span>
+                <span class="font-semibold text-emerald-700" id="rowTaxImpact">SAR 0.00</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- High Converting Excel Pitch Card -->
+          <div class="mt-6 p-4 rounded-xl bg-gradient-to-br from-amber-50 to-orange-50 border border-amber-200/70 shadow-sm">
+            <div class="flex items-start gap-3">
+              <div class="w-9 h-9 rounded-lg bg-amber-500/20 text-amber-900 flex items-center justify-center font-bold text-lg flex-shrink-0">
+                📊
+              </div>
+              <div>
+                <h4 class="text-xs font-bold text-amber-950 uppercase tracking-wide" data-i18n="ctaBoxTitle">Automated Enterprise Fixed Asset Register</h4>
+                <p class="text-xs text-amber-800 mt-1" data-i18n="ctaBoxDesc">Get the offline Excel model featuring IFRS vs. ZATCA automatic deferrals, multi-class asset register with QR tags, barcoding, and automated tax return schedules.</p>
+                <a href="https://gumroad.com" target="_blank" rel="noopener" class="mt-3 inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-amber-600 hover:bg-amber-700 text-white rounded-lg text-xs font-bold shadow transition">
+                  <span data-i18n="ctaBoxBtn">Download Fixed Asset Master ($29)</span>
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Visible Mandatory Legal Disclaimer -->
+          <div class="mt-4 p-3 bg-amber-50/60 rounded border border-amber-200 text-[11px] text-amber-900 leading-relaxed">
+            <strong class="font-bold block mb-0.5" data-i18n="disclaimerTitle">Bilingual Compliance Notice & Disclaimer:</strong>
+            <span data-i18n="disclaimerBody">Calculations are mathematical estimations based on Saudi Income Tax By-Law Article 17 and general Zakat grouping principles. They do not constitute certified tax or legal counsel. Capital expenditure vs. maintenance qualification, negative pool handling, and asset disposals must be validated by a SOCPA-certified licensed tax accountant and reconciled in your official ZATCA portal filing.</span>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- 800+ Word SEO Guide, Technical Framework & FAQ Section -->
+    <section class="mt-12 bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-10 text-slate-700 text-sm leading-relaxed space-y-8">
+      
+      <div>
+        <h2 class="text-xl font-bold text-slate-900 mb-3" id="guideHeader">Saudi Tax Depreciation Framework: The ZATCA Pooling Method</h2>
+        <p class="mb-3">
+          In the Kingdom of Saudi Arabia, tax depreciation for corporate income tax payers (and mixed-ownership entities) is governed by <strong>Article 17 of the Saudi Income Tax Law (Royal Decree No. M/1)</strong> and its implementing regulations. Unlike financial accounting under IFRS (IAS 16), which computes straight-line or reducing-balance depreciation on individual assets based on management's estimate of useful life and salvage value, the <strong>Zakat, Tax and Customs Authority (ZATCA)</strong> enforces a statutory <em>"group pooling system"</em>.
+        </p>
+        <p class="mb-3">
+          Under this pooling mechanism, assets belonging to the same statutory class are aggregated into an unamortized tax base. The statutory tax rate is then applied to the adjusted base, not to individual physical assets. Any addition made during the fiscal tax year is recognized at only <strong>50% of its cost</strong> during the year of acquisition, and any disposal is recognized at only <strong>50% of its selling compensation or proceeds</strong>. The remaining 50% automatically flows into the pool base in subsequent tax periods. This smoothing mechanism eliminates pro-rata month counting for tax filings and simplifies capital tax roll-forwards. 
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 border-t border-slate-100">
+        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+          <h3 class="text-sm font-bold text-slate-900 mb-2">Statutory ZATCA Group Rates (Article 17)</h3>
+          <ul class="list-disc list-inside space-y-1.5 text-xs text-slate-600">
+            <li><strong class="text-slate-800">Group 1 (5%):</strong> Stationary Buildings and civil infrastructure.</li>
+            <li><strong class="text-slate-800">Group 2 (10%):</strong> Movable Industrial and prefabricated buildings.</li>
+            <li><strong class="text-slate-800">Group 3 (10%):</strong> Factory plant, machinery, heavy equipment, and hardware.</li>
+            <li><strong class="text-slate-800">Group 4 (25%):</strong> Passenger cars, commercial trucks, IT hardware, office furniture, & computer systems.</li>
+            <li><strong class="text-slate-800">Group 5 (10%):</strong> Intangible assets, patents, software licenses, natural resource drilling, and development.</li>
+          </ul>
+        </div>
+
+        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+          <h3 class="text-sm font-bold text-slate-900 mb-2">Official Pool Calculation Formula</h3>
+          <div class="font-mono text-xs bg-white p-3 rounded border border-slate-200 text-slate-800 mb-2">
+            Pool Base = Opening Pool Base + (50% × Additions) - (50% × Disposals)<br><br>
+            Tax Depreciation = Pool Base × Group Depreciation Rate<br><br>
+            Closing Pool Base = Pool Base - Tax Depreciation + (50% × Additions) - (50% × Disposals)
+          </div>
+          <p class="text-[11px] text-slate-500">Note: Closing Pool Base carries forward to next year. If the base turns negative, it is recognized as taxable income.</p>
+        </div>
+      </div>
+
+      <!-- Detailed Rules Explanations -->
+      <div class="space-y-4 pt-4 border-t border-slate-100">
+        <h3 class="text-base font-bold text-slate-900">Key ZATCA Tax Audit Requirements & Nuances</h3>
+        
+        <div class="space-y-2">
+          <h4 class="font-semibold text-slate-800 text-sm">1. The 50% Additions and 50% Disposals Rule</h4>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            Under Article 17, subparagraph (2), taxpayers do not calculate mid-month or mid-quarter conventions. If an asset is purchased on December 30th or January 2nd, the statutory rule is identical: 50% of the cost is added to the pool base in the current year, and 50% is added to the closing pool balance carry-forward for the subsequent year. Similarly, when an asset is retired, traded-in, or sold, exactly 50% of the gross compensation received is deducted from the current year pool base, and the remaining 50% is deducted from the closing pool balance. This protects the tax base from year-end manipulation while ensuring immediate partial tax relief.
+          </p>
+        </div>
+
+        <div class="space-y-2">
+          <h4 class="font-semibold text-slate-800 text-sm">2. Negative Balance in Asset Pool</h4>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            If the disposals of a group exceed the opening pool balance plus additions, the group balance becomes negative. Under ZATCA regulations, taxpayers cannot have a negative asset group on their balance sheet. The entire negative amount must be added back to taxable income as a recovered capital gain in that tax year, and the tax pool balance resets to zero (SAR 0.00).
+          </p>
+        </div>
+
+        <div class="space-y-2">
+          <h4 class="font-semibold text-slate-800 text-sm">3. Small Balance Immediate Write-Off (&le; SAR 1,000)</h4>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            If the remaining pool balance for any asset group at year-end, after computing allowable depreciation, is equal to or less than SAR 1,000, the company is entitled to deduct the entire remaining balance in that tax year, reducing the pool base to zero.
+          </p>
+        </div>
+
+        <div class="space-y-2">
+          <h4 class="font-semibold text-slate-800 text-sm">4. IFRS 16 Leases vs. Tax Treatment</h4>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            Under IFRS 16, companies capitalize operating leases as "Right of Use (ROU) Assets" and charge book depreciation alongside finance charges. For Saudi tax purposes, ZATCA does not treat conventional operating leases as depreciable tax pool assets. Leases must be analyzed: if it is a true operating lease, the contractual rent paid during the year is deducted as an operating expense, while ROU depreciation and interest are added back on the tax return (Form - Depreciation Schedule reconciliation).
+          </p>
+        </div>
+      </div>
+
+      <!-- FAQ Accordion -->
+      <div class="pt-4 border-t border-slate-100">
+        <h3 class="text-base font-bold text-slate-900 mb-4">Frequently Asked Questions (FAQ)</h3>
+        
+        <div class="space-y-3">
+          <div class="border border-slate-200 rounded-lg p-3.5 bg-slate-50/50">
+            <p class="font-semibold text-xs sm:text-sm text-slate-800">Does Zakat apply the same depreciation rules as Corporate Income Tax?</p>
+            <p class="text-xs text-slate-600 mt-1">For 100% Saudi-owned enterprises paying Zakat, the starting point for calculating the Zakat base is audited equity plus liabilities, deducting net book value of fixed assets as per audited financial statements (IFRS). However, when computing the adjusted net profit for the year or handling mixed ownership (Saudi + Foreign partner), ZATCA requires strict adherence to Article 17 pooling for the foreign partner's corporate income tax share.</p>
+          </div>
+
+          <div class="border border-slate-200 rounded-lg p-3.5 bg-slate-50/50">
+            <p class="font-semibold text-xs sm:text-sm text-slate-800">Can a company choose straight-line depreciation for tax purposes instead of pooling?</p>
+            <p class="text-xs text-slate-600 mt-1">No. While companies have discretion under IFRS / SOCPA standards to select straight-line or double declining balance for financial reporting, the Saudi Income Tax Law strictly enforces the group pooling method for the tax declaration. Discrepancies between book and tax depreciation create temporary timing differences requiring deferred tax accounting under IAS 12.</p>
+          </div>
+
+          <div class="border border-slate-200 rounded-lg p-3.5 bg-slate-50/50">
+            <p class="font-semibold text-xs sm:text-sm text-slate-800">Are repairs and maintenance included in the additions pool?</p>
+            <p class="text-xs text-slate-600 mt-1">Under Article 18 of the Tax Law, normal routine repairs and maintenance to maintain an asset's operating capacity are deductible revenue expenses. However, substantial improvements or major overhauls that increase capacity or extend the asset's useful life must be capitalized and added to the respective group's tax additions pool.</p>
+          </div>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 mt-12 py-6 text-center text-xs text-slate-500">
+    <div class="max-w-7xl mx-auto px-4">
+      <p>Saudi Fixed Asset Tax Depreciation Calculator &copy; <span id="currYear">2025</span>. Designed for Saudi CFOs, Controllers, & Tax Accountants.</p>
+      <p class="mt-1 text-[11px] text-slate-400">Compliant with Saudi Royal Decree M/1 (Income Tax By-Law) Article 17 & ZATCA Filing Standards.</p>
+    </div>
+  </footer>
+
+  <!-- Calculation Engine Script -->
+  <script>
+    // Translation Dictionary
+    const i18nData = {
+      en: {
+        navTitle: "Saudi Tax Depreciation & ZATCA Asset Pool Engine",
+        navSub: "Income Tax By-Law Article 17 & Zakat Depreciation Rules",
+        langBtn: "عربي",
+        calcTitle: "Asset Classification & Tax Pool Details",
+        calcSubtitle: "Specify the pool balance, additions, and disposals according to ZATCA Article 17",
+        poolMethod: "Pooling Method",
+        assetGroupLabel: "ZATCA Asset Class / Tax Group",
+        statutoryRateLabel: "Statutory Tax Depreciation Rate (%)",
+        fixedByLaw: "Fixed by Saudi Income Tax By-law",
+        fiscalYearLabel: "Fiscal Tax Year",
+        gregorianYear: "Gregorian or Hijri Accounting Year",
+        openingBaseLabel: "1. Opening Unamortized Tax Pool Balance (SAR)",
+        openingBaseSub: "Carried forward tax value from previous year tax return (ZATCA Form)",
+        additionsLabel: "2. Cost of Additions & Improvements (SAR)",
+        additionsSub: "Include cap-ex & purchase costs during the year",
+        additionsFiftyRule: "50% of cost is taken into tax depreciation pool base",
+        disposalsLabel: "3. Compensation / Proceeds on Disposals (SAR)",
+        disposalsSub: "50% of proceeds received/receivable on sale/scrap",
+        disposalsFiftyRule: "50% deducted from the group base",
+        bookAccountingHeader: "Book Depreciation (IFRS Financial Statements) - Optional",
+        bookDeprLabel: "Book Depreciation in P&L (SAR)",
+        bookDeprSub: "Accounting straight-line charged in audited income statement",
+        corporateTaxRateLabel: "Entity Tax Rate",
+        entityTaxSub: "Used to calculate deferred tax / taxable adjustment impact",
+        resetBtn: "Reset to Defaults",
+        printBtn: "Print Schedule",
+        exportBtn: "Export CSV Register",
+        resultsTitle: "Tax Depreciation & Pool Summary",
+        allowableDeprLabel: "Allowable Tax Depreciation",
+        rowOpening: "1. Opening Tax Pool Base:",
+        rowAdditions: "2. 50% Additions Included:",
+        rowDisposals: "3. 50% Disposals Deducted:",
+        rowAdjustedBase: "Depreciable Tax Pool Base:",
+        rowDepreciationExpense: "Less: Tax Depreciation Allowed:",
+        rowClosingBase: "Closing Tax Pool Base (Carry-Forward):",
+        taxReconTitle: "Book vs. Tax Timing Adjustment",
+        accDeprCharged: "Accounting P&L Depreciation:",
+        taxDeprAllowed: "ZATCA Allowable Depreciation:",
+        taxImpactEstim: "Estimated Tax / Zakat Impact:",
+        ctaBoxTitle: "Automated Enterprise Fixed Asset Register",
+        ctaBoxDesc: "Get the offline Excel model featuring IFRS vs. ZATCA automatic deferrals, multi-class asset register with QR tags, barcoding, and automated tax return schedules.",
+        ctaBoxBtn: "Download Fixed Asset Master ($29)",
+        disclaimerTitle: "Bilingual Compliance Notice & Disclaimer:",
+        disclaimerBody: "Calculations are mathematical estimations based on Saudi Income Tax By-Law Article 17 and general Zakat grouping principles. They do not constitute certified tax or legal counsel. Capital expenditure vs. maintenance qualification, negative pool handling, and asset disposals must be validated by a SOCPA-certified licensed tax accountant and reconciled in your official ZATCA portal filing."
+      },
+      ar: {
+        navTitle: "حاسبة إهلاك الأصول وتسجيلها الضريبي المعتمد لدى الزكاة والضريبة",
+        navSub: "المادة 17 من اللائحة التنفيذية لنظام ضريبة الدخل وقواعد احتساب الزكاة",
+        langBtn: "English",
+        calcTitle: "تصنيف المجموعة ومحددات الوعاء الضريبي للأصول",
+        calcSubtitle: "أدخل رصيد المجموعة الدفتري الضريبي والإضافات والاستبعادات وفقاً للمادة 17",
+        poolMethod: "طريقة مجموعات الأصول",
+        assetGroupLabel: "مجموعة الأصل المعتمدة بنظام الزكاة والضريبة",
+        statutoryRateLabel: "نسبة الاستهلاك الضريبي النظامية (%)",
+        fixedByLaw: "محددة بموجب المادة 17 من اللائحة",
+        fiscalYearLabel: "السنة المالية الضريبية",
+        gregorianYear: "السنة المالية الميلادية أو الهجرية",
+        openingBaseLabel: "1. الرصيد المتبقي للمجموعة أول العام (ريال)",
+        openingBaseSub: "الرصيد المرحل من إقرار العام الماضي المعتمد في بوابة هيئة الزكاة",
+        additionsLabel: "2. تكلفة الإضافات والتحسينات خلال العام (ريال)",
+        additionsSub: "تشمل المشتريات الرأسمالية والإنشاءات خلال السنة",
+        additionsFiftyRule: "يُضاف 50% فقط من تكلفة الإضافات لوعاء استهلاك العام",
+        disposalsLabel: "3. التعويضات والمتحصلات من الاستبعادات (ريال)",
+        disposalsSub: "50% من قيمة البيع أو التعويض عن الأصول المباعة/المستبعدة",
+        disposalsFiftyRule: "يُخصم 50% فقط من متحصلات البيع من وعاء المجموعة",
+        bookAccountingHeader: "الاستهلاك المحاسبي الدفتري (وفق معايير IFRS) - اختياري",
+        bookDeprLabel: "الاستهلاك المحاسبي بقائمة الدخل (ريال)",
+        bookDeprSub: "الاستهلاك بالقسط الثابت المحمل على قائمة الأرباح والخسائر",
+        corporateTaxRateLabel: "نسبة الضريبة / الوعاء المطبق",
+        entityTaxSub: "لحساب الفروقات الضريبية المؤقتة والأثر على الإقرار",
+        resetBtn: "إعادة ضبط للقيم الافتراضية",
+        printBtn: "طباعة التقرير",
+        exportBtn: "تصدير ملف CSV",
+        resultsTitle: "ملخص احتساب الاستهلاك والوعاء الضريبي المرحل",
+        allowableDeprLabel: "الاستهلاك الضريبي المعتمد والمقبول خصمه",
+        rowOpening: "1. رصيد المجموعة أول الفترة:",
+        rowAdditions: "2. 50% من الإضافات المضافة:",
+        rowDisposals: "3. 50% من الاستبعادات المخصومة:",
+        rowAdjustedBase: "وعاء احتساب الاستهلاك للعام:",
+        rowDepreciationExpense: "يُخصم: الاستهلاك الضريبي المستحق:",
+        rowClosingBase: "رصيد المجموعة آخر الفترة (المرحل للعام القادم):",
+        taxReconTitle: "تسوية الفروق بين الاستهلاك الدفتري والضريبي",
+        accDeprCharged: "الاستهلاك المحاسبي بقائمة الدخل:",
+        taxDeprAllowed: "الاستهلاك الضريبي المقبول زكوياً/ضريبياً:",
+        taxImpactEstim: "الأثر المالي الضريبي التقديري:",
+        ctaBoxTitle: "سجل الأصول الثابتة الآلي المتكامل لإكسيل",
+        ctaBoxDesc: "احصل على نموذج إكسيل المالي المتكامل المتضمن التسوية الآلية بين المعايير الدولية والزكاة والضريبة، باركود الأصول، وجداول الإقرارات الضريبية.",
+        ctaBoxBtn: "تحميل نموذج الأصول الثابتة الماستر ($29)",
+        disclaimerTitle: "إشعار قانوني وضريبي وإخلاء مسؤولية:",
+        disclaimerBody: "هذه الحاسبة أداة تقديرية مبنية على المادة 17 من اللائحة التنفيذية لنظام ضريبة الدخل وقواعد الزكاة المعتمدة في المملكة العربية السعودية. لا تغني عن استشارة محاسب قانوني مرخص ومسجل لدى الهيئة السعودية للمراجعين والمحاسبين (SOCPA) لمراجعة القيود المحاسبية والإضافات الرأسمالية."
+      }
+    };
+
+    let currentLang = 'en';
+
+    const groupRates = {
+      class1: { rate: 5, descEn: "Stationary buildings: 5% applied on remaining group balance.", descAr: "المباني الثابتة: نسبة الاستهلاك 5% سنوياً على الرصيد المتبقي." },
+      class2: { rate: 10, descEn: "Movable industrial and prefabricated buildings: 10% statutory rate.", descAr: "المباني الصناعية المتنقلة والجاهزة: نسبة الاستهلاك 10% سنوياً." },
+      class3: { rate: 10, descEn: "Plant, machinery, factories, and hardware: 10% statutory rate.", descAr: "الآلات والمعدات والأجهزة والمصانع: نسبة الاستهلاك 10% سنوياً." },
+      class4: { rate: 25, descEn: "Passenger cars, trucks, IT, software hardware, furniture: 25% statutory rate.", descAr: "سيارات الركاب والشحن والأثاث المكتبي والحواسب والبرمجيات: 25% سنوياً." },
+      class5: { rate: 10, descEn: "Intangibles, software, patents, drilling: 10% statutory rate.", descAr: "الأصول غير الملموسة وتكاليف الحفر والتنقيب: 10% سنوياً." }
+    };
+
+    function formatSAR(val) {
+      return new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency: 'SAR',
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      }).format(val).replace('SAR', '').trim() + ' SAR';
+    }
+
+    function handleGroupChange() {
+      const grp = document.getElementById('assetGroup').value;
+      const rate = groupRates[grp].rate;
+      document.getElementById('taxRate').value = rate;
+      
+      const descElem = document.getElementById('groupDescription');
+      descElem.innerText = currentLang === 'ar' ? groupRates[grp].descAr : groupRates[grp].descEn;
+      
+      calculate();
+    }
+
+    function calculate() {
+      const opening = parseFloat(document.getElementById('openingBalance').value) || 0;
+      const additions = parseFloat(document.getElementById('additionsCost').value) || 0;
+      const disposals = parseFloat(document.getElementById('disposalsProceeds').value) || 0;
+      const rate = (parseFloat(document.getElementById('taxRate').value) || 5) / 100;
+      const bookDepr = parseFloat(document.getElementById('bookDepreciation').value) || 0;
+      const corpTaxRate = parseFloat(document.getElementById('corporateTaxRate').value) || 0.20;
+
+      // ZATCA Formula Step 1: 50% inclusions
+      const halfAdditions = additions * 0.5;
+      const halfDisposals = disposals * 0.5;
+
+      // Adjusted Pool Base for Depreciating
+      let poolBase = opening + halfAdditions - halfDisposals;
+      let negativePoolWarning = false;
+      let allowableDepreciation = 0;
+
+      if (poolBase <= 0) {
+        // Negative pool scenario: negative amount recognized as income, pool becomes 0
+        allowableDepreciation = 0;
+        negativePoolWarning = true;
+      } else {
+        allowableDepreciation = poolBase * rate;
+      }
+
+      // Closing Pool Base: Opening + 50% Additions - 50% Disposals - Tax Depreciation + remaining 50% Additions - remaining 50% Disposals
+      // Mathematically equals: Opening + Total Additions - Total Disposals - Tax Depreciation
+      let closingBase = opening + additions - disposals - allowableDepreciation;
+      if (closingBase < 0) closingBase = 0;
+
+      // Small balance immediate write off rule if base <= 1000
+      let smallBalanceWrittenOff = false;
+      if (closingBase > 0 && closingBase <= 1000) {
+        allowableDepreciation += closingBase;
+        closingBase = 0;
+        smallBalanceWrittenOff = true;
+      }
+
+      // Reconciliation Differences
+      // If Book Depr > Tax Depr: Disallowance / Add-back to accounting profit (Positive adjustment to taxable income)
+      // If Tax Depr > Book Depr: Additional deduction / reduces taxable income
+      const deprDifference = bookDepr - allowableDepreciation;
+      const taxImpact = Math.abs(deprDifference) * corpTaxRate;
+
+      // Update UI Highlights
+      document.getElementById('resTaxDepreciation').innerText = formatSAR(allowableDepreciation);
+      document.getElementById('resDeprFormulaHint').innerText = 
+        (currentLang === 'ar' ? 'الوعاء: ' : 'Tax Base: ') + formatSAR(poolBase > 0 ? poolBase : 0) + ' × ' + (rate * 100) + '%';
+
+      // Update Breakdown Table
+      document.getElementById('rowOpeningVal').innerText = formatSAR(opening);
+      document.getElementById('rowAdditionsVal').innerText = '+ ' + formatSAR(halfAdditions);
+      document.getElementById('rowDisposalsVal').innerText = '- ' + formatSAR(halfDisposals);
+      document.getElementById('rowDepreciableBase').innerText = formatSAR(poolBase > 0 ? poolBase : 0);
+      document.getElementById('rowDeductionVal').innerText = '- ' + formatSAR(allowableDepreciation);
+      document.getElementById('rowClosingVal').innerText = formatSAR(closingBase);
+
+      // Reconciliation block
+      document.getElementById('rowBookDepr').innerText = formatSAR(bookDepr);
+      document.getElementById('rowTaxDeprRecon').innerText = formatSAR(allowableDepreciation);
+
+      const adjTitle = document.getElementById('adjTitle');
+      const rowTaxDiff = document.getElementById('rowTaxDiff');
+      const rowTaxImpact = document.getElementById('rowTaxImpact');
+
+      if (deprDifference > 0) {
+        // Add back to profit
+        adjTitle.innerText = currentLang === 'ar' ? 'إضافة إلى صافي الربح المحاسبي:' : 'Add back to Accounting Profit:';
+        rowTaxDiff.innerText = '+ ' + formatSAR(deprDifference);
+        rowTaxDiff.className = 'font-bold text-amber-600';
+        rowTaxImpact.innerText = formatSAR(taxImpact) + (currentLang === 'ar' ? ' (زيادة التزام ضريبي)' : ' (Tax Expense Increase)');
+      } else if (deprDifference < 0) {
+        // Tax depreciation deduction higher
+        adjTitle.innerText = currentLang === 'ar' ? 'خصم من صافي الربح المحاسبي:' : 'Deduct from Accounting Profit:';
+        rowTaxDiff.innerText = '- ' + formatSAR(Math.abs(deprDifference));
+        rowTaxDiff.className = 'font-bold text-emerald-600';
+        rowTaxImpact.innerText = formatSAR(taxImpact) + (currentLang === 'ar' ? ' (وفر ضريبي)' : ' (Tax Shield Savings)');
+      } else {
+        adjTitle.innerText = currentLang === 'ar' ? 'لا يوجد فرق تسوية:' : 'Zero Net Timing Difference:';
+        rowTaxDiff.innerText = formatSAR(0);
+        rowTaxDiff.className = 'font-bold text-slate-700';
+        rowTaxImpact.innerText = formatSAR(0);
+      }
+    }
+
+    function toggleLanguage() {
+      currentLang = currentLang === 'en' ? 'ar' : 'en';
+      const htmlEl = document.documentElement;
+      
+      if (currentLang === 'ar') {
+        htmlEl.setAttribute('dir', 'rtl');
+        htmlEl.setAttribute('lang', 'ar');
+        document.body.classList.add('font-ar');
+      } else {
+        htmlEl.setAttribute('dir', 'ltr');
+        htmlEl.setAttribute('lang', 'en');
+        document.body.classList.remove('font-ar');
+      }
+
+      // Translate marked elements
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (i18nData[currentLang][key]) {
+          el.innerText = i18nData[currentLang][key];
+        }
+      });
+
+      document.getElementById('nav-title').innerText = i18nData[currentLang].navTitle;
+      document.getElementById('nav-sub').innerText = i18nData[currentLang].navSub;
+      document.getElementById('langLabel').innerText = i18nData[currentLang].langBtn;
+
+      handleGroupChange();
+    }
+
+    function resetForm() {
+      document.getElementById('assetGroup').value = 'class1';
+      document.getElementById('fiscalYear').value = '2024';
+      document.getElementById('openingBalance').value = '500000';
+      document.getElementById('additionsCost').value = '150000';
+      document.getElementById('disposalsProceeds').value = '20000';
+      document.getElementById('bookDepreciation').value = '65000';
+      document.getElementById('corporateTaxRate').value = '0.20';
+      handleGroupChange();
+    }
+
+    function exportCSV() {
+      const yr = document.getElementById('fiscalYear').value;
+      const grp = document.getElementById('assetGroup').selectedOptions[0].text;
+      const rate = document.getElementById('taxRate').value;
+      const opening = document.getElementById('openingBalance').value;
+      const additions = document.getElementById('additionsCost').value;
+      const disposals = document.getElementById('disposalsProceeds').value;
+      const poolBase = document.getElementById('rowDepreciableBase').innerText.replace('SAR', '').trim();
+      const allowable = document.getElementById('resTaxDepreciation').innerText.replace('SAR', '').trim();
+      const closing = document.getElementById('rowClosingVal').innerText.replace('SAR', '').trim();
+      const bookDepr = document.getElementById('bookDepreciation').value;
+
+      const csvRows = [
+        ['ZATCA Tax Depreciation Schedule - Article 17'],
+        ['Fiscal Year', yr],
+        ['Asset Group Class', '"' + grp + '"'],
+        ['Statutory Tax Rate (%)', rate + '%'],
+        ['Opening Tax Pool Balance (SAR)', opening],
+        ['Total Additions in Year (SAR)', additions],
+        ['50% Additions Added to Pool (SAR)', additions * 0.5],
+        ['Total Disposals Proceeds in Year (SAR)', disposals],
+        ['50% Disposals Deducted from Pool (SAR)', disposals * 0.5],
+        ['Adjusted Depreciable Pool Base (SAR)', poolBase],
+        ['Allowable Tax Depreciation (SAR)', allowable],
+        ['Closing Tax Pool Carry-forward (SAR)', closing],
+        ['Book Depreciation Charged in P&L (SAR)', bookDepr],
+        ['Generated By', 'Saudi Tax Depreciation & ZATCA Grouping Calculator']
+      ];
+
+      const csvContent = 'data:text/csv;charset=utf-8,' + csvRows.map(e => e.join(',')).join('\n');
+      const encodedUri = encodeURI(csvContent);
+      const link = document.createElement('a');
+      link.setAttribute('href', encodedUri);
+      link.setAttribute('download', `ZATCA_Tax_Depreciation_${yr}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    // Initialize on load
+    window.onload = function() {
+      document.getElementById('currYear').innerText = new Date().getFullYear();
+      calculate();
+    };
+  </script>
+</body>
+</html>
