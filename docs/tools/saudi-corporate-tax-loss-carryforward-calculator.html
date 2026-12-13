@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" class="h-full bg-slate-50">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Saudi Corporate Tax Loss Carryforward & ZATCA 25% Cap Calculator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            cairo: ['Cairo', 'sans-serif']
+          },
+          colors: {
+            zatca: {
+              50: '#f0fdf4',
+              100: '#dcfce7',
+              600: '#16a34a',
+              700: '#15803d',
+              800: '#166534',
+              900: '#14532d'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    .font-ar { font-family: 'Cairo', sans-serif; }
+    .font-en { font-family: 'Inter', sans-serif; }
+    input[type=number]::-webkit-inner-spin-button, 
+    input[type=number]::-webkit-outer-spin-button { 
+      -webkit-appearance: none; 
+      margin: 0; 
+    }
+    input[type=number] { -moz-appearance: textfield; }
+  </style>
+</head>
+<body class="min-h-full flex flex-col text-slate-800 font-en transition-all duration-200">
+
+  <!-- Top Banner / Sticky CTA Bar -->
+  <div class="bg-gradient-to-r from-slate-900 via-zatca-900 to-slate-900 text-white text-xs sm:text-sm py-2 px-4 shadow-md sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center space-x-2 rtl:space-x-reverse">
+        <span class="bg-zatca-600 text-white px-2 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider">KSA ZATCA CIT</span>
+        <span id="banner-text" class="font-medium">Saudi Income Tax Law (Article 21) Loss Deduction & Multi-Year Model</span>
+      </div>
+      <div class="flex items-center space-x-3 rtl:space-x-reverse">
+        <a href="https://gumroad.com" target="_blank" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold px-3 py-1 rounded text-xs transition inline-flex items-center space-x-1.5 shadow-sm">
+          <i class="fa-solid fa-file-excel"></i>
+          <span id="banner-cta">Get Automated Offline Excel &amp; VBA Model ($29)</span>
+        </a>
+        <button id="lang-toggle" onclick="toggleLanguage()" class="border border-slate-600 hover:border-slate-400 text-slate-200 px-2.5 py-0.5 rounded text-xs font-semibold flex items-center space-x-1">
+          <i class="fa-solid fa-globe"></i>
+          <span id="lang-label">العربية</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header Navigation -->
+  <header class="bg-white border-b border-slate-200 py-6 px-4 sm:px-6">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div>
+        <div class="flex items-center space-x-3 rtl:space-x-reverse mb-1">
+          <div class="w-10 h-10 rounded-lg bg-zatca-100 text-zatca-700 flex items-center justify-center text-xl font-black shadow-inner">
+            <i class="fa-solid fa-chart-line-down"></i>
+          </div>
+          <h1 id="header-title" class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+            Saudi Corporate Tax Loss Carryforward Calculator
+          </h1>
+        </div>
+        <p id="header-subtitle" class="text-slate-500 text-sm max-w-2xl">
+          Simulate statutory 25% annual deduction ceilings, foreign partner corporate income tax (CIT) liabilities, tax shield savings, and 5-year unabsorbed loss balances under Saudi Income Tax Law Article 21.
+        </p>
+      </div>
+      <div class="flex items-center gap-2 self-start md:self-auto">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+          <i class="fa-solid fa-shield-check"></i> ZATCA Article 21 Compliant
+        </span>
+        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
+          <i class="fa-solid fa-building-columns"></i> CIT Rate: 20%
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Layout -->
+  <main class="max-w-7xl mx-auto w-full px-4 sm:px-6 py-8 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-8">
+
+    <!-- LEFT COLUMN: INPUT CONTROLS (5 Cols) -->
+    <div class="lg:col-span-5 space-y-6">
+      <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-5">
+          <h2 id="lbl-card-inputs" class="text-lg font-bold text-slate-900 flex items-center gap-2">
+            <i class="fa-solid fa-sliders text-zatca-700"></i> Tax &amp; Equity Parameters
+          </h2>
+          <button onclick="resetDefaults()" class="text-xs text-slate-400 hover:text-slate-600 font-medium underline">
+            <span id="lbl-reset">Reset Defaults</span>
+          </button>
+        </div>
+
+        <form id="calculator-form" onsubmit="event.preventDefault(); calculate();" class="space-y-4">
+          <!-- Foreign Shareholding Ratio -->
+          <div>
+            <div class="flex justify-between items-center mb-1">
+              <label id="lbl-foreign-share" class="text-sm font-semibold text-slate-700">
+                Foreign Shareholding Ratio (%)
+              </label>
+              <span id="foreign-share-val" class="text-xs font-bold text-zatca-700 bg-zatca-50 px-2 py-0.5 rounded border border-zatca-200">100%</span>
+            </div>
+            <input type="range" id="foreign-share-slider" min="1" max="100" value="100" step="1"
+              class="w-full accent-zatca-600 cursor-pointer h-2 bg-slate-200 rounded-lg"
+              oninput="document.getElementById('foreign-share-input').value = this.value; document.getElementById('foreign-share-val').innerText = this.value + '%'; calculate();">
+            <div class="flex items-center mt-1.5 gap-2">
+              <input type="number" id="foreign-share-input" min="1" max="100" value="100"
+                class="w-24 px-3 py-1.5 border border-slate-300 rounded-lg text-sm text-slate-900 font-medium focus:ring-2 focus:ring-zatca-600 focus:outline-none"
+                oninput="document.getElementById('foreign-share-slider').value = this.value; document.getElementById('foreign-share-val').innerText = this.value + '%'; calculate();">
+              <p id="lbl-foreign-share-desc" class="text-xs text-slate-500">Applies to mixed companies (CIT applies solely to foreign ownership share).</p>
+            </div>
+          </div>
+
+          <!-- Accumulated Carried Forward Loss -->
+          <div>
+            <label id="lbl-opening-loss" class="block text-sm font-semibold text-slate-700 mb-1">
+              Prior Accumulated Tax Losses (SAR)
+            </label>
+            <div class="relative rounded-lg shadow-sm">
+              <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 text-sm font-bold rtl:left-auto rtl:right-0 rtl:pr-3.5">SAR</span>
+              <input type="number" id="prior-losses" value="2500000" min="0" step="1000"
+                class="w-full pl-14 pr-4 rtl:pr-14 rtl:pl-4 py-2.5 border border-slate-300 rounded-lg text-slate-900 font-semibold focus:ring-2 focus:ring-zatca-600 focus:outline-none text-base"
+                oninput="calculate()">
+            </div>
+            <p id="lbl-opening-loss-help" class="text-xs text-slate-500 mt-1">Unabsorbed cumulative tax operating losses from preceding ZATCA returns.</p>
+          </div>
+
+          <!-- Current Year Taxable Profit -->
+          <div>
+            <label id="lbl-current-profit" class="block text-sm font-semibold text-slate-700 mb-1">
+              Current Year Adjusted Taxable Net Profit (SAR)
+            </label>
+            <div class="relative rounded-lg shadow-sm">
+              <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 text-sm font-bold rtl:left-auto rtl:right-0 rtl:pr-3.5">SAR</span>
+              <input type="number" id="current-profit" value="3600000" min="0" step="1000"
+                class="w-full pl-14 pr-4 rtl:pr-14 rtl:pl-4 py-2.5 border border-slate-300 rounded-lg text-slate-900 font-semibold focus:ring-2 focus:ring-zatca-600 focus:outline-none text-base"
+                oninput="calculate()">
+            </div>
+            <p id="lbl-current-profit-help" class="text-xs text-slate-500 mt-1">Net profit after statutory tax add-backs &amp; depreciation adjustments.</p>
+          </div>
+
+          <!-- Corporate Income Tax (CIT) Statutory Rate -->
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label id="lbl-cit-rate" class="block text-xs font-semibold text-slate-700 mb-1">CIT Statutory Rate</label>
+              <select id="cit-rate" onchange="calculate()" class="w-full py-2 px-3 border border-slate-300 rounded-lg text-sm bg-white font-medium focus:ring-2 focus:ring-zatca-600 focus:outline-none">
+                <option value="0.20" selected>Standard Corporate (20%)</option>
+                <option value="0.50">Natural Gas Sector (50%)</option>
+                <option value="0.85">Oil &amp; Hydrocarbons (85%)</option>
+              </select>
+            </div>
+            <div>
+              <label id="lbl-zatca-cap-rate" class="block text-xs font-semibold text-slate-700 mb-1">Statutory Loss Cap</label>
+              <div class="py-2 px-3 border border-slate-200 bg-slate-100 rounded-lg text-sm font-bold text-slate-700 flex items-center justify-between">
+                <span>25.00%</span>
+                <span class="text-[10px] text-zatca-700 bg-zatca-100 px-1.5 py-0.5 rounded font-mono">Art. 21</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 5-Year Projection Growth Rate -->
+          <div>
+            <label id="lbl-growth-rate" class="block text-sm font-semibold text-slate-700 mb-1">
+              Forecast Annual Profit Growth Rate (%)
+            </label>
+            <div class="relative rounded-lg shadow-sm">
+              <input type="number" id="growth-rate" value="12" min="-50" max="200" step="1"
+                class="w-full px-3 py-2 border border-slate-300 rounded-lg text-slate-900 text-sm font-semibold focus:ring-2 focus:ring-zatca-600 focus:outline-none"
+                oninput="calculate()">
+              <span class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 text-xs font-bold rtl:right-auto rtl:left-0 rtl:pl-3.5">% / Year</span>
+            </div>
+            <p id="lbl-growth-help" class="text-xs text-slate-500 mt-1">Used to project the 5-year tax loss absorption schedule below.</p>
+          </div>
+
+          <!-- Action Quick Buttons -->
+          <div class="pt-2 flex gap-2">
+            <button type="button" onclick="exportCSV()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 py-2 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 border border-slate-300">
+              <i class="fa-solid fa-file-csv"></i> <span id="btn-csv">Export CSV</span>
+            </button>
+            <button type="button" onclick="window.print()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 py-2 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 border border-slate-300">
+              <i class="fa-solid fa-print"></i> <span id="btn-print">Print / PDF</span>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Side Conversion Box -->
+      <div class="bg-gradient-to-br from-amber-500 to-amber-600 p-6 rounded-2xl text-slate-950 shadow-md relative overflow-hidden">
+        <div class="absolute -right-4 -bottom-6 text-amber-400 opacity-20 text-8xl font-black pointer-events-none">
+          <i class="fa-solid fa-table-cells"></i>
+        </div>
+        <span class="bg-slate-950 text-amber-300 text-[10px] uppercase tracking-wider font-extrabold px-2.5 py-0.5 rounded-full">
+          Corporate Tax Accountant Asset
+        </span>
+        <h3 id="cta-side-title" class="text-lg font-black mt-2 leading-tight">
+          Saudi ZATCA Tax Loss &amp; CIT Master Excel Model ($29)
+        </h3>
+        <p id="cta-side-desc" class="text-xs text-slate-900 font-medium mt-1 mb-4 leading-relaxed">
+          Fully unlocked financial schedule with mixed Saudi/Foreign equity splits, 10-year loss utilization matrices, and official ZATCA Gazt return mapping.
+        </p>
+        <a href="https://gumroad.com" target="_blank" class="inline-flex items-center justify-center w-full bg-slate-950 hover:bg-slate-900 text-amber-400 font-extrabold text-xs py-3 px-4 rounded-xl shadow-lg transition">
+          <i class="fa-solid fa-cloud-arrow-down mr-2 rtl:ml-2 rtl:mr-0"></i>
+          <span id="cta-side-btn">Download Master Template Now</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- RIGHT COLUMN: RESULTS & SCHEDULE (7 Cols) -->
+    <div class="lg:col-span-7 space-y-6">
+
+      <!-- Summary Cards Grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <!-- Card 1: Allowable Loss Deducted This Year -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm relative overflow-hidden">
+          <div class="flex items-center justify-between">
+            <span id="lbl-card1-title" class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Loss Utilized (25% Cap)</span>
+            <span class="w-8 h-8 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center text-xs font-bold">
+              <i class="fa-solid fa-calculator"></i>
+            </span>
+          </div>
+          <div id="res-loss-utilized" class="text-2xl font-black text-emerald-600 mt-2">SAR 900,000</div>
+          <p id="res-loss-cap-notice" class="text-[11px] text-slate-500 mt-1">
+            Max statutory cap: <strong id="res-cap-amount" class="text-slate-700">SAR 900,000</strong>
+          </p>
+        </div>
+
+        <!-- Card 2: Current Year Tax Payable -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm relative overflow-hidden">
+          <div class="flex items-center justify-between">
+            <span id="lbl-card2-title" class="text-xs font-semibold text-slate-500 uppercase tracking-wider">CIT Payable to ZATCA</span>
+            <span class="w-8 h-8 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center text-xs font-bold">
+              <i class="fa-solid fa-receipt"></i>
+            </span>
+          </div>
+          <div id="res-tax-payable" class="text-2xl font-black text-rose-600 mt-2">SAR 540,000</div>
+          <p id="res-tax-without-loss" class="text-[11px] text-slate-500 mt-1">
+            Without loss: <span id="res-tax-pre-loss" class="line-through text-slate-400">SAR 720,000</span>
+          </p>
+        </div>
+
+        <!-- Card 3: Tax Shield / Cash Saved -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm relative overflow-hidden">
+          <div class="flex items-center justify-between">
+            <span id="lbl-card3-title" class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Tax Shield (Cash Saved)</span>
+            <span class="w-8 h-8 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center text-xs font-bold">
+              <i class="fa-solid fa-piggy-bank"></i>
+            </span>
+          </div>
+          <div id="res-tax-savings" class="text-2xl font-black text-blue-600 mt-2">SAR 180,000</div>
+          <p id="lbl-tax-savings-sub" class="text-[11px] text-slate-500 mt-1">20% CIT reduction preserved on working capital</p>
+        </div>
+
+        <!-- Card 4: Remaining Carried Forward Loss -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm relative overflow-hidden">
+          <div class="flex items-center justify-between">
+            <span id="lbl-card4-title" class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Ending Unabsorbed Loss</span>
+            <span class="w-8 h-8 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center text-xs font-bold">
+              <i class="fa-solid fa-clock-rotate-left"></i>
+            </span>
+          </div>
+          <div id="res-ending-loss" class="text-2xl font-black text-amber-600 mt-2">SAR 1,600,000</div>
+          <p id="lbl-ending-loss-sub" class="text-[11px] text-slate-500 mt-1">Carried forward indefinitely to next tax year</p>
+        </div>
+      </div>
+
+      <!-- Detailed Breakdown Box -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+        <h3 id="lbl-breakdown-title" class="text-base font-bold text-slate-900 border-b border-slate-100 pb-3 mb-4 flex items-center justify-between">
+          <span><i class="fa-solid fa-list-check text-zatca-600 mr-2 rtl:ml-2 rtl:mr-0"></i> Statutory Calculation Breakdown</span>
+          <span class="text-xs bg-slate-100 text-slate-600 px-2 py-0.5 rounded font-mono">FY Year 1</span>
+        </h3>
+        <div class="space-y-3 text-sm">
+          <div class="flex justify-between items-center py-1.5 border-b border-slate-50">
+            <span id="lbl-row-gross-profit" class="text-slate-600">Total Adjusted Taxable Profit (100% Entity)</span>
+            <span id="det-total-profit" class="font-semibold text-slate-900">SAR 3,600,000</span>
+          </div>
+          <div class="flex justify-between items-center py-1.5 border-b border-slate-50">
+            <span id="lbl-row-foreign-profit" class="text-slate-600">Foreign Share Taxable Profit Base (<span id="det-foreign-pct">100%</span>)</span>
+            <span id="det-foreign-profit" class="font-semibold text-slate-900">SAR 3,600,000</span>
+          </div>
+          <div class="flex justify-between items-center py-1.5 border-b border-slate-50">
+            <span id="lbl-row-cap-limit" class="text-slate-600">ZATCA Statutory 25% Maximum Ceiling</span>
+            <span id="det-statutory-cap" class="font-bold text-amber-700">SAR 900,000</span>
+          </div>
+          <div class="flex justify-between items-center py-1.5 border-b border-slate-50 bg-emerald-50/50 px-2 rounded">
+            <span id="lbl-row-allowable-deduction" class="text-emerald-900 font-medium">Allowable Tax Loss Deduction Applied</span>
+            <span id="det-deduction-applied" class="font-bold text-emerald-700">- SAR 900,000</span>
+          </div>
+          <div class="flex justify-between items-center py-1.5 border-b border-slate-50">
+            <span id="lbl-row-net-taxable" class="text-slate-700 font-bold">Net Taxable Profit after Carryforward</span>
+            <span id="det-net-taxable" class="font-extrabold text-slate-900">SAR 2,700,000</span>
+          </div>
+          <div class="flex justify-between items-center pt-2 text-base font-extrabold text-slate-900">
+            <span id="lbl-row-total-cit">Final ZATCA CIT Due (<span id="det-cit-rate-badge">20%</span>)</span>
+            <span id="det-final-cit" class="text-rose-600">SAR 540,000</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5-Year Multi-Year Amortization Schedule -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm overflow-hidden">
+        <div class="flex items-center justify-between mb-4">
+          <h3 id="lbl-table-title" class="text-base font-bold text-slate-900 flex items-center gap-2">
+            <i class="fa-solid fa-calendar-days text-zatca-700"></i>
+            <span>5-Year Cumulative Tax Loss Utilization Schedule</span>
+          </h3>
+          <span class="text-[11px] font-semibold text-slate-400"><i class="fa-solid fa-arrows-rotate"></i> Dynamic Amortization</span>
+        </div>
+        
+        <div class="overflow-x-auto">
+          <table id="schedule-table" class="w-full text-xs text-left rtl:text-right border-collapse">
+            <thead>
+              <tr class="bg-slate-50 text-slate-600 uppercase text-[10px] tracking-wider border-b border-slate-200">
+                <th class="py-2.5 px-3">Year</th>
+                <th class="py-2.5 px-3">Opening Loss</th>
+                <th class="py-2.5 px-3">Taxable Profit</th>
+                <th class="py-2.5 px-3">25% Cap Limit</th>
+                <th class="py-2.5 px-3">Loss Utilized</th>
+                <th class="py-2.5 px-3">Net Taxable</th>
+                <th class="py-2.5 px-3">CIT Due</th>
+                <th class="py-2.5 px-3 font-bold text-amber-700">Closing Loss</th>
+              </tr>
+            </thead>
+            <tbody id="schedule-body" class="divide-y divide-slate-100 text-slate-700 font-medium">
+              <!-- Populated by JavaScript -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Official Disclaimer Box -->
+      <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 text-xs text-amber-900 flex items-start gap-3 shadow-xs">
+        <i class="fa-solid fa-triangle-exclamation text-amber-600 text-base mt-0.5"></i>
+        <div class="space-y-1">
+          <p class="font-bold" id="disclaimer-title">Statutory Regulatory Disclaimer / إخلاء مسؤولية نظامي</p>
+          <p id="disclaimer-text" class="leading-relaxed text-amber-800">
+            Calculations are programmatic estimates based on Article 21 of the Saudi Income Tax Law (Royal Decree No. M/1) and related ZATCA implementing regulations. Actual allowable deductions depend on audited financial statements, non-arm’s-length adjustments, change in company ownership exceeding 50%, and ZATCA final assessment directives. Users must verify filings with a certified SOCPA tax auditor. This tool does not constitute binding legal or fiscal counsel.
+          </p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Comprehensive 800+ Word SEO & Regulatory Guide -->
+  <article class="bg-white border-t border-slate-200 mt-12 py-12 px-4 sm:px-6">
+    <div class="max-w-5xl mx-auto space-y-10 text-slate-700 leading-relaxed">
+      
+      <!-- Section 1: Overview -->
+      <div>
+        <h2 id="guide-h1" class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mb-4">
+          Navigating Tax Loss Carryforwards under Saudi ZATCA Regulations (Article 21)
+        </h2>
+        <p class="text-sm sm:text-base leading-relaxed mb-4">
+          Operating a corporate enterprise or foreign-capital entity in the Kingdom of Saudi Arabia requires strict adherence to the Corporate Income Tax (CIT) framework administered by the <strong>Zakat, Tax and Customs Authority (ZATCA)</strong>. Among the most strategic cash-flow optimization mechanisms provided under <strong>Article 21 of the Saudi Income Tax Law (Royal Decree No. M/1 dated 15/1/1425H)</strong> is the ability to carry forward operational tax losses incurred in prior fiscal periods into subsequent profitable years. However, unlike jurisdictions that allow 100% loss offset or short multi-year expiries, Saudi Arabia mandates an exact statutory ceiling coupled with an indefinite carryforward period, provided ownership continuity criteria are respected.
+        </p>
+        <p class="text-sm sm:text-base leading-relaxed">
+          Financial executives, Chief Financial Officers, and tax managers operating within mixed-equity joint ventures (Saudi and non-Saudi shareholders) or wholly-owned foreign subsidiaries must understand the precise mathematical interplay between the <strong>25% statutory annual ceiling</strong>, the foreign shareholding ratio, and allowable add-backs when finalizing their annual ZATCA tax returns on the <em>ERAD / Gazt portal</em>.
+        </p>
+      </div>
+
+      <!-- Section 2: Mathematical Formula & Statutory Cap -->
+      <div class="bg-slate-50 border border-slate-200 rounded-2xl p-6 sm:p-8 space-y-4">
+        <h3 id="guide-h2" class="text-xl font-bold text-slate-900 flex items-center gap-2">
+          <i class="fa-solid fa-square-root-variable text-zatca-700"></i> The Mathematical Mechanism of Article 21
+        </h3>
+        <p class="text-sm">
+          Under Article 21 and Paragraph (2) of its Implementing Regulations, the annual allowable loss deduction is governed by the following strict formulas:
+        </p>
+        <div class="bg-white p-4 rounded-xl border border-slate-300 font-mono text-xs sm:text-sm space-y-2 text-slate-800 overflow-x-auto">
+          <p><strong>Step 1: Foreign Share of Taxable Profit</strong> = Total Adjusted Taxable Net Profit × Foreign Partner Equity %</p>
+          <p><strong>Step 2: Statutory Ceiling (Cap)</strong> = Foreign Share of Taxable Profit × 25%</p>
+          <p><strong>Step 3: Allowable Loss Deducted</strong> = MIN ( Accumulated Unutilized Losses, Statutory Ceiling )</p>
+          <p><strong>Step 4: Net Taxable Base</strong> = Foreign Share of Taxable Profit - Allowable Loss Deducted</p>
+          <p><strong>Step 5: Corporate Income Tax (CIT)</strong> = Net Taxable Base × 20%</p>
+          <p><strong>Step 6: Ending Unutilized Loss Carried Forward</strong> = Opening Loss - Allowable Loss Deducted</p>
+        </div>
+        <p class="text-xs text-slate-500">
+          *Note: If the corporate entity is 100% foreign-owned (MISA licensed), the foreign equity percentage is 100%. If it is a mixed entity (e.g., 60% Saudi and 40% Foreign), the 25% cap applies exclusively to the 40% foreign taxable profit base, while the 60% Saudi partner is subject to the separate Zakat rules under Ministerial Resolution No. 2216.
+        </p>
+      </div>
+
+      <!-- Section 3: Essential ZATCA Rules & Pitfalls -->
+      <div>
+        <h3 id="guide-h3" class="text-xl font-bold text-slate-900 mb-3">
+          Critical Rules Governing Tax Loss Carryforwards in Saudi Arabia
+        </h3>
+        <ul class="list-disc list-outside pl-5 rtl:pr-5 rtl:pl-0 space-y-2 text-sm text-slate-700">
+          <li>
+            <strong>Indefinite Carryforward Period:</strong> Saudi tax law does not establish an arbitrary expiry timeline (such as 5 or 7 years found in other countries). Unabsorbed tax losses remain on the taxpayer’s balance sheet and tax return until completely utilized, as long as the 25% annual cap is observed in each profitable year.
+          </li>
+          <li>
+            <strong>Change of Ownership Restriction (The 50% Rule):</strong> Under Article 21, if there is a change or transfer in the ownership or control of 50% or more of the shares or voting rights in a capital company between the loss year and the utilization year, the carried forward tax losses cannot be deducted in years following the ownership change, unless the company continues performing the same commercial activities.
+          </li>
+          <li>
+            <strong>Zakat Base Interplay for Mixed Companies:</strong> Losses incurred by a mixed company affect both partners differently. The foreign share reduces future CIT bases under the 25% cap. For the Saudi partner, cumulative negative book reserves and accumulated accounting losses adjust the equity portion of the Zakat base in accordance with ZATCA’s Zakat Regulations.
+          </li>
+          <li>
+            <strong>Disallowed Expenses &amp; Audit Adjustments:</strong> Losses claimed must arise strictly from operations deductible under Saudi tax legislation. Disallowed elements—such as excessive head office overhead allocations, non-registered school fees, personal expenditures, non-verified provisions, or fines—must be added back before computing the net operational tax result.
+          </li>
+        </ul>
+      </div>
+
+      <!-- Section 4: Frequently Asked Questions (FAQ) -->
+      <div>
+        <h3 id="guide-faq-title" class="text-xl font-bold text-slate-900 mb-6">
+          Frequently Asked Questions (FAQ) - ZATCA Corporate Tax Losses
+        </h3>
+        <div class="space-y-4">
+          <div class="border border-slate-200 rounded-xl p-4 bg-slate-50/50">
+            <h4 class="font-bold text-sm text-slate-900 mb-1">Can a company deduct 100% of its tax loss if profits are low?</h4>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              No. Saudi Income Tax Law Article 21 strictly limits the deduction to a maximum of 25% of that specific year’s taxable profit as reported in the official return. Even if your unutilized losses equal SAR 10,000,000 and your profit is only SAR 100,000, you may only offset SAR 25,000 in that fiscal year.
+            </p>
+          </div>
+
+          <div class="border border-slate-200 rounded-xl p-4 bg-slate-50/50">
+            <h4 class="font-bold text-sm text-slate-900 mb-1">Do tax losses expire if the company remains unprofitable for consecutive years?</h4>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              No. As long as the company submits annual returns to ZATCA within the 120-day statutory deadline and maintains audited financial records with no disqualifying ownership restructuring, the losses carry forward indefinitely until positive taxable earnings are recognized.
+            </p>
+          </div>
+
+          <div class="border border-slate-200 rounded-xl p-4 bg-slate-50/50">
+            <h4 class="font-bold text-sm text-slate-900 mb-1">How do capital gains impact tax loss carryforward deductions?</h4>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              Capital gains from the disposal of corporate assets or operational equipment are recognized as ordinary operational income and included in the taxable profit pool, thereby increasing the 25% deduction capacity for that fiscal year.
+            </p>
+          </div>
+
+          <div class="border border-slate-200 rounded-xl p-4 bg-slate-50/50">
+            <h4 class="font-bold text-sm text-slate-900 mb-1">What happens if ZATCA audits adjust our declared loss downwards?</h4>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              If ZATCA disallows certain operational expenses upon assessment, the recognized tax loss balance is retroactively re-calculated. Any prior over-claimed tax shields could result in additional assessment notices plus delay fines under Article 76 (1% for every 30 days of delay).
+            </p>
+          </div>
+
+          <div class="border border-slate-200 rounded-xl p-4 bg-slate-50/50">
+            <h4 class="font-bold text-sm text-slate-900 mb-1">Does this calculator handle mixed ownership (Zakat and Tax)?</h4>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              Yes. By adjusting the Foreign Shareholding slider, the calculator automatically isolates the foreign partner's taxable profit segment subject to the 20% CIT rate and 25% Article 21 cap, reflecting accurate liability for mixed GCC/Foreign partnerships.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <!-- Footer -->
+  <footer class="bg-slate-900 text-slate-400 text-xs py-8 px-4 border-t border-slate-800 text-center">
+    <div class="max-w-7xl mx-auto space-y-3">
+      <p class="font-medium text-slate-300">
+        Saudi Corporate Tax Loss Carryforward &amp; ZATCA Article 21 Compliance Engine
+      </p>
+      <p class="text-slate-500 max-w-2xl mx-auto text-[11px]">
+        Developed for Saudi Chief Financial Officers, Tax Managers, Chartered Accountants (SOCPA), and MISA licensed foreign entities operating in the Kingdom of Saudi Arabia.
+      </p>
+      <div class="pt-2 text-slate-500 text-[11px]">
+        &copy; <span id="curr-year"></span> B2B Tax Tools Hub. All rights reserved.
+      </div>
+    </div>
+  </footer>
+
+  <!-- JavaScript Engine -->
+  <script>
+    document.getElementById('curr-year').innerText = new Date().getFullYear();
+
+    let currentLang = 'en';
+
+    const translations = {
+      en: {
+        bannerText: 'Saudi Income Tax Law (Article 21) Loss Deduction & Multi-Year Model',
+        bannerCta: 'Get Automated Offline Excel & VBA Model ($29)',
+        langLabel: 'العربية',
+        headerTitle: 'Saudi Corporate Tax Loss Carryforward Calculator',
+        headerSubtitle: 'Simulate statutory 25% annual deduction ceilings, foreign partner corporate income tax (CIT) liabilities, tax shield savings, and 5-year unabsorbed loss balances under Saudi Income Tax Law Article 21.',
+        lblInputs: 'Tax & Equity Parameters',
+        lblReset: 'Reset Defaults',
+        lblForeignShare: 'Foreign Shareholding Ratio (%)',
+        lblForeignShareDesc: 'Applies to mixed companies (CIT applies solely to foreign ownership share).',
+        lblOpeningLoss: 'Prior Accumulated Tax Losses (SAR)',
+        lblOpeningLossHelp: 'Unabsorbed cumulative tax operating losses from preceding ZATCA returns.',
+        lblCurrentProfit: 'Current Year Adjusted Taxable Net Profit (SAR)',
+        lblCurrentProfitHelp: 'Net profit after statutory tax add-backs & depreciation adjustments.',
+        lblCitRate: 'CIT Statutory Rate',
+        lblZatcaCapRate: 'Statutory Loss Cap',
+        lblGrowthRate: 'Forecast Annual Profit Growth Rate (%)',
+        lblGrowthHelp: 'Used to project the 5-year tax loss absorption schedule below.',
+        btnCsv: 'Export CSV',
+        btnPrint: 'Print / PDF',
+        ctaSideTitle: 'Saudi ZATCA Tax Loss & CIT Master Excel Model ($29)',
+        ctaSideDesc: 'Fully unlocked financial schedule with mixed Saudi/Foreign equity splits, 10-year loss utilization matrices, and official ZATCA Gazt return mapping.',
+        ctaSideBtn: 'Download Master Template Now',
+        lblCard1: 'Loss Utilized (25% Cap)',
+        lblCard2: 'CIT Payable to ZATCA',
+        lblCard3: 'Tax Shield (Cash Saved)',
+        lblCard3Sub: '20% CIT reduction preserved on working capital',
+        lblCard4: 'Ending Unabsorbed Loss',
+        lblCard4Sub: 'Carried forward indefinitely to next tax year',
+        lblBreakdownTitle: 'Statutory Calculation Breakdown',
+        lblRowGrossProfit: 'Total Adjusted Taxable Profit (100% Entity)',
+        lblRowForeignProfit: 'Foreign Share Taxable Profit Base',
+        lblRowCapLimit: 'ZATCA Statutory 25% Maximum Ceiling',
+        lblRowAllowableDeduction: 'Allowable Tax Loss Deduction Applied',
+        lblRowNetTaxable: 'Net Taxable Profit after Carryforward',
+        lblRowTotalCit: 'Final ZATCA CIT Due',
+        lblTableTitle: '5-Year Cumulative Tax Loss Utilization Schedule',
+        disclaimerTitle: 'Statutory Regulatory Disclaimer / إخلاء مسؤولية نظامي',
+        disclaimerText: 'Calculations are programmatic estimates based on Article 21 of the Saudi Income Tax Law (Royal Decree No. M/1) and related ZATCA implementing regulations. Actual allowable deductions depend on audited financial statements, non-arm’s-length adjustments, change in company ownership exceeding 50%, and ZATCA final assessment directives. Users must verify filings with a certified SOCPA tax auditor. This tool does not constitute binding legal or fiscal counsel.',
+        guideH1: 'Navigating Tax Loss Carryforwards under Saudi ZATCA Regulations (Article 21)',
+        guideH2: 'The Mathematical Mechanism of Article 21',
+        guideH3: 'Critical Rules Governing Tax Loss Carryforwards in Saudi Arabia',
+        guideFaqTitle: 'Frequently Asked Questions (FAQ) - ZATCA Corporate Tax Losses'
+      },
+      ar: {
+        bannerText: 'نظام ضريبة الدخل السعودي (المادة 21) - خصم الخسائر والنموذج متعدد السنوات',
+        bannerCta: 'احصل على نموذج الإكسيل المتقدم والماكرو ($29)',
+        langLabel: 'English',
+        headerTitle: 'حاسبة ترحيل الخسائر الضريبية وسقف الـ 25% لهيئة الزكاة والضريبة والجمارك',
+        headerSubtitle: 'محاكاة السقف النظامي 25% لخصم الخسائر، والتزامات ضريبة دخل الشريك الأجنبي، والوفر الضريبي، ورصيد الخسائر المتبقي وفقاً للمادة 21 من نظام ضريبة الدخل السعودي.',
+        lblInputs: 'معايير الملكية والضريبة',
+        lblReset: 'استعادة الافتراضي',
+        lblForeignShare: 'نسبة حصة الشريك الأجنبي (%)',
+        lblForeignShareDesc: 'للشركات المختلطة (تُفرض ضريبة الدخل حصرياً على حصة الشريك الأجنبي).',
+        lblOpeningLoss: 'الخسائر الضريبية المتراكمة السابقة (ريال)',
+        lblOpeningLossHelp: 'الخسائر التشغيلية الضريبية المدورة غير المستنفدة من إقرارات الهيئة السابقة.',
+        lblCurrentProfit: 'الربح المحاسبي المعدل ضريبياً للعام الحالي (ريال)',
+        lblCurrentProfitHelp: 'صافي الربح بعد الإضافات النظامية وتعديلات الإهلاك الضريبي.',
+        lblCitRate: 'نسبة ضريبة الدخل النظامية',
+        lblZatcaCapRate: 'السقف النظامي للخصم',
+        lblGrowthRate: 'معدل نمو الأرباح السنوي المتوقع (%)',
+        lblGrowthHelp: 'يستخدم لتوقع جدول استنفاد الخسائر لمدة 5 سنوات قادمة.',
+        btnCsv: 'تصدير CSV',
+        btnPrint: 'طباعة / PDF',
+        ctaSideTitle: 'نموذج إكسيل الماستر لترحيل الخسائر وضريبة الدخل ($29)',
+        ctaSideDesc: 'جدول مالي مفتوح بالكامل مع تقسيم الملكيات المختلطة، ومصفوفة استنفاد الخسائر لـ 10 سنوات، ومطابقة إقرار إيراد للهيئة.',
+        ctaSideBtn: 'تحميل النموذج الاحترافي الآن',
+        lblCard1: 'الخسارة المخصومة (سقف 25%)',
+        lblCard2: 'ضريبة الدخل المستحقة للهيئة',
+        lblCard3: 'الوفر الضريبي (السيولة المحمية)',
+        lblCard3Sub: 'توفير 20% من الضريبة لصالح رأس المال العامل',
+        lblCard4: 'الخسائر المتبقية المدورة',
+        lblCard4Sub: 'تُرحل نظامياً دون سقف زمني للسنوات التالية',
+        lblBreakdownTitle: 'تفاصيل الاحتساب النظامي للعام',
+        lblRowGrossProfit: 'إجمالي الربح الضريبي المعدل (100% للمنشأة)',
+        lblRowForeignProfit: 'وعاء ربح الشريك الأجنبي الخاضع للضريبة',
+        lblRowCapLimit: 'الحد الأقصى المسموح بخصمه (سقف 25%)',
+        lblRowAllowableDeduction: 'الخسارة الضريبية المعتمدة للخصم',
+        lblRowNetTaxable: 'صافي الربح الخاضع للضريبة بعد الخصم',
+        lblRowTotalCit: 'إجمالي ضريبة الدخل المستحقة',
+        lblTableTitle: 'جدول استهلاك وترحيل الخسائر التراكمي لـ 5 سنوات',
+        disclaimerTitle: 'إخلاء مسؤولية نظامي وتنظيمي',
+        disclaimerText: 'هذه الحسابات تقديرية مبنية على المادة 21 من نظام ضريبة الدخل بالمرسوم الملكي (م/1) واللائحة التنفيذية لهيئة الزكاة والضريبة والجمارك. الخصم النهائي يعتمد على القوائم المالية المدققة، وتعديلات المعاملات غير المحايدة، واستمرار الملكية دون تغيير يتجاوز 50%، والفحص النهائي للهيئة. يجب مراجعة محاسب قانوني مرخص (SOCPA).',
+        guideH1: 'الدليل النظامي لترحيل الخسائر الضريبية وفق تعليمات هيئة الزكاة والضريبة والجمارك (المادة 21)',
+        guideH2: 'الآلية الحسابية والرياضية لتطبيق المادة 21',
+        guideH3: 'أهم القواعد والاشتراطات النظامية لترحيل الخسائر في السعودية',
+        guideFaqTitle: 'الأسئلة الشائعة حول الخسائر الضريبية في المملكة العربية السعودية'
+      }
+    };
+
+    function formatSAR(val) {
+      return 'SAR ' + Math.round(val).toLocaleString('en-US');
+    }
+
+    function formatSARArabic(val) {
+      return Math.round(val).toLocaleString('en-US') + ' ر.س';
+    }
+
+    function formatCurrency(val) {
+      return currentLang === 'ar' ? formatSARArabic(val) : formatSAR(val);
+    }
+
+    let multiYearData = [];
+
+    function calculate() {
+      const foreignSharePct = parseFloat(document.getElementById('foreign-share-input').value) || 0;
+      const priorLoss = parseFloat(document.getElementById('prior-losses').value) || 0;
+      const currentProfit = parseFloat(document.getElementById('current-profit').value) || 0;
+      const citRate = parseFloat(document.getElementById('cit-rate').value) || 0.20;
+      const growthRate = (parseFloat(document.getElementById('growth-rate').value) || 0) / 100;
+
+      // Calculations for Year 1
+      const foreignProfitShare = currentProfit * (foreignSharePct / 100);
+      const statutoryCap = foreignProfitShare * 0.25;
+      const lossDeducted = Math.min(priorLoss, statutoryCap);
+      const netTaxableProfit = Math.max(0, foreignProfitShare - lossDeducted);
+      const citPayable = netTaxableProfit * citRate;
+      const taxPreLoss = foreignProfitShare * citRate;
+      const taxSavings = lossDeducted * citRate;
+      const endingLoss = Math.max(0, priorLoss - lossDeducted);
+
+      // Update DOM Cards
+      document.getElementById('res-loss-utilized').innerText = formatCurrency(lossDeducted);
+      document.getElementById('res-cap-amount').innerText = formatCurrency(statutoryCap);
+      document.getElementById('res-tax-payable').innerText = formatCurrency(citPayable);
+      document.getElementById('res-tax-pre-loss').innerText = formatCurrency(taxPreLoss);
+      document.getElementById('res-tax-savings').innerText = formatCurrency(taxSavings);
+      document.getElementById('res-ending-loss').innerText = formatCurrency(endingLoss);
+
+      // Update DOM Detailed Breakdown
+      document.getElementById('det-total-profit').innerText = formatCurrency(currentProfit);
+      document.getElementById('det-foreign-pct').innerText = foreignSharePct + '%';
+      document.getElementById('det-foreign-profit').innerText = formatCurrency(foreignProfitShare);
+      document.getElementById('det-statutory-cap').innerText = formatCurrency(statutoryCap);
+      document.getElementById('det-deduction-applied').innerText = '- ' + formatCurrency(lossDeducted);
+      document.getElementById('det-net-taxable').innerText = formatCurrency(netTaxableProfit);
+      document.getElementById('det-cit-rate-badge').innerText = (citRate * 100).toFixed(0) + '%';
+      document.getElementById('det-final-cit').innerText = formatCurrency(citPayable);
+
+      // Generate 5-Year Schedule
+      multiYearData = [];
+      let runningLoss = priorLoss;
+      let projectedProfit = currentProfit;
+      const tbody = document.getElementById('schedule-body');
+      tbody.innerHTML = '';
+
+      for (let yr = 1; yr <= 5; yr++) {
+        const fProfit = projectedProfit * (foreignSharePct / 100);
+        const cap = fProfit * 0.25;
+        const utilized = Math.min(runningLoss, cap);
+        const netBase = Math.max(0, fProfit - utilized);
+        const citDue = netBase * citRate;
+        const closing = Math.max(0, runningLoss - utilized);
+
+        multiYearData.push({
+          year: yr,
+          openingLoss: runningLoss,
+          taxableProfit: projectedProfit,
+          capLimit: cap,
+          utilized: utilized,
+          netBase: netBase,
+          citDue: citDue,
+          closingLoss: closing
+        });
+
+        const row = document.createElement('tr');
+        row.className = yr % 2 === 0 ? 'bg-slate-50/70' : 'bg-white';
+        row.innerHTML = `
+          <td class="py-2.5 px-3 font-bold text-slate-900">Year ${yr}</td>
+          <td class="py-2.5 px-3">${formatCurrency(runningLoss)}</td>
+          <td class="py-2.5 px-3 font-semibold text-slate-800">${formatCurrency(projectedProfit)}</td>
+          <td class="py-2.5 px-3 text-amber-700">${formatCurrency(cap)}</td>
+          <td class="py-2.5 px-3 font-bold text-emerald-600">-${formatCurrency(utilized)}</td>
+          <td class="py-2.5 px-3 font-semibold">${formatCurrency(netBase)}</td>
+          <td class="py-2.5 px-3 text-rose-600 font-bold">${formatCurrency(citDue)}</td>
+          <td class="py-2.5 px-3 font-extrabold ${closing === 0 ? 'text-emerald-700' : 'text-amber-700'}">
+            ${closing === 0 ? '<span class="bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded text-[10px]">Fully Absorbed</span>' : formatCurrency(closing)}
+          </td>
+        `;
+        tbody.appendChild(row);
+
+        // Advance next year
+        runningLoss = closing;
+        projectedProfit = projectedProfit * (1 + growthRate);
+      }
+    }
+
+    function resetDefaults() {
+      document.getElementById('foreign-share-slider').value = 100;
+      document.getElementById('foreign-share-input').value = 100;
+      document.getElementById('foreign-share-val').innerText = '100%';
+      document.getElementById('prior-losses').value = 2500000;
+      document.getElementById('current-profit').value = 3600000;
+      document.getElementById('cit-rate').value = '0.20';
+      document.getElementById('growth-rate').value = 12;
+      calculate();
+    }
+
+    function exportCSV() {
+      let csv = 'Year,Opening Loss (SAR),Taxable Profit (SAR),25% Statutory Cap (SAR),Loss Utilized (SAR),Net Taxable Base (SAR),CIT Due (SAR),Closing Loss (SAR)\r\n';
+      multiYearData.forEach(d => {
+        csv += `${d.year},${Math.round(d.openingLoss)},${Math.round(d.taxableProfit)},${Math.round(d.capLimit)},${Math.round(d.utilized)},${Math.round(d.netBase)},${Math.round(d.citDue)},${Math.round(d.closingLoss)}\r\n`;
+      });
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.setAttribute('download', 'zatca_tax_loss_carryforward_schedule.csv');
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    function toggleLanguage() {
+      currentLang = currentLang === 'en' ? 'ar' : 'en';
+      const htmlTag = document.documentElement;
+      const body = document.body;
+
+      if (currentLang === 'ar') {
+        htmlTag.setAttribute('lang', 'ar');
+        htmlTag.setAttribute('dir', 'rtl');
+        body.classList.remove('font-en');
+        body.classList.add('font-ar');
+      } else {
+        htmlTag.setAttribute('lang', 'en');
+        htmlTag.setAttribute('dir', 'ltr');
+        body.classList.remove('font-ar');
+        body.classList.add('font-en');
+      }
+
+      const t = translations[currentLang];
+      document.getElementById('banner-text').innerText = t.bannerText;
+      document.getElementById('banner-cta').innerText = t.bannerCta;
+      document.getElementById('lang-label').innerText = t.langLabel;
+      document.getElementById('header-title').innerText = t.headerTitle;
+      document.getElementById('header-subtitle').innerText = t.headerSubtitle;
+      document.getElementById('lbl-card-inputs').innerHTML = `<i class="fa-solid fa-sliders text-zatca-700"></i> ${t.lblInputs}`;
+      document.getElementById('lbl-reset').innerText = t.lblReset;
+      document.getElementById('lbl-foreign-share').innerText = t.lblForeignShare;
+      document.getElementById('lbl-foreign-share-desc').innerText = t.lblForeignShareDesc;
+      document.getElementById('lbl-opening-loss').innerText = t.lblOpeningLoss;
+      document.getElementById('lbl-opening-loss-help').innerText = t.lblOpeningLossHelp;
+      document.getElementById('lbl-current-profit').innerText = t.lblCurrentProfit;
+      document.getElementById('lbl-current-profit-help').innerText = t.lblCurrentProfitHelp;
+      document.getElementById('lbl-cit-rate').innerText = t.lblCitRate;
+      document.getElementById('lbl-zatca-cap-rate').innerText = t.lblZatcaCapRate;
+      document.getElementById('lbl-growth-rate').innerText = t.lblGrowthRate;
+      document.getElementById('lbl-growth-help').innerText = t.lblGrowthHelp;
+      document.getElementById('btn-csv').innerText = t.btnCsv;
+      document.getElementById('btn-print').innerText = t.btnPrint;
+      document.getElementById('cta-side-title').innerText = t.ctaSideTitle;
+      document.getElementById('cta-side-desc').innerText = t.ctaSideDesc;
+      document.getElementById('cta-side-btn').innerText = t.ctaSideBtn;
+      document.getElementById('lbl-card1-title').innerText = t.lblCard1;
+      document.getElementById('lbl-card2-title').innerText = t.lblCard2;
+      document.getElementById('lbl-card3-title').innerText = t.lblCard3;
+      document.getElementById('lbl-tax-savings-sub').innerText = t.lblCard3Sub;
+      document.getElementById('lbl-card4-title').innerText = t.lblCard4;
+      document.getElementById('lbl-card4-sub').innerText = t.lblCard4Sub;
+      document.getElementById('lbl-row-gross-profit').innerText = t.lblRowGrossProfit;
+      document.getElementById('lbl-row-foreign-profit').innerHTML = `${t.lblRowForeignProfit} (<span id="det-foreign-pct">100%</span>)`;
+      document.getElementById('lbl-row-cap-limit').innerText = t.lblRowCapLimit;
+      document.getElementById('lbl-row-allowable-deduction').innerText = t.lblRowAllowableDeduction;
+      document.getElementById('lbl-row-net-taxable').innerText = t.lblRowNetTaxable;
+      document.getElementById('lbl-row-total-cit').innerHTML = `${t.lblRowTotalCit} (<span id="det-cit-rate-badge">20%</span>)`;
+      document.getElementById('disclaimer-title').innerText = t.disclaimerTitle;
+      document.getElementById('disclaimer-text').innerText = t.disclaimerText;
+      document.getElementById('guide-h1').innerText = t.guideH1;
+      document.getElementById('guide-h2').innerHTML = `<i class="fa-solid fa-square-root-variable text-zatca-700"></i> ${t.guideH2}`;
+      document.getElementById('guide-h3').innerText = t.guideH3;
+      document.getElementById('guide-faq-title').innerText = t.guideFaqTitle;
+
+      calculate();
+    }
+
+    // Initial run
+    calculate();
+  </script>
+</body>
+</html>

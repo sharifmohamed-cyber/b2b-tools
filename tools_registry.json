@@ -516,5 +516,12 @@
     "title_ar": "حاسبة إهلاك الأصول الثابتة وتسجيلها المعتمد لدى الزكاة والضريبة",
     "description_en": "Calculate Saudi tax depreciation under ZATCA group pooling rules (5% to 25%), track IFRS 16 / corporate book values, and export clean audit registers.",
     "date": "2026-12-12"
+  },
+  {
+    "slug": "saudi-corporate-tax-loss-carryforward-calculator",
+    "title_en": "Saudi Corporate Tax Loss Carryforward & ZATCA 25% Cap Calculator",
+    "title_ar": "حاسبة ترحيل الخسائر الضريبية وسقف الـ 25% لهيئة الزكاة والضريبة والجمارك",
+    "description_en": "Calculate ZATCA 25% tax loss deduction cap, CIT tax liability, and multi-year loss carryforward balance under Saudi Income Tax Law Article 21.",
+    "date": "2026-12-13"
   }
 ]
