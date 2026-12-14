@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Saudi VAT Pro-Rata Partial Exemption & Annual Adjustment Calculator | حاسبة التسوية السنوية لضريبة المدخلات</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    [dir="rtl"] body, [dir="rtl"] .font-ar { font-family: 'Cairo', sans-serif; }
+    .gradient-header { background: linear-gradient(135deg, #064e3b 0%, #065f46 50%, #047857 100%); }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- Top Banner -->
+  <header class="bg-emerald-950 text-emerald-100 text-xs py-2 px-4 border-b border-emerald-800">
+    <div class="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-2">
+      <div class="flex items-center gap-2">
+        <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span id="top-banner-text">Compliant with ZATCA VAT Executive Regulations Article 51 (Partial Exemption & Annual Adjustments)</span>
+      </div>
+      <div class="flex items-center gap-4">
+        <button onclick="toggleLang()" id="lang-toggle-btn" class="text-xs font-semibold px-2.5 py-1 bg-emerald-800 hover:bg-emerald-700 rounded transition border border-emerald-600">
+          العربية (AR)
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Navigation Bar -->
+  <nav class="gradient-header text-white shadow-lg sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+      <div>
+        <h1 class="text-lg sm:text-xl font-bold tracking-tight" id="nav-title">Saudi VAT Pro-Rata & Partial Exemption Calculator</h1>
+        <p class="text-xs text-emerald-200" id="nav-subtitle">Input Tax Recovery Ratio & ZATCA Annual Wash-Up Settlement</p>
+      </div>
+      <a href="https://gumroad.com" target="_blank" class="hidden sm:inline-flex items-center gap-2 px-4 py-2 bg-amber-500 hover:bg-amber-400 text-slate-900 font-bold text-xs sm:text-sm rounded-lg shadow-md transition transform hover:-translate-y-0.5">
+        <span>⚡ Download Excel VBA Toolkit ($29)</span>
+      </a>
+    </div>
+  </nav>
+
+  <!-- Main Content Layout -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-grow w-full">
+    
+    <!-- Description & Intro -->
+    <div class="mb-6 bg-white rounded-xl shadow-sm border border-slate-200 p-5">
+      <p class="text-sm text-slate-600 leading-relaxed" id="intro-text">
+        Under the Kingdom of Saudi Arabia VAT Law, businesses with mixed activities (both taxable and exempt supplies, such as financial services, margin lending, or residential leasing) cannot deduct 100% of general overhead VAT. Use this tool to calculate your monthly or quarterly provisional recovery ratio, determine allowable residual input VAT, and execute the compulsory year-end <strong>Annual Wash-Up Adjustment</strong> to claim or repay differences to ZATCA.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- Input Section (Left 7 Cols) -->
+      <div class="lg:col-span-7 space-y-6">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+          <h2 class="text-lg font-bold text-slate-900 mb-4 pb-2 border-b border-slate-100 flex items-center justify-between">
+            <span id="section1-title">1. Revenue & Turnover Breakdown (SAR)</span>
+            <span class="text-xs font-normal text-slate-400" id="section1-hint">For Current Period or Tax Year</span>
+          </h2>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1" id="lbl-taxable-supplies">
+                Standard-Rated Taxable Sales (15%)
+              </label>
+              <div class="relative rounded-lg shadow-sm">
+                <input type="number" id="taxable_sales" value="4500000" min="0" step="any" oninput="calculateVAT()"
+                  class="w-full rounded-lg border-slate-300 pl-3 pr-12 py-2 text-sm focus:ring-emerald-500 focus:border-emerald-500 border">
+                <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-xs text-slate-400 font-medium">SAR</div>
+              </div>
+              <span class="text-[11px] text-slate-500" id="desc-taxable-sales">Commercial rents, retail, professional fees</span>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1" id="lbl-zero-rated">
+                Zero-Rated Supplies (0%)
+              </label>
+              <div class="relative rounded-lg shadow-sm">
+                <input type="number" id="zero_rated_sales" value="500000" min="0" step="any" oninput="calculateVAT()"
+                  class="w-full rounded-lg border-slate-300 pl-3 pr-12 py-2 text-sm focus:ring-emerald-500 focus:border-emerald-500 border">
+                <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-xs text-slate-400 font-medium">SAR</div>
+              </div>
+              <span class="text-[11px] text-slate-500" id="desc-zero-rated">Exports, international transport, qualifying medicines</span>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1" id="lbl-exempt-supplies">
+                Exempt Supplies (No VAT)
+              </label>
+              <div class="relative rounded-lg shadow-sm">
+                <input type="number" id="exempt_sales" value="2000000" min="0" step="any" oninput="calculateVAT()"
+                  class="w-full rounded-lg border-slate-300 pl-3 pr-12 py-2 text-sm focus:ring-emerald-500 focus:border-emerald-500 border">
+                <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-xs text-slate-400 font-medium">SAR</div>
+              </div>
+              <span class="text-[11px] text-slate-500" id="desc-exempt-sales">Margin financial services, residential lease rent</span>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1" id="lbl-out-of-scope">
+                Excluded / Out-of-Scope Receipts
+              </label>
+              <div class="relative rounded-lg shadow-sm">
+                <input type="number" id="oos_sales" value="150000" min="0" step="any" oninput="calculateVAT()"
+                  class="w-full rounded-lg border-slate-300 pl-3 pr-12 py-2 text-sm focus:ring-emerald-500 focus:border-emerald-500 border">
+                <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-xs text-slate-400 font-medium">SAR</div>
+              </div>
+              <span class="text-[11px] text-slate-500" id="desc-oos">Capital asset sales, intra-group transfers, dividends</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Input Tax Incurred Section -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+          <h2 class="text-lg font-bold text-slate-900 mb-4 pb-2 border-b border-slate-100" id="section2-title">
+            2. Input Tax Incurred on Purchases & Overhead (SAR)
+          </h2>
+
+          <div class="space-y-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1" id="lbl-direct-taxable-vat">
+                Directly Attributable to Taxable Operations (100% Deductible)
+              </label>
+              <div class="relative rounded-lg shadow-sm">
+                <input type="number" id="vat_direct_taxable" value="180000" min="0" step="any" oninput="calculateVAT()"
+                  class="w-full rounded-lg border-slate-300 pl-3 pr-12 py-2 text-sm focus:ring-emerald-500 focus:border-emerald-500 border">
+                <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-xs text-slate-400 font-medium">SAR</div>
+              </div>
+              <span class="text-[11px] text-slate-500" id="desc-direct-taxable">Direct costs of commercial services and export goods</span>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1" id="lbl-direct-exempt-vat">
+                Directly Attributable to Exempt Operations (0% Deductible / Blocked)
+              </label>
+              <div class="relative rounded-lg shadow-sm">
+                <input type="number" id="vat_direct_exempt" value="45000" min="0" step="any" oninput="calculateVAT()"
+                  class="w-full rounded-lg border-slate-300 pl-3 pr-12 py-2 text-sm focus:ring-emerald-500 focus:border-emerald-500 border">
+                <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-xs text-slate-400 font-medium">SAR</div>
+              </div>
+              <span class="text-[11px] text-slate-500" id="desc-direct-exempt">Direct costs of residential property maintenance or loan administration</span>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1 text-emerald-800 font-bold" id="lbl-residual-vat">
+                Residual / Common Overhead Input Tax (Apportionable Under Pro-Rata)
+              </label>
+              <div class="relative rounded-lg shadow-sm">
+                <input type="number" id="vat_residual" value="95000" min="0" step="any" oninput="calculateVAT()"
+                  class="w-full rounded-lg border-emerald-400 bg-emerald-50/30 pl-3 pr-12 py-2 text-sm font-semibold text-emerald-950 focus:ring-emerald-500 focus:border-emerald-500 border">
+                <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-xs text-emerald-600 font-bold">SAR</div>
+              </div>
+              <span class="text-[11px] text-slate-500" id="desc-residual">HQ lease, shared ERP licenses, audit, marketing, common utilities</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Annual Adjustment Section -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+          <div class="flex items-center justify-between mb-4 pb-2 border-b border-slate-100">
+            <h2 class="text-lg font-bold text-slate-900" id="section3-title">
+              3. Year-End Adjustment (Annual Wash-Up)
+            </h2>
+            <label class="inline-flex items-center cursor-pointer">
+              <input type="checkbox" id="enable_annual_adj" checked onchange="toggleAnnualAdjUI()" class="sr-only peer">
+              <div class="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-600"></div>
+              <span class="ml-2 text-xs font-medium text-slate-600" id="lbl-toggle-adj">Calculate Wash-Up</span>
+            </label>
+          </div>
+
+          <div id="annual-adj-container" class="space-y-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1" id="lbl-prior-deductions">
+                Total Overhead VAT Deducted Across Preceding Periodic Returns (Q1-Q3 / M1-M11)
+              </label>
+              <div class="relative rounded-lg shadow-sm">
+                <input type="number" id="prior_deductions" value="61000" min="0" step="any" oninput="calculateVAT()"
+                  class="w-full rounded-lg border-slate-300 pl-3 pr-12 py-2 text-sm focus:ring-emerald-500 focus:border-emerald-500 border">
+                <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-xs text-slate-400 font-medium">SAR</div>
+              </div>
+              <span class="text-[11px] text-slate-500" id="desc-prior-deductions">Sum of provisional residual VAT deducted in earlier returns of the tax year</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Summary & Output Column (Right 5 Cols) -->
+      <div class="lg:col-span-5 space-y-6">
+        
+        <!-- Main Results Card -->
+        <div class="bg-white rounded-2xl shadow-xl border border-emerald-100 overflow-hidden sticky top-20">
+          <div class="bg-gradient-to-r from-emerald-800 to-teal-800 p-5 text-white">
+            <div class="flex justify-between items-start">
+              <div>
+                <span class="text-xs font-medium tracking-wide uppercase text-emerald-200" id="out-badge">ZATCA Apportionment Ratio</span>
+                <div class="text-4xl font-extrabold mt-1 tracking-tight" id="res-ratio-pct">71.43%</div>
+              </div>
+              <div class="bg-emerald-950/60 px-3 py-1.5 rounded-lg border border-emerald-400/30 text-right">
+                <span class="text-[10px] uppercase text-emerald-200 block" id="lbl-stat-basis">Calculation Method</span>
+                <span class="text-xs font-bold text-white">Standard Turnover</span>
+              </div>
+            </div>
+            <p class="text-xs text-emerald-100/90 mt-2" id="out-ratio-formula">(Taxable + Zero-Rated) ÷ (Taxable + Zero-Rated + Exempt)</p>
+          </div>
+
+          <div class="p-6 space-y-5">
+            
+            <!-- Breakdown Rows -->
+            <div class="space-y-3 pb-5 border-b border-slate-100 text-sm">
+              <div class="flex justify-between items-center text-slate-600">
+                <span id="out-lbl-tot-turnover">Total Relevant Supplies:</span>
+                <span class="font-semibold text-slate-900" id="res-tot-turnover">SAR 7,000,000.00</span>
+              </div>
+              <div class="flex justify-between items-center text-slate-600">
+                <span id="out-lbl-direct-rec">Direct Recoverable Input VAT:</span>
+                <span class="font-semibold text-emerald-700" id="res-direct-rec">SAR 180,000.00</span>
+              </div>
+              <div class="flex justify-between items-center text-slate-600">
+                <span id="out-lbl-residual-rec">Pro-Rata Overhead VAT Recoverable:</span>
+                <span class="font-semibold text-emerald-700" id="res-residual-rec">SAR 67,858.50</span>
+              </div>
+              <div class="flex justify-between items-center text-slate-600 text-xs text-rose-600">
+                <span id="out-lbl-blocked-vat">Non-Deductible / Blocked Residual VAT:</span>
+                <span class="font-semibold" id="res-blocked-vat">SAR 27,141.50</span>
+              </div>
+            </div>
+
+            <!-- Total Deductible Highlight -->
+            <div class="bg-slate-50 rounded-xl p-4 border border-slate-200">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500 block mb-1" id="out-lbl-grand-tot">Total Deductible Input VAT (Current Year/Period)</span>
+              <div class="text-2xl font-black text-slate-900" id="res-total-deductible">SAR 247,858.50</div>
+              <span class="text-xs text-slate-500" id="out-lbl-grand-tot-sub">Reported in Box 7/8/9 of ZATCA Return</span>
+            </div>
+
+            <!-- Wash Up Box -->
+            <div id="washup-result-box" class="p-4 rounded-xl border bg-amber-50 border-amber-200 text-amber-900">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase" id="out-lbl-washup-title">Annual Wash-Up Adjustment:</span>
+                <span class="text-xs font-extrabold px-2 py-0.5 rounded bg-amber-200 text-amber-900" id="res-washup-badge">Refund to Filer</span>
+              </div>
+              <div class="text-xl font-bold mt-1" id="res-washup-val">+ SAR 6,858.50</div>
+              <p class="text-xs text-amber-700 mt-1 leading-snug" id="res-washup-desc">
+                Additional input tax you can claim on your final year-end return (Box 14 - Adjustments).
+              </p>
+            </div>
+
+            <!-- Legal Disclaimer Callout -->
+            <div class="p-3 bg-slate-100 rounded-lg text-[11px] text-slate-600 leading-relaxed border border-slate-200">
+              <strong class="text-slate-700" id="disc-title">Disclaimer:</strong> 
+              <span id="disc-body">This tool computes theoretical input tax recovery based on standard proportional turnover under ZATCA VAT Regulations Art. 51. Special methods (headcount, floor space, input costs) require advance pre-approval from ZATCA. Output is for estimation purposes only. Verify with your licensed tax advisor prior to formal declaration.</span>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="grid grid-cols-2 gap-3 pt-1">
+              <button onclick="window.print()" class="flex items-center justify-center gap-2 px-3 py-2.5 text-xs font-semibold rounded-lg border border-slate-300 hover:bg-slate-100 text-slate-700 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4H7v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                <span id="btn-print">Print Report</span>
+              </button>
+              <button onclick="exportCSV()" class="flex items-center justify-center gap-2 px-3 py-2.5 text-xs font-semibold rounded-lg border border-emerald-600 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                <span id="btn-csv">Export CSV</span>
+              </button>
+            </div>
+
+            <!-- Gumroad Sales Card -->
+            <div class="mt-4 p-4 rounded-xl bg-gradient-to-br from-amber-50 to-orange-50 border border-amber-300">
+              <div class="flex items-start gap-3">
+                <div class="p-2 bg-amber-500 rounded-lg text-white font-bold text-lg">📊</div>
+                <div>
+                  <h4 class="text-xs font-bold text-slate-900" id="cta-card-title">Need Complete Multi-Branch Automated Models?</h4>
+                  <p class="text-[11px] text-slate-600 mt-1" id="cta-card-desc">Get our ZATCA-compliant Excel VBA Model with automatic Capital Asset Scheme (Article 52) 10-year tracking and quarterly adjustments.</p>
+                  <a href="https://gumroad.com" target="_blank" class="inline-block mt-3 px-4 py-2 bg-slate-900 hover:bg-slate-800 text-amber-400 font-bold text-xs rounded-lg transition shadow">
+                    Get Master Excel & VBA Suite ($29) →
+                  </a>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- SEO Deep-Dive Content & Guide (800+ Words) -->
+    <section class="mt-16 border-t border-slate-200 pt-10">
+      <div class="max-w-4xl mx-auto prose prose-slate">
+        <h2 class="text-2xl font-bold text-slate-900" id="seo-h2-1">Understanding Partial Exemption & Input Tax Apportionment in Saudi Arabia</h2>
+        <p class="text-sm text-slate-600 leading-relaxed" id="seo-p-1">
+          In the Kingdom of Saudi Arabia, the Value Added Tax (VAT) framework enforced by the <strong>Zakat, Tax and Customs Authority (ZATCA)</strong> stipulates that VAT incurred by a taxable person on business purchases is deductible only to the extent that those purchases are utilized in making <em>taxable supplies</em> (including standard-rated 15% supplies and zero-rated supplies). When a registered taxpayer engages in both taxable activities and exempt activities—such as financial institutions charging margin interest, real estate companies leasing residential dwellings, or insurance companies providing life underwriting—the taxpayer is deemed to have "mixed supplies" and cannot deduct all input tax incurred.
+        </p>
+
+        <h3 class="text-lg font-bold text-slate-800 mt-6" id="seo-h3-1">The Three-Tier Input VAT Segregation Rule</h3>
+        <p class="text-sm text-slate-600 leading-relaxed" id="seo-p-2">
+          Under Article 51 of the Saudi VAT Implementing Regulations, taxpayers with mixed supplies are mandated to segregate input tax into three distinct categories before filing their tax returns:
+        </p>
+        <ul class="text-sm text-slate-600 list-disc pl-5 space-y-2" id="seo-ul-1">
+          <li><strong>Directly Attributable Taxable Input VAT:</strong> Costs, materials, and services used exclusively to execute standard-rated or zero-rated activities. This VAT is <strong>100% recoverable</strong> on Box 7/8/9 of the ZATCA VAT return.</li>
+          <li><strong>Directly Attributable Exempt Input VAT:</strong> Expenses incurred exclusively for generating exempt income (e.g., residential property refurbishment, loan processing infrastructure). This VAT is <strong>strictly 0% recoverable</strong> and must be absorbed as an operational cost.</li>
+          <li><strong>Residual / Common Overhead VAT:</strong> Shared costs that support the whole enterprise (e.g., corporate headquarters rent, administrative utilities, IT software licenses, legal and audit fees). This component must be apportioned using the statutory <strong>Pro-Rata Recovery Percentage</strong>.</li>
+        </ul>
+
+        <div class="my-6 p-4 bg-emerald-50 rounded-xl border border-emerald-200">
+          <h4 class="text-sm font-bold text-emerald-900 mb-1" id="formula-title">Statutory Pro-Rata Turnover Formula (Art. 51)</h4>
+          <p class="font-mono text-xs text-emerald-800 break-words">
+            Recovery Ratio (%) = [Taxable Supplies (15%) + Zero-Rated Supplies (0%)] ÷ [Taxable Supplies + Zero-Rated Supplies + Exempt Supplies] × 100
+          </p>
+        </div>
+
+        <h3 class="text-lg font-bold text-slate-800 mt-6" id="seo-h3-2">What Is Excluded from the Apportionment Calculation?</h3>
+        <p class="text-sm text-slate-600 leading-relaxed" id="seo-p-3">
+          A frequent error audited by ZATCA inspectors is the wrongful inclusion of capital transactions or non-operational revenue inside the formula denominator. According to regulatory guidelines, the following elements must be strictly excluded from both the numerator and the denominator:
+        </p>
+        <ol class="text-sm text-slate-600 list-decimal pl-5 space-y-1" id="seo-ol-1">
+          <li>Supplies of capital assets used in the business (e.g., selling company machinery or corporate real estate).</li>
+          <li>Supplies made from an establishment situated outside the Kingdom.</li>
+          <li>Incidental real estate or financial transactions of a sporadic or unusual nature.</li>
+          <li>Out-of-scope compensation, governmental grants, and non-economic dividends.</li>
+        </ol>
+
+        <h3 class="text-lg font-bold text-slate-800 mt-6" id="seo-h3-3">The Mandatory Year-End Annual Wash-Up Adjustment</h3>
+        <p class="text-sm text-slate-600 leading-relaxed" id="seo-p-4">
+          During each interim tax period (monthly for large taxpayers with turnover over SAR 40M, or quarterly for SMEs), the taxpayer applies a provisional recovery percentage. This provisional ratio is typically based either on the current period’s revenues or the preceding financial year’s audited recovery ratio. However, because revenue mixes fluctuate throughout the fiscal year, Article 51 requires a mandatory <strong>Annual Wash-Up Calculation</strong>.
+        </p>
+        <p class="text-sm text-slate-600 leading-relaxed mt-2" id="seo-p-5">
+          At the close of the tax year (in the final tax period return: December for monthly filers, Q4 for quarterly filers), the total annual overhead VAT must be recalculated using the full calendar year’s aggregate figures. The variance between the aggregate annual deductible overhead and the total overhead VAT already deducted across interim returns is entered into <strong>Box 14 (Adjustments)</strong> of the final return. If the final ratio is higher, the taxpayer receives an additional deduction; if lower, the taxpayer must repay the excess deduction to ZATCA without incurring late penalties provided it is submitted within the prescribed return deadline.
+        </p>
+
+        <!-- FAQ Section -->
+        <h3 class="text-xl font-bold text-slate-900 mt-10 mb-4" id="faq-main-heading">Frequently Asked Questions (FAQ)</h3>
+        <div class="space-y-4">
+          <div class="border border-slate-200 rounded-lg p-4 bg-white">
+            <h4 class="text-sm font-bold text-slate-800" id="faq-q1">Can a business round up its recovery ratio to the nearest whole percentage?</h4>
+            <p class="text-xs text-slate-600 mt-1" id="faq-a1">Yes. Under standard ZATCA guidelines, the pro-rata fraction can be rounded up to the nearest whole number (e.g., 71.1% rounds up to 72%) unless an alternative agreement is imposed or a specific approval condition is issued by ZATCA.</p>
+          </div>
+          <div class="border border-slate-200 rounded-lg p-4 bg-white">
+            <h4 class="text-sm font-bold text-slate-800" id="faq-q2">Can we use headcount or square footage instead of turnover?</h4>
+            <p class="text-xs text-slate-600 mt-1" id="faq-a2">Yes, known as 'Special Methods'. However, under Article 51(7), alternative apportionment methods (e.g., floor space, transaction count, operational cost allocation) cannot be used arbitrarily. They require formal advance written application and pre-approval from ZATCA.</p>
+          </div>
+          <div class="border border-slate-200 rounded-lg p-4 bg-white">
+            <h4 class="text-sm font-bold text-slate-800" id="faq-q3">How does the Capital Asset Scheme interact with Partial Exemption?</h4>
+            <p class="text-xs text-slate-600 mt-1" id="faq-a3">Capital assets (tangible assets valued at SAR 50,000 or more) are subject to Article 52 adjustments over a 6-year period (movable assets) or a 10-year period (real estate). If your pro-rata recovery ratio changes in subsequent years by more than 5%, an annual capital asset adjustment is triggered.</p>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Sticky Mobile Banner -->
+  <div class="sm:hidden sticky bottom-0 left-0 right-0 p-3 bg-slate-900 text-white flex justify-between items-center z-50 shadow-2xl border-t border-slate-800">
+    <div>
+      <span class="text-[11px] text-amber-400 block font-bold">Excel VBA Toolkit ($29)</span>
+      <span class="text-[10px] text-slate-300">Full ZATCA Model & Wash-Up</span>
+    </div>
+    <a href="https://gumroad.com" target="_blank" class="px-3 py-1.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs rounded shadow">
+      Get Model →
+    </a>
+  </div>
+
+  <!-- Footer -->
+  <footer class="bg-slate-900 text-slate-400 text-xs py-8 border-t border-slate-800 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-2">
+      <p>© <span id="year"></span> Saudi VAT Pro-Rata Suite. Built for Financial Controllers, CPAs & KSA Tax Practitioners.</p>
+      <p class="text-slate-500">Independent calculation engine. Not officially affiliated with or endorsed by ZATCA.</p>
+    </div>
+  </footer>
+
+  <script>
+    // Translation Dictionary
+    let currentLang = 'en';
+
+    const translations = {
+      en: {
+        navTitle: "Saudi VAT Pro-Rata & Partial Exemption Calculator",
+        navSubtitle: "Input Tax Recovery Ratio & ZATCA Annual Wash-Up Settlement",
+        topBanner: "Compliant with ZATCA VAT Executive Regulations Article 51 (Partial Exemption & Annual Adjustments)",
+        langBtn: "العربية (AR)",
+        introText: "Under the Kingdom of Saudi Arabia VAT Law, businesses with mixed activities (both taxable and exempt supplies, such as financial services, margin lending, or residential leasing) cannot deduct 100% of general overhead VAT. Use this tool to calculate your monthly or quarterly provisional recovery ratio, determine allowable residual input VAT, and execute the compulsory year-end Annual Wash-Up Adjustment to claim or repay differences to ZATCA.",
+        sec1Title: "1. Revenue & Turnover Breakdown (SAR)",
+        sec1Hint: "For Current Period or Tax Year",
+        lblTaxableSupplies: "Standard-Rated Taxable Sales (15%)",
+        descTaxableSales: "Commercial rents, retail, professional fees",
+        lblZeroRated: "Zero-Rated Supplies (0%)",
+        descZeroRated: "Exports, international transport, qualifying medicines",
+        lblExemptSupplies: "Exempt Supplies (No VAT)",
+        descExemptSales: "Margin financial services, residential lease rent",
+        lblOos: "Excluded / Out-of-Scope Receipts",
+        descOos: "Capital asset sales, intra-group transfers, dividends",
+        sec2Title: "2. Input Tax Incurred on Purchases & Overhead (SAR)",
+        lblDirectTaxable: "Directly Attributable to Taxable Operations (100% Deductible)",
+        descDirectTaxable: "Direct costs of commercial services and export goods",
+        lblDirectExempt: "Directly Attributable to Exempt Operations (0% Deductible / Blocked)",
+        descDirectExempt: "Direct costs of residential property maintenance or loan administration",
+        lblResidualVat: "Residual / Common Overhead Input Tax (Apportionable Under Pro-Rata)",
+        descResidual: "HQ lease, shared ERP licenses, audit, marketing, common utilities",
+        sec3Title: "3. Year-End Adjustment (Annual Wash-Up)",
+        lblToggleAdj: "Calculate Wash-Up",
+        lblPriorDeductions: "Total Overhead VAT Deducted Across Preceding Periodic Returns (Q1-Q3 / M1-M11)",
+        descPriorDeductions: "Sum of provisional residual VAT deducted in earlier returns of the tax year",
+        outBadge: "ZATCA Apportionment Ratio",
+        lblStatBasis: "Calculation Method",
+        outRatioFormula: "(Taxable + Zero-Rated) ÷ (Taxable + Zero-Rated + Exempt)",
+        outLblTotTurnover: "Total Relevant Supplies:",
+        outLblDirectRec: "Direct Recoverable Input VAT:",
+        outLblResidualRec: "Pro-Rata Overhead VAT Recoverable:",
+        outLblBlockedVat: "Non-Deductible / Blocked Residual VAT:",
+        outLblGrandTot: "Total Deductible Input VAT (Current Year/Period)",
+        outLblGrandTotSub: "Reported in Box 7/8/9 of ZATCA Return",
+        outLblWashupTitle: "Annual Wash-Up Adjustment:",
+        resWashupBadgeRefund: "Refund to Filer",
+        resWashupBadgePayable: "Payable to ZATCA",
+        resWashupBadgeNil: "Zero Difference",
+        resWashupDescRefund: "Additional input tax you can claim on your final year-end return (Box 14 - Adjustments).",
+        resWashupDescPayable: "Excess input tax deducted earlier. Must be repaid to ZATCA on final return (Box 14).",
+        resWashupDescNil: "Deductions matched the annual proportion accurately.",
+        discTitle: "Disclaimer:",
+        discBody: "This tool computes theoretical input tax recovery based on standard proportional turnover under ZATCA VAT Regulations Art. 51. Special methods (headcount, floor space, input costs) require advance pre-approval from ZATCA. Output is for estimation purposes only. Verify with your licensed tax advisor prior to formal declaration.",
+        btnPrint: "Print Report",
+        btnCsv: "Export CSV",
+        ctaTitle: "Need Complete Multi-Branch Automated Models?",
+        ctaDesc: "Get our ZATCA-compliant Excel VBA Model with automatic Capital Asset Scheme (Article 52) 10-year tracking and quarterly adjustments."
+      },
+      ar: {
+        navTitle: "حاسبة التناسب لضريبة القيمة المضافة والتسوية السنوية (زاتكا)",
+        navSubtitle: "حساب نسبة استرداد ضريبة المدخلات والتسوية السنوية النهائية (الخصم الجزئي)",
+        topBanner: "متوافق مع اللائحة التنفيذية لضريبة القيمة المضافة - المادة 51 (الخصم الجزئي والتسوية السنوية)",
+        langBtn: "English (EN)",
+        introText: "وفقاً لنظام ضريبة القيمة المضافة ولائحته التنفيذية في المملكة العربية السعودية، لا يحق للمنشآت ذات الأنشطة المختلطة (التي تحقق توريدات خاضعة للضريبة وأخرى معفاة مثل التأجير السكني والخدمات المالية بهامش ربح) خصم كامل ضريبة المدخلات للتكاليف العامة. تتيح لك هذه الأداة احتساب نسبة الاسترداد التناسبية الشهرية أو الربع سنوية، وتحديد الضريبة المسموح بخصمها، وإجراء التسوية السنوية الإلزامية في نهاية العام الضريبي.",
+        sec1Title: "1. تفصيل التوريدات والإيرادات (بالريال السعودي)",
+        sec1Hint: "للفترة الضريبية الحالية أو كامل السنة الضريبية",
+        lblTaxableSupplies: "التوريدات الخاضعة للنسبة الأساسية (15%)",
+        descTaxableSales: "المبيعات التجارية، الإيجار التجاري، الخدمات الاستشارية",
+        lblZeroRated: "التوريدات الخاضعة للنسبة الصفرية (0%)",
+        descZeroRated: "الصادرات للخارج، النقل الدولي، الأدوية المؤهلة",
+        lblExemptSupplies: "التوريدات المعفاة من الضريبة",
+        descExemptSales: "الخدمات المالية بهامش ربح، تأجير العقار السكني",
+        lblOos: "المتحصلات المستبعدة / خارج نطاق الضريبة",
+        descOos: "مبيعات الأصول الرأسمالية، تحويلات الفروع، الأرباح الموزعة",
+        sec2Title: "2. ضريبة المدخلات المتكبدة على المشتريات والمصروفات (ريال)",
+        lblDirectTaxable: "مرتبطة مباشرة بتوريدات خاضعة للضريبة (قابلة للخصم 100%)",
+        descDirectTaxable: "مشتريات البضائع للبيع، تكاليف الصادرات المباشرة",
+        lblDirectExempt: "مرتبطة مباشرة بتوريدات معفاة (محظورة / غير قابلة للخصم 0%)",
+        descDirectExempt: "صيانة وتكاليف العقارات السكنية المؤجرة، رسوم بطاقات القروض",
+        lblResidualVat: "ضريبة المدخلات المشتركة / المصاريف الإدارية العامة (تخضع للنسبة)",
+        descResidual: "إيجار المقر العام، تراخيص برامج ERP، المحاسبة، الكهرباء العامة",
+        sec3Title: "3. التسوية السنوية الإلزامية (نهاية السنة المالية)",
+        lblToggleAdj: "احتساب التسوية السنوية",
+        lblPriorDeductions: "إجمالي الضريبة المخصومة مسبقاً على المصاريف المشتركة في الإقرارات السابقة",
+        descPriorDeductions: "مجموع ما تم خصمه بشكل مؤقت خلال الفترات السابقة من السنة الضريبية",
+        outBadge: "نسبة الاسترداد المعتمدة (النسبة التناسبية)",
+        lblStatBasis: "طريقة الاحتساب",
+        outRatioFormula: "(الخاضع 15% + الصفرية) ÷ (الخاضع + الصفرية + المعفى)",
+        outLblTotTurnover: "إجمالي التوريدات المؤهلة للحسبة:",
+        outLblDirectRec: "ضريبة المدخلات المباشرة القابلة للخصم:",
+        outLblResidualRec: "ضريبة المصاريف المشتركة القابلة للخصم:",
+        outLblBlockedVat: "ضريبة المصاريف المشتركة غير القابلة للخصم:",
+        outLblGrandTot: "إجمالي ضريبة المدخلات المسموح بخصمها",
+        outLblGrandTotSub: "تدرج في الحقول 7 و 8 و 9 من إقرار ضريبة القيمة المضافة",
+        outLblWashupTitle: "مبلغ التسوية السنوية النهائية:",
+        resWashupBadgeRefund: "مسترد للمكلف",
+        resWashupBadgePayable: "مستحق لهيئة زاتكا",
+        resWashupBadgeNil: "لا يوجد فرق",
+        resWashupDescRefund: "مبلغ إضافي يحق لك خصمه واسترداده في الإقرار الأخير من السنة (الحقل 14 - التعديلات).",
+        resWashupDescPayable: "مبلغ تم خصمه بالزيادة خلال العام ويجب سداده للهيئة في الإقرار الأخير (الحقل 14).",
+        resWashupDescNil: "الخصومات الدورية السابقة تطابقت بدقة مع النسبة السنوية الفعلية.",
+        discTitle: "إخلاء مسؤولية قانوني:",
+        discBody: "تقوم هذه الأداة بحساب نسبة الخصم بناءً على طريقة التناسب العامة المعتمدة في المادة 51 من اللائحة التنفيذية لضريبة القيمة المضافة. الطرق البديلة (المساحة، التكاليف) تتطلب موافقة كتابية مسبقة من هيئة الزكاة والضريبة والجمارك (زاتكا). هذه النتائج استرشادية ويجب التحقق منها بواسطة مستشار ضريبي مرخص.",
+        btnPrint: "طباعة التقرير",
+        btnCsv: "تصدير ملف CSV",
+        ctaTitle: "هل تحتاج نموذج إكسل أوتوماتيكي متكامل؟",
+        ctaDesc: "احصل على نموذج الإكسل المتقدم بنظام الماكرو المعتمد لزاتكا مع تتبع أصول رأس المال (المادة 52) لمدة 10 سنوات."
+      }
+    };
+
+    function toggleLang() {
+      currentLang = currentLang === 'en' ? 'ar' : 'en';
+      document.documentElement.setAttribute('dir', currentLang === 'ar' ? 'rtl' : 'ltr');
+      document.documentElement.setAttribute('lang', currentLang);
+      applyTranslations();
+      calculateVAT();
+    }
+
+    function applyTranslations() {
+      const t = translations[currentLang];
+      document.getElementById('nav-title').textContent = t.navTitle;
+      document.getElementById('nav-subtitle').textContent = t.navSubtitle;
+      document.getElementById('top-banner-text').textContent = t.topBanner;
+      document.getElementById('lang-toggle-btn').textContent = t.langBtn;
+      document.getElementById('intro-text').textContent = t.introText;
+      
+      document.getElementById('section1-title').textContent = t.sec1Title;
+      document.getElementById('section1-hint').textContent = t.sec1Hint;
+      document.getElementById('lbl-taxable-supplies').textContent = t.lblTaxableSupplies;
+      document.getElementById('desc-taxable-sales').textContent = t.descTaxableSales;
+      document.getElementById('lbl-zero-rated').textContent = t.lblZeroRated;
+      document.getElementById('desc-zero-rated').textContent = t.descZeroRated;
+      document.getElementById('lbl-exempt-supplies').textContent = t.lblExemptSupplies;
+      document.getElementById('desc-exempt-sales').textContent = t.descExemptSales;
+      document.getElementById('lbl-out-of-scope').textContent = t.lblOos;
+      document.getElementById('desc-oos').textContent = t.descOos;
+      
+      document.getElementById('section2-title').textContent = t.sec2Title;
+      document.getElementById('lbl-direct-taxable-vat').textContent = t.lblDirectTaxable;
+      document.getElementById('desc-direct-taxable').textContent = t.descDirectTaxable;
+      document.getElementById('lbl-direct-exempt-vat').textContent = t.lblDirectExempt;
+      document.getElementById('desc-direct-exempt').textContent = t.descDirectExempt;
+      document.getElementById('lbl-residual-vat').textContent = t.lblResidualVat;
+      document.getElementById('desc-residual').textContent = t.descResidual;
+      
+      document.getElementById('section3-title').textContent = t.sec3Title;
+      document.getElementById('lbl-toggle-adj').textContent = t.lblToggleAdj;
+      document.getElementById('lbl-prior-deductions').textContent = t.lblPriorDeductions;
+      document.getElementById('desc-prior-deductions').textContent = t.descPriorDeductions;
+      
+      document.getElementById('out-badge').textContent = t.outBadge;
+      document.getElementById('lbl-stat-basis').textContent = t.lblStatBasis;
+      document.getElementById('out-ratio-formula').textContent = t.outRatioFormula;
+      document.getElementById('out-lbl-tot-turnover').textContent = t.outLblTotTurnover;
+      document.getElementById('out-lbl-direct-rec').textContent = t.outLblDirectRec;
+      document.getElementById('out-lbl-residual-rec').textContent = t.outLblResidualRec;
+      document.getElementById('out-lbl-blocked-vat').textContent = t.outLblBlockedVat;
+      document.getElementById('out-lbl-grand-tot').textContent = t.outLblGrandTot;
+      document.getElementById('out-lbl-grand-tot-sub').textContent = t.outLblGrandTotSub;
+      document.getElementById('out-lbl-washup-title').textContent = t.outLblWashupTitle;
+      
+      document.getElementById('disc-title').textContent = t.discTitle;
+      document.getElementById('disc-body').textContent = t.discBody;
+      document.getElementById('btn-print').textContent = t.btnPrint;
+      document.getElementById('btn-csv').textContent = t.btnCsv;
+      document.getElementById('cta-card-title').textContent = t.ctaTitle;
+      document.getElementById('cta-card-desc').textContent = t.ctaDesc;
+    }
+
+    function toggleAnnualAdjUI() {
+      const enabled = document.getElementById('enable_annual_adj').checked;
+      document.getElementById('annual-adj-container').style.display = enabled ? 'block' : 'none';
+      document.getElementById('washup-result-box').style.display = enabled ? 'block' : 'none';
+      calculateVAT();
+    }
+
+    function formatSAR(num) {
+      return 'SAR ' + Number(num).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    let calcData = {};
+
+    function calculateVAT() {
+      const t = translations[currentLang];
+      
+      // Revenues
+      const taxableSales = Math.max(0, parseFloat(document.getElementById('taxable_sales').value) || 0);
+      const zeroRatedSales = Math.max(0, parseFloat(document.getElementById('zero_rated_sales').value) || 0);
+      const exemptSales = Math.max(0, parseFloat(document.getElementById('exempt_sales').value) || 0);
+      // Out of scope is recorded for compliance audit, excluded from fraction
+      const oosSales = Math.max(0, parseFloat(document.getElementById('oos_sales').value) || 0);
+
+      // Incurred VAT
+      const vatDirectTaxable = Math.max(0, parseFloat(document.getElementById('vat_direct_taxable').value) || 0);
+      const vatDirectExempt = Math.max(0, parseFloat(document.getElementById('vat_direct_exempt').value) || 0);
+      const vatResidual = Math.max(0, parseFloat(document.getElementById('vat_residual').value) || 0);
+      
+      const priorDeductions = Math.max(0, parseFloat(document.getElementById('prior_deductions').value) || 0);
+      const enableAnnualAdj = document.getElementById('enable_annual_adj').checked;
+
+      // Pro-Rata Math (ZATCA Art 51)
+      const numerator = taxableSales + zeroRatedSales;
+      const denominator = taxableSales + zeroRatedSales + exemptSales;
+      
+      let ratio = 1;
+      let ratioPct = 100;
+      if (denominator > 0) {
+        ratio = numerator / denominator;
+        ratioPct = ratio * 100;
+      } else {
+        ratio = 1;
+        ratioPct = 100;
+      }
+
+      const residualRecoverable = vatResidual * ratio;
+      const residualBlocked = vatResidual - residualRecoverable;
+      const totalDeductible = vatDirectTaxable + residualRecoverable;
+
+      // Wash-Up Calculation
+      let washupVariance = 0;
+      if (enableAnnualAdj) {
+        // Variance = Allowed residual VAT for the year - VAT already deducted in interim returns
+        washupVariance = residualRecoverable - priorDeductions;
+      }
+
+      // Save in cache for CSV
+      calcData = {
+        taxableSales,
+        zeroRatedSales,
+        exemptSales,
+        oosSales,
+        denominator,
+        ratioPct,
+        vatDirectTaxable,
+        vatDirectExempt,
+        vatResidual,
+        residualRecoverable,
+        residualBlocked,
+        totalDeductible,
+        priorDeductions,
+        washupVariance,
+        enableAnnualAdj
+      };
+
+      // Update DOM
+      document.getElementById('res-ratio-pct').textContent = ratioPct.toFixed(2) + '%';
+      document.getElementById('res-tot-turnover').textContent = formatSAR(denominator);
+      document.getElementById('res-direct-rec').textContent = formatSAR(vatDirectTaxable);
+      document.getElementById('res-residual-rec').textContent = formatSAR(residualRecoverable);
+      document.getElementById('res-blocked-vat').textContent = formatSAR(residualBlocked);
+      document.getElementById('res-total-deductible').textContent = formatSAR(totalDeductible);
+
+      if (enableAnnualAdj) {
+        const washupBadge = document.getElementById('res-washup-badge');
+        const washupVal = document.getElementById('res-washup-val');
+        const washupDesc = document.getElementById('res-washup-desc');
+
+        if (washupVariance > 0.01) {
+          washupBadge.textContent = t.resWashupBadgeRefund;
+          washupBadge.className = "text-xs font-extrabold px-2 py-0.5 rounded bg-emerald-200 text-emerald-900";
+          washupVal.className = "text-xl font-bold mt-1 text-emerald-700";
+          washupVal.textContent = '+ ' + formatSAR(washupVariance);
+          washupDesc.textContent = t.resWashupDescRefund;
+        } else if (washupVariance < -0.01) {
+          washupBadge.textContent = t.resWashupBadgePayable;
+          washupBadge.className = "text-xs font-extrabold px-2 py-0.5 rounded bg-rose-200 text-rose-900";
+          washupVal.className = "text-xl font-bold mt-1 text-rose-700";
+          washupVal.textContent = '- ' + formatSAR(Math.abs(washupVariance));
+          washupDesc.textContent = t.resWashupDescPayable;
+        } else {
+          washupBadge.textContent = t.resWashupBadgeNil;
+          washupBadge.className = "text-xs font-extrabold px-2 py-0.5 rounded bg-slate-200 text-slate-900";
+          washupVal.className = "text-xl font-bold mt-1 text-slate-700";
+          washupVal.textContent = formatSAR(0);
+          washupDesc.textContent = t.resWashupDescNil;
+        }
+      }
+    }
+
+    function exportCSV() {
+      const rows = [
+        ["Saudi VAT Pro-Rata & Annual Adjustment Report (ZATCA Article 51)"],
+        ["Date", new Date().toISOString().split('T')[0]],
+        [],
+        ["Item", "Amount (SAR)"],
+        ["Standard-Rated Taxable Sales (15%)", calcData.taxableSales.toFixed(2)],
+        ["Zero-Rated Supplies (0%)", calcData.zeroRatedSales.toFixed(2)],
+        ["Exempt Supplies", calcData.exemptSales.toFixed(2)],
+        ["Out of Scope Receipts (Excluded)", calcData.oosSales.toFixed(2)],
+        ["Total Statutory Relevant Turnover", calcData.denominator.toFixed(2)],
+        ["Apportionment Recovery Ratio (%)", calcData.ratioPct.toFixed(2) + '%'],
+        [],
+        ["Input VAT Category", "Amount (SAR)"],
+        ["Directly Attributable Taxable Input VAT (100%)", calcData.vatDirectTaxable.toFixed(2)],
+        ["Directly Attributable Exempt Input VAT (Blocked)", calcData.vatDirectExempt.toFixed(2)],
+        ["Residual Overhead Input VAT", calcData.vatResidual.toFixed(2)],
+        ["Overhead VAT Allowable via Pro-Rata", calcData.residualRecoverable.toFixed(2)],
+        ["Overhead VAT Blocked / Non-Recoverable", calcData.residualBlocked.toFixed(2)],
+        ["Total Net Input VAT Deductible", calcData.totalDeductible.toFixed(2)],
+        [],
+        ["Annual Wash-Up Adjustments"],
+        ["Prior Deductions Claimed in Periodics", calcData.priorDeductions.toFixed(2)],
+        ["Net Annual Wash-Up Adjustment", calcData.washupVariance.toFixed(2)]
+      ];
+
+      let csvContent = "data:text/csv;charset=utf-8," + rows.map(e => e.join(",")).join("\n");
+      const encodedUri = encodeURI(csvContent);
+      const link = document.createElement("a");
+      link.setAttribute("href", encodedUri);
+      link.setAttribute("download", "ZATCA_VAT_Pro_Rata_Calculation.csv");
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    document.getElementById('year').textContent = new Date().getFullYear();
+    calculateVAT();
+  </script>
+</body>
+</html>

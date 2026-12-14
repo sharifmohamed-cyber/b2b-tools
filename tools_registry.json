@@ -523,5 +523,12 @@
     "title_ar": "حاسبة ترحيل الخسائر الضريبية وسقف الـ 25% لهيئة الزكاة والضريبة والجمارك",
     "description_en": "Calculate ZATCA 25% tax loss deduction cap, CIT tax liability, and multi-year loss carryforward balance under Saudi Income Tax Law Article 21.",
     "date": "2026-12-13"
+  },
+  {
+    "slug": "saudi-vat-pro-rata-partial-exemption-annual-adjustment-calculator",
+    "title_en": "Saudi VAT Pro-Rata Partial Exemption & Annual Adjustment Calculator",
+    "title_ar": "حاسبة التناسب لضريبة القيمة المضافة والتسوية السنوية للخصم الجزئي (زاتكا)",
+    "description_en": "Calculate KSA VAT input tax recovery, partial exemption apportionment, and annual adjustment under ZATCA regulations for mixed taxable and exempt supplies.",
+    "date": "2026-12-14"
   }
 ]
