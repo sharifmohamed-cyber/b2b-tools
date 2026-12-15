@@ -530,5 +530,12 @@
     "title_ar": "حاسبة التناسب لضريبة القيمة المضافة والتسوية السنوية للخصم الجزئي (زاتكا)",
     "description_en": "Calculate KSA VAT input tax recovery, partial exemption apportionment, and annual adjustment under ZATCA regulations for mixed taxable and exempt supplies.",
     "date": "2026-12-14"
+  },
+  {
+    "slug": "saudi-zatca-transfer-pricing-and-local-file-threshold-calculator",
+    "title_en": "Saudi ZATCA Transfer Pricing & Local File Threshold Calculator",
+    "title_ar": "حاسبة متطلبات وأسعار التحويل والملف المحلي لهيئة الزكاة والضريبة والجمارك",
+    "description_en": "Assess Saudi ZATCA Transfer Pricing requirements, Local File (LF), Master File (MF), CbCR thresholds, audit exposure, and compliance deadlines instantly.",
+    "date": "2026-12-15"
   }
 ]

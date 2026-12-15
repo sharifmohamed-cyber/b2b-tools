@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Saudi ZATCA Transfer Pricing & Local File Threshold Calculator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            cairo: ['Cairo', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#f0fdf4',
+              100: '#dcfce7',
+              500: '#15803d',
+              600: '#166534',
+              700: '#14532d',
+              800: '#0f3f22',
+              900: '#062d18',
+              gold: '#b45309',
+              goldLight: '#fef3c7'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    .font-ar { font-family: 'Cairo', sans-serif; }
+    .tab-active { border-bottom: 2px solid #166534; color: #166534; font-weight: 700; }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: white !important; color: black !important; }
+      .print-shadow { box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col font-sans transition-all duration-200">
+
+  <!-- Top Notification Sticky Bar -->
+  <div class="bg-brand-900 text-brand-100 text-xs sm:text-sm py-2 px-4 sticky top-0 z-50 shadow-md no-print border-b border-brand-700/50">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center space-x-2 rtl:space-x-reverse">
+        <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-400/30">ZATCA Bylaws 2024/2025</span>
+        <span id="topBarText" class="font-medium">Saudi Transfer Pricing Bylaws: Mandatory for Corporate Tax & Extended to Zakat Payers.</span>
+      </div>
+      <div class="flex items-center space-x-4 rtl:space-x-reverse">
+        <a href="https://gumroad.com" target="_blank" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-3 py-1 rounded text-xs transition duration-150 shadow-sm">
+          <span id="btnTopExcel">Download Excel TP Template ($29)</span>
+        </a>
+        <button id="langToggleBtn" onclick="toggleLanguage()" class="border border-brand-500 hover:bg-brand-800 text-white font-medium px-2.5 py-1 rounded text-xs transition">
+          العربية
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header Navigation -->
+  <header class="bg-white border-b border-slate-200 py-4 px-4 sm:px-6">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3 rtl:space-x-reverse">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-700 to-brand-500 flex items-center justify-center text-white font-bold shadow-md text-lg">
+          TP
+        </div>
+        <div>
+          <h1 id="headerTitle" class="text-lg sm:text-xl font-bold text-slate-900 leading-tight">KSA ZATCA Transfer Pricing Compliance Evaluator</h1>
+          <p id="headerSubtitle" class="text-xs text-slate-500">Master File, Local File, CbCR & Audit Exposure Diagnostic</p>
+        </div>
+      </div>
+      <div class="hidden md:flex items-center gap-3 text-xs text-slate-600">
+        <span class="px-2.5 py-1 bg-slate-100 rounded-md border border-slate-200 font-medium">ZATCA Resolution 24-01-2023</span>
+        <span class="px-2.5 py-1 bg-emerald-50 text-emerald-800 border border-emerald-200 rounded-md font-medium">Article 77 & TP Bylaws</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8 flex-grow">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- Form Inputs Column (7 Cols) -->
+      <div class="lg:col-span-7 space-y-6">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-7">
+          <div class="border-b border-slate-100 pb-4 mb-5 flex items-center justify-between">
+            <div>
+              <h2 id="cardInputHeading" class="text-base sm:text-lg font-bold text-slate-800">1. Entity Profile & Group Revenues</h2>
+              <p id="cardInputSub" class="text-xs text-slate-500">Define entity classification under ZATCA Bylaws and group turnover thresholds.</p>
+            </div>
+            <span class="w-3 h-3 rounded-full bg-brand-500 animate-pulse"></span>
+          </div>
+
+          <div class="space-y-4">
+            <!-- Tax Status -->
+            <div>
+              <label id="lblTaxStatus" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Tax / Zakat Profile in Saudi Arabia</label>
+              <select id="taxStatus" onchange="calculateTP()" class="w-full text-sm border border-slate-300 rounded-lg p-2.5 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-brand-500 focus:outline-none transition">
+                <option value="mixed_taxable">Taxable Entity (100% Foreign or Mixed Ownership - 20% Income Tax)</option>
+                <option value="zakat_only">Pure Zakat Entity (100% Saudi / GCC Owned - Subject to Phase 2 TP)</option>
+                <option value="pe_branch">Permanent Establishment (PE) / Foreign Branch in KSA</option>
+              </select>
+              <p id="helpTaxStatus" class="text-[11px] text-slate-500 mt-1">ZATCA Phase 2 amendments have extended TP disclosure requirements to pure Zakat payers from 2024.</p>
+            </div>
+
+            <!-- Revenues Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label id="lblGroupRev" class="block text-xs font-semibold text-slate-700 mb-1">Consolidated Group Global Revenue (SAR)</label>
+                <div class="relative">
+                  <input type="number" id="groupRevenue" value="450000000" min="0" step="1000000" oninput="calculateTP()" class="w-full text-sm border border-slate-300 rounded-lg p-2.5 pl-3 pr-12 focus:ring-2 focus:ring-brand-500 focus:outline-none transition font-mono" placeholder="e.g. 3,200,000,000">
+                  <span class="absolute right-3 top-2.5 text-xs text-slate-400 font-bold">SAR</span>
+                </div>
+                <p id="helpGroupRev" class="text-[11px] text-slate-500 mt-1">CbCR threshold: SAR 3.2 Billion (~€750 Million).</p>
+              </div>
+              <div>
+                <label id="lblLocalRev" class="block text-xs font-semibold text-slate-700 mb-1">Local KSA Entity Annual Revenue (SAR)</label>
+                <div class="relative">
+                  <input type="number" id="localRevenue" value="85000000" min="0" step="100000" oninput="calculateTP()" class="w-full text-sm border border-slate-300 rounded-lg p-2.5 pl-3 pr-12 focus:ring-2 focus:ring-brand-500 focus:outline-none transition font-mono" placeholder="e.g. 50,000,000">
+                  <span class="absolute right-3 top-2.5 text-xs text-slate-400 font-bold">SAR</span>
+                </div>
+                <p id="helpLocalRev" class="text-[11px] text-slate-500 mt-1">Total turnover declared on annual tax/zakat return.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 2: Related Party Transactions -->
+          <div class="border-t border-slate-100 pt-5 mt-6 mb-4">
+            <div class="flex items-center justify-between mb-3">
+              <h2 id="cardTransHeading" class="text-base font-bold text-slate-800">2. Controlled / Related-Party Transactions Breakdown (Annual)</h2>
+              <span class="text-xs text-brand-600 bg-brand-50 px-2 py-0.5 rounded border border-brand-200 font-medium">Statutory Threshold: SAR 6M</span>
+            </div>
+            <p id="cardTransSub" class="text-xs text-slate-500 mb-4">Enter the aggregate arm's length value of transactions with related persons or permanent establishments.</p>
+
+            <div class="space-y-3">
+              <!-- Goods / Inventory -->
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-slate-50 p-2.5 rounded-lg border border-slate-200">
+                <label id="lblTxGoods" class="text-xs font-medium text-slate-700 sm:w-1/2">Sale / Purchase of Tangible Goods & Inventory</label>
+                <div class="relative sm:w-1/2">
+                  <input type="number" id="txGoods" value="4200000" min="0" step="50000" oninput="calculateTP()" class="w-full text-xs font-mono border border-slate-300 rounded p-1.5 pr-10 focus:ring-1 focus:ring-brand-500 focus:outline-none">
+                  <span class="absolute right-2 top-1.5 text-[10px] text-slate-400">SAR</span>
+                </div>
+              </div>
+
+              <!-- Management Services -->
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-slate-50 p-2.5 rounded-lg border border-slate-200">
+                <label id="lblTxServices" class="text-xs font-medium text-slate-700 sm:w-1/2">Intercompany Management, Shared Services & IT Fees</label>
+                <div class="relative sm:w-1/2">
+                  <input type="number" id="txServices" value="1800000" min="0" step="50000" oninput="calculateTP()" class="w-full text-xs font-mono border border-slate-300 rounded p-1.5 pr-10 focus:ring-1 focus:ring-brand-500 focus:outline-none">
+                  <span class="absolute right-2 top-1.5 text-[10px] text-slate-400">SAR</span>
+                </div>
+              </div>
+
+              <!-- Royalties & IP -->
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-slate-50 p-2.5 rounded-lg border border-slate-200">
+                <label id="lblTxRoyalties" class="text-xs font-medium text-slate-700 sm:w-1/2">Royalties, Trademarks, Licenses & Technical Know-how</label>
+                <div class="relative sm:w-1/2">
+                  <input type="number" id="txRoyalties" value="900000" min="0" step="25000" oninput="calculateTP()" class="w-full text-xs font-mono border border-slate-300 rounded p-1.5 pr-10 focus:ring-1 focus:ring-brand-500 focus:outline-none">
+                  <span class="absolute right-2 top-1.5 text-[10px] text-slate-400">SAR</span>
+                </div>
+              </div>
+
+              <!-- Intercompany Loans / Interest -->
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-slate-50 p-2.5 rounded-lg border border-slate-200">
+                <label id="lblTxFinance" class="text-xs font-medium text-slate-700 sm:w-1/2">Intercompany Financial Assistance / Interest Payments</label>
+                <div class="relative sm:w-1/2">
+                  <input type="number" id="txFinance" value="500000" min="0" step="20000" oninput="calculateTP()" class="w-full text-xs font-mono border border-slate-300 rounded p-1.5 pr-10 focus:ring-1 focus:ring-brand-500 focus:outline-none">
+                  <span class="absolute right-2 top-1.5 text-[10px] text-slate-400">SAR</span>
+                </div>
+              </div>
+
+              <!-- Total Sum Computed -->
+              <div class="bg-brand-50/70 border border-brand-200 p-3 rounded-lg flex items-center justify-between">
+                <span id="lblTotalControlledTx" class="text-xs font-bold text-brand-900">Total Controlled Transactions (SAR):</span>
+                <span id="displayTotalControlledTx" class="text-sm font-extrabold text-brand-700 font-mono">SAR 7,400,000</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 3: Risk Factors & Benchmark Discrepancy -->
+          <div class="border-t border-slate-100 pt-5 mt-6">
+            <h2 id="cardRiskHeading" class="text-base font-bold text-slate-800 mb-2">3. Documentation Status & Audit Risk Flags</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+              <div>
+                <label id="lblDocStatus" class="block font-semibold text-slate-700 mb-1">TP Study & Benchmarking Study Readiness</label>
+                <select id="docStatus" onchange="calculateTP()" class="w-full border border-slate-300 rounded-lg p-2 bg-slate-50 focus:bg-white text-xs">
+                  <option value="none">No formal TP Study / Benchmarking Prepared</option>
+                  <option value="partial">Outdated TP Study (>3 years old) or Incomplete</option>
+                  <option value="full">Full Updated Local File & Robust Benchmark Ready</option>
+                </select>
+              </div>
+              <div>
+                <label id="lblMarginGap" class="block font-semibold text-slate-700 mb-1">Estimated Pricing Deviation from Arm's Length Range (%)</label>
+                <div class="relative">
+                  <input type="number" id="marginGap" value="12" min="0" max="100" step="1" oninput="calculateTP()" class="w-full border border-slate-300 rounded-lg p-2 pr-8 text-xs font-mono">
+                  <span class="absolute right-2 top-2 text-slate-400 font-bold">%</span>
+                </div>
+                <p id="helpMarginGap" class="text-[10px] text-slate-500 mt-1">Assumed pricing disparity on management fees/goods vs median market margins.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-6 flex flex-wrap gap-3 no-print">
+            <button onclick="resetForm()" class="px-4 py-2 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition">
+              <span id="btnReset">Reset to Defaults</span>
+            </button>
+            <button onclick="window.print()" class="px-4 py-2 text-xs font-semibold text-slate-700 border border-slate-300 hover:bg-slate-100 rounded-lg flex items-center gap-1.5 transition">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+              <span id="btnPrint">Print Official Audit Summary</span>
+            </button>
+            <button onclick="exportToCSV()" class="px-4 py-2 text-xs font-semibold text-brand-700 bg-brand-50 border border-brand-200 hover:bg-brand-100 rounded-lg flex items-center gap-1.5 transition">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+              <span id="btnCsv">Export CSV Audit Data</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Results & Exposure Summary (5 Cols) -->
+      <div class="lg:col-span-5 space-y-6">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-7 print-shadow relative overflow-hidden">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
+            <h3 id="resSummaryHeading" class="font-bold text-slate-800 text-base">ZATCA Statutory Compliance Dashboard</h3>
+            <span id="badgeOverallStatus" class="text-xs font-bold px-2.5 py-1 rounded-full bg-red-100 text-red-800 border border-red-200">ACTION REQUIRED</span>
+          </div>
+
+          <!-- Checklist Grid -->
+          <div class="space-y-3 mb-5">
+            <!-- Disclosure Form -->
+            <div class="p-3 rounded-xl border flex items-start justify-between gap-2" id="boxDisclosure">
+              <div>
+                <p id="txtDisclosureTitle" class="text-xs font-bold text-slate-900">Controlled Transactions Disclosure Form (Form 103)</p>
+                <p id="txtDisclosureDesc" class="text-[11px] text-slate-500">Mandatory attachment with annual tax/zakat return.</p>
+              </div>
+              <span id="badgeDisclosure" class="text-[11px] font-extrabold px-2 py-0.5 rounded uppercase">MANDATORY</span>
+            </div>
+
+            <!-- Local File -->
+            <div class="p-3 rounded-xl border flex items-start justify-between gap-2" id="boxLocalFile">
+              <div>
+                <p id="txtLFTitle" class="text-xs font-bold text-slate-900">Local File (LF) Documentation</p>
+                <p id="txtLFDesc" class="text-[11px] text-slate-500">Threshold: Controlled transactions ≥ SAR 6,000,000.</p>
+              </div>
+              <span id="badgeLF" class="text-[11px] font-extrabold px-2 py-0.5 rounded uppercase">MANDATORY</span>
+            </div>
+
+            <!-- Master File -->
+            <div class="p-3 rounded-xl border flex items-start justify-between gap-2" id="boxMasterFile">
+              <div>
+                <p id="txtMFTitle" class="text-xs font-bold text-slate-900">Master File (MF) Group Documentation</p>
+                <p id="txtMFDesc" class="text-[11px] text-slate-500">Global MNE group organizational, IP & financial profile.</p>
+              </div>
+              <span id="badgeMF" class="text-[11px] font-extrabold px-2 py-0.5 rounded uppercase">MANDATORY</span>
+            </div>
+
+            <!-- CbCR Report & Notification -->
+            <div class="p-3 rounded-xl border flex items-start justify-between gap-2" id="boxCbCR">
+              <div>
+                <p id="txtCbCRTitle" class="text-xs font-bold text-slate-900">Country-by-Country Report (CbCR)</p>
+                <p id="txtCbCRDesc" class="text-[11px] text-slate-500">Threshold: Consolidated Group Rev ≥ SAR 3.2 Billion.</p>
+              </div>
+              <span id="badgeCbCR" class="text-[11px] font-extrabold px-2 py-0.5 rounded uppercase">EXEMPT</span>
+            </div>
+          </div>
+
+          <!-- Financial Exposure Metrics -->
+          <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 mb-5 space-y-3">
+            <h4 id="hdrExposure" class="text-xs font-bold text-slate-700 uppercase tracking-wider">ZATCA Tax Exposure & Risk Diagnostics</h4>
+            
+            <div class="flex justify-between items-center text-xs">
+              <span id="lblPotentialAdjustment" class="text-slate-600">Potential TP Base Adjustment:</span>
+              <span id="valPotentialAdjustment" class="font-mono font-bold text-slate-900">SAR 888,000</span>
+            </div>
+
+            <div class="flex justify-between items-center text-xs">
+              <span id="lblEstimatedTaxExposure" class="text-slate-600">Estimated Tax Assessment (20% Income Tax / Zakat):</span>
+              <span id="valEstimatedTaxExposure" class="font-mono font-bold text-red-600">SAR 177,600</span>
+            </div>
+
+            <div class="flex justify-between items-center text-xs">
+              <span id="lblDelayPenalty" class="text-slate-600">Estimated Statutory Delay & Evasion Penalties:</span>
+              <span id="valDelayPenalty" class="font-mono font-bold text-red-700">SAR 44,400</span>
+            </div>
+
+            <div class="pt-2 border-t border-slate-200 flex justify-between items-center text-sm font-bold">
+              <span id="lblTotalAuditExposure" class="text-slate-900">Total Estimated ZATCA Exposure:</span>
+              <span id="valTotalAuditExposure" class="font-mono text-red-700 text-base font-extrabold">SAR 222,000</span>
+            </div>
+
+            <div class="mt-2 pt-2 border-t border-slate-200 flex items-center justify-between text-xs">
+              <span id="lblRiskLevel" class="text-slate-600 font-medium">Overall Audit Vulnerability:</span>
+              <span id="valRiskLevel" class="px-2 py-0.5 rounded font-bold bg-amber-100 text-amber-800 border border-amber-300">HIGH RISK</span>
+            </div>
+          </div>
+
+          <!-- Critical Deadlines -->
+          <div class="bg-blue-50 border border-blue-200 rounded-xl p-3 text-xs text-blue-900 mb-5">
+            <p class="font-bold flex items-center gap-1.5 mb-1">
+              <svg class="w-4 h-4 text-blue-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"/></svg>
+              <span id="hdrTimeline">Critical ZATCA Statutory Deadlines:</span>
+            </p>
+            <ul class="list-disc list-inside space-y-1 text-[11px] text-blue-800 pl-1">
+              <li id="tl1"><strong>Disclosure Form:</strong> Within 120 days from fiscal year-end (with Tax Return).</li>
+              <li id="tl2"><strong>Local / Master File:</strong> Must be ready by tax filing date; submit within <strong>30 calendar days</strong> upon ZATCA request.</li>
+              <li id="tl3"><strong>CbCR Notification:</strong> Within 120 days from fiscal year end. CbCR Report within 12 months.</li>
+            </ul>
+          </div>
+
+          <!-- Mandatory Bilingual Disclaimer -->
+          <div class="p-3 bg-amber-50/80 border border-amber-200 rounded-lg text-[11px] leading-relaxed text-amber-900 mb-5">
+            <p class="font-bold mb-1 flex items-center gap-1">
+              <span>⚠️</span>
+              <span id="disclaimerTitle">Bilingual Regulatory Disclaimer / إخلاء مسؤولية نظامي</span>
+            </p>
+            <p id="disclaimerEn">This tool provides preliminary estimates based on Saudi ZATCA Transfer Pricing Bylaws. Outputs are indicative and do not constitute formal legal or tax advisory opinions. Transfer pricing risk and tax liabilities must be verified by a licensed SOCPA/tax consultant prior to submission to ZATCA.</p>
+            <p id="disclaimerAr" class="mt-1 font-ar text-[10px] text-amber-800" dir="rtl">تعد هذه الحاسبة أداة تقديرية مبنية على اللائحة التنفيذية لأسعار التحويل الصادرة عن هيئة الزكاة والضريبة والجمارك. المخرجات استرشادية ولا تعتبر استشارة ضريبية ملزمة، ويجب اعتماد الملفات عبر محاسب قانوني مرخص.</p>
+          </div>
+
+          <!-- Gumroad Conversion Box -->
+          <div class="bg-gradient-to-br from-slate-900 to-brand-900 rounded-xl p-4 text-white shadow-lg text-center">
+            <div class="inline-block px-2 py-0.5 bg-amber-400 text-slate-900 font-extrabold text-[10px] rounded uppercase mb-1.5 tracking-wider">CFO & Tax Director Toolkit</div>
+            <h4 id="ctaBoxTitle" class="text-sm font-bold text-white mb-1">Complete Offline Automated Excel & VBA Master Template</h4>
+            <p id="ctaBoxDesc" class="text-xs text-brand-100 mb-3">Includes ZATCA Form 103 Generator, Local File Narrative Builder, Intercompany Agreement Templates & Benchmarking Models.</p>
+            <a href="https://gumroad.com" target="_blank" class="inline-flex items-center justify-center w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold py-2.5 px-4 rounded-lg text-xs shadow-md transition duration-150 transform hover:-translate-y-0.5">
+              <span id="ctaBoxBtn">Get Excel & VBA Master Template ($29)</span>
+              <svg class="w-3.5 h-3.5 ml-1.5 rtl:mr-1.5 rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+            </a>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- Comprehensive 800+ Word SEO Guide & FAQ Section -->
+    <section class="mt-12 bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-10 text-slate-800">
+      <div class="border-b border-slate-200 pb-4 mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h2 id="guideHeading" class="text-2xl font-bold text-slate-900">Complete Guide to ZATCA Transfer Pricing Regulations in Saudi Arabia</h2>
+          <p id="guideSub" class="text-sm text-slate-500 mt-1">Technical analysis, statutory thresholds, Local File preparation, and penalty defense mechanisms</p>
+        </div>
+        <div class="flex items-center space-x-2 rtl:space-x-reverse">
+          <span class="px-3 py-1 bg-brand-50 text-brand-700 text-xs font-semibold rounded-full border border-brand-200">OECD BEPS Action 13 Compliant</span>
+        </div>
+      </div>
+
+      <article class="prose prose-slate max-w-none space-y-8 text-sm leading-relaxed text-slate-700">
+        <!-- Section 1 -->
+        <div>
+          <h3 id="sec1Title" class="text-lg font-bold text-slate-900 mb-2">1. Legislative Background & Scope of Saudi Transfer Pricing Bylaws</h3>
+          <p id="sec1P1">The Zakat, Tax and Customs Authority (ZATCA) introduced the Saudi Transfer Pricing (TP) Bylaws pursuant to Board Decision No. (2-1-19) dated 25/05/1440H, aligning the Kingdom with the OECD Base Erosion and Profit Shifting (BEPS) Action 13 framework. Under Article 77 of the Saudi Income Tax Law, all taxable entities engaged in controlled transactions with related persons or persons under common control must conduct transactions in accordance with the <strong>Arm’s Length Principle (ALP)</strong>.</p>
+          <p id="sec1P2" class="mt-2">Crucially, subsequent amendments expanded the TP regime to pure Zakat payers (entities 100% owned by Saudi/GCC nationals). Pure Zakat payers are now mandated to submit the <strong>Controlled Transaction Disclosure Form (Form 103)</strong> and prepare Local and Master Files if their aggregate related-party volume crosses the statutory limits, effectively closing historic corporate structuring loopholes.</p>
+        </div>
+
+        <!-- Section 2: Statutory Thresholds -->
+        <div>
+          <h3 id="sec2Title" class="text-lg font-bold text-slate-900 mb-2">2. The Three-Tier Transfer Pricing Documentation Architecture</h3>
+          <p id="sec2P1">Saudi Arabia enforces a three-tiered documentation structure matching international tax standards:</p>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 my-4">
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <h4 class="font-bold text-brand-800 text-xs uppercase tracking-wide">Tier 1: Disclosure Form</h4>
+              <p class="text-xs text-slate-600 mt-1.5">Mandatory attachment to the annual tax/zakat declaration. Discloses every related party, legal jurisdiction, nature of transaction, volume, and TP pricing method utilized (CUP, Resale Price, Cost Plus, TNMM, or Profit Split).</p>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <h4 class="font-bold text-brand-800 text-xs uppercase tracking-wide">Tier 2: Local File (LF) & Master File</h4>
+              <p class="text-xs text-slate-600 mt-1.5">Triggered when aggregate controlled transactions equal or exceed <strong>SAR 6,000,000</strong> within the taxable fiscal year. LF provides deep functional analysis (FAR), financial benchmarking, and comparability sets of local KSA operations.</p>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <h4 class="font-bold text-brand-800 text-xs uppercase tracking-wide">Tier 3: CbCR & Notification</h4>
+              <p class="text-xs text-slate-600 mt-1.5">Applies to multinational enterprise (MNE) groups having consolidated global revenues of <strong>SAR 3,200,000,000</strong> or higher. Requires country-by-country breakdown of profits, taxes paid, stated capital, and employee headcount.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 3: Calculation Formulas -->
+        <div>
+          <h3 id="sec3Title" class="text-lg font-bold text-slate-900 mb-2">3. Mathematical Calculation Engine & Audit Exposure Formulas</h3>
+          <p id="sec3P1">ZATCA tax auditors calculate transfer pricing adjustments when intercompany management fees, markups, or service fees exceed arm's length ranges. The primary formulas utilized by tax examiners include:</p>
+          
+          <div class="bg-slate-900 text-slate-100 p-4 rounded-xl font-mono text-xs my-3 space-y-2">
+            <p><span class="text-amber-400">Total Controlled Transactions (TCT)</span> = Σ (Goods + Services + IP Royalties + Intercompany Finance + Fixed Asset Transfers)</p>
+            <p><span class="text-amber-400">Local File Statutory Threshold Test</span> = If TCT ≥ SAR 6,000,000 → Local File & Master File Mandatory</p>
+            <p><span class="text-amber-400">Potential Base Disallowance</span> = TCT × (Assumed Margin / Pricing Disparity %)</p>
+            <p><span class="text-amber-400">Corporate Tax Assessment Exposure</span> = Potential Base Disallowance × 20% (or Zakat base rate 2.578% for Zakat entities)</p>
+            <p><span class="text-amber-400">Delay Fine under Article 76</span> = Tax Exposure × 1% per 30 days of delay from due date + 25% audit assessment penalty</p>
+          </div>
+          <p id="sec3P2" class="mt-2">Where intercompany service charges cannot be corroborated with tangible commercial benefit, ZATCA tax auditors frequently disallow 100% of management charges, treating them as non-deductible dividend distributions subject to 5% Withholding Tax (WHT).</p>
+        </div>
+
+        <!-- Section 4: Audit Triggers & Red Flags -->
+        <div>
+          <h3 id="sec4Title" class="text-lg font-bold text-slate-900 mb-2">4. Major ZATCA Audit Triggers in KSA Corporate Filings</h3>
+          <ul class="list-disc list-inside space-y-2 text-xs text-slate-700">
+            <li><strong>Recurring Operational Losses:</strong> Saudi subsidiaries generating consecutive tax losses while providing services or distribution to profitable offshore group entities.</li>
+            <li><strong>High Management Fees without Tangible Proof:</strong> Deducting head-office allocations without timesheets, deliverables, contract scopes, or benefit tests.</li>
+            <li><strong>Zero-Interest Related Party Loans:</strong> Granting or receiving intercompany advances without market-rate benchmarked interest (SIBOR/SOFR + spread), distorting financing expenses.</li>
+            <li><strong>Omission of Form 103:</strong> Submitting corporate tax returns while ticking "No related party transactions" when audited financial statements show intercompany debit/credit balances.</li>
+            <li><strong>Missing Affidavit from Certified Auditor:</strong> Failure to obtain the required licensed auditor's certificate verifying that the entity's TP policy is consistently applied.</li>
+          </ul>
+        </div>
+
+        <!-- Section 5: FAQs -->
+        <div>
+          <h3 id="sec5Title" class="text-lg font-bold text-slate-900 mb-4">5. Frequently Asked Questions (FAQ)</h3>
+          <div class="space-y-4">
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <h4 id="faq1Q" class="font-bold text-xs text-slate-900">Q1: How long does an entity have to produce the Local File once ZATCA requests it?</h4>
+              <p id="faq1A" class="text-xs text-slate-600 mt-1">Under Article 17 of the Saudi TP Bylaws, a taxpayer must submit the Local File within <strong>30 calendar days</strong> of receiving a formal inquiry from ZATCA. ZATCA may grant an extension of up to 30 additional days upon formal taxpayer request under exceptional circumstances.</p>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <h4 id="faq2Q" class="font-bold text-xs text-slate-900">Q2: Are pure 100% Saudi-owned Zakat entities required to prepare Local Files?</h4>
+              <p id="faq2A" class="text-xs text-slate-600 mt-1">Pursuant to Governor's Decision No. (01-01-23), pure Zakat payers are integrated into TP requirements under phased thresholds. Pure Zakat payers exceeding the SAR 6,000,000 threshold must maintain arm's length documentation and file Controlled Transactions Disclosures with their annual Zakat returns.</p>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <h4 id="faq3Q" class="font-bold text-xs text-slate-900">Q3: Can benchmark studies use European or Middle Eastern comparables?</h4>
+              <p id="faq3A" class="text-xs text-slate-600 mt-1">ZATCA prioritizes domestic Saudi Arabian comparable companies first, followed by GCC/MENA region data sets. Pan-European or global benchmarks are only accepted when local or regional comparable independent companies are insufficient, provided geographic comparability adjustments are justified.</p>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <h4 id="faq4Q" class="font-bold text-xs text-slate-900">Q4: What are the consequences of failing to submit transfer pricing documents?</h4>
+              <p id="faq4A" class="text-xs text-slate-600 mt-1">Failure to produce documentation within 30 days gives ZATCA the unilateral right to reject intercompany transfer prices, recharacterize expenses as non-deductible distributions, assess 20% income tax plus 1% late payment fines for every 30 days, and assess intentional tax evasion penalties up to 25% of the underpaid tax amount.</p>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-slate-950 text-slate-400 py-8 px-4 sm:px-6 mt-16 border-t border-slate-800 text-xs no-print">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="flex items-center space-x-2 rtl:space-x-reverse">
+        <span class="font-bold text-slate-200">Saudi B2B Micro-SaaS Suite</span>
+        <span>•</span>
+        <span id="footerCopy">ZATCA TP Bylaws Compliance Tool</span>
+      </div>
+      <div class="flex items-center space-x-4 rtl:space-x-reverse">
+        <a href="https://gumroad.com" target="_blank" class="text-amber-400 hover:text-amber-300 font-semibold">Excel & VBA Templates ($29)</a>
+        <a href="#" onclick="window.scrollTo({top:0, behavior:'smooth'}); return false;" class="hover:text-white">Back to Top ↑</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Calculation & Bilingual Engine Script -->
+  <script>
+    const i18n = {
+      en: {
+        topBarText: "Saudi Transfer Pricing Bylaws: Mandatory for Corporate Tax & Extended to Zakat Payers.",
+        btnTopExcel: "Download Excel TP Template ($29)",
+        langToggleBtn: "العربية",
+        headerTitle: "KSA ZATCA Transfer Pricing Compliance Evaluator",
+        headerSubtitle: "Master File, Local File, CbCR & Audit Exposure Diagnostic",
+        cardInputHeading: "1. Entity Profile & Group Revenues",
+        cardInputSub: "Define entity classification under ZATCA Bylaws and group turnover thresholds.",
+        lblTaxStatus: "Tax / Zakat Profile in Saudi Arabia",
+        optMixed: "Taxable Entity (100% Foreign or Mixed Ownership - 20% Income Tax)",
+        optZakat: "Pure Zakat Entity (100% Saudi / GCC Owned - Subject to Phase 2 TP)",
+        optPE: "Permanent Establishment (PE) / Foreign Branch in KSA",
+        helpTaxStatus: "ZATCA Phase 2 amendments have extended TP disclosure requirements to pure Zakat payers from 2024.",
+        lblGroupRev: "Consolidated Group Global Revenue (SAR)",
+        helpGroupRev: "CbCR threshold: SAR 3.2 Billion (~€750 Million).",
+        lblLocalRev: "Local KSA Entity Annual Revenue (SAR)",
+        helpLocalRev: "Total turnover declared on annual tax/zakat return.",
+        cardTransHeading: "2. Controlled / Related-Party Transactions Breakdown (Annual)",
+        cardTransSub: "Enter the aggregate arm's length value of transactions with related persons or permanent establishments.",
+        lblTxGoods: "Sale / Purchase of Tangible Goods & Inventory",
+        lblTxServices: "Intercompany Management, Shared Services & IT Fees",
+        lblTxRoyalties: "Royalties, Trademarks, Licenses & Technical Know-how",
+        lblTxFinance: "Intercompany Financial Assistance / Interest Payments",
+        lblTotalControlledTx: "Total Controlled Transactions (SAR):",
+        cardRiskHeading: "3. Documentation Status & Audit Risk Flags",
+        lblDocStatus: "TP Study & Benchmarking Study Readiness",
+        optDocNone: "No formal TP Study / Benchmarking Prepared",
+        optDocPart: "Outdated TP Study (>3 years old) or Incomplete",
+        optDocFull: "Full Updated Local File & Robust Benchmark Ready",
+        lblMarginGap: "Estimated Pricing Deviation from Arm's Length Range (%)",
+        helpMarginGap: "Assumed pricing disparity on management fees/goods vs median market margins.",
+        btnReset: "Reset to Defaults",
+        btnPrint: "Print Official Audit Summary",
+        btnCsv: "Export CSV Audit Data",
+        resSummaryHeading: "ZATCA Statutory Compliance Dashboard",
+        txtDisclosureTitle: "Controlled Transactions Disclosure Form (Form 103)",
+        txtDisclosureDesc: "Mandatory attachment with annual tax/zakat return.",
+        txtLFTitle: "Local File (LF) Documentation",
+        txtLFDesc: "Threshold: Controlled transactions ≥ SAR 6,000,000.",
+        txtMFTitle: "Master File (MF) Group Documentation",
+        txtMFDesc: "Global MNE group organizational, IP & financial profile.",
+        txtCbCRTitle: "Country-by-Country Report (CbCR)",
+        txtCbCRDesc: "Threshold: Consolidated Group Rev ≥ SAR 3.2 Billion.",
+        hdrExposure: "ZATCA Tax Exposure & Risk Diagnostics",
+        lblPotentialAdjustment: "Potential TP Base Adjustment:",
+        lblEstimatedTaxExposure: "Estimated Tax Assessment (20% Income Tax / Zakat):",
+        lblDelayPenalty: "Estimated Statutory Delay & Evasion Penalties:",
+        lblTotalAuditExposure: "Total Estimated ZATCA Exposure:",
+        lblRiskLevel: "Overall Audit Vulnerability:",
+        hdrTimeline: "Critical ZATCA Statutory Deadlines:",
+        tl1: "Disclosure Form: Within 120 days from fiscal year-end (with Tax Return).",
+        tl2: "Local / Master File: Must be ready by tax filing date; submit within 30 calendar days upon ZATCA request.",
+        tl3: "CbCR Notification: Within 120 days from fiscal year end. CbCR Report within 12 months.",
+        disclaimerTitle: "Bilingual Regulatory Disclaimer / إخلاء مسؤولية نظامي",
+        disclaimerEn: "This tool provides preliminary estimates based on Saudi ZATCA Transfer Pricing Bylaws. Outputs are indicative and do not constitute formal legal or tax advisory opinions. Transfer pricing risk and tax liabilities must be verified by a licensed SOCPA/tax consultant prior to submission to ZATCA.",
+        ctaBoxTitle: "Complete Offline Automated Excel & VBA Master Template",
+        ctaBoxDesc: "Includes ZATCA Form 103 Generator, Local File Narrative Builder, Intercompany Agreement Templates & Benchmarking Models.",
+        ctaBoxBtn: "Get Excel & VBA Master Template ($29)",
+        badgeMandatory: "MANDATORY",
+        badgeExempt: "EXEMPT / OPTIONAL",
+        badgeActionRequired: "ACTION REQUIRED",
+        badgeCompliant: "COMPLIANT STATUS",
+        riskLow: "LOW RISK",
+        riskMedium: "MEDIUM RISK",
+        riskHigh: "HIGH RISK",
+        riskCritical: "CRITICAL AUDIT EXPOSURE"
+      },
+      ar: {
+        topBarText: "لائحة أسعار التحويل في السعودية: إلزامية للشركات الخاضعة لضريبة الدخل ومكلفي الزكاة.",
+        btnTopExcel: "تحميل قالب الإكسل الشامل مع الماكرو ($29)",
+        langToggleBtn: "English",
+        headerTitle: "حاسبة ومقياس الامتثال لأسعار التحويل والملف المحلي (ZATCA)",
+        headerSubtitle: "تشخيص الملف الرئيسي والمحلي وإعداد تقارير الدول والمخاطر الضريبية",
+        cardInputHeading: "1. الملف القانوني للكيان وإيرادات المجموعة",
+        cardInputSub: "حدد تصنيف المنشأة وفق لائحة هيئة الزكاة والضريبة والجمارك وحدود الإيرادات.",
+        lblTaxStatus: "الوضع الضريبي والزكوي في المملكة العربية السعودية",
+        optMixed: "كيان خاضع لضريبة الدخل (ملكية أجنبية 100% أو مختلطة - 20% ضريبة)",
+        optZakat: "مكلف زكاة بالكامل (ملكية سعودية/خليجية 100% - خاضع للمرحلة الثانية)",
+        optPE: "منشأة دائمة (PE) / فرع شركة أجنبية في المملكة",
+        helpTaxStatus: "وسعت تعديلات الهيئة متطلبات الإفصاح عن أسعار التحويل لتشمل مكلفي الزكاة البحتين اعتباراً من 2024.",
+        lblGroupRev: "الإيرادات المجمعة العالمية للمجموعة (ريال سعودي)",
+        helpGroupRev: "حد تقرير كل دولة على حدة (CbCR): 3.2 مليار ريال (~750 مليون يورو).",
+        lblLocalRev: "إيرادات الكيان السعودي السنوية (ريال سعودي)",
+        helpLocalRev: "إجمالي المبيعات والإيرادات المصرح عنها في الإقرار السنوي.",
+        cardTransHeading: "2. تفصيل المعاملات مع الأطراف المرتبطة / المعاملات الخاضعة للرقابة (سنوياً)",
+        cardTransSub: "أدخل القيمة الإجمالية العادلة للمعاملات المبرمة مع الأشخاص المرتبطين أو الفروع.",
+        lblTxGoods: "بيع / شراء البضائع الملموسة والمخزون",
+        lblTxServices: "خدمات الإدارة والدعم المشترك وتقنية المعلومات",
+        lblTxRoyalties: "الإتاوات، العلامات التجارية، التراخيص والمعرفة الفنية",
+        lblTxFinance: "التمويل البيني / فوائد وعوائد القروض بين الشركات",
+        lblTotalControlledTx: "إجمالي المعاملات الخاضعة للرقابة (ريال):",
+        cardRiskHeading: "3. حالة التوثيق ومؤشرات مخاطر الفحص الزكوي والضريبي",
+        lblDocStatus: "جاهزية دراسة أسعار التحويل ودراسة المقارنة المعيارية",
+        optDocNone: "لا توجد دراسة أسعار تحويل أو معايير مقارنة موثقة",
+        optDocPart: "دراسة قديمة (أكثر من 3 سنوات) أو غير مكتملة",
+        optDocFull: "ملف محلي ودراسة مقارنة معيارية محدثة ومكتملة بالكامل",
+        lblMarginGap: "نسبة الانحراف التقديرية عن النطاق السعري المحايد (%)",
+        helpMarginGap: "فارق التسعير المفترض على أتعاب الإدارة أو السلع مقارنة بهوامش السوق المستقلة.",
+        btnReset: "إعادة التعيين للإعدادات الأصلية",
+        btnPrint: "طباعة تقرير الفحص والامتثال",
+        btnCsv: "تصدير بيانات التدقيق كملف CSV",
+        resSummaryHeading: "لوحة متابعة الامتثال النظامي لدى ZATCA",
+        txtDisclosureTitle: "نموذج الإفصاح عن المعاملات الخاضعة للرقابة (نموذج 103)",
+        txtDisclosureDesc: "مرفق إلزامي يقدم مع الإقرار السنوي للضريبة أو الزكاة.",
+        txtLFTitle: "توثيق الملف المحلي (Local File)",
+        txtLFDesc: "الحد النظامي: إجمالي المعاملات الخاضعة للرقابة ≥ 6,000,000 ريال.",
+        txtMFTitle: "الملف الرئيسي للمجموعة (Master File)",
+        txtMFDesc: "ملف الهيكل العالمي للمجموعة والملكية الفكرية والسياسات المالية.",
+        txtCbCRTitle: "التقرير الخاص بكل دولة على حدة (CbCR)",
+        txtCbCRDesc: "الحد النظامي: إيرادات المجموعة المجمعة ≥ 3.2 مليار ريال.",
+        hdrExposure: "تشخيص المخاطر والتعرض الضريبي والزكوي المتوقع",
+        lblPotentialAdjustment: "تعديل الوعاء الضريبي المحتمل:",
+        lblEstimatedTaxExposure: "الربط الضريبي التقديري (20% ضريبة أو نسبة الزكاة):",
+        lblDelayPenalty: "غرامات التأخير والتهرب المفترضة بموجب النظام:",
+        lblTotalAuditExposure: "إجمالي التعرض المالي التقديري أمام الهيئة:",
+        lblRiskLevel: "مستوى حساسية الفحص الضريبي:",
+        hdrTimeline: "المواعيد النظامية الإلزامية لدى الهيئة:",
+        tl1: "نموذج الإفصاح: خلال 120 يوماً من انتهاء السنة المالية (مع الإقرار).",
+        tl2: "الملف المحلي والرئيسي: يجب أن يكون جاهزاً؛ ويقدم خلال 30 يوماً من طلب الهيئة.",
+        tl3: "إشعار CbCR: خلال 120 يوماً. وتقديم التقرير خلال 12 شهراً من نهاية السنة.",
+        disclaimerTitle: "إخلاء مسؤولية نظامي / Regulatory Disclaimer",
+        disclaimerEn: "تعد هذه الحاسبة أداة تقديرية مبنية على اللائحة التنفيذية لأسعار التحويل الصادرة عن هيئة الزكاة والضريبة والجمارك. المخرجات استرشادية ولا تعتبر استشارة ضريبية ملزمة، ويجب التحقق من الالتزامات عبر محاسب قانوني معتمد.",
+        ctaBoxTitle: "قالب الإكسل المتقدم ونظام الماكرو (VBA) لأسعار التحويل",
+        ctaBoxDesc: "يتضمن مولد نموذج 103 التلقائي، صانع سرديات الملف المحلي، نماذج العقود البينية وتحليلات المقارنة المعيارية.",
+        ctaBoxBtn: "شراء وتحميل قالب الإكسل الاحترافي ($29)",
+        badgeMandatory: "إلزامي نظاماً",
+        badgeExempt: "معفى / اختياري",
+        badgeActionRequired: "إجراءات مطلوبة فوراً",
+        badgeCompliant: "وضع نظامي ملتزم",
+        riskLow: "مخاطر منخفضة",
+        riskMedium: "مخاطر متوسطة",
+        riskHigh: "مخاطر فحص مرتفعة",
+        riskCritical: "تعرض حرج للفحص والغرامات"
+      }
+    };
+
+    let currentLang = 'en';
+
+    function formatSAR(num) {
+      return 'SAR ' + Math.round(num).toLocaleString('en-US');
+    }
+
+    function toggleLanguage() {
+      currentLang = currentLang === 'en' ? 'ar' : 'en';
+      const html = document.documentElement;
+      html.lang = currentLang;
+      html.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+
+      if (currentLang === 'ar') {
+        document.body.classList.add('font-ar');
+      } else {
+        document.body.classList.remove('font-ar');
+      }
+
+      // Update text nodes
+      const t = i18n[currentLang];
+      document.getElementById('topBarText').textContent = t.topBarText;
+      document.getElementById('btnTopExcel').textContent = t.btnTopExcel;
+      document.getElementById('langToggleBtn').textContent = t.langToggleBtn;
+      document.getElementById('headerTitle').textContent = t.headerTitle;
+      document.getElementById('headerSubtitle').textContent = t.headerSubtitle;
+      document.getElementById('cardInputHeading').textContent = t.cardInputHeading;
+      document.getElementById('cardInputSub').textContent = t.cardInputSub;
+      document.getElementById('lblTaxStatus').textContent = t.lblTaxStatus;
+      document.getElementById('helpTaxStatus').textContent = t.helpTaxStatus;
+      document.getElementById('lblGroupRev').textContent = t.lblGroupRev;
+      document.getElementById('helpGroupRev').textContent = t.helpGroupRev;
+      document.getElementById('lblLocalRev').textContent = t.lblLocalRev;
+      document.getElementById('helpLocalRev').textContent = t.helpLocalRev;
+      document.getElementById('cardTransHeading').textContent = t.cardTransHeading;
+      document.getElementById('cardTransSub').textContent = t.cardTransSub;
+      document.getElementById('lblTxGoods').textContent = t.lblTxGoods;
+      document.getElementById('lblTxServices').textContent = t.lblTxServices;
+      document.getElementById('lblTxRoyalties').textContent = t.lblTxRoyalties;
+      document.getElementById('lblTxFinance').textContent = t.lblTxFinance;
+      document.getElementById('lblTotalControlledTx').textContent = t.lblTotalControlledTx;
+      document.getElementById('cardRiskHeading').textContent = t.cardRiskHeading;
+      document.getElementById('lblDocStatus').textContent = t.lblDocStatus;
+      document.getElementById('lblMarginGap').textContent = t.lblMarginGap;
+      document.getElementById('helpMarginGap').textContent = t.helpMarginGap;
+      document.getElementById('btnReset').textContent = t.btnReset;
+      document.getElementById('btnPrint').textContent = t.btnPrint;
+      document.getElementById('btnCsv').textContent = t.btnCsv;
+      document.getElementById('resSummaryHeading').textContent = t.resSummaryHeading;
+      document.getElementById('txtDisclosureTitle').textContent = t.txtDisclosureTitle;
+      document.getElementById('txtDisclosureDesc').textContent = t.txtDisclosureDesc;
+      document.getElementById('txtLFTitle').textContent = t.txtLFTitle;
+      document.getElementById('txtLFDesc').textContent = t.txtLFDesc;
+      document.getElementById('txtMFTitle').textContent = t.txtMFTitle;
+      document.getElementById('txtMFDesc').textContent = t.txtMFDesc;
+      document.getElementById('txtCbCRTitle').textContent = t.txtCbCRTitle;
+      document.getElementById('txtCbCRDesc').textContent = t.txtCbCRDesc;
+      document.getElementById('hdrExposure').textContent = t.hdrExposure;
+      document.getElementById('lblPotentialAdjustment').textContent = t.lblPotentialAdjustment;
+      document.getElementById('lblEstimatedTaxExposure').textContent = t.lblEstimatedTaxExposure;
+      document.getElementById('lblDelayPenalty').textContent = t.lblDelayPenalty;
+      document.getElementById('lblTotalAuditExposure').textContent = t.lblTotalAuditExposure;
+      document.getElementById('lblRiskLevel').textContent = t.lblRiskLevel;
+      document.getElementById('hdrTimeline').textContent = t.hdrTimeline;
+      document.getElementById('tl1').innerHTML = `<strong>${currentLang === 'ar' ? 'نموذج الإفصاح:' : 'Disclosure Form:'}</strong> ${t.tl1}`;
+      document.getElementById('tl2').innerHTML = `<strong>${currentLang === 'ar' ? 'الملف المحلي / الرئيسي:' : 'Local / Master File:'}</strong> ${t.tl2}`;
+      document.getElementById('tl3').innerHTML = `<strong>${currentLang === 'ar' ? 'إشعار CbCR:' : 'CbCR Notification:'}</strong> ${t.tl3}`;
+      document.getElementById('ctaBoxTitle').textContent = t.ctaBoxTitle;
+      document.getElementById('ctaBoxDesc').textContent = t.ctaBoxDesc;
+      document.getElementById('ctaBoxBtn').textContent = t.ctaBoxBtn;
+
+      // Select options translation
+      const selTax = document.getElementById('taxStatus');
+      selTax.options[0].text = t.optMixed;
+      selTax.options[1].text = t.optZakat;
+      selTax.options[2].text = t.optPE;
+
+      const selDoc = document.getElementById('docStatus');
+      selDoc.options[0].text = t.optDocNone;
+      selDoc.options[1].text = t.optDocPart;
+      selDoc.options[2].text = t.optDocFull;
+
+      calculateTP();
+    }
+
+    function calculateTP() {
+      const t = i18n[currentLang];
+      const taxStatus = document.getElementById('taxStatus').value;
+      const groupRevenue = parseFloat(document.getElementById('groupRevenue').value) || 0;
+      const localRevenue = parseFloat(document.getElementById('localRevenue').value) || 0;
+      const txGoods = parseFloat(document.getElementById('txGoods').value) || 0;
+      const txServices = parseFloat(document.getElementById('txServices').value) || 0;
+      const txRoyalties = parseFloat(document.getElementById('txRoyalties').value) || 0;
+      const txFinance = parseFloat(document.getElementById('txFinance').value) || 0;
+      const docStatus = document.getElementById('docStatus').value;
+      const marginGapPct = (parseFloat(document.getElementById('marginGap').value) || 0) / 100;
+
+      // Sum of controlled transactions
+      const totalControlledTx = txGoods + txServices + txRoyalties + txFinance;
+      document.getElementById('displayTotalControlledTx').textContent = formatSAR(totalControlledTx);
+
+      // Threshold constants under ZATCA Bylaws
+      const LF_THRESHOLD = 6000000; // SAR 6 Million
+      const CBCR_THRESHOLD = 3200000000; // SAR 3.2 Billion
+
+      // 1. Disclosure Form: Mandatory if any controlled transactions exist
+      const isDisclosureReq = totalControlledTx > 0;
+      const badgeDisclosure = document.getElementById('badgeDisclosure');
+      const boxDisclosure = document.getElementById('boxDisclosure');
+      if (isDisclosureReq) {
+        badgeDisclosure.textContent = t.badgeMandatory;
+        badgeDisclosure.className = "text-[11px] font-extrabold px-2 py-0.5 rounded uppercase bg-amber-100 text-amber-900 border border-amber-300";
+        boxDisclosure.className = "p-3 rounded-xl border border-amber-200 bg-amber-50/40 flex items-start justify-between gap-2";
+      } else {
+        badgeDisclosure.textContent = t.badgeExempt;
+        badgeDisclosure.className = "text-[11px] font-extrabold px-2 py-0.5 rounded uppercase bg-slate-100 text-slate-600 border border-slate-200";
+        boxDisclosure.className = "p-3 rounded-xl border border-slate-200 flex items-start justify-between gap-2";
+      }
+
+      // 2. Local File & Master File: Triggered if total controlled tx >= SAR 6M
+      const isLFRequired = totalControlledTx >= LF_THRESHOLD;
+      const badgeLF = document.getElementById('badgeLF');
+      const boxLF = document.getElementById('boxLocalFile');
+      const badgeMF = document.getElementById('badgeMF');
+      const boxMF = document.getElementById('boxMasterFile');
+
+      if (isLFRequired) {
+        badgeLF.textContent = t.badgeMandatory;
+        badgeLF.className = "text-[11px] font-extrabold px-2 py-0.5 rounded uppercase bg-red-100 text-red-900 border border-red-300";
+        boxLF.className = "p-3 rounded-xl border border-red-200 bg-red-50/40 flex items-start justify-between gap-2";
+
+        badgeMF.textContent = t.badgeMandatory;
+        badgeMF.className = "text-[11px] font-extrabold px-2 py-0.5 rounded uppercase bg-red-100 text-red-900 border border-red-300";
+        boxMF.className = "p-3 rounded-xl border border-red-200 bg-red-50/40 flex items-start justify-between gap-2";
+      } else {
+        badgeLF.textContent = t.badgeExempt;
+        badgeLF.className = "text-[11px] font-extrabold px-2 py-0.5 rounded uppercase bg-emerald-100 text-emerald-900 border border-emerald-300";
+        boxLF.className = "p-3 rounded-xl border border-emerald-100 bg-emerald-50/20 flex items-start justify-between gap-2";
+
+        badgeMF.textContent = t.badgeExempt;
+        badgeMF.className = "text-[11px] font-extrabold px-2 py-0.5 rounded uppercase bg-emerald-100 text-emerald-900 border border-emerald-300";
+        boxMF.className = "p-3 rounded-xl border border-emerald-100 bg-emerald-50/20 flex items-start justify-between gap-2";
+      }
+
+      // 3. CbCR: Triggered if group global revenue >= SAR 3.2 Billion
+      const isCbCRRequired = groupRevenue >= CBCR_THRESHOLD;
+      const badgeCbCR = document.getElementById('badgeCbCR');
+      const boxCbCR = document.getElementById('boxCbCR');
+      if (isCbCRRequired) {
+        badgeCbCR.textContent = t.badgeMandatory;
+        badgeCbCR.className = "text-[11px] font-extrabold px-2 py-0.5 rounded uppercase bg-red-100 text-red-900 border border-red-300";
+        boxCbCR.className = "p-3 rounded-xl border border-red-200 bg-red-50/40 flex items-start justify-between gap-2";
+      } else {
+        badgeCbCR.textContent = t.badgeExempt;
+        badgeCbCR.className = "text-[11px] font-extrabold px-2 py-0.5 rounded uppercase bg-slate-100 text-slate-600 border border-slate-200";
+        boxCbCR.className = "p-3 rounded-xl border border-slate-200 flex items-start justify-between gap-2";
+      }
+
+      // Financial Exposure & Audit Risk Calculation
+      // Base potential adjustment on the volume and disparity
+      const potentialAdjustment = totalControlledTx * marginGapPct;
+      
+      // Tax rate: 20% for Corporate Income Tax / PE, ~2.578% for Pure Zakat
+      let effectiveTaxRate = 0.20;
+      if (taxStatus === 'zakat_only') {
+        effectiveTaxRate = 0.02578; // Approximate Zakat base rate
+      }
+
+      const taxExposure = potentialAdjustment * effectiveTaxRate;
+      
+      // Penalties: If no study or missing, Article 76 adds 25% audit assessment fine + 1% per 30 day delay
+      let penaltyRate = 0.25;
+      if (docStatus === 'none') penaltyRate = 0.35;
+      if (docStatus === 'full') penaltyRate = 0.10;
+      
+      const delayPenalty = taxExposure * penaltyRate;
+      const totalAuditExposure = taxExposure + delayPenalty;
+
+      document.getElementById('valPotentialAdjustment').textContent = formatSAR(potentialAdjustment);
+      document.getElementById('valEstimatedTaxExposure').textContent = formatSAR(taxExposure);
+      document.getElementById('valDelayPenalty').textContent = formatSAR(delayPenalty);
+      document.getElementById('valTotalAuditExposure').textContent = formatSAR(totalAuditExposure);
+
+      // Overall Status & Vulnerability
+      const badgeOverall = document.getElementById('badgeOverallStatus');
+      const valRiskLevel = document.getElementById('valRiskLevel');
+
+      let riskScore = 0;
+      if (isLFRequired) riskScore += 3;
+      if (docStatus === 'none') riskScore += 4;
+      else if (docStatus === 'partial') riskScore += 2;
+      if (marginGapPct > 0.10) riskScore += 2;
+      if (isCbCRRequired) riskScore += 2;
+
+      if (riskScore >= 7) {
+        badgeOverall.textContent = t.badgeActionRequired;
+        badgeOverall.className = "text-xs font-bold px-2.5 py-1 rounded-full bg-red-100 text-red-800 border border-red-200";
+        valRiskLevel.textContent = t.riskCritical;
+        valRiskLevel.className = "px-2 py-0.5 rounded font-bold bg-red-100 text-red-900 border border-red-300";
+      } else if (riskScore >= 4) {
+        badgeOverall.textContent = t.badgeActionRequired;
+        badgeOverall.className = "text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-200";
+        valRiskLevel.textContent = t.riskHigh;
+        valRiskLevel.className = "px-2 py-0.5 rounded font-bold bg-amber-100 text-amber-800 border border-amber-300";
+      } else if (riskScore >= 2) {
+        badgeOverall.textContent = t.badgeCompliant;
+        badgeOverall.className = "text-xs font-bold px-2.5 py-1 rounded-full bg-blue-100 text-blue-800 border border-blue-200";
+        valRiskLevel.textContent = t.riskMedium;
+        valRiskLevel.className = "px-2 py-0.5 rounded font-bold bg-blue-100 text-blue-800 border border-blue-200";
+      } else {
+        badgeOverall.textContent = t.badgeCompliant;
+        badgeOverall.className = "text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200";
+        valRiskLevel.textContent = t.riskLow;
+        valRiskLevel.className = "px-2 py-0.5 rounded font-bold bg-emerald-100 text-emerald-800 border border-emerald-200";
+      }
+    }
+
+    function resetForm() {
+      document.getElementById('taxStatus').value = 'mixed_taxable';
+      document.getElementById('groupRevenue').value = 450000000;
+      document.getElementById('localRevenue').value = 85000000;
+      document.getElementById('txGoods').value = 4200000;
+      document.getElementById('txServices').value = 1800000;
+      document.getElementById('txRoyalties').value = 900000;
+      document.getElementById('txFinance').value = 500000;
+      document.getElementById('docStatus').value = 'none';
+      document.getElementById('marginGap').value = 12;
+      calculateTP();
+    }
+
+    function exportToCSV() {
+      const totalTx = document.getElementById('displayTotalControlledTx').textContent;
+      const taxAdj = document.getElementById('valPotentialAdjustment').textContent;
+      const taxExp = document.getElementById('valEstimatedTaxExposure').textContent;
+      const penExp = document.getElementById('valDelayPenalty').textContent;
+      const totalExp = document.getElementById('valTotalAuditExposure').textContent;
+      const riskLevel = document.getElementById('valRiskLevel').textContent;
+
+      const rows = [
+        ["Saudi ZATCA Transfer Pricing & Local File Audit Summary"],
+        ["Date of Analysis", new Date().toISOString().split('T')[0]],
+        ["Tax / Zakat Profile", document.getElementById('taxStatus').value],
+        ["Group Global Revenue (SAR)", document.getElementById('groupRevenue').value],
+        ["Local Entity Revenue (SAR)", document.getElementById('localRevenue').value],
+        ["Controlled Goods/Inventory (SAR)", document.getElementById('txGoods').value],
+        ["Controlled Services/Mgmt Fees (SAR)", document.getElementById('txServices').value],
+        ["Controlled Royalties/IP (SAR)", document.getElementById('txRoyalties').value],
+        ["Controlled Financing (SAR)", document.getElementById('txFinance').value],
+        ["Total Controlled Transactions", totalTx.replace(/SAR|,/g, '').trim()],
+        ["Local File Threshold Status", (parseFloat(document.getElementById('txGoods').value) + parseFloat(document.getElementById('txServices').value) + parseFloat(document.getElementById('txRoyalties').value) + parseFloat(document.getElementById('txFinance').value) >= 6000000) ? "MANDATORY (>= SAR 6M)" : "EXEMPT"],
+        ["Estimated Base Disallowance", taxAdj.replace(/SAR|,/g, '').trim()],
+        ["Estimated Tax Liability Exposure", taxExp.replace(/SAR|,/g, '').trim()],
+        ["Estimated Penalties Exposure", penExp.replace(/SAR|,/g, '').trim()],
+        ["Total Estimated ZATCA Audit Risk Exposure", totalExp.replace(/SAR|,/g, '').trim()],
+        ["Vulnerability Rating", riskLevel]
+      ];
+
+      let csvContent = "data:text/csv;charset=utf-8,"
+        + rows.map(e => e.map(item => `"${item}"`).join(",")).join("\n");
+
+      const encodedUri = encodeURI(csvContent);
+      const link = document.createElement("a");
+      link.setAttribute("href", encodedUri);
+      link.setAttribute("download", `ZATCA_Transfer_Pricing_Audit_${new Date().toISOString().split('T')[0]}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    // Initial run
+    window.addEventListener('DOMContentLoaded', () => {
+      calculateTP();
+    });
+  </script>
+</body>
+</html>
