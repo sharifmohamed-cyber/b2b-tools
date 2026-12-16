@@ -537,5 +537,12 @@
     "title_ar": "حاسبة متطلبات وأسعار التحويل والملف المحلي لهيئة الزكاة والضريبة والجمارك",
     "description_en": "Assess Saudi ZATCA Transfer Pricing requirements, Local File (LF), Master File (MF), CbCR thresholds, audit exposure, and compliance deadlines instantly.",
     "date": "2026-12-15"
+  },
+  {
+    "slug": "saudi-vat-withholding-tax-reverse-charge-calculator",
+    "title_en": "Saudi VAT & Reverse Charge Mechanism (RCM) Calculator",
+    "title_ar": "حاسبة ضريبة القيمة المضافة وآلية الاحتساب العكسي والخصم الضريبي",
+    "description_en": "Calculate KSA VAT reverse charge mechanism (RCM), input tax recovery, and withholding tax (WHT) on imported foreign services under ZATCA rules.",
+    "date": "2026-12-16"
   }
 ]

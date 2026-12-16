@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Saudi VAT & Reverse Charge Mechanism (RCM) Calculator | حاسبة آلية الاحتساب العكسي</title>
+    <meta name="description" content="Calculate Saudi VAT reverse charge mechanism (RCM), input tax recovery, and withholding tax on cross-border service imports under ZATCA VAT regulations.">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Cairo', 'sans-serif'],
+                        arabic: ['Cairo', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                            800: '#065f46',
+                            900: '#064e3b',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        [dir="rtl"] .font-flip { font-family: 'Cairo', sans-serif; }
+        .custom-card { box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05); }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased font-sans">
+
+    <!-- Top Sticky Promotion Banner -->
+    <div class="sticky top-0 z-50 bg-gradient-to-r from-emerald-900 via-brand-800 to-slate-900 text-white py-2.5 px-4 shadow-md">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3 text-sm">
+            <div class="flex items-center gap-2">
+                <span class="bg-amber-400 text-slate-950 text-xs font-black uppercase px-2 py-0.5 rounded">ZATCA Compliance</span>
+                <span class="hidden sm:inline font-medium" id="banner-text-en">Cross-border service invoice? Automate RCM, WHT & Tax Return Form 201 filing.</span>
+                <span class="hidden sm:inline font-arabic font-medium" id="banner-text-ar" style="display:none;">فواتير الخدمات الأجنبية؟ احسب تلقائياً الاحتساب العكسي والاستقطاع لإقرار القيمة المضافة.</span>
+            </div>
+            <div class="flex items-center gap-3">
+                <a href="https://gumroad.com" target="_blank" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold px-3 py-1 rounded text-xs transition duration-200 shadow-sm">
+                    <span id="btn-excel-top-en">Get Excel & VBA Master Template ($29)</span>
+                    <span id="btn-excel-top-ar" style="display:none;" class="font-arabic">تحميل نموذج الإكسل المتقدم ($29)</span>
+                </a>
+                <button onclick="toggleLanguage()" class="bg-slate-800 border border-slate-600 hover:bg-slate-700 text-white text-xs px-2.5 py-1 rounded font-semibold transition">
+                    <span id="lang-toggle-text">العربية</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header Navigation -->
+    <header class="bg-white border-b border-slate-200 py-6">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <div class="flex items-center gap-2 text-brand-700 font-bold text-xs uppercase tracking-wider mb-1">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2zM10 8.5a.5.5 0 11-1 0 .5.5 0 011 0zm5 5a.5.5 0 11-1 0 .5.5 0 011 0z"></path></svg>
+                        <span>ZATCA KSA VAT Tax Code Compliance Tool</span>
+                    </div>
+                    <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900" id="main-title-en">Saudi VAT & Reverse Charge Mechanism (RCM) Calculator</h1>
+                    <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 font-arabic hidden" id="main-title-ar">حاسبة ضريبة القيمة المضافة وآلية الاحتساب العكسي والخصم الضريبي</h1>
+                    <p class="text-slate-600 text-sm mt-1 max-w-2xl" id="main-sub-en">Accurately calculate Reverse Charge VAT, deductible Input Tax, and Withholding Tax (WHT) for imported foreign consulting, SaaS, royalties, and engineering services.</p>
+                    <p class="text-slate-600 text-sm mt-1 max-w-2xl font-arabic hidden" id="main-sub-ar">احسب بدقة ضريبة القيمة المضافة للاحتساب العكسي (RCM) والمدخلات القابلة للخصم وضريبة الاستقطاع (WHT) على الخدمات المستوردة من الخارج.</p>
+                </div>
+                <div class="flex items-center gap-2 self-start md:self-auto">
+                    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">
+                        <span class="w-2 h-2 mr-1.5 rounded-full bg-emerald-500"></span>
+                        Standard 15% VAT & Current WHT Rates
+                    </span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+
+            <!-- Left Input Form Column -->
+            <div class="lg:col-span-7 space-y-6">
+                <div class="bg-white rounded-xl border border-slate-200 custom-card p-6">
+                    <h2 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3 mb-5 flex items-center justify-between">
+                        <span id="lbl-section-params-en">1. Foreign Service & Invoice Details</span>
+                        <span id="lbl-section-params-ar" class="font-arabic hidden">١. بيانات الفاتورة والخدمات الأجنبية المستوردة</span>
+                        <span class="text-xs text-brand-600 font-medium bg-brand-50 px-2.5 py-1 rounded-md">Form 201 Ready</span>
+                    </h2>
+
+                    <div class="space-y-4">
+                        <!-- Invoice Amount and Currency -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold uppercase text-slate-600 mb-1.5" id="lbl-inv-amount-en">Invoice Base Value (Foreign Vendor)</label>
+                                <label class="block text-xs font-bold uppercase text-slate-600 mb-1.5 font-arabic hidden" id="lbl-inv-amount-ar">قيمة الفاتورة الأساسية للمورد الخارجي</label>
+                                <div class="relative rounded-md shadow-sm">
+                                    <input type="number" id="invoiceAmount" value="50000" min="0" step="any" oninput="calculateRCM()" class="w-full px-3 py-2 text-sm font-semibold border border-slate-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none pr-16">
+                                    <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-xs font-bold text-slate-500" id="curr-display">SAR</div>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold uppercase text-slate-600 mb-1.5" id="lbl-curr-en">Currency & Conversion Rate</label>
+                                <label class="block text-xs font-bold uppercase text-slate-600 mb-1.5 font-arabic hidden" id="lbl-curr-ar">العملة ومعامل التحويل للريال</label>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <select id="currencyType" onchange="handleCurrencyChange()" class="w-full px-2 py-2 text-xs font-medium border border-slate-300 rounded-lg focus:ring-2 focus:ring-brand-500 outline-none">
+                                        <option value="SAR">SAR (ريال)</option>
+                                        <option value="USD">USD ($)</option>
+                                        <option value="EUR">EUR (€)</option>
+                                        <option value="GBP">GBP (£)</option>
+                                        <option value="AED">AED (درهم)</option>
+                                    </select>
+                                    <input type="number" id="fxRate" value="1.00" step="0.0001" oninput="calculateRCM()" class="w-full px-3 py-2 text-xs font-semibold border border-slate-300 rounded-lg focus:ring-2 focus:ring-brand-500 outline-none" title="Exchange Rate to SAR">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Service Type & WHT Classification -->
+                        <div>
+                            <label class="block text-xs font-bold uppercase text-slate-600 mb-1.5" id="lbl-svc-type-en">Service Classification (KSA Withholding Tax - WHT)</label>
+                            <label class="block text-xs font-bold uppercase text-slate-600 mb-1.5 font-arabic hidden" id="lbl-svc-type-ar">تصنيف الخدمة (ضريبة الاستقطاع حسب النظام السعودي)</label>
+                            <select id="whtType" onchange="calculateRCM()" class="w-full px-3 py-2 text-sm font-medium border border-slate-300 rounded-lg focus:ring-2 focus:ring-brand-500 outline-none bg-white">
+                                <option value="0.05">Technical, Consulting & Engineering Services (5%)</option>
+                                <option value="0.15">Royalties, Software License, IP Rights & Trademarks (15%)</option>
+                                <option value="0.20">Head Office Management Fees / Parent Company Overhead (20%)</option>
+                                <option value="0.05_telecom">International Telecommunications Services (5%)</option>
+                                <option value="0.05_rent">Rent / Equipment Lease outside KSA (5%)</option>
+                                <option value="0.00_dtt">Double Tax Treaty (DTT) Exempt / 0% Withholding (0%)</option>
+                                <option value="0.00_general">Purchased Digital Media / General Non-WHT Services (0%)</option>
+                            </select>
+                        </div>
+
+                        <!-- RCM Applicable & VAT Treatment -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+                            <div>
+                                <label class="block text-xs font-bold uppercase text-slate-600 mb-1.5" id="lbl-rcm-vat-en">RCM Output VAT Rate</label>
+                                <label class="block text-xs font-bold uppercase text-slate-600 mb-1.5 font-arabic hidden" id="lbl-rcm-vat-ar">نسبة ضريبة الاحتساب العكسي</label>
+                                <select id="vatRate" onchange="calculateRCM()" class="w-full px-3 py-2 text-sm font-medium border border-slate-300 rounded-lg focus:ring-2 focus:ring-brand-500 outline-none">
+                                    <option value="0.15">Standard KSA VAT Rate (15%)</option>
+                                    <option value="0.00">Zero-Rated / Exempt Service (0%)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold uppercase text-slate-600 mb-1.5" id="lbl-rec-prop-en">Input Tax Recovery Entitlement (%)</label>
+                                <label class="block text-xs font-bold uppercase text-slate-600 mb-1.5 font-arabic hidden" id="lbl-rec-prop-ar">نسبة خصم ضريبة المدخلات المستحقة (%)</label>
+                                <div class="relative rounded-md shadow-sm">
+                                    <input type="number" id="recoveryPercentage" value="100" min="0" max="100" step="1" oninput="calculateRCM()" class="w-full px-3 py-2 text-sm font-semibold border border-slate-300 rounded-lg focus:ring-2 focus:ring-brand-500 outline-none pr-8">
+                                    <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-xs font-bold text-slate-500">%</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- WHT Contract Clause (Gross-Up Option) -->
+                        <div class="bg-slate-50 border border-slate-200 rounded-lg p-3.5 space-y-2.5 mt-2">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold text-slate-700" id="lbl-grossup-title-en">Contractual WHT Absorption (Gross-Up Clause)</span>
+                                <span class="text-xs font-bold text-slate-700 font-arabic hidden" id="lbl-grossup-title-ar">تحمل ضريبة الاستقطاع (Gross-Up)</span>
+                                <input type="checkbox" id="grossUpToggle" onchange="calculateRCM()" class="w-4 h-4 text-brand-600 rounded border-slate-300 focus:ring-brand-500">
+                            </div>
+                            <p class="text-[11px] text-slate-500 leading-relaxed" id="lbl-grossup-desc-en">
+                                Enable if the foreign supplier requires net payment in full, meaning your Saudi company absorbs the Withholding Tax as an additional company overhead expense.
+                            </p>
+                            <p class="text-[11px] text-slate-500 leading-relaxed font-arabic hidden" id="lbl-grossup-desc-ar">
+                                قم بالتفعيل إذا كان المورد يشترط استلام المبلغ صافياً بالكامل دون خصم، بحيث تتحمل منشأتك السعودية ضريبة الاستقطاع كتكلفة إضافية.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ZATCA VAT Return Form 201 Breakdown Box -->
+                <div class="bg-white rounded-xl border border-slate-200 custom-card p-6">
+                    <h2 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3 mb-4 flex items-center justify-between">
+                        <span id="lbl-zatca-map-en">2. ZATCA Form 201 Tax Return Mapping</span>
+                        <span id="lbl-zatca-map-ar" class="font-arabic hidden">٢. توجيه الحقول في الإقرار الضريبي (نموذج ٢٠١)</span>
+                        <span class="text-xs bg-slate-100 text-slate-700 px-2 py-0.5 rounded font-mono">B2B Import</span>
+                    </h2>
+                    <div class="space-y-3 text-xs">
+                        <div class="flex items-center justify-between p-3 bg-slate-50 rounded-lg border border-slate-200">
+                            <div>
+                                <div class="font-bold text-slate-800" id="lbl-box9-title-en">Box 9: Imports subject to RCM (Output Tax)</div>
+                                <div class="font-bold text-slate-800 font-arabic hidden" id="lbl-box9-title-ar">الخانة ٩: استيرادات خاضعة لآلية الاحتساب العكسي</div>
+                                <div class="text-slate-500 text-[11px]" id="lbl-box9-desc-en">Declared in standard rated sales/outputs section</div>
+                                <div class="text-slate-500 text-[11px] font-arabic hidden" id="lbl-box9-desc-ar">تُدرج ضمن المخرجات الضريبية في إقرار القيمة المضافة</div>
+                            </div>
+                            <div class="text-right">
+                                <div class="font-mono font-bold text-slate-900 text-sm" id="outBox9Base">0.00 SAR</div>
+                                <div class="text-emerald-700 font-semibold text-[11px]" id="outBox9Vat">+ 0.00 SAR (VAT)</div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between p-3 bg-slate-50 rounded-lg border border-slate-200">
+                            <div>
+                                <div class="font-bold text-slate-800" id="lbl-box14-title-en">Box 14: Imports subject to RCM (Input Tax Deduction)</div>
+                                <div class="font-bold text-slate-800 font-arabic hidden" id="lbl-box14-title-ar">الخانة ١٤: استيرادات خاضعة لآلية الاحتساب العكسي (مدخلات)</div>
+                                <div class="text-slate-500 text-[11px]" id="lbl-box14-desc-en">Recoverable input tax according to company deduction ratio</div>
+                                <div class="text-slate-500 text-[11px] font-arabic hidden" id="lbl-box14-desc-ar">ضريبة المدخلات القابلة للاسترداد حسب نسبة الاستخدام المؤهل</div>
+                            </div>
+                            <div class="text-right">
+                                <div class="font-mono font-bold text-slate-900 text-sm" id="outBox14Base">0.00 SAR</div>
+                                <div class="text-blue-700 font-semibold text-[11px]" id="outBox14Vat">- 0.00 SAR (Credit)</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Output / Summary Column -->
+            <div class="lg:col-span-5 space-y-6">
+                <div class="bg-white rounded-xl border-2 border-emerald-500 custom-card p-6 relative overflow-hidden">
+                    <div class="absolute -right-12 -top-12 w-32 h-32 bg-emerald-50 rounded-full pointer-events-none"></div>
+                    <h3 class="text-xs font-black uppercase tracking-wider text-brand-700 mb-1" id="lbl-settlement-en">Cross-Border Cash & Tax Summary</h3>
+                    <h3 class="text-xs font-black uppercase tracking-wider text-brand-700 mb-1 font-arabic hidden" id="lbl-settlement-ar">ملخص السيولة والتسوية الضريبية</h3>
+                    <p class="text-2xl font-black text-slate-900 mb-4" id="outTotalCost">0.00 SAR</p>
+
+                    <div class="space-y-3 border-t border-slate-100 pt-4 text-xs">
+                        <div class="flex justify-between items-center py-1">
+                            <span class="text-slate-600" id="lbl-sum-base-sar-en">Base Service Cost (SAR):</span>
+                            <span class="text-slate-600 font-arabic hidden" id="lbl-sum-base-sar-ar">قيمة الخدمة الأساسية بالريال:</span>
+                            <span class="font-mono font-bold text-slate-800" id="outSarBase">0.00 SAR</span>
+                        </div>
+                        <div class="flex justify-between items-center py-1">
+                            <span class="text-slate-600" id="lbl-sum-wht-en">Withholding Tax (WHT) to ZATCA:</span>
+                            <span class="text-slate-600 font-arabic hidden" id="lbl-sum-wht-ar">ضريبة الاستقطاع المستحقة للهيئة:</span>
+                            <span class="font-mono font-bold text-amber-700" id="outWhtAmount">0.00 SAR</span>
+                        </div>
+                        <div class="flex justify-between items-center py-1">
+                            <span class="text-slate-600" id="lbl-sum-vendor-net-en">Net Cash Remittance to Vendor:</span>
+                            <span class="text-slate-600 font-arabic hidden" id="lbl-sum-vendor-net-ar">صافي المبلغ المحول للمورد الخارجي:</span>
+                            <span class="font-mono font-bold text-slate-900" id="outVendorPayment">0.00 SAR</span>
+                        </div>
+                        <div class="flex justify-between items-center py-1 border-t border-dashed border-slate-200 pt-2">
+                            <span class="text-slate-600" id="lbl-sum-rcm-out-en">RCM Output VAT (15%):</span>
+                            <span class="text-slate-600 font-arabic hidden" id="lbl-sum-rcm-out-ar">ضريبة مخرجات الاحتساب العكسي (١٥٪):</span>
+                            <span class="font-mono font-bold text-slate-800" id="outRcmOutputVat">0.00 SAR</span>
+                        </div>
+                        <div class="flex justify-between items-center py-1">
+                            <span class="text-slate-600" id="lbl-sum-rcm-in-en">Deductible Input VAT Credit:</span>
+                            <span class="text-slate-600 font-arabic hidden" id="lbl-sum-rcm-in-ar">ضريبة المدخلات المستردة:</span>
+                            <span class="font-mono font-bold text-emerald-600" id="outRcmInputVat">- 0.00 SAR</span>
+                        </div>
+                        <div class="flex justify-between items-center py-2 bg-emerald-50 px-3 rounded-lg border border-emerald-100 font-bold">
+                            <span class="text-emerald-900" id="lbl-sum-net-vat-en">Net VAT Payable to ZATCA:</span>
+                            <span class="text-emerald-900 font-arabic hidden" id="lbl-sum-net-vat-ar">صافي القيمة المضافة المستحقة للدفع:</span>
+                            <span class="font-mono text-emerald-900 text-sm" id="outNetVatPayable">0.00 SAR</span>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="mt-5 space-y-2">
+                        <button onclick="exportSummaryCSV()" class="w-full flex items-center justify-center gap-2 bg-slate-900 hover:bg-slate-800 text-white font-semibold py-2.5 px-4 rounded-lg text-xs transition">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                            <span id="btn-csv-en">Download ZATCA Audit Reconciliation (CSV)</span>
+                            <span id="btn-csv-ar" class="font-arabic hidden">تصدير تقرير المطابقة الضريبية (CSV)</span>
+                        </button>
+                        <button onclick="window.print()" class="w-full flex items-center justify-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold py-2 px-4 rounded-lg text-xs transition border border-slate-300">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                            <span id="btn-print-en">Print Tax Voucher</span>
+                            <span id="btn-print-ar" class="font-arabic hidden">طباعة سند التسوية الضريبية</span>
+                        </button>
+                    </div>
+
+                    <!-- Gumroad Master Template Upsell Card -->
+                    <div class="mt-6 bg-gradient-to-br from-amber-50 to-orange-50 border border-amber-200 rounded-lg p-4">
+                        <div class="flex items-center gap-2 text-amber-900 font-black text-xs uppercase mb-1">
+                            <span class="bg-amber-400 text-amber-950 px-1.5 py-0.5 rounded text-[10px]">Enterprise</span>
+                            <span>Automated Corporate Tax Engine</span>
+                        </div>
+                        <p class="text-xs text-amber-950 font-medium leading-relaxed mb-3" id="upsell-text-en">
+                            Need bulk multi-currency batch processing, automated Form 201 export, and WHT monthly return schedule with journal entries?
+                        </p>
+                        <p class="text-xs text-amber-950 font-medium leading-relaxed mb-3 font-arabic hidden" id="upsell-text-ar">
+                            هل تحتاج لمعالجة دفعات فواتير متعددة العملات مع قيود اليومية ونماذج الإقرار الضريبي التلقائية؟
+                        </p>
+                        <a href="https://gumroad.com" target="_blank" class="w-full block text-center bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold py-2 rounded-lg text-xs shadow-sm transition">
+                            <span id="btn-gumroad-en">Get Offline Excel & VBA Master Template ($29)</span>
+                            <span id="btn-gumroad-ar" class="font-arabic hidden">شراء نموذج الإكسل الشامل مع الأكواد ($29)</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Bilingual Disclaimer Box -->
+                <div class="bg-amber-50/70 border border-amber-200/80 rounded-xl p-4 text-[11px] leading-relaxed text-amber-900">
+                    <div class="flex items-start gap-2">
+                        <svg class="w-4 h-4 text-amber-600 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path></svg>
+                        <div>
+                            <strong class="font-bold" id="disc-title-en">Statutory Legal Disclaimer:</strong>
+                            <strong class="font-bold font-arabic hidden" id="disc-title-ar">إخلاء مسؤولية نظامي:</strong>
+                            <span id="disc-body-en">Calculations are estimates based on Saudi ZATCA VAT Law (Article 47) and KSA Income Tax By-Laws (Article 63). Results must be verified by a certified tax accountant against existing bilateral Double Taxation Agreements (DTA) prior to filing.</span>
+                            <span id="disc-body-ar" class="font-arabic hidden">تعتبر نتائج هذه الحاسبة تقديرات استرشادية بناءً على نظام ضريبة القيمة المضافة ولائحته التنفيذية (المادة 47) ونظام ضريبة الدخل. يجب مراجعتها بواسطة محاسب قانوني والتحقق من اتفاقيات تجنب الازدواج الضريبي قبل تقديم الإقرارات.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Comprehensive SEO Guide, Formula Breakdown, & FAQ -->
+        <section class="mt-12 bg-white rounded-xl border border-slate-200 p-6 sm:p-10 custom-card text-slate-700 leading-relaxed text-sm space-y-8">
+            <div class="border-b border-slate-200 pb-6">
+                <h2 class="text-2xl font-black text-slate-900 mb-2" id="guide-header-en">Guide to Saudi Reverse Charge Mechanism (RCM) & Withholding Tax (WHT)</h2>
+                <h2 class="text-2xl font-black text-slate-900 mb-2 font-arabic hidden" id="guide-header-ar">الدليل التنفيذي لآلية الاحتساب العكسي لضريبة القيمة المضافة وضريبة الاستقطاع في السعودية</h2>
+                <p class="text-slate-600">Understanding KSA ZATCA cross-border tax treatments for resident entities purchasing services from non-resident vendors.</p>
+            </div>
+
+            <!-- Formula Breakdown Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                    <h3 class="text-xs font-bold uppercase text-brand-700 mb-1">1. RCM Output Tax (Box 9)</h3>
+                    <p class="font-mono text-xs bg-white p-2 rounded border border-slate-300 font-semibold mb-2">Output VAT = Invoice (SAR) × 15%</p>
+                    <p class="text-xs text-slate-600">Self-accounted as taxable supply in the VAT period in which the service was received or paid.</p>
+                </div>
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                    <h3 class="text-xs font-bold uppercase text-brand-700 mb-1">2. Input Tax Deduction (Box 14)</h3>
+                    <p class="font-mono text-xs bg-white p-2 rounded border border-slate-300 font-semibold mb-2">Input VAT = RCM VAT × Recovery %</p>
+                    <p class="text-xs text-slate-600">100% recoverable if services relate fully to taxable economic activities; prorated if partially exempt.</p>
+                </div>
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                    <h3 class="text-xs font-bold uppercase text-brand-700 mb-1">3. WHT Gross-Up Formula</h3>
+                    <p class="font-mono text-xs bg-white p-2 rounded border border-slate-300 font-semibold mb-2">Grossed Base = Net Paid ÷ (1 - WHT%)</p>
+                    <p class="text-xs text-slate-600">Applicable when contract terms stipulate that all Saudi domestic taxes must be borne by the buyer.</p>
+                </div>
+            </div>
+
+            <div class="space-y-4">
+                <h3 class="text-lg font-bold text-slate-900">How Does the Reverse Charge Mechanism Work Under ZATCA?</h3>
+                <p>
+                    According to <strong>Article 47 of the KSA VAT Implementing Regulations</strong>, when a resident taxable person in the Kingdom receives taxable services from a non-resident supplier who is not registered for VAT in Saudi Arabia, the resident recipient is treated as the person making the supply to themselves for VAT purposes.
+                </p>
+                <p>
+                    This mechanism removes the requirement for overseas software providers, engineering firms, and foreign consultants to register for VAT in Saudi Arabia. Instead, the local Saudi business simultaneously accounts for the output tax (Box 9 of ZATCA Form 201) and claims it back as input tax (Box 14), resulting in a cash-neutral transaction for businesses entitled to full input tax recovery.
+                </p>
+            </div>
+
+            <div class="space-y-4">
+                <h3 class="text-lg font-bold text-slate-900">Withholding Tax (WHT) Interaction with VAT</h3>
+                <p>
+                    A common corporate compliance mistake in Saudi Arabia is confusing VAT and Withholding Tax (WHT). Under <strong>Article 68 of the Saudi Income Tax Law</strong>, payments made by a resident person or permanent establishment (PE) to a non-resident without a permanent establishment in the Kingdom are subject to Withholding Tax. This applies regardless of whether the supplier is VAT registered.
+                </p>
+                <ul class="list-disc list-inside space-y-1.5 pl-2 text-slate-600">
+                    <li><strong>Management Fees (20%):</strong> Applicable to management services rendered by parent companies or overseas specialists.</li>
+                    <li><strong>Royalties & Software Licenses (15%):</strong> Paid for intellectual property, brand rights, and proprietary computer software licenses.</li>
+                    <li><strong>Technical & Consulting Services (5%):</strong> Engineering, IT support, architectural, and financial advisory services.</li>
+                    <li><strong>Double Taxation Avoidance Agreements (DTT):</strong> If Saudi Arabia has a reciprocal treaty with the supplier's domicile, WHT may be reduced or exempt upon submitting a Tax Residency Certificate (TRC).</li>
+                </ul>
+            </div>
+
+            <!-- FAQ Accordion / Section -->
+            <div class="space-y-4 pt-4 border-t border-slate-200">
+                <h3 class="text-lg font-bold text-slate-900">Frequently Asked Questions (FAQ)</h3>
+                <div class="space-y-3">
+                    <div class="border border-slate-200 rounded-lg p-3.5">
+                        <h4 class="font-bold text-slate-800 text-xs sm:text-sm">Does RCM apply to imported physical goods through Saudi Customs?</h4>
+                        <p class="text-xs text-slate-600 mt-1.5">No. Tangible physical goods are assessed for customs duty and import VAT directly at the port of entry by Saudi Customs (ZATCA customs gates) using customs declaration forms (Bayan), unless the business is pre-approved for the VAT import deferral scheme under Form 201 Box 7.</p>
+                    </div>
+                    <div class="border border-slate-200 rounded-lg p-3.5">
+                        <h4 class="font-bold text-slate-800 text-xs sm:text-sm">What if our company has an exempt financial services division with 70% input tax recovery?</h4>
+                        <p class="text-xs text-slate-600 mt-1.5">If your company has a proportional deduction ratio (partial exemption), you must report the full 15% VAT in Box 9 as an output liability, but only declare 70% of that VAT value in Box 14. The remaining 30% unrecoverable VAT becomes an operational business expense.</p>
+                    </div>
+                    <div class="border border-slate-200 rounded-lg p-3.5">
+                        <h4 class="font-bold text-slate-800 text-xs sm:text-sm">When must Withholding Tax (WHT) be remitted to ZATCA?</h4>
+                        <p class="text-xs text-slate-600 mt-1.5">WHT must be settled using the ZATCA portal within the first 10 days of the month following the calendar month in which the foreign vendor payment was executed.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-400 py-8 text-xs border-t border-slate-800 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div>
+                <p class="text-slate-300 font-semibold">Saudi ZATCA Tax Compliance & Operations Tools</p>
+                <p class="text-slate-500 mt-0.5">Designed for Saudi Financial Controllers, Tax Auditors, and SME Accountants.</p>
+            </div>
+            <div class="text-center sm:text-right">
+                <p>© 2025 Saudi B2B SaaS Architect. All rights reserved.</p>
+                <p class="text-slate-500">Compliant with Saudi Tax & Customs Authority (ZATCA) Guidelines.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        let currentLang = 'en';
+
+        const currencyRates = {
+            'SAR': 1.0000,
+            'USD': 3.7500,
+            'EUR': 4.0800,
+            'GBP': 4.7800,
+            'AED': 1.0210
+        };
+
+        function handleCurrencyChange() {
+            const curr = document.getElementById('currencyType').value;
+            document.getElementById('curr-display').innerText = curr;
+            if (currencyRates[curr]) {
+                document.getElementById('fxRate').value = currencyRates[curr].toFixed(4);
+            }
+            calculateRCM();
+        }
+
+        function calculateRCM() {
+            const invAmount = parseFloat(document.getElementById('invoiceAmount').value) || 0;
+            const fxRate = parseFloat(document.getElementById('fxRate').value) || 1;
+            const baseSar = invAmount * fxRate;
+
+            const whtSelection = document.getElementById('whtType').value;
+            let whtRate = 0;
+            if (whtSelection.startsWith('0.05')) whtRate = 0.05;
+            else if (whtSelection.startsWith('0.15')) whtRate = 0.15;
+            else if (whtSelection.startsWith('0.20')) whtRate = 0.20;
+            else whtRate = 0.00;
+
+            const vatRate = parseFloat(document.getElementById('vatRate').value) || 0;
+            const recoveryPct = (parseFloat(document.getElementById('recoveryPercentage').value) || 0) / 100;
+            const isGrossUp = document.getElementById('grossUpToggle').checked;
+
+            let effectiveBaseSar = baseSar;
+            let whtAmount = 0;
+            let vendorCash = baseSar;
+
+            if (isGrossUp && whtRate > 0 && whtRate < 1) {
+                effectiveBaseSar = baseSar / (1 - whtRate);
+                whtAmount = effectiveBaseSar * whtRate;
+                vendorCash = baseSar;
+            } else {
+                whtAmount = baseSar * whtRate;
+                vendorCash = baseSar - whtAmount;
+            }
+
+            // VAT Reverse Charge is calculated on base supply value (taxable amount)
+            const rcmOutputVat = effectiveBaseSar * vatRate;
+            const rcmInputVat = rcmOutputVat * Math.min(Math.max(recoveryPct, 0), 1);
+            const netVatPayable = rcmOutputVat - rcmInputVat;
+            const totalCostToCompany = effectiveBaseSar + netVatPayable;
+
+            // DOM Updates
+            document.getElementById('outBox9Base').innerText = formatSAR(effectiveBaseSar);
+            document.getElementById('outBox9Vat').innerText = `+ ${formatSAR(rcmOutputVat)} (VAT)`;
+            document.getElementById('outBox14Base').innerText = formatSAR(effectiveBaseSar);
+            document.getElementById('outBox14Vat').innerText = `- ${formatSAR(rcmInputVat)} (Credit)`;
+
+            document.getElementById('outTotalCost').innerText = formatSAR(totalCostToCompany);
+            document.getElementById('outSarBase').innerText = formatSAR(effectiveBaseSar);
+            document.getElementById('outWhtAmount').innerText = formatSAR(whtAmount);
+            document.getElementById('outVendorPayment').innerText = formatSAR(vendorCash);
+            document.getElementById('outRcmOutputVat').innerText = formatSAR(rcmOutputVat);
+            document.getElementById('outRcmInputVat').innerText = `- ${formatSAR(rcmInputVat)}`;
+            document.getElementById('outNetVatPayable').innerText = formatSAR(netVatPayable);
+        }
+
+        function formatSAR(num) {
+            return num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' SAR';
+        }
+
+        function exportSummaryCSV() {
+            const invAmount = document.getElementById('invoiceAmount').value;
+            const curr = document.getElementById('currencyType').value;
+            const fx = document.getElementById('fxRate').value;
+            const baseSar = document.getElementById('outSarBase').innerText;
+            const wht = document.getElementById('outWhtAmount').innerText;
+            const vendorNet = document.getElementById('outVendorPayment').innerText;
+            const outVat = document.getElementById('outRcmOutputVat').innerText;
+            const inVat = document.getElementById('outRcmInputVat').innerText;
+            const netVat = document.getElementById('outNetVatPayable').innerText;
+            const totalCost = document.getElementById('outTotalCost').innerText;
+
+            let csv = "ZATCA RCM & WHT Reconciliation Summary\n";
+            csv += `Date,${new Date().toISOString().split('T')[0]}\n`;
+            csv += `Invoice Currency,${curr}\n`;
+            csv += `Original Invoice Amount,${invAmount}\n`;
+            csv += `Exchange Rate to SAR,${fx}\n`;
+            csv += `Taxable Base Amount (SAR),${baseSar.replace(/,/g, '')}\n`;
+            csv += `Withholding Tax Payable,${wht.replace(/,/g, '')}\n`;
+            csv += `Net Wire Payment to Vendor,${vendorNet.replace(/,/g, '')}\n`;
+            csv += `Form 201 Box 9 Output VAT,${outVat.replace(/,/g, '')}\n`;
+            csv += `Form 201 Box 14 Input Deduction,${inVat.replace(/,/g, '')}\n`;
+            csv += `Net Cash VAT Payable,${netVat.replace(/,/g, '')}\n`;
+            csv += `Total Landed Cost to Entity,${totalCost.replace(/,/g, '')}\n`;
+
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `ZATCA_RCM_Voucher_${new Date().toISOString().split('T')[0]}.csv`;
+            link.click();
+        }
+
+        function toggleLanguage() {
+            if (currentLang === 'en') {
+                currentLang = 'ar';
+                document.documentElement.setAttribute('dir', 'rtl');
+                document.documentElement.classList.add('font-flip');
+                document.getElementById('lang-toggle-text').innerText = 'English';
+                
+                toggleVisibility('banner-text-en', 'banner-text-ar');
+                toggleVisibility('btn-excel-top-en', 'btn-excel-top-ar');
+                toggleVisibility('main-title-en', 'main-title-ar');
+                toggleVisibility('main-sub-en', 'main-sub-ar');
+                toggleVisibility('lbl-section-params-en', 'lbl-section-params-ar');
+                toggleVisibility('lbl-inv-amount-en', 'lbl-inv-amount-ar');
+                toggleVisibility('lbl-curr-en', 'lbl-curr-ar');
+                toggleVisibility('lbl-svc-type-en', 'lbl-svc-type-ar');
+                toggleVisibility('lbl-rcm-vat-en', 'lbl-rcm-vat-ar');
+                toggleVisibility('lbl-rec-prop-en', 'lbl-rec-prop-ar');
+                toggleVisibility('lbl-grossup-title-en', 'lbl-grossup-title-ar');
+                toggleVisibility('lbl-grossup-desc-en', 'lbl-grossup-desc-ar');
+                toggleVisibility('lbl-zatca-map-en', 'lbl-zatca-map-ar');
+                toggleVisibility('lbl-box9-title-en', 'lbl-box9-title-ar');
+                toggleVisibility('lbl-box9-desc-en', 'lbl-box9-desc-ar');
+                toggleVisibility('lbl-box14-title-en', 'lbl-box14-title-ar');
+                toggleVisibility('lbl-box14-desc-en', 'lbl-box14-desc-ar');
+                toggleVisibility('lbl-settlement-en', 'lbl-settlement-ar');
+                toggleVisibility('lbl-sum-base-sar-en', 'lbl-sum-base-sar-ar');
+                toggleVisibility('lbl-sum-wht-en', 'lbl-sum-wht-ar');
+                toggleVisibility('lbl-sum-vendor-net-en', 'lbl-sum-vendor-net-ar');
+                toggleVisibility('lbl-sum-rcm-out-en', 'lbl-sum-rcm-out-ar');
+                toggleVisibility('lbl-sum-rcm-in-en', 'lbl-sum-rcm-in-ar');
+                toggleVisibility('lbl-sum-net-vat-en', 'lbl-sum-net-vat-ar');
+                toggleVisibility('btn-csv-en', 'btn-csv-ar');
+                toggleVisibility('btn-print-en', 'btn-print-ar');
+                toggleVisibility('upsell-text-en', 'upsell-text-ar');
+                toggleVisibility('btn-gumroad-en', 'btn-gumroad-ar');
+                toggleVisibility('disc-title-en', 'disc-title-ar');
+                toggleVisibility('disc-body-en', 'disc-body-ar');
+                toggleVisibility('guide-header-en', 'guide-header-ar');
+            } else {
+                currentLang = 'en';
+                document.documentElement.setAttribute('dir', 'ltr');
+                document.documentElement.classList.remove('font-flip');
+                document.getElementById('lang-toggle-text').innerText = 'العربية';
+                
+                toggleVisibility('banner-text-ar', 'banner-text-en');
+                toggleVisibility('btn-excel-top-ar', 'btn-excel-top-en');
+                toggleVisibility('main-title-ar', 'main-title-en');
+                toggleVisibility('main-sub-ar', 'main-sub-en');
+                toggleVisibility('lbl-section-params-ar', 'lbl-section-params-en');
+                toggleVisibility('lbl-inv-amount-ar', 'lbl-inv-amount-en');
+                toggleVisibility('lbl-curr-ar', 'lbl-curr-en');
+                toggleVisibility('lbl-svc-type-ar', 'lbl-svc-type-en');
+                toggleVisibility('lbl-rcm-vat-ar', 'lbl-rcm-vat-en');
+                toggleVisibility('lbl-rec-prop-ar', 'lbl-rec-prop-en');
+                toggleVisibility('lbl-grossup-title-ar', 'lbl-grossup-title-en');
+                toggleVisibility('lbl-grossup-desc-ar', 'lbl-grossup-desc-en');
+                toggleVisibility('lbl-zatca-map-ar', 'lbl-zatca-map-en');
+                toggleVisibility('lbl-box9-title-ar', 'lbl-box9-title-en');
+                toggleVisibility('lbl-box9-desc-ar', 'lbl-box9-desc-en');
+                toggleVisibility('lbl-box14-title-ar', 'lbl-box14-title-en');
+                toggleVisibility('lbl-box14-desc-ar', 'lbl-box14-desc-en');
+                toggleVisibility('lbl-settlement-ar', 'lbl-settlement-en');
+                toggleVisibility('lbl-sum-base-sar-ar', 'lbl-sum-base-sar-en');
+                toggleVisibility('lbl-sum-wht-ar', 'lbl-sum-wht-en');
+                toggleVisibility('lbl-sum-vendor-net-ar', 'lbl-sum-vendor-net-en');
+                toggleVisibility('lbl-sum-rcm-out-ar', 'lbl-sum-rcm-out-en');
+                toggleVisibility('lbl-sum-rcm-in-ar', 'lbl-sum-rcm-in-en');
+                toggleVisibility('lbl-sum-net-vat-ar', 'lbl-sum-net-vat-en');
+                toggleVisibility('btn-csv-ar', 'btn-csv-en');
+                toggleVisibility('btn-print-ar', 'btn-print-en');
+                toggleVisibility('upsell-text-ar', 'upsell-text-en');
+                toggleVisibility('btn-gumroad-ar', 'btn-gumroad-en');
+                toggleVisibility('disc-title-ar', 'disc-title-en');
+                toggleVisibility('disc-body-ar', 'disc-body-en');
+                toggleVisibility('guide-header-ar', 'guide-header-en');
+            }
+        }
+
+        function toggleVisibility(hideId, showId) {
+            const hideEl = document.getElementById(hideId);
+            const showEl = document.getElementById(showId);
+            if (hideEl) hideEl.classList.add('hidden');
+            if (showEl) showEl.classList.remove('hidden');
+        }
+
+        // Initialize on load
+        window.addEventListener('DOMContentLoaded', () => {
+            calculateRCM();
+        });
+    </script>
+</body>
+</html>
