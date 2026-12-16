@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>حاسبة تكاليف تسجيل العلامات التجارية SAIP | Saudi Trademark Cost Calculator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Cairo', 'Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            500: '#16a34a',
+                            600: '#15803d',
+                            700: '#166534',
+                            800: '#14532d',
+                            900: '#052e16',
+                        },
+                        saip: {
+                            navy: '#0b2545',
+                            blue: '#134074',
+                            accent: '#e0a96d'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        [dir="ltr"] .font-arabic { font-family: 'Inter', sans-serif; }
+        [dir="rtl"] .font-english { font-family: 'Cairo', sans-serif; }
+        .glass-card { background: rgba(255, 255, 255, 0.98); backdrop-filter: blur(12px); }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased font-sans selection:bg-brand-500 selection:text-white">
+
+    <!-- Sticky Top Promotional Bar -->
+    <div class="sticky top-0 z-50 bg-gradient-to-r from-saip-navy via-saip-blue to-brand-800 text-white shadow-md border-b border-white/10">
+        <div class="max-w-7xl mx-auto px-4 py-2.5 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs sm:text-sm">
+            <div class="flex items-center gap-2">
+                <span class="bg-brand-500/30 text-emerald-300 font-bold px-2 py-0.5 rounded text-[11px] border border-emerald-400/30">جديد 2025</span>
+                <span id="topBarText" class="font-medium">قالب إكسيل الماستر الشامل لتسجيل ومتابعة العلامات والوكالات (SAIP + Nice Classes)</span>
+            </div>
+            <div class="flex items-center gap-3">
+                <a href="https://gumroad.com" target="_blank" class="bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold px-4 py-1 rounded-md transition-all shadow-sm hover:scale-105 active:scale-95 inline-flex items-center gap-1.5">
+                    <span>تحميل القالب ($29)</span>
+                    <svg class="w-3.5 h-3.5 rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                </a>
+                <button id="langToggle" onclick="toggleLanguage()" class="border border-white/30 hover:bg-white/10 px-2.5 py-1 rounded text-xs transition flex items-center gap-1">
+                    <span id="langLabel">English</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header Section -->
+    <header class="bg-white border-b border-slate-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+                <div>
+                    <div class="flex items-center gap-2 text-brand-600 font-bold text-sm mb-1">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"></path></svg>
+                        <span id="badgeText">الهيئة السعودية للملكية الفكرية (SAIP) & تصنيف نيس الدولي</span>
+                    </div>
+                    <h1 id="mainTitle" class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">حاسبة تكاليف ورسوم تسجيل العلامات التجارية في السعودية</h1>
+                    <p id="subTitle" class="text-slate-600 mt-2 text-sm sm:text-base max-w-3xl leading-relaxed">
+                        احسب بدقة الرسوم الحكومية الرسمية، النشر الإلكتروني في الجريدة الرسمية، شهادة التسجيل لمدة 10 سنوات، ضريبة القيمة المضافة (15%)، وأتعاب وكيل الملكية الفكرية المعتمد.
+                    </p>
+                </div>
+                <div class="flex flex-wrap items-center gap-3">
+                    <button onclick="window.print()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2.5 rounded-lg text-sm font-semibold transition border border-slate-300 flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                        <span id="btnPrint">طباعة التقرير / PDF</span>
+                    </button>
+                    <button onclick="exportCSV()" class="bg-brand-50 hover:bg-brand-100 text-brand-700 px-4 py-2.5 rounded-lg text-sm font-semibold transition border border-brand-300 flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                        <span id="btnCsv">تصدير CSV</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            
+            <!-- Inputs Form Column (7 Cols) -->
+            <div class="lg:col-span-7 space-y-6">
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-7">
+                    <div class="border-b border-slate-100 pb-4 mb-6 flex justify-between items-center">
+                        <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                            <span class="w-2.5 h-6 bg-brand-600 rounded-sm inline-block"></span>
+                            <span id="formHeading">بيانات طلب العلامة التجارية وفئاتها</span>
+                        </h2>
+                        <button onclick="resetForm()" class="text-xs text-slate-500 hover:text-rose-600 transition underline" id="btnReset">إعادة التعيين</button>
+                    </div>
+
+                    <div class="space-y-5">
+                        <!-- Trademark Name & Nature -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1.5" id="lblTmName">اسم العلامة أو المشروع (اختياري)</label>
+                                <input type="text" id="tmName" placeholder="مثال: شركة أفق للتقنية" value="براند الأفق التقني" class="w-full text-sm rounded-lg border-slate-300 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 p-2.5 border">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1.5" id="lblApplicantType">صفة مقدم الطلب</label>
+                                <select id="applicantType" class="w-full text-sm rounded-lg border-slate-300 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 p-2.5 border bg-white">
+                                    <option value="corporate">منشأة سعودية / شركة تجارية (سجل تجاري)</option>
+                                    <option value="individual">فرد سعودي / رخصة عمل حر</option>
+                                    <option value="foreign_direct">شركة أجنبية (عبر وكيل معتمد بالمملكة)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Number of Nice Classes -->
+                        <div>
+                            <div class="flex justify-between items-center mb-1.5">
+                                <label class="text-xs font-semibold text-slate-700" id="lblClassCount">عدد الفئات المطلوب تسجيلها (تصنيف نيس الدولي 1 - 45)</label>
+                                <span id="classCountBadge" class="bg-brand-100 text-brand-800 text-xs px-2 py-0.5 rounded-full font-bold">1 فئة</span>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <input type="number" id="classCount" min="1" max="45" value="1" class="col-span-1 text-sm rounded-lg border-slate-300 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 p-2.5 border font-semibold text-center" oninput="calculateAll()">
+                                <div class="col-span-2 text-xs text-slate-500 flex items-center bg-slate-50 p-2 rounded-lg border border-slate-200">
+                                    <span id="classNote">النظام السعودي يعتمد مبدأ الطلب المنفصل لكل فئة، وتطبق الرسوم بالكامل عن كل فئة مستقلة.</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Extra Options: Priority & Accelerated Search -->
+                        <div class="bg-slate-50/70 p-4 rounded-xl border border-slate-200/80 space-y-3.5">
+                            <span class="block text-xs font-bold text-slate-800 uppercase tracking-wider" id="extraOptionsTitle">خيارات فحص وأسبقية الطلب</span>
+                            
+                            <!-- Official Electronic Search Fee -->
+                            <label class="flex items-start gap-3 cursor-pointer group">
+                                <input type="checkbox" id="optSearch" checked class="mt-1 rounded text-brand-600 focus:ring-brand-500 border-slate-300 w-4 h-4" onchange="calculateAll()">
+                                <div>
+                                    <span class="text-xs font-semibold text-slate-800 group-hover:text-brand-700" id="optSearchLabel">الفحص المبدئي للتشابه المسبق (بحث العلامات المماثلة)</span>
+                                    <p class="text-[11px] text-slate-500 mt-0.5" id="optSearchDesc">فحص رسمي إلكتروني للتحقق من عدم وجود علامة متطابقة مسجلة مسبقاً (350 ر.س للفئة).</p>
+                                </div>
+                            </label>
+
+                            <!-- Paris Convention Priority Claim -->
+                            <label class="flex items-start gap-3 cursor-pointer group">
+                                <input type="checkbox" id="optPriority" class="mt-1 rounded text-brand-600 focus:ring-brand-500 border-slate-300 w-4 h-4" onchange="calculateAll()">
+                                <div>
+                                    <span class="text-xs font-semibold text-slate-800 group-hover:text-brand-700" id="optPriorityLabel">المطالبة بحق الأسبقية الدولية (اتفاقية باريس خلال 6 أشهر)</span>
+                                    <p class="text-[11px] text-slate-500 mt-0.5" id="optPriorityDesc">رسوم أسبقية إيداع دولية سابقة خارج السعودية (300 ر.س لكل فئة).</p>
+                                </div>
+                            </label>
+                        </div>
+
+                        <!-- IP Agent / Attorney Representation Fee -->
+                        <div class="border-t border-slate-200 pt-4">
+                            <div class="flex justify-between items-center mb-2">
+                                <label class="text-xs font-semibold text-slate-700 flex items-center gap-1.5" id="lblAgentMode">
+                                    <svg class="w-4 h-4 text-saip-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                                    <span>طريقة التقديم وتمثيل الوكالة</span>
+                                </label>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <select id="agentOption" class="w-full text-sm rounded-lg border-slate-300 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 p-2.5 border bg-white" onchange="handleAgentChange()">
+                                        <option value="diy">تقديم مباشر من المنشأة / الفرد (بدون وكيل)</option>
+                                        <option value="custom_agent" selected>وكيل ملكية فكرية معتمد / محامي علامات</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <div class="relative">
+                                        <input type="number" id="agentFeePerClass" value="2500" min="0" step="100" class="w-full text-sm rounded-lg border-slate-300 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 p-2.5 border pe-14" oninput="calculateAll()">
+                                        <div class="absolute inset-y-0 end-0 flex items-center pe-3 pointer-events-none text-xs text-slate-400 font-medium">
+                                            SAR / فئة
+                                        </div>
+                                    </div>
+                                    <p class="text-[11px] text-slate-500 mt-1" id="agentHint">متوسط أتعاب المكاتب المعتمدة في المملكة يتراوح بين 1,800 إلى 3,500 ر.س للفئة.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- VAT Selection for Agent Services -->
+                        <div class="flex items-center justify-between p-3 bg-emerald-50/50 rounded-lg border border-emerald-200/60">
+                            <div class="flex items-center gap-2">
+                                <svg class="w-4 h-4 text-emerald-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                <span class="text-xs font-medium text-emerald-900" id="lblVatGov">الرسوم الحكومية للهيئة معفية / غير خاضعة، بينما أتعاب الوكيل تخضع لـ 15% ضريبة</span>
+                            </div>
+                            <span class="text-xs font-bold text-emerald-800 bg-white px-2 py-0.5 rounded border border-emerald-300">VAT 15%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stages Breakdown Card -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+                    <h3 class="text-sm font-bold text-slate-800 uppercase tracking-wider mb-4 flex items-center gap-2" id="stagesTitle">
+                        <span>المراحل الزمنية لسداد الرسوم (وفق دورة اعتماد SAIP)</span>
+                    </h3>
+                    <div class="space-y-3">
+                        <!-- Stage 1 -->
+                        <div class="flex items-start justify-between p-3.5 rounded-xl border border-slate-100 bg-slate-50 hover:border-slate-200 transition">
+                            <div class="flex items-start gap-3">
+                                <div class="w-6 h-6 rounded-full bg-saip-blue text-white flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">1</div>
+                                <div>
+                                    <div class="text-xs font-bold text-slate-800" id="stage1Title">المرحلة 1: تقديم الطلب والفحص المبدئي</div>
+                                    <div class="text-[11px] text-slate-500 mt-0.5" id="stage1Desc">رسم إيداع الطلب (1,000 ر.س) + الفحص الاستباقي إن تم اختياره. يستحق فوراً عند الرفع على بوابة SAIP.</div>
+                                </div>
+                            </div>
+                            <div class="text-end">
+                                <span id="valStage1" class="font-mono font-bold text-slate-900 text-sm">1,350 ر.س</span>
+                            </div>
+                        </div>
+
+                        <!-- Stage 2 -->
+                        <div class="flex items-start justify-between p-3.5 rounded-xl border border-slate-100 bg-slate-50 hover:border-slate-200 transition">
+                            <div class="flex items-start gap-3">
+                                <div class="w-6 h-6 rounded-full bg-amber-500 text-white flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">2</div>
+                                <div>
+                                    <div class="text-xs font-bold text-slate-800" id="stage2Title">المرحلة 2: النشر الإلكتروني في جريدة العلامات (60 يوماً اعتراض)</div>
+                                    <div class="text-[11px] text-slate-500 mt-0.5" id="stage2Desc">يستحق خلال 30 يوماً من قبول العلامة المبدئي (1,575 ر.س تشمل النشر الرسمي).</div>
+                                </div>
+                            </div>
+                            <div class="text-end">
+                                <span id="valStage2" class="font-mono font-bold text-slate-900 text-sm">1,575 ر.س</span>
+                            </div>
+                        </div>
+
+                        <!-- Stage 3 -->
+                        <div class="flex items-start justify-between p-3.5 rounded-xl border border-slate-100 bg-slate-50 hover:border-slate-200 transition">
+                            <div class="flex items-start gap-3">
+                                <div class="w-6 h-6 rounded-full bg-brand-600 text-white flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">3</div>
+                                <div>
+                                    <div class="text-xs font-bold text-slate-800" id="stage3Title">المرحلة 3: إصدار شهادة الحماية النهائية (لمدة 10 سنوات)</div>
+                                    <div class="text-[11px] text-slate-500 mt-0.5" id="stage3Desc">تستحق بعد انتهاء مهلة الـ 60 يوماً دون اعتراضات، لتسليم الصك القانوني للعلامة (5,000 ر.س).</div>
+                                </div>
+                            </div>
+                            <div class="text-end">
+                                <span id="valStage3" class="font-mono font-bold text-slate-900 text-sm">5,000 ر.س</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Results & Action Column (5 Cols) -->
+            <div class="lg:col-span-5 space-y-6 lg:sticky lg:top-20">
+                
+                <!-- Main Total Summary Card -->
+                <div class="bg-gradient-to-br from-saip-navy via-saip-blue to-slate-900 text-white rounded-2xl p-6 sm:p-7 shadow-xl border border-slate-700 relative overflow-hidden">
+                    <div class="absolute -end-12 -bottom-12 w-48 h-48 bg-brand-500/10 rounded-full blur-3xl pointer-events-none"></div>
+                    
+                    <div class="flex justify-between items-center mb-4">
+                        <span class="text-xs font-bold uppercase tracking-wider text-amber-300 bg-amber-400/10 px-2.5 py-1 rounded-md border border-amber-300/20" id="resBadge">
+                            تقدير التكلفة الكلية الاستثمارية
+                        </span>
+                        <span class="text-xs text-slate-300 font-mono" id="resClassCountText">1 فئة</span>
+                    </div>
+
+                    <div class="mb-6">
+                        <div class="text-xs text-slate-300" id="lblGrandTotal">إجمالي التكلفة المتوقعة (شامل الرسوم والأتعاب والضريبة)</div>
+                        <div class="flex items-baseline gap-2 mt-1">
+                            <span class="text-3xl sm:text-4xl font-black text-white tracking-tight font-mono" id="grandTotalSAR">10,800.00</span>
+                            <span class="text-sm text-slate-300 font-semibold">SAR</span>
+                        </div>
+                        <div class="text-[11px] text-slate-400 mt-1 flex items-center gap-1.5">
+                            <span>صالحة لمدة 10 سنوات حماية حصرية قابلة للتجديد</span>
+                        </div>
+                    </div>
+
+                    <!-- Line Item Breakdown -->
+                    <div class="space-y-2.5 text-xs border-t border-white/10 pt-4 mb-6 font-medium text-slate-200">
+                        <div class="flex justify-between items-center">
+                            <span class="text-slate-300" id="lineGovFees">الرسوم الحكومية الرسمية (SAIP):</span>
+                            <span class="font-mono font-bold text-white" id="govTotalSAR">7,925.00 SAR</span>
+                        </div>
+                        <div class="flex justify-between items-center text-slate-300 text-[11px] ps-2 border-s-2 border-white/20">
+                            <span id="lineGovApp">• رسوم إيداع وفحص الطلب:</span>
+                            <span class="font-mono" id="govAppSAR">1,350.00 SAR</span>
+                        </div>
+                        <div class="flex justify-between items-center text-slate-300 text-[11px] ps-2 border-s-2 border-white/20">
+                            <span id="lineGovPub">• رسوم النشر في الجريدة الرسمية:</span>
+                            <span class="font-mono" id="govPubSAR">1,575.00 SAR</span>
+                        </div>
+                        <div class="flex justify-between items-center text-slate-300 text-[11px] ps-2 border-s-2 border-white/20">
+                            <span id="lineGovCert">• رسم إصدار الشهادة (10 سنوات):</span>
+                            <span class="font-mono" id="govCertSAR">5,000.00 SAR</span>
+                        </div>
+                        <div class="flex justify-between items-center pt-1 border-t border-white/10">
+                            <span class="text-slate-300" id="lineAgentFees">أتعاب الوكيل / المحامي (قبل الضريبة):</span>
+                            <span class="font-mono font-bold text-white" id="agentNetSAR">2,500.00 SAR</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-slate-300" id="lineAgentVat">ضريبة القيمة المضافة (15% على الوكالة):</span>
+                            <span class="font-mono font-bold text-amber-300" id="agentVatSAR">375.00 SAR</span>
+                        </div>
+                    </div>
+
+                    <!-- Gumroad Offer Button -->
+                    <a href="https://gumroad.com" target="_blank" class="block w-full text-center bg-gradient-to-r from-amber-400 to-amber-300 hover:from-amber-300 hover:to-amber-200 text-slate-950 font-extrabold text-sm py-3 px-4 rounded-xl shadow-lg transition-transform hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center gap-2">
+                        <span>احصل على حقيبة إكسيل الشاملة للعلامات والملكيات ($29)</span>
+                        <svg class="w-4 h-4 rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                    </a>
+                    <p class="text-[10px] text-center text-slate-400 mt-2" id="ctaSubtext">تتضمن حاسبة متعددة الفئات، سجل مواعيد التجديد، ونماذج عقود التنازل والتراخيص.</p>
+                </div>
+
+                <!-- Amortized Cost Card -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                    <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-3" id="amortTitle">التكلفة السنوية والاستهلاك الاستثماري للحماية</h4>
+                    <div class="grid grid-cols-2 gap-3 text-center">
+                        <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
+                            <div class="text-[11px] text-slate-500" id="lblPerYear">التكلفة السنوية (لكل عام)</div>
+                            <div class="text-base font-extrabold text-brand-700 font-mono mt-1" id="valPerYear">1,080.00 SAR</div>
+                        </div>
+                        <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
+                            <div class="text-[11px] text-slate-500" id="lblPerMonth">التكلفة الشهرية لحماية علامتك</div>
+                            <div class="text-base font-extrabold text-slate-800 font-mono mt-1" id="valPerMonth">90.00 SAR</div>
+                        </div>
+                    </div>
+                    <p class="text-[11px] text-slate-500 mt-2.5 leading-relaxed" id="amortDesc">
+                        تعتبر العلامة التجارية أصلاً رأسمالياً غير ملموس (Intangible Asset) يخضع للاستهلاك الدفتري على مدار مدة الصلاحية القانونية (10 سنوات).
+                    </p>
+                </div>
+
+                <!-- Bilingual Legal Disclaimer Card -->
+                <div class="p-4 rounded-xl bg-amber-50/80 border border-amber-200 text-[11px] text-amber-900 leading-relaxed">
+                    <div class="font-bold flex items-center gap-1.5 mb-1">
+                        <svg class="w-4 h-4 text-amber-700 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path></svg>
+                        <span id="disclaimerTitle">إخلاء مسؤولية نظامي وحسابي (Legal Disclaimer)</span>
+                    </div>
+                    <p id="disclaimerText">
+                        المبالغ والرسوم الظاهرة تمثل تقديرات مبنية على لائحة رسوم الهيئة السعودية للملكية الفكرية (SAIP) ونظام العلامات التجارية لدول مجلس التعاون. لا تشمل هذه الحسبة غرامات التأخير أو تكاليف الطعون القضائية أمام المحكمة التجارية، ويجب التحقق من اللوائح الصادرة والمحدثة عبر المنصة الرسمية قبل السداد.
+                    </p>
+                    <p class="mt-1 text-[10px] text-amber-800 font-english" id="disclaimerTextEn">
+                        Estimated figures are based on standard SAIP official tariff schedule. Legal disputes, oppositions, and administrative appeals before the Commercial Court incur additional fees.
+                    </p>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Comprehensive SEO Guide, Formula & FAQ Section (800+ Words) -->
+        <section class="mt-14 border-t border-slate-200 pt-10">
+            <div class="max-w-4xl mx-auto prose prose-slate prose-headings:font-bold prose-headings:text-slate-900">
+                
+                <h2 class="text-2xl font-extrabold text-slate-900" id="seoTitle1">الدليل الشامل لتسجيل العلامات التجارية في المملكة العربية السعودية (SAIP)</h2>
+                <p class="text-sm leading-relaxed text-slate-700" id="seoP1">
+                    تُعد العلامة التجارية في المملكة العربية السعودية أحد أهم الأصول غير الملموسة للمنشأة التجارية، حيث تمنح صاحبها الحق الاستئثاري في منع الآخرين من استغلال الاسم أو الشعار أو الهوية البصرية دون إذن كتابي موثق. وتخضع العلامات التجارية في المملكة لإشراف وتنظيم <strong>الهيئة السعودية للملكية الفكرية (SAIP)</strong> استناداً إلى <em>نظام العلامات التجارية لدول مجلس التعاون لدول الخليج العربية</em> الصادر بالمرسوم الملكي رقم (م/51).
+                </p>
+
+                <div class="my-6 bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                    <h3 class="text-base font-bold text-saip-navy mb-3" id="seoTableTitle">جدول الرسوم الرسمية المعتمدة لدى الهيئة السعودية للملكية الفكرية (لكل فئة واحدة)</h3>
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full text-xs text-start">
+                            <thead class="bg-slate-100 text-slate-800 font-bold border-b border-slate-200">
+                                <tr>
+                                    <th class="py-2.5 px-3 text-start">مرحلة الخدمة</th>
+                                    <th class="py-2.5 px-3 text-start">الوصف النظامي</th>
+                                    <th class="py-2.5 px-3 text-start">الرسم الحكومي (SAR)</th>
+                                    <th class="py-2.5 px-3 text-start">المهلة النظامية</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 font-medium text-slate-700">
+                                <tr>
+                                    <td class="py-2 px-3 font-semibold text-slate-900">إيداع طلب التسجيل</td>
+                                    <td class="py-2 px-3">فحص الطلب ومطابقته للشروط النظامية واللغوية</td>
+                                    <td class="py-2 px-3 font-mono font-bold text-brand-700">1,000 ر.س</td>
+                                    <td class="py-2 px-3">فوري عند رفع الطلب</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-2 px-3 font-semibold text-slate-900">البحث الإلكتروني المسبق</td>
+                                    <td class="py-2 px-3">فحص التشابه مع العلامات المسجلة سابقاً (اختياري)</td>
+                                    <td class="py-2 px-3 font-mono">350 ر.س</td>
+                                    <td class="py-2 px-3">قبل أو مع الإيداع</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-2 px-3 font-semibold text-slate-900">النشر في الجريدة الرسمية</td>
+                                    <td class="py-2 px-3">نشر العلامة بجريدة العلامات الإلكترونية لتمكين الاعتراض</td>
+                                    <td class="py-2 px-3 font-mono font-bold text-brand-700">1,575 ر.س</td>
+                                    <td class="py-2 px-3">خلال 30 يوماً من إشعار القبول</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-2 px-3 font-semibold text-slate-900">إصدار شهادة التسجيل والحماية</td>
+                                    <td class="py-2 px-3">منح شهادة الحماية القانونية الحصرية لمدة 10 سنوات هجرية/ميلادية</td>
+                                    <td class="py-2 px-3 font-mono font-bold text-brand-700">5,000 ر.س</td>
+                                    <td class="py-2 px-3">خلال 30 يوماً بعد انتهاء مهلة الاعتراض</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-2 px-3 font-semibold text-slate-900">المطالبة بالأسبقية (Priority)</td>
+                                    <td class="py-2 px-3">أسبقية إيداع دولي بالخارج (اتفاقية باريس)</td>
+                                    <td class="py-2 px-3 font-mono">300 ر.س</td>
+                                    <td class="py-2 px-3">خلال 6 أشهر من الإيداع الخارجي</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <h3 class="text-xl font-bold text-slate-900" id="seoTitle2">معادلة احتساب التكلفة الإجمالية للعلامات التجارية</h3>
+                <p class="text-sm text-slate-700" id="seoP2">
+                    يتم حساب التكلفة الاستثمارية الشاملة لتسجيل علامة تجارية في المملكة العربية السعودية وفق الصيغة الرياضية التالية:
+                </p>
+                <div class="bg-slate-900 text-amber-300 font-mono text-xs sm:text-sm p-4 rounded-xl overflow-x-auto ltr text-left my-4">
+                    Total Cost = N × [ Fee_App + Fee_Pub + Fee_Cert + (Fee_Search × S) + (Fee_Prior × P) ] + [ (Fee_Agent × N) × (1 + VAT) ]
+                </div>
+                <ul class="text-xs text-slate-600 space-y-1.5 list-disc list-inside">
+                    <li><strong>N:</strong> عدد الفئات الدولية (Classes) وفق تصنيف نيس (Nice Classification).</li>
+                    <li><strong>Fee_App:</strong> رسم إيداع الطلب الحكومي (1,000 ريال).</li>
+                    <li><strong>Fee_Pub:</strong> رسم النشر الإلكتروني (1,575 ريال).</li>
+                    <li><strong>Fee_Cert:</strong> رسم إصدار الشهادة النهائية لـ 10 سنوات (5,000 ريال).</li>
+                    <li><strong>Fee_Search / Fee_Prior:</strong> رسوم الفحص الإلكتروني والأسبقية الدولية عند تفعيلهما.</li>
+                    <li><strong>Fee_Agent & VAT:</strong> أتعاب المحامي أو الوكيل المعتمد مضافاً إليها 15% ضريبة القيمة المضافة.</li>
+                </ul>
+
+                <h3 class="text-xl font-bold text-slate-900 mt-8" id="seoTitle3">تصنيف نيس الدولي (Nice Classification) وكيفية تحديد الفئات</h3>
+                <p class="text-sm text-slate-700 leading-relaxed" id="seoP3">
+                    ينقسم تصنيف نيس الدولي المعتمد لدى SAIP إلى <strong>45 فئة</strong>، تنقسم إلى فئات للمنتجات والسلع (من الفئة 1 حتى الفئة 34) وفئات للخدمات (من الفئة 35 حتى الفئة 45). ومن أشهر الفئات للشركات الناشئة والمشاريع السعودية:
+                </p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs my-4">
+                    <div class="p-3 bg-white rounded-lg border border-slate-200">
+                        <span class="font-bold text-brand-700">الفئة 35 (الأكثر طلباً):</span> إدارة الأعمال، التجارة الإلكترونية، خدمات التسويق، وإدارة منافذ البيع بالتجزئة والجملة.
+                    </div>
+                    <div class="p-3 bg-white rounded-lg border border-slate-200">
+                        <span class="font-bold text-brand-700">الفئة 42:</span> خدمات البرمجيات وتطبيقات الهواتف السحابية وحلول تقنية المعلومات وتصميم المواقع.
+                    </div>
+                    <div class="p-3 bg-white rounded-lg border border-slate-200">
+                        <span class="font-bold text-brand-700">الفئة 43:</span> خدمات تقديم الأطعمة والمشروبات، المطاعم، المقاهي، وحجوزات الفنادق والإيواء السياحي.
+                    </div>
+                    <div class="p-3 bg-white rounded-lg border border-slate-200">
+                        <span class="font-bold text-brand-700">الفئة 25:</span> الملابس الجاهزة، الأحذية، وأغطية الرأس والأزياء.
+                    </div>
+                </div>
+
+                <!-- Frequently Asked Questions -->
+                <h3 class="text-xl font-bold text-slate-900 mt-8 mb-4" id="faqSectionTitle">الأسئلة الشائعة حول تسجيل العلامات التجارية في السعودية</h3>
+                
+                <div class="space-y-4 text-xs sm:text-sm">
+                    <div class="bg-white p-4 rounded-xl border border-slate-200">
+                        <h4 class="font-bold text-slate-900 text-sm mb-1">كم تستغرق مدة تسجيل العلامة التجارية حتى استلام الشهادة؟</h4>
+                        <p class="text-slate-600 leading-relaxed">تستغرق دورة التسجيل عادة من 70 إلى 90 يوماً. تشمل 7-10 أيام للفحص والدراسة الموضوعية من قبل فاحصي الهيئة، تليها فترة نشر إلزامية مدتها 60 يوماً في جريدة العلامات لإتاحة الاعتراض لأصحاب الحقوق، ثم بضعة أيام لإصدار الوثيقة النهائية وسداد رسم الحماية.</p>
+                    </div>
+
+                    <div class="bg-white p-4 rounded-xl border border-slate-200">
+                        <h4 class="font-bold text-slate-900 text-sm mb-1">هل يمكن استرداد الرسوم الحكومية في حال رفض طلب العلامة؟</h4>
+                        <p class="text-slate-600 leading-relaxed">وفقاً للائحة التنفيذية لنظام العلامات التجارية الخليجي، فإن رسوم إيداع الطلب (1,000 ريال) ورسوم الفحص الإلكتروني هي رسوم خدمات إدارية غير قابلة للاسترداد سواء تم قبول العلامة أو رفضها أو التنازل عنها. بينما لا يتم سداد رسوم النشر (1,575 ريال) أو الحماية النهائية (5,000 ريال) إلا في حال قبول الطلب واجتيازه الفحص المبدئي بنجاح.</p>
+                    </div>
+
+                    <div class="bg-white p-4 rounded-xl border border-slate-200">
+                        <h4 class="font-bold text-slate-900 text-sm mb-1">ما الفرق بين الاسم التجاري والعلامة التجارية؟</h4>
+                        <p class="text-slate-600 leading-relaxed">الاسم التجاري (Trade Name) يُسجل لدى وزارة التجارة لحجز الهوية النظامية للمؤسسة أو الشركة في السجل التجاري فقط. أما العلامة التجارية (Trademark) فتُسجل لدى الهيئة السعودية للملكية الفكرية (SAIP) لحماية الاسم والشعار والمنتجات ومنع التقليد في كافة أنحاء المملكة مع حماية جنائية ومدنية.</p>
+                    </div>
+
+                    <div class="bg-white p-4 rounded-xl border border-slate-200">
+                        <h4 class="font-bold text-slate-900 text-sm mb-1">متى يلزم تجديد العلامة التجارية وما هي تكلفة التجديد؟</h4>
+                        <p class="text-slate-600 leading-relaxed">مدة حماية العلامة التجارية في السعودية هي 10 سنوات (تقويم هجري/ميلادي حسب تاريخ التسجيل). يحق لمالك العلامة تقديم طلب التجديد خلال السنة الأخيرة من مدة الحماية، وتمنح الهيئة مهلة سماح إضافية مدتها 6 أشهر بعد الانتهاء مع فرض رسم تأخير إضافي (1,000 ريال).</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer Section -->
+    <footer class="bg-slate-900 text-slate-400 py-10 mt-16 border-t border-slate-800 text-xs">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div>
+                <p class="font-semibold text-slate-200">حاسبة تكاليف العلامات التجارية SAIP — أداة أعمال للمحاسبين ورواد الأعمال</p>
+                <p class="mt-1 text-slate-500">متوافقة مع نظام العلامات التجارية لدول مجلس التعاون الخليجي والقرارات الوزارية للهيئة السعودية للملكية الفكرية.</p>
+            </div>
+            <div class="text-center sm:text-end text-slate-500">
+                <p>© 2025 جميع الحقوق محفوظة لرواد الأعمال والمستشارين الماليين بالمملكة العربية السعودية.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript Calculation Engine -->
+    <script>
+        let currentLang = 'ar';
+
+        // Standard SAIP Official Fee Schedule (SAR)
+        const SAIP_TARIFF = {
+            appFee: 1000.00,       // Filing Fee per class
+            searchFee: 350.00,     // Pre-filing search per class
+            pubFee: 1575.00,       // Gazette Publication (inclusive of official gazette charge)
+            certFee: 5000.00,      // Final 10-year Registration Certificate per class
+            priorityFee: 300.00,   // Paris Convention Priority Claim per class
+            vatRate: 0.15          // 15% VAT on Agent Fees
+        };
+
+        function calculateAll() {
+            const classCountInput = document.getElementById('classCount');
+            let classes = parseInt(classCountInput.value) || 1;
+            if (classes < 1) classes = 1;
+            if (classes > 45) classes = 45;
+            classCountInput.value = classes;
+
+            const optSearch = document.getElementById('optSearch').checked;
+            const optPriority = document.getElementById('optPriority').checked;
+            const agentOption = document.getElementById('agentOption').value;
+            let agentFeePerClass = parseFloat(document.getElementById('agentFeePerClass').value) || 0;
+
+            if (agentOption === 'diy') {
+                agentFeePerClass = 0;
+                document.getElementById('agentFeePerClass').disabled = true;
+            } else {
+                document.getElementById('agentFeePerClass').disabled = false;
+            }
+
+            // Government Fees Calculation
+            const searchTotal = optSearch ? (SAIP_TARIFF.searchFee * classes) : 0;
+            const priorityTotal = optPriority ? (SAIP_TARIFF.priorityFee * classes) : 0;
+            const appTotal = (SAIP_TARIFF.appFee * classes) + searchTotal + priorityTotal;
+            const pubTotal = SAIP_TARIFF.pubFee * classes;
+            const certTotal = SAIP_TARIFF.certFee * classes;
+            const govTotal = appTotal + pubTotal + certTotal;
+
+            // Agent / Legal Fees & VAT
+            const agentTotalNet = agentFeePerClass * classes;
+            const agentVAT = agentTotalNet * SAIP_TARIFF.vatRate;
+            const agentTotalGross = agentTotalNet + agentVAT;
+
+            // Grand Total
+            const grandTotal = govTotal + agentTotalGross;
+            const costPerYear = grandTotal / 10;
+            const costPerMonth = costPerYear / 12;
+
+            // Update Stage UI
+            document.getElementById('valStage1').innerText = formatCurrency(appTotal);
+            document.getElementById('valStage2').innerText = formatCurrency(pubTotal);
+            document.getElementById('valStage3').innerText = formatCurrency(certTotal);
+
+            // Update Main Results Card
+            document.getElementById('grandTotalSAR').innerText = formatNumber(grandTotal);
+            document.getElementById('govTotalSAR').innerText = formatCurrency(govTotal);
+            document.getElementById('govAppSAR').innerText = formatCurrency(appTotal);
+            document.getElementById('govPubSAR').innerText = formatCurrency(pubTotal);
+            document.getElementById('govCertSAR').innerText = formatCurrency(certTotal);
+            document.getElementById('agentNetSAR').innerText = formatCurrency(agentTotalNet);
+            document.getElementById('agentVatSAR').innerText = formatCurrency(agentVAT);
+
+            // Update Amortization UI
+            document.getElementById('valPerYear').innerText = formatCurrency(costPerYear);
+            document.getElementById('valPerMonth').innerText = formatCurrency(costPerMonth);
+
+            // Update Class Count Indicators
+            const classUnit = currentLang === 'ar' ? 'فئة' : 'Class(es)';
+            document.getElementById('classCountBadge').innerText = `${classes} ${classUnit}`;
+            document.getElementById('resClassCountText').innerText = `${classes} ${classUnit}`;
+        }
+
+        function formatNumber(num) {
+            return num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        function formatCurrency(num) {
+            return formatNumber(num) + ' SAR';
+        }
+
+        function handleAgentChange() {
+            const agentOption = document.getElementById('agentOption').value;
+            const feeInput = document.getElementById('agentFeePerClass');
+            if (agentOption === 'diy') {
+                feeInput.value = 0;
+            } else if (parseFloat(feeInput.value) === 0) {
+                feeInput.value = 2500;
+            }
+            calculateAll();
+        }
+
+        function resetForm() {
+            document.getElementById('classCount').value = 1;
+            document.getElementById('optSearch').checked = true;
+            document.getElementById('optPriority').checked = false;
+            document.getElementById('agentOption').value = 'custom_agent';
+            document.getElementById('agentFeePerClass').value = 2500;
+            document.getElementById('agentFeePerClass').disabled = false;
+            calculateAll();
+        }
+
+        function exportCSV() {
+            const classes = document.getElementById('classCount').value;
+            const tmName = document.getElementById('tmName').value || 'Trademark';
+            const grandTotal = document.getElementById('grandTotalSAR').innerText;
+            const govTotal = document.getElementById('govTotalSAR').innerText;
+            const agentNet = document.getElementById('agentNetSAR').innerText;
+            const agentVat = document.getElementById('agentVatSAR').innerText;
+            const stage1 = document.getElementById('valStage1').innerText;
+            const stage2 = document.getElementById('valStage2').innerText;
+            const stage3 = document.getElementById('valStage3').innerText;
+
+            const headers = ["Metric", "Value"];
+            const rows = [
+                ["Trademark Name", tmName],
+                ["Number of Classes", classes],
+                ["Stage 1 (Application & Search)", stage1],
+                ["Stage 2 (Gazette Publication)", stage2],
+                ["Stage 3 (10-Year Certificate)", stage3],
+                ["Total SAIP Official Fees", govTotal],
+                ["Agent Fees (Excl VAT)", agentNet],
+                ["Agent 15% VAT", agentVat],
+                ["Grand Total Estimated Investment", grandTotal + " SAR"],
+                ["Annual Amortized Cost (10 Years)", document.getElementById('valPerYear').innerText],
+                ["Date Generated", new Date().toISOString().split('T')[0]]
+            ];
+
+            let csvContent = "data:text/csv;charset=utf-8,"
+                + headers.join(",") + "\n"
+                + rows.map(e => `"${e[0]}","${e[1]}"`).join("\n");
+
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", `SAIP_Trademark_Quote_${classes}_Classes.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // Bilingual Toggle Dictionary
+        const i18n = {
+            ar: {
+                topBarText: "قالب إكسيل الماستر الشامل لتسجيل ومتابعة العلامات والوكالات (SAIP + Nice Classes)",
+                langLabel: "English",
+                badgeText: "الهيئة السعودية للملكية الفكرية (SAIP) & تصنيف نيس الدولي",
+                mainTitle: "حاسبة تكاليف ورسوم تسجيل العلامات التجارية في السعودية",
+                subTitle: "احسب بدقة الرسوم الحكومية الرسمية، النشر الإلكتروني في الجريدة الرسمية، شهادة التسجيل لمدة 10 سنوات، ضريبة القيمة المضافة (15%)، وأتعاب وكيل الملكية الفكرية المعتمد.",
+                btnPrint: "طباعة التقرير / PDF",
+                btnCsv: "تصدير CSV",
+                formHeading: "بيانات طلب العلامة التجارية وفئاتها",
+                btnReset: "إعادة التعيين",
+                lblTmName: "اسم العلامة أو المشروع (اختياري)",
+                lblApplicantType: "صفة مقدم الطلب",
+                lblClassCount: "عدد الفئات المطلوب تسجيلها (تصنيف نيس الدولي 1 - 45)",
+                classNote: "النظام السعودي يعتمد مبدأ الطلب المنفصل لكل فئة، وتطبق الرسوم بالكامل عن كل فئة مستقلة.",
+                extraOptionsTitle: "خيارات فحص وأسبقية الطلب",
+                optSearchLabel: "الفحص المبدئي للتشابه المسبق (بحث العلامات المماثلة)",
+                optSearchDesc: "فحص رسمي إلكتروني للتحقق من عدم وجود علامة متطابقة مسجلة مسبقاً (350 ر.س للفئة).",
+                optPriorityLabel: "المطالبة بحق الأسبقية الدولية (اتفاقية باريس خلال 6 أشهر)",
+                optPriorityDesc: "رسوم أسبقية إيداع دولية سابقة خارج السعودية (300 ر.س لكل فئة).",
+                lblAgentMode: "طريقة التقديم وتمثيل الوكالة",
+                agentHint: "متوسط أتعاب المكاتب المعتمدة في المملكة يتراوح بين 1,800 إلى 3,500 ر.س للفئة.",
+                lblVatGov: "الرسوم الحكومية للهيئة معفية / غير خاضعة، بينما أتعاب الوكيل تخضع لـ 15% ضريبة",
+                stagesTitle: "المراحل الزمنية لسداد الرسوم (وفق دورة اعتماد SAIP)",
+                stage1Title: "المرحلة 1: تقديم الطلب والفحص المبدئي",
+                stage1Desc: "رسم إيداع الطلب (1,000 ر.س) + الفحص الاستباقي إن تم اختياره. يستحق فوراً عند الرفع على بوابة SAIP.",
+                stage2Title: "المرحلة 2: النشر الإلكتروني في جريدة العلامات (60 يوماً اعتراض)",
+                stage2Desc: "يستحق خلال 30 يوماً من قبول العلامة المبدئي (1,575 ر.س تشمل النشر الرسمي).",
+                stage3Title: "المرحلة 3: إصدار شهادة الحماية النهائية (لمدة 10 سنوات)",
+                stage3Desc: "تستحق بعد انتهاء مهلة الـ 60 يوماً دون اعتراضات، لتسليم الصك القانوني للعلامة (5,000 ر.س).",
+                resBadge: "تقدير التكلفة الكلية الاستثمارية",
+                lblGrandTotal: "إجمالي التكلفة المتوقعة (شامل الرسوم والأتعاب والضريبة)",
+                lineGovFees: "الرسوم الحكومية الرسمية (SAIP):",
+                lineGovApp: "• رسوم إيداع وفحص الطلب:",
+                lineGovPub: "• رسوم النشر في الجريدة الرسمية:",
+                lineGovCert: "• رسم إصدار الشهادة (10 سنوات):",
+                lineAgentFees: "أتعاب الوكيل / المحامي (قبل الضريبة):",
+                lineAgentVat: "ضريبة القيمة المضافة (15% على الوكالة):",
+                ctaSubtext: "تتضمن حاسبة متعددة الفئات، سجل مواعيد التجديد، ونماذج عقود التنازل والتراخيص.",
+                amortTitle: "التكلفة السنوية والاستهلاك الاستثماري للحماية",
+                lblPerYear: "التكلفة السنوية (لكل عام)",
+                lblPerMonth: "التكلفة الشهرية لحماية علامتك",
+                amortDesc: "تعتبر العلامة التجارية أصلاً رأسمالياً غير ملموس (Intangible Asset) يخضع للاستهلاك الدفتري على مدار مدة الصلاحية القانونية (10 سنوات).",
+                disclaimerTitle: "إخلاء مسؤولية نظامي وحسابي (Legal Disclaimer)",
+                disclaimerText: "المبالغ والرسوم الظاهرة تمثل تقديرات مبنية على لائحة رسوم الهيئة السعودية للملكية الفكرية (SAIP) ونظام العلامات التجارية لدول مجلس التعاون. لا تشمل هذه الحسبة غرامات التأخير أو تكاليف الطعون القضائية أمام المحكمة التجارية، ويجب التحقق من اللوائح الصادرة والمحدثة عبر المنصة الرسمية قبل السداد."
+            },
+            en: {
+                topBarText: "Master Automated Excel & VBA Template for Saudi Trademarks & SAIP Multi-Class Portfolios",
+                langLabel: "العربية",
+                badgeText: "Saudi Authority for Intellectual Property (SAIP) & Nice Classification",
+                mainTitle: "Saudi SAIP Trademark Registration & Protection Cost Calculator",
+                subTitle: "Accurately compute official government fees, gazette electronic publication, 10-year certificate protection, 15% VAT, and registered IP agent fees across Nice classes.",
+                btnPrint: "Print Summary / PDF",
+                btnCsv: "Export CSV",
+                formHeading: "Trademark Application & Classification Details",
+                btnReset: "Reset All",
+                lblTmName: "Brand / Trademark Name (Optional)",
+                lblApplicantType: "Applicant Legal Structure",
+                lblClassCount: "Number of Nice Classes to Register (1 - 45)",
+                classNote: "Saudi Law enforces single-class application files; official fees apply independently per class.",
+                extraOptionsTitle: "Examination & Priority Claim Add-ons",
+                optSearchLabel: "Official Preliminary Availability Search",
+                optSearchDesc: "Pre-filing electronic examination against prior registered identical trademarks (SAR 350 / class).",
+                optPriorityLabel: "Paris Convention International Priority Claim",
+                optPriorityDesc: "Priority filing fee claiming foreign priority within 6 months (SAR 300 / class).",
+                lblAgentMode: "Filing Channel & Legal Representation",
+                agentHint: "Licensed IP agency representation fees typically range from SAR 1,800 to SAR 3,500 per class.",
+                lblVatGov: "Government fees are VAT-exempt; agent legal fees are subject to 15% standard VAT",
+                stagesTitle: "Payment Schedule by SAIP Statutory Milestone Stages",
+                stage1Title: "Stage 1: Filing & Preliminary Formal Examination",
+                stage1Desc: "Official application filing fee (SAR 1,000) + prior search fee if selected. Due at initial filing.",
+                stage2Title: "Stage 2: Official Gazette Publication (60-Day Opposition)",
+                stage2Desc: "Payable within 30 days of formal approval notice (SAR 1,575 covers official e-gazette).",
+                stage3Title: "Stage 3: Issuance of 10-Year Final Trademark Certificate",
+                stage3Desc: "Payable upon clean expiration of the 60-day opposition window (SAR 5,000 statutory fee).",
+                resBadge: "Total Investment Projection",
+                lblGrandTotal: "Estimated Grand Total (Gov Fees + Agent + 15% VAT)",
+                lineGovFees: "Total Official SAIP Government Fees:",
+                lineGovApp: "• Application Filing & Search Fees:",
+                lineGovPub: "• Official Gazette Electronic Publication:",
+                lineGovCert: "• 10-Year Final Registration Certificate:",
+                lineAgentFees: "Agent / IP Attorney Fee (Net):",
+                lineAgentVat: "Value Added Tax (15% on Agent Services):",
+                ctaSubtext: "Includes multi-class cost model, renewal deadlines tracker, and assignment contract templates.",
+                amortTitle: "Annual Amortization & Investment Breakdown",
+                lblPerYear: "Annual Amortized Cost (Per Year)",
+                lblPerMonth: "Monthly Cost to Protect Your Brand",
+                amortDesc: "Registered trademarks represent intangible capital assets amortizable over their 10-year statutory legal protection lifespan.",
+                disclaimerTitle: "Legal & Regulatory Estimation Disclaimer",
+                disclaimerText: "Estimated figures reflect standard published SAIP fee tariffs and the GCC Trademark Law. Potential judicial appeals before the Commercial Court, oppositions, or late penalties are not included. Users must verify current official tariffs before payment."
+            }
+        };
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'ar' ? 'en' : 'ar';
+            document.documentElement.setAttribute('dir', currentLang === 'ar' ? 'rtl' : 'ltr');
+            document.documentElement.setAttribute('lang', currentLang);
+
+            const dict = i18n[currentLang];
+            for (const key in dict) {
+                const el = document.getElementById(key);
+                if (el) el.innerText = dict[key];
+            }
+            calculateAll();
+        }
+
+        // Initial Calculation on Page Load
+        window.addEventListener('DOMContentLoaded', () => {
+            calculateAll();
+        });
+    </script>
+</body>
+</html>
