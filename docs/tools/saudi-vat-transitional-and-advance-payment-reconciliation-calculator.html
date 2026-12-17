@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Saudi VAT Advance Payment & Revenue Reconciliation Tool | حاسبة ضريبة الدفعات المقدمة</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Cairo', 'Inter', sans-serif; }
+        .ltr { direction: ltr; text-align: left; }
+        .rtl { direction: rtl; text-align: right; }
+        .tabular-nums { font-variant-numeric: tabular-nums; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 transition-colors duration-200">
+
+    <!-- Sticky Top CTA Banner -->
+    <div class="sticky top-0 z-50 bg-gradient-to-r from-emerald-800 to-teal-900 text-white shadow-md border-b border-emerald-600">
+        <div class="max-w-7xl mx-auto px-4 py-2.5 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm">
+            <div class="flex items-center gap-2 text-center sm:text-start">
+                <span class="bg-amber-400 text-emerald-950 text-xs font-bold px-2 py-0.5 rounded-full uppercase tracking-wider">ZATCA Compliant</span>
+                <span id="banner-text">هل تواجه تدقيقاً في تسوية ضريبة الدفعات المقدمة والفواتير الضريبية؟</span>
+            </div>
+            <div class="flex items-center gap-3">
+                <a href="https://gumroad.com" target="_blank" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold px-4 py-1.5 rounded-lg text-xs transition duration-150 shadow-sm whitespace-nowrap">
+                    تحميل نموذج Excel الاحترافي ($29)
+                </a>
+                <button id="lang-toggle" onclick="toggleLanguage()" class="border border-emerald-300 hover:bg-emerald-700/50 px-2.5 py-1 rounded text-xs font-medium">
+                    English
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header class="bg-white border-b border-slate-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 py-6 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div>
+                    <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 flex items-center gap-2">
+                        <span class="p-2 bg-emerald-100 text-emerald-800 rounded-lg">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                            </svg>
+                        </span>
+                        <span id="app-title">حاسبة تسوية ضريبة القيمة المضافة للدفعات المقدمة والفواتير المرحلية</span>
+                    </h1>
+                    <p id="app-subtitle" class="text-slate-600 mt-1 text-sm sm:text-base">وفقاً للمادة (20) من اللائحة التنفيذية لضريبة القيمة المضافة بهيئة الزكاة والضريبة والجمارك (ZATCA)</p>
+                </div>
+                <div class="text-xs text-slate-500 bg-slate-100 p-2.5 rounded-lg border border-slate-200 flex flex-col justify-center">
+                    <div><strong id="rule-lbl">قاعدة الاستحقاق الضريبي:</strong> <span id="rule-desc">تاريخ التوريد أو استلام الدفعة أو إصدار الفاتورة (أيهما أسبق)</span></div>
+                    <div class="mt-1 text-emerald-700 font-semibold"><span id="rate-lbl">نسبة الضريبة القياسية: 15%</span></div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Grid -->
+    <main class="max-w-7xl mx-auto px-4 py-8 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            
+            <!-- Input Controls (Column 1 - 5 cols) -->
+            <div class="lg:col-span-5 bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-5">
+                <h2 id="inputs-heading" class="text-lg font-bold text-slate-900 border-b pb-3 flex items-center justify-between">
+                    <span>بيانات العقد والتحصيلات</span>
+                    <span class="text-xs bg-emerald-50 text-emerald-700 border border-emerald-200 font-normal px-2 py-0.5 rounded">مدخلات الحساب</span>
+                </h2>
+
+                <!-- Contract Total -->
+                <div>
+                    <label id="lbl-contract-val" class="block text-xs font-semibold text-slate-700 mb-1.5">إجمالي قيمة العقد الإجمالية (شامل الضريبة أو غير شامل)</label>
+                    <div class="relative rounded-md shadow-sm">
+                        <input type="number" id="contractAmount" value="100000" min="0" step="any" class="block w-full rounded-lg border-slate-300 pr-3 pl-12 py-2.5 text-sm focus:border-emerald-500 focus:ring-emerald-500 border bg-slate-50/50 tabular-nums" placeholder="100,000" oninput="calculateVAT()">
+                        <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-slate-400 text-xs font-bold">SAR</div>
+                    </div>
+                </div>
+
+                <!-- Tax Inclusion Setting -->
+                <div>
+                    <label id="lbl-tax-mode" class="block text-xs font-semibold text-slate-700 mb-1.5">طبيعة المبالغ المدخلة</label>
+                    <select id="taxInclusive" class="block w-full rounded-lg border-slate-300 py-2.5 px-3 text-sm focus:border-emerald-500 focus:ring-emerald-500 border bg-white" onchange="calculateVAT()">
+                        <option value="exclusive" id="opt-exclusive">المبالغ غير شاملة الضريبة (يضاف 15%)</option>
+                        <option value="inclusive" id="opt-inclusive">المبالغ شاملة ضريبة القيمة المضافة (15% مشمولة)</option>
+                    </select>
+                </div>
+
+                <!-- Advance Payment Received -->
+                <div class="p-4 bg-emerald-50/60 rounded-xl border border-emerald-100 space-y-3">
+                    <div class="flex justify-between items-center">
+                        <label id="lbl-advance-received" class="block text-xs font-bold text-emerald-950">الدفعة المقدمة المستلمة نقدياً أو بحوالة</label>
+                        <span class="text-[11px] text-emerald-700 font-semibold" id="advance-tax-event">تولد التزام ضريبي فوراً</span>
+                    </div>
+                    <div class="relative rounded-md shadow-sm">
+                        <input type="number" id="advanceReceived" value="30000" min="0" step="any" class="block w-full rounded-lg border-emerald-300 pr-3 pl-12 py-2 text-sm focus:border-emerald-500 focus:ring-emerald-500 border bg-white tabular-nums" oninput="calculateVAT()">
+                        <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-slate-400 text-xs font-bold">SAR</div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <input type="checkbox" id="advanceInvoiced" class="h-4 w-4 text-emerald-600 rounded border-slate-300 focus:ring-emerald-500" checked onchange="calculateVAT()">
+                        <label for="advanceInvoiced" id="lbl-adv-inv-chk" class="text-xs text-slate-700 select-none">تم إصدار فاتورة ضريبية للدفعات المقدمة مسبقاً</label>
+                    </div>
+                </div>
+
+                <!-- Current Period Delivery / Milestone Work Completed -->
+                <div class="space-y-4 pt-2 border-t">
+                    <div>
+                        <label id="lbl-current-delivery" class="block text-xs font-semibold text-slate-700 mb-1.5">قيمة الأعمال / التوريدات المنجزة خلال الفترة الحالية</label>
+                        <div class="relative rounded-md shadow-sm">
+                            <input type="number" id="currentMilestone" value="50000" min="0" step="any" class="block w-full rounded-lg border-slate-300 pr-3 pl-12 py-2.5 text-sm focus:border-emerald-500 focus:ring-emerald-500 border bg-slate-50/50 tabular-nums" oninput="calculateVAT()">
+                            <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-slate-400 text-xs font-bold">SAR</div>
+                        </div>
+                    </div>
+
+                    <!-- Advance Deduction % or Fixed Amount -->
+                    <div>
+                        <div class="flex justify-between items-center mb-1.5">
+                            <label id="lbl-adv-amort-rate" class="block text-xs font-semibold text-slate-700">نسبة استهلاك/تسوية الدفعة المقدمة من الفاتورة الحالية</label>
+                            <span id="amort-pct-display" class="text-xs font-bold text-emerald-700">30%</span>
+                        </div>
+                        <input type="range" id="amortizationRate" min="0" max="100" value="30" class="w-full accent-emerald-600 h-2 bg-slate-200 rounded-lg cursor-pointer" oninput="updateAmortSlider(this.value)">
+                        <p id="amort-help" class="text-[11px] text-slate-500 mt-1">يتم خصم هذا الجزء من الفاتورة المرحلية لمنع الازدواج الضريبي للدفعة المستلمة.</p>
+                    </div>
+
+                    <!-- Retention deduction (if construction / services) -->
+                    <div>
+                        <label id="lbl-retention-rate" class="block text-xs font-semibold text-slate-700 mb-1.5">نسبة محتجز الضمان (Retention) إن وجد (%)</label>
+                        <div class="relative rounded-md shadow-sm">
+                            <input type="number" id="retentionRate" value="10" min="0" max="50" class="block w-full rounded-lg border-slate-300 pr-3 pl-10 py-2 text-sm focus:border-emerald-500 border tabular-nums" oninput="calculateVAT()">
+                            <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-slate-400 text-xs font-bold">%</div>
+                        </div>
+                        <span class="text-[11px] text-amber-700 block mt-1" id="retention-note">*تنبيه زكوي: محتجز الضمان خاضع للضريبة بالكامل عند إصدار الفاتورة الضريبية وفق تعليمات ZATCA.</span>
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="pt-4 flex gap-3">
+                    <button onclick="resetForm()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 py-2.5 rounded-lg text-xs font-semibold transition border border-slate-300" id="btn-reset">
+                        إعادة تعيين
+                    </button>
+                    <button onclick="exportCSV()" class="flex-1 bg-slate-800 hover:bg-slate-900 text-white py-2.5 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
+                        <span id="btn-csv">تصدير ملخص CSV</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Results & Audit Output (Column 2 - 7 cols) -->
+            <div class="lg:col-span-7 space-y-6">
+                
+                <!-- Summary Output Box -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="p-6 bg-slate-900 text-white">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <span class="text-xs font-bold tracking-wider text-emerald-400 uppercase" id="res-title-badge">إقرار الفترة الضريبية الحالي (VAT Return Entry)</span>
+                                <h3 class="text-2xl font-bold mt-1" id="res-title-main">صافي الضريبة المستحقة للإقرار الحالي</h3>
+                            </div>
+                            <span class="bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-xs px-2.5 py-1 rounded-full font-semibold" id="vat-rate-badge">ضريبة 15%</span>
+                        </div>
+                        <div class="mt-4 flex items-baseline gap-2">
+                            <span class="text-4xl sm:text-5xl font-black text-emerald-400 tabular-nums" id="totalVatPayable">0.00</span>
+                            <span class="text-slate-300 font-bold text-sm">SAR / ر.س</span>
+                        </div>
+                        <p class="text-slate-400 text-xs mt-2" id="res-payable-expl">تمثل الضريبة واجبة السداد عن الفاتورة الحالية بعد استبعاد الضريبة المسددة سابقاً عن الدفعة المقدمة المستهلكة.</p>
+                    </div>
+
+                    <!-- Detailed Line Items Table -->
+                    <div class="p-6 space-y-4">
+                        <h4 class="text-xs font-bold text-slate-500 tracking-wider uppercase" id="calc-breakdown-title">تفاصيل التسوية المحاسبية والضريبية</h4>
+                        
+                        <div class="space-y-3 text-sm divide-y divide-slate-100">
+                            
+                            <!-- Line 1: Advance Total & Tax -->
+                            <div class="flex justify-between items-center pt-2">
+                                <div>
+                                    <span class="font-medium text-slate-800" id="lbl-row-adv">إجمالي الدفعة المقدمة المحصلة (قبل الضريبة)</span>
+                                    <p class="text-xs text-slate-500" id="lbl-row-adv-sub">تخضع للضريبة فور الاستلام النقدي</p>
+                                </div>
+                                <div class="text-right rtl:text-left">
+                                    <div class="font-bold text-slate-900 tabular-nums" id="val-adv-net">0.00 SAR</div>
+                                    <div class="text-xs text-emerald-700 font-semibold tabular-nums" id="val-adv-vat">(ضريبتها: 0.00 SAR)</div>
+                                </div>
+                            </div>
+
+                            <!-- Line 2: Current Progress Work Gross -->
+                            <div class="flex justify-between items-center pt-3">
+                                <div>
+                                    <span class="font-medium text-slate-800" id="lbl-row-cur-gross">قيمة مستخلص الأعمال الحالية (الأساس الخاضع)</span>
+                                    <p class="text-xs text-slate-500" id="lbl-row-cur-sub">قبل خصم الدفعة المقدمة</p>
+                                </div>
+                                <div class="font-bold text-slate-900 tabular-nums" id="val-cur-gross">0.00 SAR</div>
+                            </div>
+
+                            <!-- Line 3: Advance Amortized / Offset -->
+                            <div class="flex justify-between items-center pt-3 text-amber-900 bg-amber-50/50 p-2 rounded-lg">
+                                <div>
+                                    <span class="font-semibold" id="lbl-row-amort">الدفعة المقدمة المستهلكة (المستردة) من الفاتورة</span>
+                                    <p class="text-xs text-amber-700" id="lbl-row-amort-sub">تخصم من صافي السداد النقدي، وتستبعد ضريبتها منعاً للتكرار</p>
+                                </div>
+                                <div class="text-right rtl:text-left">
+                                    <div class="font-bold tabular-nums text-red-600" id="val-adv-amort-net">- 0.00 SAR</div>
+                                    <div class="text-xs text-slate-600 font-medium tabular-nums" id="val-adv-amort-vat">(ضريبة سبق سدادها: -0.00)</div>
+                                </div>
+                            </div>
+
+                            <!-- Line 4: Retention Held -->
+                            <div class="flex justify-between items-center pt-3">
+                                <div>
+                                    <span class="font-medium text-slate-800" id="lbl-row-retention">محتجز الضمان النظامي المستقطع نقداً</span>
+                                    <p class="text-xs text-slate-500" id="lbl-row-ret-sub">يقلل التدفق النقدي فقط ولا يعفي من الضريبة</p>
+                                </div>
+                                <div class="font-bold text-slate-900 tabular-nums" id="val-retention-amount">0.00 SAR</div>
+                            </div>
+
+                            <!-- Line 5: Net Payable by Customer Cash -->
+                            <div class="flex justify-between items-center pt-3 bg-emerald-50/70 p-3 rounded-lg border border-emerald-200">
+                                <div>
+                                    <span class="font-bold text-emerald-950 text-base" id="lbl-row-net-cash">صافي المبلغ المستحق على العميل نقداً</span>
+                                    <p class="text-xs text-emerald-700" id="lbl-row-net-cash-sub">شامل ضريبة القيمة المضافة ومستبعداً المحتجزات والدفعات</p>
+                                </div>
+                                <div class="text-right rtl:text-left">
+                                    <div class="text-xl font-black text-emerald-900 tabular-nums" id="val-customer-payable">0.00 SAR</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- ZATCA Audit Risk Warning -->
+                        <div class="bg-blue-50 border-r-4 border-blue-600 p-3.5 rounded-l text-xs text-blue-900 space-y-1">
+                            <div class="font-bold flex items-center gap-1.5">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-blue-700" viewBox="0 0 20 20" fill="currentColor">
+                                    <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" />
+                                </svg>
+                                <span id="box-audit-note-title">تنبيه المطابقة مع منصة فاتورة (FATOORA Platform):</span>
+                            </div>
+                            <p id="box-audit-note-desc">عند إصدار الفاتورة الضريبية المرحلية عبر منصة فاتورة ZATCA، يجب الإشارة الصريحة إلى الفاتورة الضريبية الخاصة بالدفعة المقدمة المستلمة مسبقاً ورقمها التسلسلي ورمز UUID، وإلا قد تكتشف المنظومة الازدواجية الضريبية خلال التدقيق المالي.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Gumroad CTA Card -->
+                <div class="bg-gradient-to-br from-amber-50 to-amber-100 rounded-2xl border-2 border-amber-300 p-6 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-5">
+                    <div class="space-y-1.5 text-center sm:text-start">
+                        <span class="bg-amber-500 text-slate-950 font-black text-[10px] px-2 py-0.5 rounded tracking-wide uppercase">Excel Solution Pack</span>
+                        <h4 class="text-lg font-bold text-slate-900" id="cta-card-title">حزمة إكسيل الأتمتة الكاملة لتسويات ضريبة القيمة المضافة</h4>
+                        <p class="text-xs text-slate-700 max-w-md" id="cta-card-desc">شيت إكسل جاهز بالمعادلات وربط الفواتير المتقدمة وتسوية الإقرارات الشهرية والربع سنوية وفق متطلبات هيئة الزكاة والضريبة والجمارك (ZATCA).</p>
+                    </div>
+                    <a href="https://gumroad.com" target="_blank" class="bg-slate-950 hover:bg-slate-800 text-white font-bold px-6 py-3 rounded-xl text-sm transition shadow-lg hover:shadow-xl whitespace-nowrap text-center">
+                        <span id="cta-card-btn">شراء القالب الاحترافي ($29)</span>
+                    </a>
+                </div>
+
+                <!-- Disclaimer -->
+                <div class="p-4 bg-slate-100 rounded-xl border border-slate-200 text-xs text-slate-600 leading-relaxed">
+                    <strong class="text-slate-800 block mb-1" id="disclaimer-title">إخلاء مسؤولية نظامي / Regulatory Disclaimer:</strong>
+                    <span id="disclaimer-text">تعد مخرجات هذه الحاسبة نماذج استرشادية وتقديرية للأغراض المحاسبية الداخلية، ولا تغني عن الاستشارة المهنية للمستشار الزكوي والضريبي المعتمد، كما لا تمثل إقراراً رسمياً ملزماً لهيئة الزكاة والضريبة والجمارك (ZATCA). يتعين مراجعة العقود الفردية وتواريخ التوريد الفعلية بدقة لتفادي الغرامات.</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Comprehensive SEO Long-form Content & Guide (800+ words) -->
+        <section class="mt-16 pt-12 border-t border-slate-200 bg-white p-8 rounded-3xl shadow-sm text-slate-800 space-y-10">
+            
+            <div>
+                <h2 class="text-2xl font-bold text-slate-900 mb-4" id="seo-h2-1">الدليل الشامل لمعالجة ضريبة القيمة المضافة على الدفعات المقدمة والمستخلصات في السعودية</h2>
+                <p class="text-slate-600 leading-relaxed text-justify" id="seo-p-1">
+                    تعتبر الدفعات المقدمة (Advance Payments / Customer Deposits) في المملكة العربية السعودية من أكثر بنود الالتزام الضريبي حساسية وتعرضاً لغرامات الفحص الزكوي من قِبل هيئة الزكاة والضريبة والجمارك (ZATCA). وفقاً للمادة العشرين (المادة 20) من اللائحة التنفيذية لضريبة القيمة المضافة، ينشأ التزام توريد السلع أو الخدمات وتستحق الضريبة في أسبق التواريخ التالية: إما إصدار الفاتورة الضريبية، أو تسليم السلع والتوريد الفعلي، أو استلام المقابل المادي جزئياً أو كلياً بالقدر المتسلم. وهذا يعني قانوناً أن قبض أي مبلغ مالي قبل بدء العمل أو توريد البضاعة يعتبر بذاته حدثاً منشئاً للضريبة بنسبة 15%، ويتطلب إصدار فاتورة ضريبية رسمية للدفعة المقدمة.
+                </p>
+            </div>
+
+            <!-- Formula and Accounting Methodology Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 bg-slate-50 p-6 rounded-2xl border border-slate-200">
+                <div>
+                    <h3 class="text-base font-bold text-slate-900 mb-2 flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+                        <span id="guide-box-1-title">معادلة استخراج الضريبة من الدفعة الشاملة</span>
+                    </h3>
+                    <p class="text-xs text-slate-600 leading-relaxed" id="guide-box-1-desc">
+                        إذا كان الاتفاق بين المنشأة والعميل ينص على أن الدفعة شاملة للضريبة:<br>
+                        <code class="bg-white px-2 py-1 rounded border inline-block mt-1 text-slate-900 font-mono">وعاء الضريبة = الدفعة ÷ 1.15</code><br>
+                        <code class="bg-white px-2 py-1 rounded border inline-block mt-1 text-slate-900 font-mono">مبلغ الضريبة = وعاء الضريبة × 0.15</code>
+                    </p>
+                </div>
+                <div>
+                    <h3 class="text-base font-bold text-slate-900 mb-2 flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+                        <span id="guide-box-2-title">تسوية الفاتورة المرحلية ومنع الازدواج الضريبي</span>
+                    </h3>
+                    <p class="text-xs text-slate-600 leading-relaxed" id="guide-box-2-desc">
+                        عند إصدار فاتورة إنجاز (Progress Billing)، يتم استهلاك نسبة من الدفعة المقدمة:<br>
+                        <code class="bg-white px-2 py-1 rounded border inline-block mt-1 text-slate-900 font-mono">ضريبة الفاتورة الحالية = (قيمة الإنجاز - الدفعة المستهلكة) × 15%</code><br>
+                        تخصم الدفعة المستهلكة لكون ضريبتها قد تم الإقرار عنها وتوريدها للهيئة مسبقاً.
+                    </p>
+                </div>
+            </div>
+
+            <!-- The Accounting Workflow Steps -->
+            <div>
+                <h3 class="text-xl font-bold text-slate-900 mb-4" id="seo-h3-steps">الخطوات المحاسبية الخمس لمعالجة الدفعات المقدمة وفق تعليمات هيئة ZATCA</h3>
+                <div class="space-y-4 text-sm text-slate-700">
+                    <div class="flex items-start gap-3">
+                        <span class="flex-shrink-0 w-7 h-7 bg-emerald-600 text-white rounded-full flex items-center justify-center font-bold text-xs">1</span>
+                        <div>
+                            <strong class="text-slate-900" id="step1-t">استلام الدفعة النقدية وإصدار فاتورة الدفعة المقدمة (Advance Tax Invoice):</strong>
+                            <p class="text-slate-600 text-xs mt-0.5" id="step1-d">بمجرد قيد الإيداع البنكي أو استلام الشيك، يجب إصدار فاتورة ضريبية بقيمة الدفعة عبر نظام الفوترة الإلكترونية، وتضمينها في إقرار القيمة المضافة للفترة الضريبية التي تم فيها الاستلام الفعلي.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-3">
+                        <span class="flex-shrink-0 w-7 h-7 bg-emerald-600 text-white rounded-full flex items-center justify-center font-bold text-xs">2</span>
+                        <div>
+                            <strong class="text-slate-900" id="step2-t">إنجاز الأعمال وتقديم شهادة الدفع المؤقتة (IPC / Milestone):</strong>
+                            <p class="text-slate-600 text-xs mt-0.5" id="step2-d">يتم قياس حجم الأعمال الفعلي وتحديد القيمة التعاقدية المنجزة للأعمال الخاضعة للضريبة.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-3">
+                        <span class="flex-shrink-0 w-7 h-7 bg-emerald-600 text-white rounded-full flex items-center justify-center font-bold text-xs">3</span>
+                        <div>
+                            <strong class="text-slate-900" id="step3-t">استهلاك الدفعة المقدمة (Amortization of Advance):</strong>
+                            <p class="text-slate-600 text-xs mt-0.5" id="step3-d">تخفيض فاتورة الإنجاز بجزء الدفعة المتفق عليه تعاقدياً، والإشارة إلى رقم الفاتورة السابقة للدفعة المقدمة في خانة الملاحظات ومطابقتها تقنياً في بيانات حقول XML لمنظومة الفوترة الإلكترونية.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-3">
+                        <span class="flex-shrink-0 w-7 h-7 bg-emerald-600 text-white rounded-full flex items-center justify-center font-bold text-xs">4</span>
+                        <div>
+                            <strong class="text-slate-900" id="step4-t">معالجة محتجز الضمان (Retention Money):</strong>
+                            <p class="text-slate-600 text-xs mt-0.5" id="step4-d">من الأخطاء الشائعة استبعاد محتجز الضمان من الوعاء الخاضع للضريبة؛ حيث تشدد لوائح الزكاة على أن احتجاز المالك لنسبة 5% أو 10% كضمان حسن تنفيذ لا يؤجل استحقاق ضريبتها ويجب احتساب 15% على كامل قيمة الإنجاز.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-3">
+                        <span class="flex-shrink-0 w-7 h-7 bg-emerald-600 text-white rounded-full flex items-center justify-center font-bold text-xs">5</span>
+                        <div>
+                            <strong class="text-slate-900" id="step5-t">التسوية الختامية (Final Settlement & Tax Credit Notes):</strong>
+                            <p class="text-slate-600 text-xs mt-0.5" id="step5-d">في حال فسخ العقد أو عدم استنفاد كامل الدفعة المقدمة ورد جزء منها للعميل، يجب إصدار إشعار دائن ضريبي معتمد (Credit Note) لإلغاء الالتزام واسترداد الضريبة المسددة سابقاً.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FAQ Accordion / Section -->
+            <div class="pt-4">
+                <h3 class="text-xl font-bold text-slate-900 mb-4" id="faq-title">الأسئلة الشائعة حول ضريبة الدفعات المقدمة (KSA VAT FAQ)</h3>
+                <div class="space-y-4">
+                    <div class="p-4 rounded-xl border border-slate-200 bg-slate-50">
+                        <h4 class="font-bold text-slate-800 text-sm" id="faq-q1">هل يجب إصدار فاتورة ضريبية إلكترونية عند استلام دفعة مقدمة دون تسليم أي بضاعة؟</h4>
+                        <p class="text-xs text-slate-600 mt-2 leading-relaxed" id="faq-a1">نعم قطعيًا. تنص اللائحة على أن تاريخ استلام المقابل النقدي هو تاريخ توريد حكمي بالنسبة للمبلغ المستلم. ويتوجب إصدار فاتورة إلكترونية مرتبطة بمنظومة ZATCA تحتوي على رقم تسجيل ضريبي ومبلغ الضريبة المستحق ورمز الاستجابة السريع QR.</p>
+                    </div>
+                    <div class="p-4 rounded-xl border border-slate-200 bg-slate-50">
+                        <h4 class="font-bold text-slate-800 text-sm" id="faq-q2">ماذا لو ألغى العميل العقد بعد استلام الدفعة المقدمة وسداد ضريبتها في الإقرار؟</h4>
+                        <p class="text-xs text-slate-600 mt-2 leading-relaxed" id="faq-a2">عند فسخ الاتفاق واسترداد العميل للمبلغ، تصدر المنشأة إشعار دائن ضريبي (Tax Credit Note) بالإشارة إلى الفاتورة الأصلية. ويتم إدراج قيمة الإشعار في خانة التعديلات بالخانة المناسبة بإقرار ضريبة القيمة المضافة التالي لخصم الضريبة الزائدة.</p>
+                    </div>
+                    <div class="p-4 rounded-xl border border-slate-200 bg-slate-50">
+                        <h4 class="font-bold text-slate-800 text-sm" id="faq-q3">كيف يتم التعامل مع محتجز الضمان (Retention Guarantee) في قطاع المقاولات؟</h4>
+                        <p class="text-xs text-slate-600 mt-2 leading-relaxed" id="faq-a3">محتجز الضمان يُعامل كجزء من قيمة التوريد المستحق، وتستحق ضريبته كاملة عند إصدار فاتورة الإنجاز للمستخلص بغض النظر عن تأجيل صرف المبلغ النقدي الفعلي لحين انتهاء فترة الصيانة.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Script for Logic and Multi-Language Translation -->
+    <script>
+        let currentLang = 'ar';
+
+        const i18n = {
+            ar: {
+                bannerText: 'هل تواجه تدقيقاً في تسوية ضريبة الدفعات المقدمة والفواتير الضريبية؟',
+                appTitle: 'حاسبة تسوية ضريبة القيمة المضافة للدفعات المقدمة والفواتير المرحلية',
+                appSubtitle: 'وفقاً للمادة (20) من اللائحة التنفيذية لضريبة القيمة المضافة بهيئة الزكاة والضريبة والجمارك (ZATCA)',
+                ruleLbl: 'قاعدة الاستحقاق الضريبي:',
+                ruleDesc: 'تاريخ التوريد أو استلام الدفعة أو إصدار الفاتورة (أيهما أسبق)',
+                rateLbl: 'نسبة الضريبة القياسية: 15%',
+                inputsHeading: 'بيانات العقد والتحصيلات',
+                lblContractVal: 'إجمالي قيمة العقد الإجمالية (شامل الضريبة أو غير شامل)',
+                lblTaxMode: 'طبيعة المبالغ المدخلة',
+                optExclusive: 'المبالغ غير شاملة الضريبة (يضاف 15%)',
+                optInclusive: 'المبالغ شاملة ضريبة القيمة المضافة (15% مشمولة)',
+                lblAdvanceReceived: 'الدفعة المقدمة المستلمة نقدياً أو بحوالة',
+                advanceTaxEvent: 'تولد التزام ضريبي فوراً',
+                lblAdvInvChk: 'تم إصدار فاتورة ضريبية للدفعات المقدمة مسبقاً',
+                lblCurrentDelivery: 'قيمة الأعمال / التوريدات المنجزة خلال الفترة الحالية',
+                lblAdvAmortRate: 'نسبة استهلاك/تسوية الدفعة المقدمة من الفاتورة الحالية',
+                amortHelp: 'يتم خصم هذا الجزء من الفاتورة المرحلية لمنع الازدواج الضريبي للدفعة المستلمة.',
+                lblRetentionRate: 'نسبة محتجز الضمان (Retention) إن وجد (%)',
+                retentionNote: '*تنبيه زكوي: محتجز الضمان خاضع للضريبة بالكامل عند إصدار الفاتورة الضريبية وفق تعليمات ZATCA.',
+                btnReset: 'إعادة تعيين',
+                btnCsv: 'تصدير ملخص CSV',
+                resTitleBadge: 'إقرار الفترة الضريبية الحالي (VAT Return Entry)',
+                resTitleMain: 'صافي الضريبة المستحقة للإقرار الحالي',
+                vatRateBadge: 'ضريبة 15%',
+                resPayableExpl: 'تمثل الضريبة واجبة السداد عن الفاتورة الحالية بعد استبعاد الضريبة المسددة سابقاً عن الدفعة المقدمة المستهلكة.',
+                calcBreakdownTitle: 'تفاصيل التسوية المحاسبية والضريبية',
+                lblRowAdv: 'إجمالي الدفعة المقدمة المحصلة (قبل الضريبة)',
+                lblRowAdvSub: 'تخضع للضريبة فور الاستلام النقدي',
+                lblRowCurGross: 'قيمة مستخلص الأعمال الحالية (الأساس الخاضع)',
+                lblRowCurSub: 'قبل خصم الدفعة المقدمة',
+                lblRowAmort: 'الدفعة المقدمة المستهلكة (المستردة) من الفاتورة',
+                lblRowAmortSub: 'تخصم من صافي السداد النقدي، وتستبعد ضريبتها منعاً للتكرار',
+                lblRowRetention: 'محتجز الضمان النظامي المستقطع نقداً',
+                lblRowRetSub: 'يقلل التدفق النقدي فقط ولا يعفي من الضريبة',
+                lblRowNetCash: 'صافي المبلغ المستحق على العميل نقداً',
+                lblRowNetCashSub: 'شامل ضريبة القيمة المضافة ومستبعداً المحتجزات والدفعات',
+                boxAuditNoteTitle: 'تنبيه المطابقة مع منصة فاتورة (FATOORA Platform):',
+                boxAuditNoteDesc: 'عند إصدار الفاتورة الضريبية المرحلية عبر منصة فاتورة ZATCA، يجب الإشارة الصريحة إلى الفاتورة الضريبية الخاصة بالدفعة المقدمة المستلمة مسبقاً ورقمها التسلسلي ورمز UUID، وإلا قد تكتشف المنظومة الازدواجية الضريبية خلال التدقيق المالي.',
+                ctaCardTitle: 'حزمة إكسيل الأتمتة الكاملة لتسويات ضريبة القيمة المضافة',
+                ctaCardDesc: 'شيت إكسل جاهز بالمعادلات وربط الفواتير المتقدمة وتسوية الإقرارات الشهرية والربع سنوية وفق متطلبات هيئة الزكاة والضريبة والجمارك (ZATCA).',
+                ctaCardBtn: 'شراء القالب الاحترافي ($29)',
+                disclaimerTitle: 'إخلاء مسؤولية نظامي / Regulatory Disclaimer:',
+                disclaimerText: 'تعد مخرجات هذه الحاسبة نماذج استرشادية وتقديرية للأغراض المحاسبية الداخلية، ولا تغني عن الاستشارة المهنية للمستشار الزكوي والضريبي المعتمد، كما لا تمثل إقراراً رسمياً ملزماً لهيئة الزكاة والضريبة والجمارك (ZATCA). يتعين مراجعة العقود الفردية وتواريخ التوريد الفعلية بدقة لتفادي الغرامات.'
+            },
+            en: {
+                bannerText: 'Facing ZATCA audits on Advance Payments & VAT Progress Invoices?',
+                appTitle: 'Saudi VAT Advance Payment & Revenue Reconciliation Calculator',
+                appSubtitle: 'In accordance with Article (20) of KSA VAT Executive Regulations (ZATCA)',
+                ruleLbl: 'Tax Due Date Rule:',
+                ruleDesc: 'Date of supply, payment receipt, or invoice issuance (whichever is earlier)',
+                rateLbl: 'Standard VAT Rate: 15%',
+                inputsHeading: 'Contract & Advance Payment Inputs',
+                lblContractVal: 'Total Contract Value (Exclusive or Inclusive)',
+                lblTaxMode: 'Input Amounts Tax Treatment',
+                optExclusive: 'Amounts Exclusive of VAT (+15% will be added)',
+                optInclusive: 'Amounts Inclusive of VAT (15% included)',
+                lblAdvanceReceived: 'Advance Payment Received (Cash/Wire)',
+                advanceTaxEvent: 'Immediate VAT Liability Triggered',
+                lblAdvInvChk: 'Advance VAT Invoice previously issued & declared',
+                lblCurrentDelivery: 'Value of Work/Supplies Delivered in Current Period',
+                lblAdvAmortRate: 'Advance Payment Amortization/Deduction Rate (%)',
+                amortHelp: 'This portion is offset from current billing to avoid double VAT taxation.',
+                lblRetentionRate: 'Retention Guarantee Rate If Applicable (%)',
+                retentionNote: '*ZATCA Notice: Retention amounts are fully taxable upon milestone invoice issuance.',
+                btnReset: 'Reset Values',
+                btnCsv: 'Export CSV Summary',
+                resTitleBadge: 'Current Tax Period VAT Return Entry',
+                resTitleMain: 'Net VAT Due for Current Period',
+                vatRateBadge: '15% VAT',
+                resPayableExpl: 'Represents payable VAT on the current milestone invoice minus VAT already declared on amortized advance.',
+                calcBreakdownTitle: 'Accounting & VAT Reconciliation Breakdown',
+                lblRowAdv: 'Total Advance Payment Received (Net Tax Base)',
+                lblRowAdvSub: 'Subject to VAT upon initial cash receipt',
+                lblRowCurGross: 'Current Progress Milestone Value (Gross Base)',
+                lblRowCurSub: 'Before advance recovery deduction',
+                lblRowAmort: 'Advance Payment Amortized / Offset in Current Invoice',
+                lblRowAmortSub: 'Deducted from cash settlement; VAT adjusted to prevent duplication',
+                lblRowRetention: 'Contractual Retention Held',
+                lblRowRetSub: 'Reduces cash flow only; does not postpone VAT liability',
+                lblRowNetCash: 'Net Cash Amount Payable by Client',
+                lblRowNetCashSub: 'Inclusive of VAT, net of advance offset and retention',
+                boxAuditNoteTitle: 'ZATCA FATOORA Platform Compliance Note:',
+                boxAuditNoteDesc: 'When generating progress invoices under Phase 2 Integration, reference the UUID and invoice number of the initial advance tax invoice to avoid audit discrepancies.',
+                ctaCardTitle: 'Complete Automated KSA VAT Reconciliation Excel Pack',
+                ctaCardDesc: 'Pre-built formulas, progress billing schedules, and monthly ZATCA return mapping tools in one master workbook.',
+                ctaCardBtn: 'Download Master Excel ($29)',
+                disclaimerTitle: 'Regulatory Disclaimer:',
+                disclaimerText: 'This calculator provides computational estimates for internal management. It is not official legal or tax counsel and does not bind ZATCA. Verify all figures against formal contractual terms and official VAT filing rules.'
+            }
+        };
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'ar' ? 'en' : 'ar';
+            document.documentElement.lang = currentLang;
+            document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+
+            const t = i18n[currentLang];
+            document.getElementById('lang-toggle').innerText = currentLang === 'ar' ? 'English' : 'العربية';
+            document.getElementById('banner-text').innerText = t.bannerText;
+            document.getElementById('app-title').innerText = t.appTitle;
+            document.getElementById('app-subtitle').innerText = t.appSubtitle;
+            document.getElementById('rule-lbl').innerText = t.ruleLbl;
+            document.getElementById('rule-desc').innerText = t.ruleDesc;
+            document.getElementById('rate-lbl').innerText = t.rateLbl;
+            document.getElementById('inputs-heading').querySelector('span').innerText = t.inputsHeading;
+            document.getElementById('lbl-contract-val').innerText = t.lblContractVal;
+            document.getElementById('lbl-tax-mode').innerText = t.lblTaxMode;
+            document.getElementById('opt-exclusive').innerText = t.optExclusive;
+            document.getElementById('opt-inclusive').innerText = t.optInclusive;
+            document.getElementById('lbl-advance-received').innerText = t.lblAdvanceReceived;
+            document.getElementById('advance-tax-event').innerText = t.advanceTaxEvent;
+            document.getElementById('lbl-adv-inv-chk').innerText = t.lblAdvInvChk;
+            document.getElementById('lbl-current-delivery').innerText = t.lblCurrentDelivery;
+            document.getElementById('lbl-adv-amort-rate').innerText = t.lblAdvAmortRate;
+            document.getElementById('amort-help').innerText = t.amortHelp;
+            document.getElementById('lbl-retention-rate').innerText = t.lblRetentionRate;
+            document.getElementById('retention-note').innerText = t.retentionNote;
+            document.getElementById('btn-reset').innerText = t.btnReset;
+            document.getElementById('btn-csv').innerText = t.btnCsv;
+            document.getElementById('res-title-badge').innerText = t.resTitleBadge;
+            document.getElementById('res-title-main').innerText = t.resTitleMain;
+            document.getElementById('vat-rate-badge').innerText = t.vatRateBadge;
+            document.getElementById('res-payable-expl').innerText = t.resPayableExpl;
+            document.getElementById('calc-breakdown-title').innerText = t.calcBreakdownTitle;
+            document.getElementById('lbl-row-adv').innerText = t.lblRowAdv;
+            document.getElementById('lbl-row-adv-sub').innerText = t.lblRowAdvSub;
+            document.getElementById('lbl-row-cur-gross').innerText = t.lblRowCurGross;
+            document.getElementById('lbl-row-cur-sub').innerText = t.lblRowCurSub;
+            document.getElementById('lbl-row-amort').innerText = t.lblRowAmort;
+            document.getElementById('lbl-row-amort-sub').innerText = t.lblRowAmortSub;
+            document.getElementById('lbl-row-retention').innerText = t.lblRowRetention;
+            document.getElementById('lbl-row-ret-sub').innerText = t.lblRowRetSub;
+            document.getElementById('lbl-row-net-cash').innerText = t.lblRowNetCash;
+            document.getElementById('lbl-row-net-cash-sub').innerText = t.lblRowNetCashSub;
+            document.getElementById('box-audit-note-title').innerText = t.boxAuditNoteTitle;
+            document.getElementById('box-audit-note-desc').innerText = t.boxAuditNoteDesc;
+            document.getElementById('cta-card-title').innerText = t.ctaCardTitle;
+            document.getElementById('cta-card-desc').innerText = t.ctaCardDesc;
+            document.getElementById('cta-card-btn').innerText = t.ctaCardBtn;
+            document.getElementById('disclaimer-title').innerText = t.disclaimerTitle;
+            document.getElementById('disclaimer-text').innerText = t.disclaimerText;
+            
+            calculateVAT();
+        }
+
+        function updateAmortSlider(val) {
+            document.getElementById('amort-pct-display').innerText = val + '%';
+            calculateVAT();
+        }
+
+        function formatCurrency(num) {
+            return new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(num);
+        }
+
+        function calculateVAT() {
+            const vatRate = 0.15;
+            const taxMode = document.getElementById('taxInclusive').value;
+            const rawAdvance = parseFloat(document.getElementById('advanceReceived').value) || 0;
+            const rawMilestone = parseFloat(document.getElementById('currentMilestone').value) || 0;
+            const amortPct = parseFloat(document.getElementById('amortizationRate').value) || 0;
+            const retentionPct = parseFloat(document.getElementById('retentionRate').value) || 0;
+
+            let advanceNet = 0;
+            let advanceVat = 0;
+            let milestoneNet = 0;
+            let milestoneGross = 0;
+
+            if (taxMode === 'inclusive') {
+                advanceNet = rawAdvance / (1 + vatRate);
+                advanceVat = rawAdvance - advanceNet;
+                milestoneNet = rawMilestone / (1 + vatRate);
+                milestoneGross = rawMilestone;
+            } else {
+                advanceNet = rawAdvance;
+                advanceVat = rawAdvance * vatRate;
+                milestoneNet = rawMilestone;
+                milestoneGross = rawMilestone * (1 + vatRate);
+            }
+
+            // Amortization portion of advance against current milestone
+            const advanceAmortizedNet = Math.min(milestoneNet * (amortPct / 100), advanceNet);
+            const advanceAmortizedVat = advanceAmortizedNet * vatRate;
+
+            // Milestone gross VAT
+            const milestoneVat = milestoneNet * vatRate;
+
+            // Net VAT due for this milestone invoice (Gross milestone VAT minus already declared advance VAT)
+            const netVatPayablePeriod = Math.max(0, milestoneVat - advanceAmortizedVat);
+
+            // Retention calculation (based on net milestone value)
+            const retentionDeduction = milestoneNet * (retentionPct / 100);
+
+            // Customer payable cash amount: (Milestone Net - Advance Amortized - Retention) + Net VAT Payable
+            const invoiceNetCharge = milestoneNet - advanceAmortizedNet - retentionDeduction;
+            const customerCashTotal = invoiceNetCharge + netVatPayablePeriod;
+
+            // Update UI elements
+            document.getElementById('totalVatPayable').innerText = formatCurrency(netVatPayablePeriod);
+            document.getElementById('val-adv-net').innerText = formatCurrency(advanceNet) + ' SAR';
+            document.getElementById('val-adv-vat').innerText = '(' + (currentLang === 'ar' ? 'ضريبتها المسددة: ' : 'Declared VAT: ') + formatCurrency(advanceVat) + ' SAR)';
+            document.getElementById('val-cur-gross').innerText = formatCurrency(milestoneNet) + ' SAR';
+            document.getElementById('val-adv-amort-net').innerText = '- ' + formatCurrency(advanceAmortizedNet) + ' SAR';
+            document.getElementById('val-adv-amort-vat').innerText = '(' + (currentLang === 'ar' ? 'ضريبة سبق إقرارها: -' : 'Prior VAT Offset: -') + formatCurrency(advanceAmortizedVat) + ')';
+            document.getElementById('val-retention-amount').innerText = formatCurrency(retentionDeduction) + ' SAR';
+            document.getElementById('val-customer-payable').innerText = formatCurrency(Math.max(0, customerCashTotal)) + ' SAR';
+        }
+
+        function resetForm() {
+            document.getElementById('contractAmount').value = 100000;
+            document.getElementById('taxInclusive').value = 'exclusive';
+            document.getElementById('advanceReceived').value = 30000;
+            document.getElementById('currentMilestone').value = 50000;
+            document.getElementById('amortizationRate').value = 30;
+            document.getElementById('retentionRate').value = 10;
+            document.getElementById('advanceInvoiced').checked = true;
+            document.getElementById('amort-pct-display').innerText = '30%';
+            calculateVAT();
+        }
+
+        function exportCSV() {
+            const totalVat = document.getElementById('totalVatPayable').innerText;
+            const advNet = document.getElementById('val-adv-net').innerText;
+            const curGross = document.getElementById('val-cur-gross').innerText;
+            const amortNet = document.getElementById('val-adv-amort-net').innerText;
+            const retentionVal = document.getElementById('val-retention-amount').innerText;
+            const cashVal = document.getElementById('val-customer-payable').innerText;
+
+            const rows = [
+                ["Metric / البيان", "Value (SAR) / القيمة"],
+                ["Advance Payment Base / أساس الدفعة المقدمة", advNet.replace(' SAR', '')],
+                ["Current Milestone Base / قيمة إنجاز الأعمال", curGross.replace(' SAR', '')],
+                ["Advance Offset / الدفعة المقدمة المستهلكة", amortNet.replace(' SAR', '')],
+                ["Retention Deducted / محتجز الضمان المستقطع", retentionVal.replace(' SAR', '')],
+                ["Net Period VAT Due / صافي الضريبة المستحقة للإقرار", totalVat],
+                ["Net Cash Due from Client / صافي المستحق نقداً على العميل", cashVal.replace(' SAR', '')]
+            ];
+
+            let csvContent = "data:text/csv;charset=utf-8,\uFEFF";
+            rows.forEach(function(rowArray) {
+                let row = rowArray.map(item => `"${item}"`).join(",");
+                csvContent += row + "\r\n";
+            });
+
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", `zatca_advance_vat_recon_${new Date().toISOString().slice(0,10)}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // Run on load
+        window.addEventListener('DOMContentLoaded', () => {
+            calculateVAT();
+        });
+    </script>
+</body>
+</html>

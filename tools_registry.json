@@ -551,5 +551,12 @@
     "title_ar": "حاسبة تكاليف ورسوم تسجيل العلامات التجارية في السعودية (الملكية الفكرية)",
     "description_en": "Calculate official SAIP trademark filing, gazette publication, 10-year registration fees, agent legal fees, and VAT across multiple Nice classes in KSA.",
     "date": "2026-12-16"
+  },
+  {
+    "slug": "saudi-vat-transitional-and-advance-payment-reconciliation-calculator",
+    "title_en": "Saudi VAT Advance Payment & Revenue Reconciliation Calculator",
+    "title_ar": "حاسبة تسوية ضريبة القيمة المضافة للتحصيلات والدفعات المقدمة",
+    "description_en": "Calculate ZATCA VAT liabilities on advance payments, customer deposits, unearned revenue, and progress billings under KSA VAT regulations.",
+    "date": "2026-12-17"
   }
 ]
