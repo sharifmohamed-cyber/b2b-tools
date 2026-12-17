@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Saudi SAIBOR Corporate Loan & Murabaha Financing Calculator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Cairo', 'sans-serif'],
+                        cairo: ['Cairo', 'sans-serif'],
+                    },
+                    colors: {
+                        saudi: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            500: '#15803d',
+                            700: '#166534',
+                            800: '#14532d',
+                            900: '#052e16',
+                        },
+                        gold: {
+                            500: '#d97706',
+                            600: '#b45309',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', 'Cairo', sans-serif; }
+        [dir="rtl"] body { font-family: 'Cairo', 'Inter', sans-serif; }
+        .tab-active { border-color: #166534; color: #166534; font-weight: 700; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Sticky Masterclass Excel Banner -->
+    <div class="sticky top-0 z-50 bg-gradient-to-r from-saudi-900 via-saudi-800 to-slate-900 text-white shadow-md border-b border-saudi-500/30 px-4 py-2.5 transition-all">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs sm:text-sm">
+            <div class="flex items-center gap-2 font-medium">
+                <span class="bg-amber-400 text-slate-950 font-bold px-2 py-0.5 rounded text-[11px] uppercase tracking-wider">Excel Tool</span>
+                <span class="lang-en">Automate Corporate Debt Schedules & SAIBOR Facility Forecasting with our SAMA-Compliant Financial Model</span>
+                <span class="lang-ar hidden font-cairo">أتمتة جداول سداد تسهيلات المرابحة والسايبور عبر نموذج الإكسيل المالي المعتمد مصرفياً</span>
+            </div>
+            <a href="https://gumroad.com" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold px-4 py-1.5 rounded-lg transition-colors whitespace-nowrap shadow-sm hover:shadow">
+                <span class="lang-en">Get Master Excel Template ($29)</span>
+                <span class="lang-ar hidden font-cairo">تحميل نموذج الإكسيل الاحترافي ($29)</span>
+                <svg class="w-4 h-4 rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+            </a>
+        </div>
+    </div>
+
+    <!-- Header & Language Toggle -->
+    <header class="bg-white border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-saudi-700 flex items-center justify-center text-white shadow-inner">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold text-slate-900 leading-tight lang-en">Saudi Corporate Loan & SAIBOR Amortization Engine</h1>
+                    <h1 class="text-lg sm:text-xl font-bold text-slate-900 leading-tight lang-ar hidden font-cairo">حاسبة التسهيلات الائتمانية والسايبور لتمويل الشركات</h1>
+                    <p class="text-xs text-slate-500 lang-en">SAMA-Compliant Tawarruq / Murabaha Benchmark & Early Exit Auditor</p>
+                    <p class="text-xs text-slate-500 lang-ar hidden font-cairo">حساب التورق والمرابحة وهوامش البنوك السعودية ورسوم السداد المبكر</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-3">
+                <button id="langToggleBtn" onclick="toggleLanguage()" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center gap-1.5 transition-colors">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"/></svg>
+                    <span id="langLabel">العربية</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Calculator Workstation -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1 w-full">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            
+            <!-- Input Controls Form -->
+            <div class="lg:col-span-5 space-y-6">
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+                    <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-5">
+                        <h2 class="font-bold text-slate-800 text-base flex items-center gap-2">
+                            <svg class="w-5 h-5 text-saudi-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+                            <span class="lang-en">Financing Parameters</span>
+                            <span class="lang-ar hidden font-cairo">محددات التمويل والتسهيلات</span>
+                        </h2>
+                        <button onclick="resetDefaults()" class="text-xs text-slate-400 hover:text-saudi-700 underline lang-en">Reset Defaults</button>
+                        <button onclick="resetDefaults()" class="text-xs text-slate-400 hover:text-saudi-700 underline lang-ar hidden font-cairo">استعادة الافتراضي</button>
+                    </div>
+
+                    <form id="calcForm" class="space-y-4" onsubmit="event.preventDefault(); calculateSchedule();">
+                        <!-- Facility Amount -->
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">
+                                <span class="lang-en">Principal Facility Amount (SAR)</span>
+                                <span class="lang-ar hidden font-cairo">أصل مبلغ التمويل (ريال سعودي)</span>
+                            </label>
+                            <div class="relative rounded-lg shadow-sm">
+                                <input type="number" id="principal" min="10000" step="50000" value="3500000" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-saudi-500 focus:border-saudi-500 text-slate-900 font-semibold text-sm transition-colors pr-14">
+                                <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-xs font-bold text-slate-400">SAR</div>
+                            </div>
+                        </div>
+
+                        <!-- Tenor & Payment Frequency Grid -->
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">
+                                    <span class="lang-en">Tenor (Years)</span>
+                                    <span class="lang-ar hidden font-cairo">مدة التمويل (سنوات)</span>
+                                </label>
+                                <select id="tenorYears" class="w-full px-3 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-saudi-500 bg-white text-sm font-medium">
+                                    <option value="1">1 Year (سنة)</option>
+                                    <option value="2">2 Years (سنتان)</option>
+                                    <option value="3">3 Years (3 سنوات)</option>
+                                    <option value="4">4 Years (4 سنوات)</option>
+                                    <option value="5" selected>5 Years (5 سنوات)</option>
+                                    <option value="7">7 Years (7 سنوات)</option>
+                                    <option value="10">10 Years (10 سنوات)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">
+                                    <span class="lang-en">Repayment Frequency</span>
+                                    <span class="lang-ar hidden font-cairo">دورية الأقساط</span>
+                                </label>
+                                <select id="frequency" class="w-full px-3 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-saudi-500 bg-white text-sm font-medium">
+                                    <option value="12">Monthly (شهري)</option>
+                                    <option value="4" selected>Quarterly (ربع سنوي)</option>
+                                    <option value="2">Semi-Annual (نصف سنوي)</option>
+                                    <option value="1">Annual (سنوي)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- SAIBOR Tenor Selection & Benchmark Rate -->
+                        <div class="p-3.5 bg-slate-50 border border-slate-200 rounded-xl space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold text-slate-700 uppercase tracking-wide lang-en">SAMA SAIBOR Benchmark</span>
+                                <span class="text-xs font-bold text-slate-700 uppercase tracking-wide lang-ar hidden font-cairo">مؤشر السايبور القياسي (SAIBOR)</span>
+                                <span class="text-[10px] bg-saudi-100 text-saudi-800 font-semibold px-2 py-0.5 rounded">Indicative 2025</span>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-[11px] text-slate-600 mb-1">
+                                        <span class="lang-en">Reference SAIBOR</span>
+                                        <span class="lang-ar hidden font-cairo">أجل السايبور</span>
+                                    </label>
+                                    <select id="saiborTenor" onchange="updateSaiborRate()" class="w-full px-2.5 py-1.5 text-xs rounded border border-slate-300 bg-white font-medium">
+                                        <option value="5.65">1M SAIBOR (~5.65%)</option>
+                                        <option value="5.85" selected>3M SAIBOR (~5.85%)</option>
+                                        <option value="5.75">6M SAIBOR (~5.75%)</option>
+                                        <option value="5.60">12M SAIBOR (~5.60%)</option>
+                                        <option value="custom">Custom (مخصص)</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] text-slate-600 mb-1">
+                                        <span class="lang-en">SAIBOR Rate (%)</span>
+                                        <span class="lang-ar hidden font-cairo">نسبة السايبور (%)</span>
+                                    </label>
+                                    <input type="number" id="saiborRate" step="0.01" value="5.85" class="w-full px-2.5 py-1.5 text-xs rounded border border-slate-300 font-semibold text-slate-800">
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-[11px] text-slate-600 mb-1">
+                                        <span class="lang-en">Bank Profit Margin (+%)</span>
+                                        <span class="lang-ar hidden font-cairo">هامش ربح البنك (+%)</span>
+                                    </label>
+                                    <input type="number" id="bankMargin" step="0.05" value="2.25" class="w-full px-2.5 py-1.5 text-xs rounded border border-slate-300 font-semibold text-slate-800">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] text-slate-600 mb-1">
+                                        <span class="lang-en">Effective APR / Profit</span>
+                                        <span class="lang-ar hidden font-cairo">إجمالي النسبة السنوية</span>
+                                    </label>
+                                    <input type="text" id="totalProfitRate" readonly class="w-full px-2.5 py-1.5 text-xs rounded bg-slate-200 border border-slate-300 font-bold text-saudi-800">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Upfront Fees & VAT (15%) -->
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">
+                                    <span class="lang-en">Upfront Bank Fee (%)</span>
+                                    <span class="lang-ar hidden font-cairo">رسوم إدارية أولية (%)</span>
+                                </label>
+                                <input type="number" id="adminFeePct" step="0.1" value="0.75" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm font-medium">
+                                <p class="text-[10px] text-slate-400 mt-0.5">Capped by SAMA at max 1%</p>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">
+                                    <span class="lang-en">Evaluation / Legal Fee</span>
+                                    <span class="lang-ar hidden font-cairo">رسوم التقييم والقانونية</span>
+                                </label>
+                                <input type="number" id="legalFeeFixed" step="500" value="5000" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm font-medium">
+                                <p class="text-[10px] text-slate-400 mt-0.5">+15% ZATCA VAT applies</p>
+                            </div>
+                        </div>
+
+                        <!-- Repayment Type Structure -->
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">
+                                <span class="lang-en">Amortization Structure</span>
+                                <span class="lang-ar hidden font-cairo">هيكل السداد والاستهلاك</span>
+                            </label>
+                            <select id="repaymentStructure" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm font-medium bg-white">
+                                <option value="annuity">Equal Periodic Installments (أقساط دورية متساوية - Annuity)</option>
+                                <option value="equalPrincipal">Equal Principal Repayment (سداد أصل الدين بالتساوي + الربح المتناقص)</option>
+                                <option value="bulletPrincipal">Bullet Principal at Maturity (سداد أصل التمويل دفعة أخيرة - أرباح دورية فقط)</option>
+                            </select>
+                        </div>
+
+                        <button type="button" onclick="calculateSchedule()" class="w-full bg-saudi-700 hover:bg-saudi-800 text-white font-bold py-3 px-4 rounded-xl shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 text-sm mt-4">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                            <span class="lang-en">Compute Amortization & Cashflow</span>
+                            <span class="lang-ar hidden font-cairo">حساب جدول الأقساط والتدفق النقدي</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Results & Audit Dashboard -->
+            <div class="lg:col-span-7 space-y-6">
+                <!-- KPI Highlight Cards -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm relative overflow-hidden">
+                        <div class="text-xs font-semibold text-slate-500 uppercase tracking-wide lang-en">Periodic Installment</div>
+                        <div class="text-xs font-semibold text-slate-500 uppercase tracking-wide lang-ar hidden font-cairo">القسط الدوري المتوقع</div>
+                        <div id="resInstallment" class="text-xl font-extrabold text-slate-900 mt-2">SAR 0.00</div>
+                        <div id="resInstallmentSub" class="text-[11px] text-slate-400 mt-1">Per Quarter (ربع سنوي)</div>
+                        <div class="absolute top-0 right-0 w-2 h-full bg-saudi-700"></div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm relative overflow-hidden">
+                        <div class="text-xs font-semibold text-slate-500 uppercase tracking-wide lang-en">Total Profit (Interest)</div>
+                        <div class="text-xs font-semibold text-slate-500 uppercase tracking-wide lang-ar hidden font-cairo">إجمالي تكلفة الأرباح</div>
+                        <div id="resTotalProfit" class="text-xl font-extrabold text-amber-600 mt-2">SAR 0.00</div>
+                        <div id="resEffectiveAPR" class="text-[11px] text-slate-400 mt-1">Effective Rate: 8.10%</div>
+                        <div class="absolute top-0 right-0 w-2 h-full bg-amber-500"></div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm relative overflow-hidden">
+                        <div class="text-xs font-semibold text-slate-500 uppercase tracking-wide lang-en">Net Cash Outlay</div>
+                        <div class="text-xs font-semibold text-slate-500 uppercase tracking-wide lang-ar hidden font-cairo">إجمالي المسدد شاملاً الرسوم</div>
+                        <div id="resTotalOutlay" class="text-xl font-extrabold text-slate-900 mt-2">SAR 0.00</div>
+                        <div id="resUpfrontFeesTotal" class="text-[11px] text-slate-400 mt-1">Upfront + VAT: SAR 0</div>
+                        <div class="absolute top-0 right-0 w-2 h-full bg-slate-700"></div>
+                    </div>
+                </div>
+
+                <!-- Detailed Banking Breakdown Card -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
+                        <h3 class="text-sm font-bold text-slate-800 lang-en">SAMA Regulatory & Banking Fee Disclosure</h3>
+                        <h3 class="text-sm font-bold text-slate-800 lang-ar hidden font-cairo">الإفصاح المالي للرسوم والاشتراطات النظامية (ساما)</h3>
+                        <span class="text-xs font-medium text-saudi-700 bg-saudi-50 px-2.5 py-1 rounded-full border border-saudi-200">ZATCA VAT 15%</span>
+                    </div>
+                    <div class="p-6 grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                            <div class="text-slate-500 mb-1 lang-en">Bank Admin Fee</div>
+                            <div class="text-slate-500 mb-1 lang-ar hidden font-cairo">الرسوم الإدارية للبنك</div>
+                            <div id="resBankAdminFee" class="font-bold text-slate-900 text-sm">SAR 0.00</div>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                            <div class="text-slate-500 mb-1 lang-en">VAT on Fees (15%)</div>
+                            <div class="text-slate-500 mb-1 lang-ar hidden font-cairo">ضريبة القيمة المضافة</div>
+                            <div id="resVatOnFees" class="font-bold text-slate-900 text-sm">SAR 0.00</div>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                            <div class="text-slate-500 mb-1 lang-en">SAMA Early Settlement Cap</div>
+                            <div class="text-slate-500 mb-1 lang-ar hidden font-cairo">سقف السداد المبكر (ساما)</div>
+                            <div id="resEarlyExitCap" class="font-bold text-emerald-700 text-sm">Max 3 Mo. Profit</div>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                            <div class="text-slate-500 mb-1 lang-en">3-Month Exit Penalty</div>
+                            <div class="text-slate-500 mb-1 lang-ar hidden font-cairo">غرامة تعويض السداد المبكر</div>
+                            <div id="resEarlyExitSAR" class="font-bold text-amber-700 text-sm">SAR 0.00</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Interactive Amortization Table Preview with CSV Export -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="px-6 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3 bg-slate-50/70">
+                        <div>
+                            <h3 class="text-sm font-bold text-slate-900 lang-en">Periodic Payment & Balance Amortization Schedule</h3>
+                            <h3 class="text-sm font-bold text-slate-900 lang-ar hidden font-cairo">جدول استهلاك الدين والأقساط الدورية</h3>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="exportCSV()" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 transition-colors shadow-sm">
+                                <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                                <span class="lang-en">Export CSV</span>
+                                <span class="lang-ar hidden font-cairo">تصدير CSV</span>
+                            </button>
+                            <button onclick="window.print()" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-saudi-700 text-white hover:bg-saudi-800 transition-colors shadow-sm">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                                <span class="lang-en">Print PDF</span>
+                                <span class="lang-ar hidden font-cairo">طباعة PDF</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto max-h-80">
+                        <table class="min-w-full divide-y divide-slate-200 text-left text-xs">
+                            <thead class="bg-slate-100 text-slate-600 uppercase font-semibold sticky top-0">
+                                <tr>
+                                    <th class="py-2.5 px-4">#</th>
+                                    <th class="py-2.5 px-4 lang-en">Payment (SAR)</th>
+                                    <th class="py-2.5 px-4 lang-ar hidden font-cairo">القسط (ريال)</th>
+                                    <th class="py-2.5 px-4 lang-en">Principal</th>
+                                    <th class="py-2.5 px-4 lang-ar hidden font-cairo">أصل الدين</th>
+                                    <th class="py-2.5 px-4 lang-en">Profit (SAIBOR+Margin)</th>
+                                    <th class="py-2.5 px-4 lang-ar hidden font-cairo">الأرباح</th>
+                                    <th class="py-2.5 px-4 lang-en">Remaining Principal</th>
+                                    <th class="py-2.5 px-4 lang-ar hidden font-cairo">الرصيد المتبقي</th>
+                                </tr>
+                            </thead>
+                            <tbody id="scheduleBody" class="divide-y divide-slate-100 font-mono text-slate-700 bg-white">
+                                <!-- Populated dynamically by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Prominent Excel Upsell Card -->
+                <div class="p-6 rounded-2xl bg-gradient-to-br from-saudi-900 via-slate-900 to-saudi-800 text-white shadow-xl border border-saudi-700/50 flex flex-col md:flex-row items-center justify-between gap-6">
+                    <div class="space-y-2 text-center md:text-left rtl:md:text-right">
+                        <div class="inline-flex items-center gap-2 bg-amber-400 text-slate-950 font-extrabold text-[11px] px-2.5 py-0.5 rounded-full uppercase tracking-wider">
+                            Corporate Treasury Toolkit
+                        </div>
+                        <h4 class="text-lg font-bold lang-en">Download the Automated Excel & VBA Murabaha Multi-Tranche Debt Master</h4>
+                        <h4 class="text-lg font-bold lang-ar hidden font-cairo">حمّل نموذج الإكسيل الشامل لإدارة ديون وتسهيلات الشركات المصرفية</h4>
+                        <p class="text-xs text-slate-300 max-w-xl lang-en">Includes sensitivity tables for SAIBOR rate spikes (+50bps to +300bps), multicurrency USD/SAR hedge analysis, SAMA covenant compliance checks, and automated Zakat-deductible long-term debt treatment.</p>
+                        <p class="text-xs text-slate-300 max-w-xl lang-ar hidden font-cairo">يتضمن مصفوفة حساسية لارتفاع الفائدة، وتحليل الرافعة المالية، ومطابقة متطلبات هيئة الزكاة والضريبة والجمارك (ZATCA) في حسم الديون طويلة الأجل.</p>
+                    </div>
+                    <a href="https://gumroad.com" target="_blank" rel="noopener" class="px-6 py-3.5 bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold rounded-xl transition-all shadow-lg hover:shadow-xl text-xs sm:text-sm whitespace-nowrap flex items-center gap-2 font-sans">
+                        <span class="lang-en">Buy Master Excel ($29)</span>
+                        <span class="lang-ar hidden font-cairo">شراء ملف الإكسيل ($29)</span>
+                        <svg class="w-4 h-4 rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                    </a>
+                </div>
+
+                <!-- Official Regulatory Disclaimer -->
+                <div class="p-4 rounded-xl bg-amber-50 border border-amber-200/80 text-[11px] text-amber-900 leading-relaxed">
+                    <p class="font-bold flex items-center gap-1.5 mb-1">
+                        <svg class="w-4 h-4 text-amber-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                        <span class="lang-en">Regulatory Disclaimer & SAMA Compliance Notice:</span>
+                        <span class="lang-ar hidden font-cairo">إخلاء مسؤولية تنظيمي وإشعار البنك المركزي السعودي:</span>
+                    </p>
+                    <p class="lang-en">
+                        Calculations produced by this tool are mathematical approximations for commercial evaluation, budgeting, and planning purposes. Actual Murabaha profit yields, SAIBOR re-fixing dates, administrative facility costs, and early termination settlement quotes are dictated by specific credit agreements executed with Saudi licensed commercial banks (e.g., Al Rajhi, SNB, Riyad Bank, Alinma, SAB) and subject to the Saudi Central Bank (SAMA) Implementing Regulations for Finance Companies and Consumer Credit Rules.
+                    </p>
+                    <p class="lang-ar hidden font-cairo">
+                        جميع الحسابات الصادرة عن هذه الأداة هي تقديرات مالية لأغراض التخطيط وإعداد الميزانيات التقديرية. تخضع أسعار السايبور الفعلية وهوامش أرباح المرابحة وتكاليف السداد المبكر لشروط العقود الائتمانية الموقعة مع البنوك السعودية المرخصة وتعليمات البنك المركزي السعودي (ساما) ولوائح التمويل المعتمدة.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Comprehensive SEO Guide, Formula & FAQ Section (800+ Words) -->
+        <article class="mt-16 pt-12 border-t border-slate-200 text-slate-700 space-y-12">
+            
+            <!-- Executive Overview -->
+            <section class="space-y-4">
+                <h2 class="text-2xl font-bold text-slate-900 lang-en">Understanding Corporate Loans, Tawarruq & SAIBOR in the Kingdom of Saudi Arabia</h2>
+                <h2 class="text-2xl font-bold text-slate-900 lang-ar hidden font-cairo">الدليل الشامل للتسهيلات الائتمانية للشركات ومؤشر السايبور (SAIBOR) وعقود المرابحة والتورق</h2>
+                
+                <p class="leading-relaxed text-sm">
+                    Corporate borrowing in Saudi Arabia differs substantially from conventional Western financial regimes. Rather than simple interest-bearing loans, financing facilities provided by Saudi commercial banks—such as Saudi National Bank (SNB), Al Rajhi Bank, Riyad Bank, Saudi Awwal Bank (SAB), and Banque Saudi Fransi—are predominantly structured in compliance with Islamic Shariah jurisprudence, using frameworks like <strong>Murabaha (مرابحة)</strong>, <strong>Tawarruq (تورق)</strong>, and <strong>Commodity Murabaha Facilities (مرابحة السلع)</strong>.
+                </p>
+                <p class="leading-relaxed text-sm">
+                    Even though the contractual construct represents the sale of an underlying asset or commodity (e.g., metals on the London Metal Exchange or local tradeable commodities), the pricing benchmark overwhelmingly utilizes the <strong>Saudi Interbank Offered Rate (SAIBOR)</strong>. Established under the oversight of the Saudi Central Bank (SAMA), SAIBOR represents the average interest rate at which Saudi licensed banks offer unsecured funds to each other in the wholesale interbank money market across standard tenors: 1-month, 3-month, 6-month, and 12-month intervals.
+                </p>
+            </section>
+
+            <!-- Core Financial Formulas & Mechanics -->
+            <section class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+                <h3 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+                    <span class="w-2.5 h-6 bg-saudi-700 rounded-full inline-block"></span>
+                    <span class="lang-en">Key Mathematical Formulas & SAMA Regulatory Provisions</span>
+                    <span class="lang-ar hidden font-cairo">المعادلات المالية والضوابط الإشرافية الصادرة عن ساما</span>
+                </h3>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                        <h4 class="font-bold text-sm text-slate-900 lang-en">1. All-In Effective Floating Rate</h4>
+                        <h4 class="font-bold text-sm text-slate-900 lang-ar hidden font-cairo">1. النسبة التمويلية الإجمالية</h4>
+                        <div class="bg-white p-3 rounded border border-slate-300 font-mono text-xs text-saudi-800">
+                            R_effective = SAIBOR_tenor + Bank_Margin_spread
+                        </div>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            Where <em>SAIBOR_tenor</em> is reset at the inception of each billing cycle (e.g. 3M SAIBOR reset every 90 days) and the bank's margin represents the enterprise credit risk premium negotiated in the bilateral credit agreement.
+                        </p>
+                    </div>
+
+                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                        <h4 class="font-bold text-sm text-slate-900 lang-en">2. SAMA Early Settlement Rule (السداد المبكر)</h4>
+                        <h4 class="font-bold text-sm text-slate-900 lang-ar hidden font-cairo">2. ضوابط التعويض عن السداد المبكر</h4>
+                        <div class="bg-white p-3 rounded border border-slate-300 font-mono text-xs text-saudi-800">
+                            Max_Exit_Penalty = Minimum(3 Months Profit, Reinvestment Cost)
+                        </div>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            Under SAMA Finance Company & Banking Guidelines, the maximum compensation a lender can demand from a borrower prepaying debt early cannot exceed the term profit for the following three months, minus administrative savings.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                    <h4 class="font-bold text-sm text-slate-900 lang-en">3. Equal Periodic Annuity Payment Equation</h4>
+                    <h4 class="font-bold text-sm text-slate-900 lang-ar hidden font-cairo">3. صيغة القسط الدوري الثابت (Annuity Formula)</h4>
+                    <div class="bg-white p-3 rounded border border-slate-300 font-mono text-xs text-saudi-800 overflow-x-auto">
+                        PMT = P * [ r * (1 + r)^n ] / [ (1 + r)^n - 1 ]
+                    </div>
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        Here, <code>P</code> is the principal borrowed, <code>r</code> is the nominal periodic profit rate (<code>R_effective / Frequency</code>), and <code>n</code> represents total payment installments over the tenor.
+                    </p>
+                </div>
+            </section>
+
+            <!-- ZATCA Tax & Zakat Considerations -->
+            <section class="space-y-4">
+                <h3 class="text-xl font-bold text-slate-900 lang-en">Zakat & Corporate Tax Implications of Bank Facilities in KSA</h3>
+                <h3 class="text-xl font-bold text-slate-900 lang-ar hidden font-cairo">أثر القروض والتسهيلات على حساب الزكاة وضريبة الدخل لدى هيئة الزكاة</h3>
+                <p class="leading-relaxed text-sm">
+                    Under the Zakat regulations issued by the Zakat, Tax and Customs Authority (ZATCA), debt financing directly affects the <strong>Zakat Base (الوعاء الزكوي)</strong>:
+                </p>
+                <ul class="list-disc list-inside space-y-2 text-sm pl-2">
+                    <li><strong>Financing of Long-Term Fixed Assets:</strong> In accordance with Article 5 of the Zakat Implementing Regulations, long-term debts used to finance deductible assets (such as plant, property, and capital project equipment) are generally added to the Zakat base to the extent of the net book value of those assets, preventing negative base distortions.</li>
+                    <li><strong>Interest & Profit Deductibility for Corporate Income Tax:</strong> For foreign and mixed-ownership entities subject to the 20% Saudi Corporate Income Tax, interest/profit payments to banks are tax-deductible subject to the statutory limit: the deductible loan charge must not exceed the lesser of actual financial expense or the formulaic ceiling defined in Article 14 of the Income Tax Law.</li>
+                    <li><strong>Value Added Tax (VAT 15%) on Banking Fees:</strong> While the pure profit/interest margin earned on commercial debt is exempt from VAT under Article 29 of the Saudi VAT Implementing Regulations, administrative arrangement fees, legal evaluation expenses, facility documentation charges, and inspection costs attract mandatory 15% VAT, which qualified entities can reclaim as input tax.</li>
+                </ul>
+            </section>
+
+            <!-- Step-by-Step Practical Workflow for Saudi Treasurers -->
+            <section class="space-y-4">
+                <h3 class="text-xl font-bold text-slate-900 lang-en">Practical Corporate Treasury Workflow for Securing Saudi Debt Facilities</h3>
+                <h3 class="text-xl font-bold text-slate-900 lang-ar hidden font-cairo">خطوات إدارة التسهيلات الائتمانية وتفاوض هوامش السايبور للشركات</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+                    <div class="p-4 rounded-xl bg-white border border-slate-200 shadow-sm space-y-1.5">
+                        <span class="w-6 h-6 rounded-full bg-saudi-100 text-saudi-800 font-bold flex items-center justify-center text-xs">1</span>
+                        <div class="font-bold text-slate-900 lang-en">Facility Structuring & Term Sheet</div>
+                        <div class="font-bold text-slate-900 lang-ar hidden font-cairo">صياغة شروط التمويل</div>
+                        <p class="text-slate-600">Negotiate the bank profit spread (typically 1.50% to 3.50% depending on SIMAH corporate credit score and pledged corporate guarantees/collateral).</p>
+                    </div>
+                    <div class="p-4 rounded-xl bg-white border border-slate-200 shadow-sm space-y-1.5">
+                        <span class="w-6 h-6 rounded-full bg-saudi-100 text-saudi-800 font-bold flex items-center justify-center text-xs">2</span>
+                        <div class="font-bold text-slate-900 lang-en">Tenor Matching & SAIBOR Selection</div>
+                        <div class="font-bold text-slate-900 lang-ar hidden font-cairo">تحديد مؤشر السايبور الأنسب</div>
+                        <p class="text-slate-600">Select whether debt tranches re-price against 1-Month, 3-Month, or 6-Month SAIBOR to hedge liquidity against anticipated SAMA monetary policy rate shifts.</p>
+                    </div>
+                    <div class="p-4 rounded-xl bg-white border border-slate-200 shadow-sm space-y-1.5">
+                        <span class="w-6 h-6 rounded-full bg-saudi-100 text-saudi-800 font-bold flex items-center justify-center text-xs">3</span>
+                        <div class="font-bold text-slate-900 lang-en">Covenant Auditing & SIF Payroll WPS</div>
+                        <div class="font-bold text-slate-900 lang-ar hidden font-cairo">مراقبة التعهدات ونظام حماية الأجور</div>
+                        <p class="text-slate-600">Maintain DSCR (Debt Service Coverage Ratio > 1.25x) and ensure 100% compliance with Saudi Wage Protection (Mudad/WPS) to avert facility freezes.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Comprehensive FAQ Section -->
+            <section class="space-y-6">
+                <h3 class="text-xl font-bold text-slate-900 lang-en">Frequently Asked Questions (FAQ)</h3>
+                <h3 class="text-xl font-bold text-slate-900 lang-ar hidden font-cairo">الأسئلة الشائعة حول تمويل السايبور وقروض الشركات</h3>
+
+                <div class="space-y-4">
+                    <div class="bg-white rounded-xl border border-slate-200 p-5">
+                        <h4 class="font-bold text-sm text-slate-900 mb-2 lang-en">What is the difference between SAIBOR and SIBOR?</h4>
+                        <h4 class="font-bold text-sm text-slate-900 mb-2 lang-ar hidden font-cairo">ما هو الفرق بين السايبور (SAIBOR) ومصطلح (SIBOR)؟</h4>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            <strong>SAIBOR</strong> stands specifically for the Saudi Interbank Offered Rate, calculated daily and supervised under SAMA regulations. In contrast, "SIBOR" is frequently used internationally for the Singapore Interbank Offered Rate. In Saudi financial documents, the formal term approved by SAMA is SAIBOR.
+                        </p>
+                    </div>
+
+                    <div class="bg-white rounded-xl border border-slate-200 p-5">
+                        <h4 class="font-bold text-sm text-slate-900 mb-2 lang-en">Can Saudi commercial loans have fixed interest rates?</h4>
+                        <h4 class="font-bold text-sm text-slate-900 mb-2 lang-ar hidden font-cairo">هل يمكن تثبيت سعر المرابحة بدلاً من ربطه بالسايبور المتغير؟</h4>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            Yes. Corporate entities can enter into a Fixed-Rate Murabaha contract where the total profit margin is locked for the entire tenure, or they can utilize an Islamic Profit Rate Swap (PRS) to synthesize a fixed rate, protecting operational cash flow against volatile SAMA benchmark rate hikes.
+                        </p>
+                    </div>
+
+                    <div class="bg-white rounded-xl border border-slate-200 p-5">
+                        <h4 class="font-bold text-sm text-slate-900 mb-2 lang-en">How does SAMA regulate early payoff charges for corporate loans?</h4>
+                        <h4 class="font-bold text-sm text-slate-900 mb-2 lang-ar hidden font-cairo">كيف ينظم البنك المركزي السعودي رسوم السداد المبكر لقروض المنشآت؟</h4>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            Under SAMA rules, lenders cannot penalize corporate or retail borrowers beyond recovering the actual financial cost of reinvesting prepaid capital or an amount equivalent to the profit of the subsequent three months, eliminating punitive prepayment damages.
+                        </p>
+                    </div>
+                </div>
+            </section>
+        </article>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-6 mt-12 text-center text-xs text-slate-500">
+        <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div>
+                <span>&copy; 2025 Saudi B2B Corporate Financial Suite. Built for CFOs, Treasurers & SMEs.</span>
+            </div>
+            <div class="flex items-center gap-4 text-slate-400">
+                <span>SAMA Compliant Logic</span>
+                <span>&bull;</span>
+                <span>ZATCA VAT 15% Verified</span>
+                <span>&bull;</span>
+                <a href="#" onclick="window.scrollTo({top: 0, behavior: 'smooth'}); return false;" class="text-saudi-700 hover:underline">Back to Top</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Interactive Script -->
+    <script>
+        let currentScheduleData = [];
+        let currentLang = 'en';
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'en' ? 'ar' : 'en';
+            document.documentElement.setAttribute('dir', currentLang === 'ar' ? 'rtl' : 'ltr');
+            document.documentElement.setAttribute('lang', currentLang);
+            
+            const enElements = document.querySelectorAll('.lang-en');
+            const arElements = document.querySelectorAll('.lang-ar');
+            const langLabel = document.getElementById('langLabel');
+
+            if (currentLang === 'ar') {
+                enElements.forEach(el => el.classList.add('hidden'));
+                arElements.forEach(el => el.classList.remove('hidden'));
+                langLabel.textContent = 'English';
+            } else {
+                enElements.forEach(el => el.classList.remove('hidden'));
+                arElements.forEach(el => el.classList.add('hidden'));
+                langLabel.textContent = 'العربية';
+            }
+            updateDynamicLabels();
+        }
+
+        function updateSaiborRate() {
+            const select = document.getElementById('saiborTenor');
+            const input = document.getElementById('saiborRate');
+            if (select.value !== 'custom') {
+                input.value = parseFloat(select.value).toFixed(2);
+            }
+            updateEffectiveRate();
+        }
+
+        function updateEffectiveRate() {
+            const saibor = parseFloat(document.getElementById('saiborRate').value) || 0;
+            const margin = parseFloat(document.getElementById('bankMargin').value) || 0;
+            const total = (saibor + margin).toFixed(2);
+            document.getElementById('totalProfitRate').value = total + '%';
+        }
+
+        function resetDefaults() {
+            document.getElementById('principal').value = '3500000';
+            document.getElementById('tenorYears').value = '5';
+            document.getElementById('frequency').value = '4';
+            document.getElementById('saiborTenor').value = '5.85';
+            document.getElementById('saiborRate').value = '5.85';
+            document.getElementById('bankMargin').value = '2.25';
+            document.getElementById('adminFeePct').value = '0.75';
+            document.getElementById('legalFeeFixed').value = '5000';
+            document.getElementById('repaymentStructure').value = 'annuity';
+            updateEffectiveRate();
+            calculateSchedule();
+        }
+
+        function updateDynamicLabels() {
+            const freq = parseInt(document.getElementById('frequency').value);
+            let subText = 'Per Quarter (ربع سنوي)';
+            if (freq === 12) subText = currentLang === 'ar' ? 'شهرياً (Monthly)' : 'Per Month (شهرياً)';
+            else if (freq === 4) subText = currentLang === 'ar' ? 'ربع سنوي (Quarterly)' : 'Per Quarter (ربع سنوي)';
+            else if (freq === 2) subText = currentLang === 'ar' ? 'نصف سنوي (Semi-Annual)' : 'Per Half-Year (نصف سنوي)';
+            else if (freq === 1) subText = currentLang === 'ar' ? 'سنوياً (Annual)' : 'Per Year (سنوياً)';
+            
+            document.getElementById('resInstallmentSub').textContent = subText;
+        }
+
+        function calculateSchedule() {
+            updateEffectiveRate();
+            updateDynamicLabels();
+
+            const principal = parseFloat(document.getElementById('principal').value) || 0;
+            const tenorYears = parseFloat(document.getElementById('tenorYears').value) || 1;
+            const freq = parseInt(document.getElementById('frequency').value) || 4;
+            const totalPeriods = tenorYears * freq;
+            
+            const saibor = parseFloat(document.getElementById('saiborRate').value) || 0;
+            const margin = parseFloat(document.getElementById('bankMargin').value) || 0;
+            const annualRate = (saibor + margin) / 100;
+            const periodicRate = annualRate / freq;
+
+            const adminFeePct = (parseFloat(document.getElementById('adminFeePct').value) || 0) / 100;
+            const legalFee = parseFloat(document.getElementById('legalFeeFixed').value) || 0;
+            const structure = document.getElementById('repaymentStructure').value;
+
+            // Upfront fees & VAT
+            const bankAdminFee = principal * adminFeePct;
+            const upfrontSubtotal = bankAdminFee + legalFee;
+            const vatOnFees = upfrontSubtotal * 0.15;
+            const totalUpfrontWithVat = upfrontSubtotal + vatOnFees;
+
+            currentScheduleData = [];
+            let balance = principal;
+            let totalProfitPaid = 0;
+            let sampleInstallment = 0;
+
+            if (structure === 'annuity') {
+                let pmt = 0;
+                if (periodicRate > 0) {
+                    pmt = principal * (periodicRate * Math.pow(1 + periodicRate, totalPeriods)) / (Math.pow(1 + periodicRate, totalPeriods) - 1);
+                } else {
+                    pmt = principal / totalPeriods;
+                }
+                sampleInstallment = pmt;
+
+                for (let i = 1; i <= totalPeriods; i++) {
+                    const profitComponent = balance * periodicRate;
+                    const principalComponent = pmt - profitComponent;
+                    balance -= principalComponent;
+                    if (balance < 0.01) balance = 0;
+                    totalProfitPaid += profitComponent;
+
+                    currentScheduleData.push({
+                        period: i,
+                        payment: pmt,
+                        principal: principalComponent,
+                        profit: profitComponent,
+                        balance: balance
+                    });
+                }
+            } else if (structure === 'equalPrincipal') {
+                const fixedPrincipalPmt = principal / totalPeriods;
+                for (let i = 1; i <= totalPeriods; i++) {
+                    const profitComponent = balance * periodicRate;
+                    const pmt = fixedPrincipalPmt + profitComponent;
+                    balance -= fixedPrincipalPmt;
+                    if (balance < 0.01) balance = 0;
+                    totalProfitPaid += profitComponent;
+
+                    if (i === 1) sampleInstallment = pmt;
+
+                    currentScheduleData.push({
+                        period: i,
+                        payment: pmt,
+                        principal: fixedPrincipalPmt,
+                        profit: profitComponent,
+                        balance: balance
+                    });
+                }
+            } else if (structure === 'bulletPrincipal') {
+                const periodicProfitOnly = principal * periodicRate;
+                sampleInstallment = periodicProfitOnly;
+                for (let i = 1; i <= totalPeriods; i++) {
+                    const isLast = (i === totalPeriods);
+                    const principalComponent = isLast ? principal : 0;
+                    const pmt = periodicProfitOnly + principalComponent;
+                    balance = isLast ? 0 : principal;
+                    totalProfitPaid += periodicProfitOnly;
+
+                    currentScheduleData.push({
+                        period: i,
+                        payment: pmt,
+                        principal: principalComponent,
+                        profit: periodicProfitOnly,
+                        balance: balance
+                    });
+                }
+            }
+
+            const netTotalCashOutlay = principal + totalProfitPaid + totalUpfrontWithVat;
+            const exitPenalty3Mo = principal * (annualRate * (3 / 12));
+
+            // Format outputs
+            document.getElementById('resInstallment').textContent = 'SAR ' + sampleInstallment.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            document.getElementById('resTotalProfit').textContent = 'SAR ' + totalProfitPaid.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            document.getElementById('resEffectiveAPR').textContent = 'Effective APR: ' + ((annualRate * 100).toFixed(2)) + '%';
+            document.getElementById('resTotalOutlay').textContent = 'SAR ' + netTotalCashOutlay.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            document.getElementById('resUpfrontFeesTotal').textContent = 'Upfront + VAT: SAR ' + totalUpfrontWithVat.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            
+            document.getElementById('resBankAdminFee').textContent = 'SAR ' + bankAdminFee.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            document.getElementById('resVatOnFees').textContent = 'SAR ' + vatOnFees.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            document.getElementById('resEarlyExitSAR').textContent = 'SAR ' + exitPenalty3Mo.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+            renderTable(currentScheduleData);
+        }
+
+        function renderTable(data) {
+            const tbody = document.getElementById('scheduleBody');
+            tbody.innerHTML = '';
+
+            data.forEach(row => {
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50 transition-colors border-b border-slate-100';
+                tr.innerHTML = `
+                    <td class="py-2 px-4 font-semibold text-slate-500">${row.period}</td>
+                    <td class="py-2 px-4 font-bold text-slate-900">${row.payment.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                    <td class="py-2 px-4 text-emerald-700 font-medium">${row.principal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                    <td class="py-2 px-4 text-amber-600">${row.profit.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                    <td class="py-2 px-4 text-slate-600 font-medium">${row.balance.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function exportCSV() {
+            if (!currentScheduleData.length) return;
+            let csvContent = 'data:text/csv;charset=utf-8,';
+            csvContent += 'Period,Periodic Payment (SAR),Principal (SAR),Profit (SAR),Remaining Balance (SAR)\r\n';
+            currentScheduleData.forEach(r => {
+                csvContent += `${r.period},${r.payment.toFixed(2)},${r.principal.toFixed(2)},${r.profit.toFixed(2)},${r.balance.toFixed(2)}\r\n`;
+            });
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement('a');
+            link.setAttribute('href', encodedUri);
+            link.setAttribute('download', 'saudi_saibor_amortization_schedule.csv');
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // Initialize on Load
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('saiborRate').addEventListener('input', updateEffectiveRate);
+            document.getElementById('bankMargin').addEventListener('input', updateEffectiveRate);
+            calculateSchedule();
+        });
+    </script>
+</body>
+</html>

@@ -558,5 +558,12 @@
     "title_ar": "حاسبة تسوية ضريبة القيمة المضافة للتحصيلات والدفعات المقدمة",
     "description_en": "Calculate ZATCA VAT liabilities on advance payments, customer deposits, unearned revenue, and progress billings under KSA VAT regulations.",
     "date": "2026-12-17"
+  },
+  {
+    "slug": "saudi-saibor-corporate-loan-amortization-calculator",
+    "title_en": "Saudi SAIBOR Corporate Loan & Murabaha Financing Calculator",
+    "title_ar": "حاسبة تمويل المرابحة والتورق وقروض الشركات بفوائد السايبور (SAIBOR)",
+    "description_en": "Calculate Saudi corporate facility repayments, SAIBOR benchmark floating rates, Murabaha profit margins, SAMA early settlement caps, and VAT.",
+    "date": "2026-12-17"
   }
 ]
