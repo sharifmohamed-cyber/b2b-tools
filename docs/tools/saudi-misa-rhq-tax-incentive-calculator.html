@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Saudi MISA Regional Headquarters (RHQ) 30-Year Tax Incentive Calculator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    [dir="rtl"] body, [dir="rtl"] * { font-family: 'Cairo', sans-serif; }
+    .tab-active { border-color: #059669; color: #059669; background-color: #ecfdf5; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- Top Promo Sticky Banner -->
+  <header class="sticky top-0 z-50 bg-slate-900 text-white shadow-md border-b border-emerald-500/30">
+    <div class="max-w-7xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm">
+      <div class="flex items-center gap-2">
+        <span class="bg-emerald-500 text-slate-950 font-bold px-2 py-0.5 rounded text-[11px] uppercase tracking-wider">MISA & ZATCA 2024+</span>
+        <span class="text-slate-300 hidden md:inline">Project HQ: 30-Year Zero Corporate Tax & 0% Withholding Tax Incentive Model</span>
+        <span class="text-slate-300 md:hidden">Saudi RHQ 30-Yr Tax Incentive Model</span>
+      </div>
+      <div class="flex items-center gap-3">
+        <a href="https://gumroad.com" target="_blank" rel="noopener" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold px-3 py-1 rounded transition flex items-center gap-1 shadow-sm">
+          <span>Get Master Excel ($29)</span>
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+        </a>
+        <button id="langToggle" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-2.5 py-1 rounded text-xs transition font-semibold">
+          العربية
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="max-w-7xl mx-auto px-4 py-8 flex-grow w-full">
+    <!-- Hero Header -->
+    <div class="mb-8 text-center max-w-3xl mx-auto">
+      <div class="inline-flex items-center gap-2 px-3 py-1 bg-emerald-100 text-emerald-800 rounded-full text-xs font-semibold mb-3">
+        <span class="w-2 h-2 rounded-full bg-emerald-600 animate-pulse"></span>
+        <span data-i18n="badge">MISA & ZATCA RHQ Tax Rules Compliant</span>
+      </div>
+      <h1 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight mb-3" data-i18n="main_title">
+        Saudi Regional Headquarters (RHQ) Tax & Cost Incentive Calculator
+      </h1>
+      <p class="text-slate-600 text-sm sm:text-base leading-relaxed" data-i18n="main_subtitle">
+        Quantify your 30-year corporate income tax exemptions (0% vs 20%), withholding tax savings (0% on dividends, royalties, management fees), and executive visa exemptions under Saudi Arabia's RHQ Program.
+      </p>
+    </div>
+
+    <!-- Calculator Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <!-- Input Column (7 cols) -->
+      <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-6">
+          <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+            <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
+            <span data-i18n="input_header">RHQ Operational & Financial Parameters</span>
+          </h2>
+          <button id="resetBtn" class="text-xs text-slate-400 hover:text-rose-600 transition underline" data-i18n="reset_btn">Reset Defaults</button>
+        </div>
+
+        <div class="space-y-5">
+          <!-- RHQ Operating Model -->
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5" data-i18n="lbl_model">RHQ Cost Center / Revenue Transfer Pricing Model</label>
+            <select id="transferPricingModel" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+              <option value="cost_plus">Cost-Plus Model (Standard RHQ Markup on Operating Expenses)</option>
+              <option value="management_fees">Direct Management & Strategic Service Fees</option>
+            </select>
+          </div>
+
+          <!-- Projected Annual RHQ Operating Expenses (OPEX) -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="lbl_opex">Annual RHQ Operating Cost (SAR)</label>
+              <div class="relative">
+                <input type="number" id="annualOpex" value="12000000" min="1000000" step="250000" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-sm pl-3 pr-12 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                <span class="absolute right-3 top-2.5 text-xs text-slate-400 font-bold">SAR</span>
+              </div>
+              <p class="text-[11px] text-slate-500 mt-1" data-i18n="hint_opex">Rent, tech, local staff salaries, utilities</p>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="lbl_markup">Cost-Plus Markup / Net Margin (%)</label>
+              <div class="relative">
+                <input type="number" id="markupPercent" value="12" min="5" max="40" step="0.5" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-sm pl-3 pr-10 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                <span class="absolute right-3 top-2.5 text-xs text-slate-400 font-bold">%</span>
+              </div>
+              <p class="text-[11px] text-slate-500 mt-1" data-i18n="hint_markup">Benchmarked arm's length margin (typically 8%-15%)</p>
+            </div>
+          </div>
+
+          <!-- Cross-Border Payments / WHT Outflows -->
+          <div class="border-t border-slate-100 pt-4">
+            <h3 class="text-sm font-bold text-slate-800 mb-3 flex items-center gap-1.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+              <span data-i18n="sub_wht">Annual Cross-Border Outflows (WHT Exempt Under RHQ)</span>
+            </h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1" data-i18n="lbl_dividends">Annual Dividends to Parent</label>
+                <div class="relative">
+                  <input type="number" id="annualDividends" value="4000000" min="0" step="100000" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-xs pr-10 focus:ring-2 focus:ring-emerald-500">
+                  <span class="absolute right-2 top-2 text-[10px] text-slate-400 font-bold">SAR</span>
+                </div>
+                <span class="text-[10px] text-slate-500">Standard WHT: 5%</span>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1" data-i18n="lbl_services">Shared Tech & Mgmt Services</label>
+                <div class="relative">
+                  <input type="number" id="annualServices" value="3500000" min="0" step="100000" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-xs pr-10 focus:ring-2 focus:ring-emerald-500">
+                  <span class="absolute right-2 top-2 text-[10px] text-slate-400 font-bold">SAR</span>
+                </div>
+                <span class="text-[10px] text-slate-500">Standard WHT: 15%</span>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1" data-i18n="lbl_royalties">Royalties / IP Licences</label>
+                <div class="relative">
+                  <input type="number" id="annualRoyalties" value="2000000" min="0" step="100000" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-xs pr-10 focus:ring-2 focus:ring-emerald-500">
+                  <span class="absolute right-2 top-2 text-[10px] text-slate-400 font-bold">SAR</span>
+                </div>
+                <span class="text-[10px] text-slate-500">Standard WHT: 15%</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Workforce & Expat Visa Demographics -->
+          <div class="border-t border-slate-100 pt-4">
+            <h3 class="text-sm font-bold text-slate-800 mb-3 flex items-center gap-1.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+              <span data-i18n="sub_workforce">Workforce & Saudization Exemption Modeling</span>
+            </h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1" data-i18n="lbl_expat_execs">RHQ Expat Executives</label>
+                <input type="number" id="expatCount" value="15" min="1" max="200" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-xs focus:ring-2 focus:ring-emerald-500">
+                <span class="text-[10px] text-slate-500" data-i18n="hint_expats">Key directors & functions</span>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1" data-i18n="lbl_saudi_staff">Saudi Nationals Employed</label>
+                <input type="number" id="saudiCount" value="3" min="0" max="200" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-xs focus:ring-2 focus:ring-emerald-500">
+                <span class="text-[10px] text-slate-500" data-i18n="hint_saudis">Year 1 requirement min.</span>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1" data-i18n="lbl_dep_family">Avg Dependents per Expat</label>
+                <input type="number" id="depCount" value="2" min="0" max="8" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-xs focus:ring-2 focus:ring-emerald-500">
+                <span class="text-[10px] text-slate-500">SAR 400/mo dep fee</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Time Horizon Slider -->
+          <div class="border-t border-slate-100 pt-4">
+            <div class="flex justify-between items-center mb-1">
+              <label class="text-xs font-bold text-slate-700" data-i18n="lbl_timeline">Projection Time Horizon (Max 30 Years Guaranteed)</label>
+              <span id="horizonDisplay" class="text-sm font-extrabold text-emerald-700">10 Years</span>
+            </div>
+            <input type="range" id="timeHorizon" min="1" max="30" value="10" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-emerald-600">
+            <div class="flex justify-between text-[10px] text-slate-400 mt-1 font-mono">
+              <span>1 Year</span>
+              <span>5 Yrs</span>
+              <span>10 Yrs (Standard)</span>
+              <span>20 Yrs</span>
+              <span>30 Yrs (Max Grant)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Results Summary Column (5 cols) -->
+      <div class="lg:col-span-5 space-y-6">
+        <div class="bg-slate-900 text-white rounded-2xl p-6 shadow-xl relative overflow-hidden border border-emerald-500/20">
+          <!-- Ambient Glow -->
+          <div class="absolute -top-12 -right-12 w-40 h-40 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+          <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+            <span class="text-xs uppercase tracking-widest text-emerald-400 font-bold" data-i18n="res_headline">Cumulative Tax & Fee Shield</span>
+            <span class="text-[10px] bg-emerald-950 text-emerald-300 border border-emerald-800 px-2 py-0.5 rounded font-mono" id="horizonTag">10-Year Total</span>
+          </div>
+
+          <!-- Grand Total Savings -->
+          <div class="my-5">
+            <div class="text-xs text-slate-400 mb-1" data-i18n="res_total_saved">Total Fiscal Savings with RHQ License</div>
+            <div class="text-3xl sm:text-4xl font-black text-emerald-400 tracking-tight font-mono" id="totalSavingsDisplay">SAR 18,240,000</div>
+            <div class="text-xs text-slate-400 mt-1 font-mono" id="totalSavingsUSDDisplay">≈ $4,864,000 USD</div>
+          </div>
+
+          <!-- Metric Breakdown Cards -->
+          <div class="space-y-3 pt-2 text-xs border-t border-slate-800/80">
+            <div class="flex justify-between items-center bg-slate-800/60 p-2.5 rounded-lg">
+              <div>
+                <span class="text-slate-300 font-medium block" data-i18n="res_cit_saved">Corporate Income Tax Saved (0% vs 20%)</span>
+                <span class="text-[10px] text-slate-400" data-i18n="res_cit_detail">On qualifying RHQ net income</span>
+              </div>
+              <span class="font-bold font-mono text-emerald-300 text-sm" id="citSavedDisplay">SAR 2,880,000</span>
+            </div>
+
+            <div class="flex justify-between items-center bg-slate-800/60 p-2.5 rounded-lg">
+              <div>
+                <span class="text-slate-300 font-medium block" data-i18n="res_wht_saved">Withholding Tax Saved (0% WHT)</span>
+                <span class="text-[10px] text-slate-400" data-i18n="res_wht_detail">Dividends, Mgmt & Technical fees</span>
+              </div>
+              <span class="font-bold font-mono text-emerald-300 text-sm" id="whtSavedDisplay">SAR 10,250,000</span>
+            </div>
+
+            <div class="flex justify-between items-center bg-slate-800/60 p-2.5 rounded-lg">
+              <div>
+                <span class="text-slate-300 font-medium block" data-i18n="res_labor_saved">HR & Visa Levy Concessions</span>
+                <span class="text-[10px] text-slate-400" data-i18n="res_labor_detail">10-Year Saudization & levy relief</span>
+              </div>
+              <span class="font-bold font-mono text-emerald-300 text-sm" id="laborSavedDisplay">SAR 5,110,000</span>
+            </div>
+          </div>
+
+          <!-- Annual Comparison Bar -->
+          <div class="mt-5 pt-4 border-t border-slate-800">
+            <div class="flex justify-between text-[11px] text-slate-300 mb-1.5">
+              <span data-i18n="res_annual_burn">Estimated Annual Tax Without RHQ:</span>
+              <span class="font-bold text-rose-400 font-mono" id="annualNormalTaxDisplay">SAR 1,824,000/yr</span>
+            </div>
+            <div class="flex justify-between text-[11px] text-slate-300">
+              <span data-i18n="res_annual_rhq">RHQ Qualifying Tax Liability:</span>
+              <span class="font-bold text-emerald-400 font-mono">SAR 0.00 / yr</span>
+            </div>
+          </div>
+
+          <!-- Export and Actions -->
+          <div class="mt-6 grid grid-cols-2 gap-2">
+            <button id="printSummaryBtn" class="bg-slate-800 hover:bg-slate-700 text-white font-semibold py-2 px-3 rounded-lg text-xs transition border border-slate-700 flex items-center justify-center gap-1">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+              <span data-i18n="btn_print">Print / PDF</span>
+            </button>
+            <button id="csvExportBtn" class="bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-bold py-2 px-3 rounded-lg text-xs transition flex items-center justify-center gap-1 shadow-sm">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+              <span data-i18n="btn_csv">Export CSV</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Bilingual Regulatory Disclaimer Note -->
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 text-xs text-amber-900 leading-relaxed">
+          <div class="font-bold flex items-center gap-1 mb-1">
+            <svg class="w-4 h-4 text-amber-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+            <span data-i18n="disclaimer_title">Regulatory Disclaimer / تنويه نظامي</span>
+          </div>
+          <p data-i18n="disclaimer_body">
+            All calculations and financial projections are indicative models based on MISA RHQ guidelines and ZATCA tax rules published in February 2024. Non-qualifying activities, commercial sales to local entities, or non-compliance with economic substance requirements will trigger regular 20% Saudi Corporate Tax and applicable WHT. Consult certified tax advisors before structuring.
+          </p>
+        </div>
+
+        <!-- Upsell Banner -->
+        <div class="bg-gradient-to-br from-slate-900 to-emerald-950 text-white rounded-xl p-5 border border-emerald-500/30 text-center">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400 block mb-1">Enterprise Advisory Pack</span>
+          <h4 class="text-base font-extrabold mb-1" data-i18n="upsell_title">Saudi RHQ Financial & Tax Feasibility Model (Excel + VBA)</h4>
+          <p class="text-xs text-slate-300 mb-3" data-i18n="upsell_desc">Includes transfer pricing benchmarking schedules, 30-year pro-forma P&L, MISA economic substance checklist, and ZATCA local file templates.</p>
+          <a href="https://gumroad.com" target="_blank" rel="noopener" class="inline-block w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold py-2.5 px-4 rounded-lg text-xs transition uppercase tracking-wider shadow-md">
+            Download Complete Model ($29)
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- SEO & Educational Guide Section -->
+    <section class="mt-16 bg-white rounded-2xl shadow-sm border border-slate-200 p-8">
+      <div class="max-w-4xl mx-auto space-y-8 text-slate-700 leading-relaxed">
+        <div>
+          <h2 class="text-2xl font-bold text-slate-900 mb-3">Saudi Arabia Regional Headquarters (RHQ) Tax Package: Comprehensive Guide</h2>
+          <p class="text-sm leading-relaxed mb-4">
+            In December 2023 and February 2024, the Ministry of Investment of Saudi Arabia (MISA), in coordination with the Zakat, Tax and Customs Authority (ZATCA), formally gazetted the 30-year tax incentive package for multinational corporations establishing their Regional Headquarters (RHQ) in the Kingdom. Designed to accelerate Vision 2030 and position Riyadh as the central corporate hub for the Middle East and North Africa (MENA) region, the RHQ program offers unmatched fiscal stability and immigration privileges.
+          </p>
+          <p class="text-sm leading-relaxed">
+            This calculator enables CFOs, tax partners, and corporate strategy directors to model their projected cumulative tax and operational expenditure savings over periods up to the maximum guaranteed 30-year window.
+          </p>
+        </div>
+
+        <!-- Key Tax Rules Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 pt-2">
+          <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+            <div class="text-emerald-700 font-bold text-sm mb-1">0% Corporate Income Tax</div>
+            <p class="text-xs text-slate-600">Zero percent (0%) corporate income tax on eligible RHQ activities for 30 years from the date of RHQ license issuance, renewed automatically subject to continuous compliance.</p>
+          </div>
+          <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+            <div class="text-emerald-700 font-bold text-sm mb-1">0% Withholding Tax (WHT)</div>
+            <p class="text-xs text-slate-600">Exemption from withholding taxes on dividend payments from the RHQ to non-resident entities, management/head office charges, and royalties related to eligible operations.</p>
+          </div>
+          <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+            <div class="text-emerald-700 font-bold text-sm mb-1">Saudization & Visa Privileges</div>
+            <p class="text-xs text-slate-600">10-year exemption from mandatory Saudization minimum quotas for RHQ strategic functions, unlimited spousal work permits, and age waivers for expat dependents.</p>
+          </div>
+        </div>
+
+        <!-- Formula & Transfer Pricing Mechanics -->
+        <div>
+          <h3 class="text-lg font-bold text-slate-900 mb-2">RHQ Transfer Pricing & Calculation Methodology</h3>
+          <p class="text-sm mb-3">
+            Most RHQs operate either as a cost center charging an arm’s-length markup on headquarters overhead (Cost-Plus Method) or by invoicing affiliated regional entities management service fees. Under ZATCA’s RHQ rules, non-RHQ commercial income must be ring-fenced.
+          </p>
+          <div class="bg-slate-900 text-slate-200 p-4 rounded-xl font-mono text-xs overflow-x-auto space-y-2">
+            <div>1. Annual RHQ Taxable Base = Total Eligible RHQ OPEX × Cost-Plus Markup %</div>
+            <div>2. Standard Corporate Tax Saved = RHQ Taxable Base × 20% Normal Saudi CIT</div>
+            <div>3. WHT Savings = (Dividends × 5%) + (Tech & Mgmt Services × 15%) + (Royalties × 15%)</div>
+            <div>4. Saudization & Levy Exemption = (Expat Count × SAR 9,600 annual expat levy) + (Dependents × SAR 4,800/yr)</div>
+            <div>5. Total Period Savings = (CIT Saved + WHT Saved + HR Concessions) × Projection Horizon (Years)</div>
+          </div>
+        </div>
+
+        <!-- Mandatory Compliance and Economic Substance -->
+        <div>
+          <h3 class="text-lg font-bold text-slate-900 mb-2">Mandatory Economic Substance & Qualifying Criteria</h3>
+          <ul class="list-disc list-inside text-xs space-y-2 text-slate-600">
+            <li><strong>Mandatory Activities:</strong> The RHQ must provide strategic direction (formulating regional strategy, regional budget approval, corporate restructuring) and management functions (procurement, human resources, accounting, marketing) to at least two affiliated entities in different MENA countries.</li>
+            <li><strong>Operational Timeline:</strong> Must commence operations and recruit at least 15 full-time RHQ executive employees within 12 months of obtaining the MISA RHQ license. At least 3 of these personnel must be classified in C-suite or senior managerial grades (e.g., Regional Managing Director, Chief Compliance Officer).</li>
+            <li><strong>Separate Accounting & Tax Ring-Fencing:</strong> Books and records of the RHQ must be strictly separated from any commercial operations or trading subsidiaries operating within Saudi Arabia to prevent commingling of eligible and non-eligible revenues.</li>
+          </ul>
+        </div>
+
+        <!-- FAQs -->
+        <div>
+          <h3 class="text-lg font-bold text-slate-900 mb-4">Frequently Asked Questions (FAQ)</h3>
+          <div class="space-y-4 text-xs">
+            <div class="border-b border-slate-200 pb-3">
+              <h4 class="font-bold text-slate-800 text-sm mb-1">What happens if an RHQ generates commercial revenue inside Saudi Arabia?</h4>
+              <p class="text-slate-600">If the entity carries out direct commercial sales, contracting, or trading activities in the Saudi domestic market, that revenue is treated as non-qualifying income and taxed at the normal 20% Saudi Corporate Income Tax rate. Only eligible regional headquarters services qualify for the 30-year 0% rate.</p>
+            </div>
+            <div class="border-b border-slate-200 pb-3">
+              <h4 class="font-bold text-slate-800 text-sm mb-1">Are RHQ services subject to Value Added Tax (VAT)?</h4>
+              <p class="text-slate-600">Services exported to non-resident affiliated entities outside the Kingdom generally qualify for zero-rated (0%) VAT treatment under Saudi VAT regulations, subject to proving place of supply criteria. Services rendered to Saudi-based affiliates are standard-rated at 15% VAT.</p>
+            </div>
+            <div class="border-b border-slate-200 pb-3">
+              <h4 class="font-bold text-slate-800 text-sm mb-1">Can an existing Saudi foreign branch convert into an RHQ?</h4>
+              <p class="text-slate-600">Yes. Multinational enterprises can set up a new branch or standalone LLC dedicated to RHQ activities, or convert an existing holding/administrative unit, provided that commercial trading contracts are transferred to separate operating entities.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-slate-950 text-slate-400 py-6 border-t border-slate-800 text-center text-xs mt-12">
+    <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row justify-between items-center gap-3">
+      <span>© 2025 Saudi B2B SaaS Tools. Independent financial modeling application.</span>
+      <span class="text-slate-500">Refer to Official ZATCA & MISA Regulations for Binding Tax Rulings</span>
+    </div>
+  </footer>
+
+  <!-- JavaScript Engine -->
+  <script>
+    const i18nData = {
+      en: {
+        badge: "MISA & ZATCA RHQ Tax Rules Compliant",
+        main_title: "Saudi Regional Headquarters (RHQ) Tax & Cost Incentive Calculator",
+        main_subtitle: "Quantify your 30-year corporate income tax exemptions (0% vs 20%), withholding tax savings (0% on dividends, royalties, management fees), and executive visa exemptions under Saudi Arabia's RHQ Program.",
+        input_header: "RHQ Operational & Financial Parameters",
+        reset_btn: "Reset Defaults",
+        lbl_model: "RHQ Cost Center / Revenue Transfer Pricing Model",
+        lbl_opex: "Annual RHQ Operating Cost (SAR)",
+        hint_opex: "Rent, tech, local staff salaries, utilities",
+        lbl_markup: "Cost-Plus Markup / Net Margin (%)",
+        hint_markup: "Benchmarked arm's length margin (typically 8%-15%)",
+        sub_wht: "Annual Cross-Border Outflows (WHT Exempt Under RHQ)",
+        lbl_dividends: "Annual Dividends to Parent",
+        lbl_services: "Shared Tech & Mgmt Services",
+        lbl_royalties: "Royalties / IP Licences",
+        sub_workforce: "Workforce & Saudization Exemption Modeling",
+        lbl_expat_execs: "RHQ Expat Executives",
+        hint_expats: "Key directors & functions",
+        lbl_saudi_staff: "Saudi Nationals Employed",
+        hint_saudis: "Year 1 requirement min.",
+        lbl_dep_family: "Avg Dependents per Expat",
+        lbl_timeline: "Projection Time Horizon (Max 30 Years Guaranteed)",
+        res_headline: "Cumulative Tax & Fee Shield",
+        res_total_saved: "Total Fiscal Savings with RHQ License",
+        res_cit_saved: "Corporate Income Tax Saved (0% vs 20%)",
+        res_cit_detail: "On qualifying RHQ net income",
+        res_wht_saved: "Withholding Tax Saved (0% WHT)",
+        res_wht_detail: "Dividends, Mgmt & Technical fees",
+        res_labor_saved: "HR & Visa Levy Concessions",
+        res_labor_detail: "10-Year Saudization & levy relief",
+        res_annual_burn: "Estimated Annual Tax Without RHQ:",
+        res_annual_rhq: "RHQ Qualifying Tax Liability:",
+        btn_print: "Print / PDF",
+        btn_csv: "Export CSV",
+        disclaimer_title: "Regulatory Disclaimer / تنويه نظامي",
+        disclaimer_body: "All calculations and financial projections are indicative models based on MISA RHQ guidelines and ZATCA tax rules published in February 2024. Non-qualifying activities, commercial sales to local entities, or non-compliance with economic substance requirements will trigger regular 20% Saudi Corporate Tax and applicable WHT. Consult certified tax advisors before structuring.",
+        upsell_title: "Saudi RHQ Financial & Tax Feasibility Model (Excel + VBA)",
+        upsell_desc: "Includes transfer pricing benchmarking schedules, 30-year pro-forma P&L, MISA economic substance checklist, and ZATCA local file templates."
+      },
+      ar: {
+        badge: "متوافق مع ضوابط وزارة الاستثمار وهيئة الزكاة والضريبة (RHQ)",
+        main_title: "حاسبة الحوافز والوفورات الضريبية للمقار الإقليمية في السعودية (RHQ)",
+        main_subtitle: "احسب وفورات ضريبة الدخل (0% بدلاً من 20%) وضريبة الاستقطاع (0% على الأرباح والإتاوات والخدمات) والإعفاءات التشغيلية للمقار الإقليمية على مدار 30 عاماً.",
+        input_header: "المعطيات التشغيلية والمالية للمقر الإقليمي",
+        reset_btn: "استعادة الافتراضيات",
+        lbl_model: "نموذج التسعير التحويلي للمقر الإقليمي (Transfer Pricing)",
+        lbl_opex: "المصروفات التشغيلية السنوية للمقر (بالريال)",
+        hint_opex: "الإيجار، التكنولوجيا، الرواتب والخدمات المساندة",
+        lbl_markup: "هامش الربح التشغيلي على التكلفة (%)",
+        hint_markup: "الهامش المحايد المقارن (غالباً 8% - 15%)",
+        sub_wht: "المدفوعات الدولية السنوية (المعفاة من ضريبة الاستقطاع)",
+        lbl_dividends: "توزيعات الأرباح للشركة الأم",
+        lbl_services: "خدمات الإدارة والتقنية المشتركة",
+        lbl_royalties: "إتاوات وحقوق الملكية الفكرية",
+        sub_workforce: "بيانات الكوادر البشرية والإعفاء من نسب التوطين",
+        lbl_expat_execs: "المسؤولون والخبراء الوافدون",
+        hint_expats: "المدراء والوظائف القيادية",
+        lbl_saudi_staff: "الموظفون السعوديون",
+        hint_saudis: "الحد الأدنى للسنة الأولى",
+        lbl_dep_family: "متوسط المرافقين لكل وافد",
+        lbl_timeline: "المدى الزمني للتوقع (بحد أقصى 30 عاماً مضمونة)",
+        res_headline: "إجمالي الحماية والوفر المالي المحقق",
+        res_total_saved: "إجمالي الوفورات المالية بترخيص المقر الإقليمي",
+        res_cit_saved: "وفر ضريبة دخل الشركات (0% بدلاً من 20%)",
+        res_cit_detail: "على الأرباح المؤهلة لأنشطة المقر",
+        res_wht_saved: "وفر ضريبة الاستقطاع (0% WHT)",
+        res_wht_detail: "توزيعات الأرباح، الإدارة، الإتاوات",
+        res_labor_saved: "وفورات المقابل المالي ورسوم التأشيرات",
+        res_labor_detail: "تسهيلات نطاقات لـ 10 سنوات ورسوم الإقامة",
+        res_annual_burn: "العبء الضريبي السنوي بدون ترخيص المقر:",
+        res_annual_rhq: "الالتزام الضريبي السنوي للمقر الإقليمي:",
+        btn_print: "طباعة / حفظ PDF",
+        btn_csv: "تصدير ملف CSV",
+        disclaimer_title: "تنويه نظامي وإخلاء مسؤولية",
+        disclaimer_body: "كافة التقديرات والأرقام المعروضة هي نماذج استرشادية مبنية على لوائح وزارة الاستثمار وهيئة الزكاة والضريبة والجمارك الصادرة في فبراير 2024. خضوع أي أنشطة تجارية أو مبيعات محلية داخل المملكة يلغي الإعفاء ويخضعها لنسبة 20% العادية وضريبة الاستقطاع. يلزم استشارة مستشار ضريبي مرخص.",
+        upsell_title: "نموذج الجدوى المالية والضريبية للمقار الإقليمية (إكسل مبرمج)",
+        upsell_desc: "يتضمن جداول مقارنة التسعير التحويلي، قائمة الدخل التقديرية لـ 30 عاماً، وقائمة التحقق من متطلبات الجوهر الاقتصادي."
+      }
+    };
+
+    let currentLang = 'en';
+
+    // Elements
+    const annualOpexEl = document.getElementById('annualOpex');
+    const markupPercentEl = document.getElementById('markupPercent');
+    const annualDividendsEl = document.getElementById('annualDividends');
+    const annualServicesEl = document.getElementById('annualServices');
+    const annualRoyaltiesEl = document.getElementById('annualRoyalties');
+    const expatCountEl = document.getElementById('expatCount');
+    const saudiCountEl = document.getElementById('saudiCount');
+    const depCountEl = document.getElementById('depCount');
+    const timeHorizonEl = document.getElementById('timeHorizon');
+    const horizonDisplayEl = document.getElementById('horizonDisplay');
+    const horizonTagEl = document.getElementById('horizonTag');
+
+    // Output displays
+    const totalSavingsDisplay = document.getElementById('totalSavingsDisplay');
+    const totalSavingsUSDDisplay = document.getElementById('totalSavingsUSDDisplay');
+    const citSavedDisplay = document.getElementById('citSavedDisplay');
+    const whtSavedDisplay = document.getElementById('whtSavedDisplay');
+    const laborSavedDisplay = document.getElementById('laborSavedDisplay');
+    const annualNormalTaxDisplay = document.getElementById('annualNormalTaxDisplay');
+
+    function formatSAR(val) {
+      return 'SAR ' + Math.round(val).toLocaleString('en-US');
+    }
+
+    function formatUSD(sarVal) {
+      const usd = sarVal / 3.75;
+      return '≈ $' + Math.round(usd).toLocaleString('en-US') + ' USD';
+    }
+
+    function calculate() {
+      const opex = parseFloat(annualOpexEl.value) || 0;
+      const markup = (parseFloat(markupPercentEl.value) || 0) / 100;
+      const dividends = parseFloat(annualDividendsEl.value) || 0;
+      const services = parseFloat(annualServicesEl.value) || 0;
+      const royalties = parseFloat(annualRoyaltiesEl.value) || 0;
+      const expatCount = parseInt(expatCountEl.value) || 0;
+      const saudiCount = parseInt(saudiCountEl.value) || 0;
+      const depCount = parseInt(depCountEl.value) || 0;
+      const years = parseInt(timeHorizonEl.value) || 10;
+
+      // 1. Corporate Income Tax (CIT) 0% vs standard 20%
+      // RHQ Taxable Income under Cost Plus = OPEX * markup
+      const annualTaxableBase = opex * markup;
+      const annualCitSaved = annualTaxableBase * 0.20;
+      const totalCitSaved = annualCitSaved * years;
+
+      // 2. Withholding Tax (WHT) 0% vs standard:
+      // Dividends: 5%
+      // Management / Shared tech services: 15%
+      // Royalties: 15%
+      const annualWhtDividends = dividends * 0.05;
+      const annualWhtServices = services * 0.15;
+      const annualWhtRoyalties = royalties * 0.15;
+      const annualWhtSaved = annualWhtDividends + annualWhtServices + annualWhtRoyalties;
+      const totalWhtSaved = annualWhtSaved * years;
+
+      // 3. Labor & Visa Concessions
+      // RHQ gets 10-year Saudization exemption, fast track visas, and dependent fee flexibility
+      // Standard Expat Levy in Saudi: SAR 800/month = SAR 9,600/year per expat
+      // Standard Dependent Fee: SAR 400/month = SAR 4,800/year per dependent
+      // RHQs enjoy special government incentives/exemptions for eligible strategic executives up to 10 years
+      const laborYears = Math.min(years, 10); // Exemption capped at 10 years by royal decree
+      const annualExpatLevyPerPerson = 9600;
+      const annualDepFeePerPerson = 4800;
+      const annualLaborShield = (expatCount * annualExpatLevyPerPerson) + (expatCount * depCount * annualDepFeePerPerson);
+      const totalLaborSaved = annualLaborShield * laborYears;
+
+      // Totals
+      const totalGrandSavings = totalCitSaved + totalWhtSaved + totalLaborSaved;
+      const annualStandardBurden = annualCitSaved + annualWhtSaved + annualLaborShield;
+
+      // Update DOM
+      horizonDisplayEl.textContent = `${years} ${currentLang === 'ar' ? 'سنوات' : 'Years'}`;
+      horizonTagEl.textContent = `${years}-${currentLang === 'ar' ? 'سنوات إجمالي' : 'Year Total'}`;
+      totalSavingsDisplay.textContent = formatSAR(totalGrandSavings);
+      totalSavingsUSDDisplay.textContent = formatUSD(totalGrandSavings);
+      citSavedDisplay.textContent = formatSAR(totalCitSaved);
+      whtSavedDisplay.textContent = formatSAR(totalWhtSaved);
+      laborSavedDisplay.textContent = formatSAR(totalLaborSaved);
+      annualNormalTaxDisplay.textContent = formatSAR(annualStandardBurden) + (currentLang === 'ar' ? ' / سنوياً' : ' / yr');
+    }
+
+    // Event Listeners for Live Update
+    [annualOpexEl, markupPercentEl, annualDividendsEl, annualServicesEl, annualRoyaltiesEl, expatCountEl, saudiCountEl, depCountEl, timeHorizonEl].forEach(el => {
+      el.addEventListener('input', calculate);
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      annualOpexEl.value = 12000000;
+      markupPercentEl.value = 12;
+      annualDividendsEl.value = 4000000;
+      annualServicesEl.value = 3500000;
+      annualRoyaltiesEl.value = 2000000;
+      expatCountEl.value = 15;
+      saudiCountEl.value = 3;
+      depCountEl.value = 2;
+      timeHorizonEl.value = 10;
+      calculate();
+    });
+
+    // Print Feature
+    document.getElementById('printSummaryBtn').addEventListener('click', () => {
+      window.print();
+    });
+
+    // CSV Export Feature
+    document.getElementById('csvExportBtn').addEventListener('click', () => {
+      const years = timeHorizonEl.value;
+      const opex = annualOpexEl.value;
+      const markup = markupPercentEl.value;
+      const cit = citSavedDisplay.textContent.replace(/[^0-9]/g, '');
+      const wht = whtSavedDisplay.textContent.replace(/[^0-9]/g, '');
+      const labor = laborSavedDisplay.textContent.replace(/[^0-9]/g, '');
+      const total = totalSavingsDisplay.textContent.replace(/[^0-9]/g, '');
+
+      let csvContent = "data:text/csv;charset=utf-8,";
+      csvContent += "Parameter,Value (SAR)\r\n";
+      csvContent += `Projection Horizon,${years} Years\r\n`;
+      csvContent += `Annual RHQ OPEX,${opex}\r\n`;
+      csvContent += `Transfer Pricing Markup,${markup}%\r\n`;
+      csvContent += `Corporate Tax Saved (0% vs 20%),${cit}\r\n`;
+      csvContent += `Withholding Tax Saved (0% WHT),${wht}\r\n`;
+      csvContent += `Expat Levy & HR Shield,${labor}\r\n`;
+      csvContent += `Total Cumulative Fiscal Savings,${total}\r\n`;
+
+      const encodedUri = encodeURI(csvContent);
+      const link = document.createElement("a");
+      link.setAttribute("href", encodedUri);
+      link.setAttribute("download", `Saudi_RHQ_Tax_Incentive_Summary_${years}_Years.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    });
+
+    // Bilingual Toggle Handler
+    const langToggleBtn = document.getElementById('langToggle');
+    langToggleBtn.addEventListener('click', () => {
+      currentLang = currentLang === 'en' ? 'ar' : 'en';
+      document.documentElement.setAttribute('dir', currentLang === 'ar' ? 'rtl' : 'ltr');
+      document.documentElement.setAttribute('lang', currentLang);
+      langToggleBtn.textContent = currentLang === 'en' ? 'العربية' : 'English';
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (i18nData[currentLang][key]) {
+          el.textContent = i18nData[currentLang][key];
+        }
+      });
+      calculate();
+    });
+
+    // Initial run
+    calculate();
+  </script>
+</body>
+</html>

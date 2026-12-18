@@ -565,5 +565,12 @@
     "title_ar": "حاسبة تمويل المرابحة والتورق وقروض الشركات بفوائد السايبور (SAIBOR)",
     "description_en": "Calculate Saudi corporate facility repayments, SAIBOR benchmark floating rates, Murabaha profit margins, SAMA early settlement caps, and VAT.",
     "date": "2026-12-17"
+  },
+  {
+    "slug": "saudi-misa-rhq-tax-incentive-calculator",
+    "title_en": "Saudi MISA Regional Headquarters (RHQ) 30-Year Tax Incentive Calculator",
+    "title_ar": "حاسبة الحوافز والوفورات الضريبية للمقار الإقليمية في السعودية (RHQ)",
+    "description_en": "Calculate 30-year corporate tax, withholding tax (WHT) exemptions, and operational savings for setting up a Regional Headquarters (RHQ) in Saudi Arabia.",
+    "date": "2026-12-18"
   }
 ]
