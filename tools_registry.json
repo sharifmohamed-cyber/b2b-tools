@@ -572,5 +572,12 @@
     "title_ar": "حاسبة الحوافز والوفورات الضريبية للمقار الإقليمية في السعودية (RHQ)",
     "description_en": "Calculate 30-year corporate tax, withholding tax (WHT) exemptions, and operational savings for setting up a Regional Headquarters (RHQ) in Saudi Arabia.",
     "date": "2026-12-18"
+  },
+  {
+    "slug": "saudi-vat-real-estate-capital-assets-scheme-calculator",
+    "title_en": "Saudi VAT Real Estate & Capital Assets Scheme (CAS) Adjustment Calculator",
+    "title_ar": "حاسبة تسوية ضريبة القيمة المضافة للأصول الرأسمالية والعقارية وفق هيئة الزكاة",
+    "description_en": "Calculate ZATCA VAT adjustments under the Capital Assets Scheme (CAS) for real estate (10 yrs) and movable assets (6 yrs) with instant annual clawback.",
+    "date": "2026-12-18"
   }
 ]

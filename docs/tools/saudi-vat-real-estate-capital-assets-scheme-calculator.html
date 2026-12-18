@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Saudi VAT Real Estate & Capital Assets Scheme (CAS) Calculator | حاسبة تسوية الأصول الرأسمالية والعقارية</title>
+  <meta name="description" content="Calculate Saudi VAT adjustments under ZATCA Capital Assets Scheme (CAS) for commercial real estate (10 years) and movable capital assets (6 years)." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#f0fdf4',
+              100: '#dcfce7',
+              600: '#16a34a',
+              700: '#15803d',
+              800: '#166534',
+              900: '#14532d',
+            },
+            slate: {
+              850: '#151e2e',
+              950: '#0b1120'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'Cairo', 'sans-serif'],
+            arabic: ['Cairo', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    .font-ar { font-family: 'Cairo', sans-serif; }
+    .tab-active { border-bottom: 3px solid #16a34a; color: #16a34a; font-weight: 700; }
+    @media print {
+      .no-print { display: none !important; }
+      .print-only { display: block !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased font-sans selection:bg-brand-600 selection:text-white">
+
+  <!-- Top CTA Sticky Bar -->
+  <div class="no-print bg-slate-900 text-slate-100 text-xs sm:text-sm py-2.5 px-4 sticky top-0 z-50 shadow-md border-b border-slate-700/60">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2">
+        <span class="bg-brand-600 text-white text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full">ZATCA VAT 2025</span>
+        <p class="hidden sm:inline font-medium">
+          <span class="lang-en">Official ZATCA Real Estate & Capital Assets Scheme (CAS) Adjustment Tool</span>
+          <span class="lang-ar hidden font-ar">أداة تسوية ضريبة المدخلات للأصول الرأسمالية والعقارية وفق لائحة هيئة الزكاة والضريبة والجمارك</span>
+        </p>
+      </div>
+      <div class="flex items-center gap-3">
+        <button id="langToggle" onclick="toggleLanguage()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 px-3 py-1 rounded text-xs font-semibold transition">
+          <span class="lang-en">🇸🇦 العربية</span>
+          <span class="lang-ar hidden font-ar">🇬🇧 English</span>
+        </button>
+        <a href="https://gumroad.com" target="_blank" class="bg-emerald-500 hover:bg-emerald-600 text-white font-semibold text-xs px-3.5 py-1.5 rounded transition shadow-sm inline-flex items-center gap-1.5">
+          <span>Master Excel & VBA Template ($29)</span>
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="bg-white border-b border-slate-200 pt-8 pb-7 shadow-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-2 text-brand-700 text-xs font-bold tracking-wide uppercase mb-1.5 bg-brand-50 px-2.5 py-1 rounded-md border border-brand-100">
+            <span>ZATCA Executive Regulations Art. 52</span>
+            <span>•</span>
+            <span>نظام ضريبة القيمة المضافة - المادة 52</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+            <span class="lang-en">Capital Assets Scheme (CAS) VAT Adjustment Calculator</span>
+            <span class="lang-ar hidden font-ar">حاسبة تسوية ضريبة القيمة المضافة للأصول الرأسمالية (CAS)</span>
+          </h1>
+          <p class="mt-1 text-sm text-slate-600 max-w-3xl">
+            <span class="lang-en">Automate annual VAT input tax adjustments and clawbacks under ZATCA rules: 10 years for immovable real estate, 6 years for tangible capital assets exceeding SAR 50,000 net book value.</span>
+            <span class="lang-ar hidden font-ar">حساب التسويات السنوية واسترداد ضريبة المدخلات للأصول الرأسمالية (العقارات 10 سنوات، والأصول المنقولة 6 سنوات) بقيمة صافية تتجاوز 50,000 ريال وفق نظام ضريبة القيمة المضافة السعودي.</span>
+          </p>
+        </div>
+        <div class="no-print flex items-center gap-2 self-start md:self-auto">
+          <button onclick="window.print()" class="border border-slate-300 hover:bg-slate-100 text-slate-700 font-medium px-4 py-2 rounded-lg text-sm transition inline-flex items-center gap-2 shadow-sm">
+            <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H7a2 2 0 00-2 2v4h10z"></path></svg>
+            <span class="lang-en">Print Report</span>
+            <span class="lang-ar hidden font-ar">طباعة التقرير</span>
+          </button>
+          <button onclick="exportCSV()" class="border border-slate-300 hover:bg-slate-100 text-slate-700 font-medium px-4 py-2 rounded-lg text-sm transition inline-flex items-center gap-2 shadow-sm">
+            <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+            <span class="lang-en">Export CSV</span>
+            <span class="lang-ar hidden font-ar">تصدير ملف CSV</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- Form Panel -->
+      <div class="lg:col-span-5 space-y-6">
+        <div class="bg-white rounded-xl shadow-xs border border-slate-200 p-6">
+          <h2 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3 flex items-center justify-between">
+            <span class="lang-en">Asset Parameters</span>
+            <span class="lang-ar hidden font-ar">بيانات ومعايير الأصل الرأسمالي</span>
+            <span class="text-xs font-normal text-slate-400">SAR / ر.س</span>
+          </h2>
+
+          <form id="casForm" class="space-y-4 pt-4" onsubmit="return false;">
+            <!-- Asset Description -->
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">
+                <span class="lang-en">Asset Description / Tag #</span>
+                <span class="lang-ar hidden font-ar">وصف الأصل / رقم الأصل في السجل</span>
+              </label>
+              <input type="text" id="assetName" value="Commercial Logistics Warehouse - Riyadh Yard 4" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-brand-600 focus:border-brand-600 outline-hidden transition" placeholder="e.g. Commercial HQ Building, Industrial Chiller" />
+            </div>
+
+            <!-- Asset Type & Adjustment Period -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">
+                  <span class="lang-en">Asset Classification</span>
+                  <span class="lang-ar hidden font-ar">تصنيف الأصل الرأسمالي</span>
+                </label>
+                <select id="assetType" onchange="handleTypeChange()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-brand-600 focus:border-brand-600 bg-white">
+                  <option value="real_estate" selected>Immovable Real Estate (10 Years)</option>
+                  <option value="movable">Tangible Movable Asset (6 Years)</option>
+                  <option value="custom">Custom Adjustment Period</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">
+                  <span class="lang-en">Scheme Lifespan (Years)</span>
+                  <span class="lang-ar hidden font-ar">فترة التسوية النظامية (سنوات)</span>
+                </label>
+                <input type="number" id="schemeYears" value="10" min="1" max="20" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-slate-50 focus:ring-2 focus:ring-brand-600" readonly />
+              </div>
+            </div>
+
+            <!-- Acquisition Net Cost & Initial VAT -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">
+                  <span class="lang-en">Acquisition Cost (Excl. VAT)</span>
+                  <span class="lang-ar hidden font-ar">تكلفة الشراء (غير شامل الضريبة)</span>
+                </label>
+                <div class="relative">
+                  <input type="number" id="netCost" value="3200000" min="50000" step="1000" oninput="calculateVATFromCost()" class="w-full pl-3 pr-10 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-brand-600 font-mono font-medium" />
+                  <span class="absolute right-3 top-2 text-xs text-slate-400 font-semibold">SAR</span>
+                </div>
+                <p class="text-[11px] text-slate-500 mt-1">
+                  <span class="lang-en">Min statutory CAS threshold: SAR 50,000</span>
+                  <span class="lang-ar hidden font-ar">الحد الأدنى للنظام: 50,000 ر.س</span>
+                </p>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">
+                  <span class="lang-en">Total VAT Incurred (15%)</span>
+                  <span class="lang-ar hidden font-ar">إجمالي الضريبة المدفوعة (15%)</span>
+                </label>
+                <div class="relative">
+                  <input type="number" id="totalVat" value="480000" min="0" step="100" oninput="calculate()" class="w-full pl-3 pr-10 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-brand-600 font-mono font-medium" />
+                  <span class="absolute right-3 top-2 text-xs text-slate-400 font-semibold">SAR</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Year of Calculation -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">
+                  <span class="lang-en">Acquisition Tax Year</span>
+                  <span class="lang-ar hidden font-ar">سنة الشراء / بدء الاستخدام</span>
+                </label>
+                <input type="number" id="startYear" value="2021" min="2018" max="2035" onchange="calculate()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-brand-600" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">
+                  <span class="lang-en">Current Review Year (N)</span>
+                  <span class="lang-ar hidden font-ar">سنة التسوية الخاضعة للمراجعة</span>
+                </label>
+                <input type="number" id="currentYear" value="2024" min="2018" max="2040" onchange="calculate()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-brand-600" />
+              </div>
+            </div>
+
+            <!-- Usage Proportions -->
+            <div class="p-4 bg-slate-50 rounded-lg border border-slate-200 space-y-3">
+              <span class="text-xs font-bold text-slate-700 uppercase tracking-wide block">
+                <span class="lang-en">Taxable Use % (Standard & Zero-Rated)</span>
+                <span class="lang-ar hidden font-ar">نسبة الاستخدام الخاضع للضريبة (بنسبة أساسية وصفرية)</span>
+              </span>
+
+              <div class="space-y-1">
+                <div class="flex justify-between text-xs font-medium text-slate-600">
+                  <span><span class="lang-en">Initial Deduction at Purchase:</span><span class="lang-ar hidden font-ar">الخصم المبدئي عند الشراء:</span></span>
+                  <span id="initialPctVal" class="font-bold text-slate-900">100%</span>
+                </div>
+                <input type="range" id="initialTaxablePct" min="0" max="100" value="100" step="0.5" oninput="syncSlider('initialTaxablePct', 'initialPctVal'); calculate();" class="w-full accent-brand-600" />
+              </div>
+
+              <div class="space-y-1">
+                <div class="flex justify-between text-xs font-medium text-slate-600">
+                  <span><span class="lang-en">Actual Use in Current Year:</span><span class="lang-ar hidden font-ar">الاستخدام الفعلي في سنة المراجعة:</span></span>
+                  <span id="actualPctVal" class="font-bold text-brand-700">65%</span>
+                </div>
+                <input type="range" id="actualTaxablePct" min="0" max="100" value="65" step="0.5" oninput="syncSlider('actualTaxablePct', 'actualPctVal'); calculate();" class="w-full accent-brand-600" />
+              </div>
+            </div>
+
+            <!-- Early Disposal / Sale Toggle -->
+            <div class="border-t border-slate-200 pt-3">
+              <div class="flex items-center justify-between mb-2">
+                <label class="text-xs font-semibold text-slate-800 cursor-pointer flex items-center gap-2">
+                  <input type="checkbox" id="isDisposed" onchange="toggleDisposalUI()" class="w-4 h-4 text-brand-600 rounded border-slate-300 focus:ring-brand-600" />
+                  <span class="lang-en">Capital Asset Disposed/Sold in Current Year?</span>
+                  <span class="lang-ar hidden font-ar">هل تم بيع أو التصرف بالأصل الرأسمالي هذا العام؟</span>
+                </label>
+              </div>
+              <div id="disposalFields" class="hidden bg-amber-50/70 border border-amber-200 rounded-lg p-3 space-y-2.5">
+                <p class="text-[11px] text-amber-800">
+                  <span class="lang-en">Under Art. 52(5), early sale triggers an immediate final adjustment for all remaining years in the CAS lifespan based on sale VAT treatment.</span>
+                  <span class="lang-ar hidden font-ar">بموجب المادة 52(5)، يؤدي البيع المبكر إلى تسوية نهائية فورية لجميع السنوات المتبقية وفق معاملة البيع الضريبية.</span>
+                </p>
+                <div>
+                  <label class="block text-xs font-medium text-amber-900 mb-1">
+                    <span class="lang-en">Nature of Sale / Disposal Event</span>
+                    <span class="lang-ar hidden font-ar">طبيعة واقعة البيع أو التوريد</span>
+                  </label>
+                  <select id="disposalType" onchange="calculate()" class="w-full px-2.5 py-1.5 text-xs bg-white border border-amber-300 rounded">
+                    <option value="taxable_supply">Taxable Supply (15% standard/zero-rate) -> 100% Taxable for remaining years</option>
+                    <option value="exempt_supply">Exempt Supply (e.g. RETT-exempt residential sale) -> 0% Taxable for remaining years</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <!-- CTA Card Gumroad -->
+        <div class="no-print bg-gradient-to-br from-slate-900 via-slate-850 to-brand-950 p-6 rounded-xl border border-slate-800 text-white shadow-lg">
+          <div class="flex items-start justify-between gap-4">
+            <div>
+              <span class="bg-brand-600/30 text-brand-300 border border-brand-500/40 text-[10px] font-bold px-2 py-0.5 rounded uppercase">Finance & Tax Pros</span>
+              <h3 class="text-base font-bold mt-2 text-white">
+                <span class="lang-en">ZATCA Capital Assets Scheme Multi-Asset Model</span>
+                <span class="lang-ar hidden font-ar">نموذج إكسل الشامل للأصول الرأسمالية وضريبة الزكاة والدخل</span>
+              </h3>
+              <p class="text-xs text-slate-300 mt-1.5 leading-relaxed">
+                <span class="lang-en">Pre-built Excel workbook handling up to 1,000 real estate & plant assets, automated 10-year depreciation, ZATCA XML reconciliation, and pro-rata input clawback schedules.</span>
+                <span class="lang-ar hidden font-ar">حقيبة إكسل الآلية لإدارة حتى 1000 عقار وأصل رأسمالي، مع جداول إهلاك 10 سنوات، والتسوية السنوية التلقائية للإقرار الضريبي.</span>
+              </p>
+            </div>
+          </div>
+          <div class="mt-4 pt-4 border-t border-slate-700/60 flex items-center justify-between">
+            <div>
+              <span class="text-xl font-black text-white">$29</span>
+              <span class="text-[11px] text-slate-400 line-through ml-1.5">$99</span>
+              <span class="text-[10px] text-brand-400 block">Instant Download + VAT Return Mapper</span>
+            </div>
+            <a href="https://gumroad.com" target="_blank" class="bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs px-4 py-2.5 rounded-lg transition shadow-md inline-flex items-center gap-1.5">
+              <span>Get Master Sheet</span>
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Output / Results Display -->
+      <div class="lg:col-span-7 space-y-6">
+        <!-- Primary Metric Cards -->
+        <div class="bg-white rounded-xl shadow-xs border border-slate-200 p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4 mb-5">
+            <div>
+              <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">
+                <span class="lang-en">Yearly CAS Status</span>
+                <span class="lang-ar hidden font-ar">ملخص التسوية السنوية</span>
+              </span>
+              <h2 class="text-xl font-bold text-slate-900" id="resultsTitle">Year 4 of 10 Adjustment</h2>
+            </div>
+            <span id="statusBadge" class="px-3 py-1 text-xs font-bold rounded-full bg-rose-50 text-rose-700 border border-rose-200">
+              Clawback Payable to ZATCA / سداد مستحق للهيئة
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <span class="text-xs font-medium text-slate-500 block mb-1">
+                <span class="lang-en">Base Input Tax / Year</span>
+                <span class="lang-ar hidden font-ar">الضريبة السنوية المجزأة</span>
+              </span>
+              <span class="text-xl font-black text-slate-800 font-mono" id="yearlyBaseVat">SAR 48,000</span>
+              <span class="text-[10px] text-slate-400 block mt-0.5" id="yearlyBaseFormula">(SAR 480k ÷ 10 Years)</span>
+            </div>
+
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <span class="text-xs font-medium text-slate-500 block mb-1">
+                <span class="lang-en">Usage Variance (Δ %)</span>
+                <span class="lang-ar hidden font-ar">فرق نسبة الاستخدام</span>
+              </span>
+              <span class="text-xl font-black text-slate-800 font-mono" id="usageDelta">-35.0%</span>
+              <span class="text-[10px] text-slate-500 block mt-0.5" id="usageDesc">65% Actual vs 100% Initial</span>
+            </div>
+
+            <div class="p-4 rounded-xl border" id="netAdjustmentCard">
+              <span class="text-xs font-medium block mb-1" id="netAdjHeader">
+                <span class="lang-en">Net VAT Adjustment</span>
+                <span class="lang-ar hidden font-ar">صافي تسوية الضريبة</span>
+              </span>
+              <span class="text-2xl font-black font-mono" id="netAdjAmount">SAR -16,800</span>
+              <span class="text-[10px] block mt-0.5 font-semibold" id="netAdjSub">Clawback (Return Box 9/11)</span>
+            </div>
+          </div>
+
+          <!-- Explanatory Box for Current Return -->
+          <div class="p-4 rounded-lg bg-emerald-50/60 border border-emerald-200 text-xs text-slate-700 space-y-1.5">
+            <div class="font-bold text-emerald-950 flex items-center gap-1.5">
+              <svg class="w-4 h-4 text-emerald-600 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>
+              <span class="lang-en">Reporting Instructions for ZATCA VAT Return Form:</span>
+              <span class="lang-ar hidden font-ar">تعليمات إدراج المبلغ في نموذج إقرار ضريبة القيمة المضافة:</span>
+            </div>
+            <p id="zatcaReportingGuidance">
+              Enter <strong>SAR 16,800.00</strong> in <strong>Field 9 (Adjustment of Capital Assets)</strong> as a negative recovery / downward correction to claimed input VAT in your annual return reconciliation.
+            </p>
+          </div>
+
+          <!-- Bilingual Statutory Disclaimer -->
+          <div class="mt-4 p-3 bg-amber-50 rounded border border-amber-200 text-[11px] text-amber-900">
+            <p class="font-semibold mb-0.5">Official Disclaimer / إخلاء مسؤولية نظامي:</p>
+            <p class="leading-relaxed">
+              <span class="lang-en">Calculations are for educational and estimation purposes based on ZATCA VAT Executive Regulations (Article 52). Final tax positions must be verified against current KSA laws, official ZATCA guidelines, and audited by a licensed SOCPA tax advisor before filing.</span>
+              <span class="lang-ar hidden font-ar">تُعد جميع العمليات الحسابية والنتائج تقديرية بناءً على اللائحة التنفيذية لضريبة القيمة المضافة (المادة 52). يجب التحقق من الموقف الضريبي النهائي وفقاً للأنظمة واللوائح السارية واعتمادها من قبل محاسب قانوني مرخص (SOCPA) قبل تقديم الإقرار النهائي لهيئة الزكاة والضريبة والجمارك.</span>
+            </p>
+          </div>
+        </div>
+
+        <!-- Multi-Year Projection Schedule Table -->
+        <div class="bg-white rounded-xl shadow-xs border border-slate-200 p-6 overflow-hidden">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wide">
+                <span class="lang-en">Full Lifespan Adjustment Schedule</span>
+                <span class="lang-ar hidden font-ar">جدول التسوية الكامل طوال عمر الأصل</span>
+              </h3>
+              <p class="text-xs text-slate-500">
+                <span class="lang-en">Year-by-year tracked base VAT apportionment and statutory review periods</span>
+                <span class="lang-ar hidden font-ar">تتبع سنوي لتوزيع ضريبة المدخلات وفترات المراجعة النظامية</span>
+              </p>
+            </div>
+            <span class="text-xs font-mono bg-slate-100 text-slate-700 px-2 py-1 rounded" id="scheduleIndicator">Years 1 - 10</span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-slate-200 text-xs text-left">
+              <thead class="bg-slate-50 text-slate-600 font-semibold">
+                <tr>
+                  <th class="py-2.5 px-3">Year # / السنة</th>
+                  <th class="py-2.5 px-3">Tax Period / الفترة</th>
+                  <th class="py-2.5 px-3">Year Base VAT / القسط السنوي</th>
+                  <th class="py-2.5 px-3">Initial Claim %</th>
+                  <th class="py-2.5 px-3">Review Year %</th>
+                  <th class="py-2.5 px-3 text-right">Annual Adjustment (SAR)</th>
+                </tr>
+              </thead>
+              <tbody id="scheduleBody" class="divide-y divide-slate-100 font-mono text-slate-700">
+                <!-- Dynamically populated via JS -->
+              </tbody>
+              <tfoot class="bg-slate-50 font-bold font-mono text-slate-900 border-t-2 border-slate-300">
+                <tr>
+                  <td class="py-2.5 px-3" colspan="2">Cumulative Current Claim</td>
+                  <td class="py-2.5 px-3" id="tableTotalBaseVat">SAR 480,000</td>
+                  <td class="py-2.5 px-3" colspan="2">Total Recorded Adjustments:</td>
+                  <td class="py-2.5 px-3 text-right text-rose-600" id="tableTotalAdj">-SAR 16,800</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SEO Technical Breakdown & Guide Section (800+ Words) -->
+    <section class="mt-12 bg-white rounded-2xl shadow-xs border border-slate-200 p-8 sm:p-10 space-y-10">
+      <div>
+        <h2 class="text-2xl font-black text-slate-900 tracking-tight mb-4">
+          <span class="lang-en">Comprehensive Guide to ZATCA Capital Assets Scheme (CAS) in Saudi Arabia</span>
+          <span class="lang-ar hidden font-ar">الدليل الإرشادي الشامل لنظام تسوية الأصول الرأسمالية (CAS) في المملكة العربية السعودية</span>
+        </h2>
+        <p class="text-slate-600 leading-relaxed text-sm sm:text-base">
+          Under the Saudi Value Added Tax (VAT) Law and its Executive Regulations administered by the Zakat, Tax and Customs Authority (<strong>ZATCA</strong>), input VAT incurred upon the acquisition, construction, or substantial alteration of high-value capital assets cannot always be permanently claimed at the acquisition rate. The <strong>Capital Assets Scheme (CAS)</strong>, enshrined in <strong>Article 52</strong>, mandates that businesses track the actual business and economic use of capital assets over multiple years, comparing the ongoing taxable proportion against the initial deduction made in the year of acquisition. If the taxable proportion changes over time—such as shifting from taxable commercial leasing to exempt residential leasing, or from full business operations to non-business use—a mandatory annual clawback or additional refund adjustment must be registered. This technical guide outlines the legal parameters, calculation mechanics, accounting impact, and audit preparedness for Saudi businesses.
+        </p>
+      </div>
+
+      <!-- Grid of Rules -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="p-5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+          <div class="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center font-bold text-sm">01</div>
+          <h3 class="font-bold text-slate-900 text-base">
+            <span class="lang-en">10-Year Immovable Real Estate</span>
+            <span class="lang-ar hidden font-ar">العقارات غير المنقولة (10 سنوات)</span>
+          </h3>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            Any commercial building, warehouse, office tower, or leasehold property improvement capitalized at or above <strong>SAR 50,000 net of VAT</strong> is subject to a 10-year (120-month) CAS monitoring cycle under Article 52(2).
+          </p>
+        </div>
+
+        <div class="p-5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+          <div class="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center font-bold text-sm">02</div>
+          <h3 class="font-bold text-slate-900 text-base">
+            <span class="lang-en">6-Year Movable Tangible Assets</span>
+            <span class="lang-ar hidden font-ar">الأصول الرأسمالية المنقولة (6 سنوات)</span>
+          </h3>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            Machinery, manufacturing plants, fleet vehicles, IT servers, and high-value capital equipment exceeding SAR 50,000 net book value must be adjusted across a 6-year operational cycle under Article 52(3).
+          </p>
+        </div>
+
+        <div class="p-5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+          <div class="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center font-bold text-sm">03</div>
+          <h3 class="font-bold text-slate-900 text-base">
+            <span class="lang-en">Early Disposal & Real Estate Tax</span>
+            <span class="lang-ar hidden font-ar">التصرف المبكر وضريبة التصرفات العقارية</span>
+          </h3>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            If an asset is sold before the scheme ends, Article 52(5) triggers an accelerated final adjustment for all remaining intervals based on whether the exit transaction was a taxable supply or exempt supply.
+          </p>
+        </div>
+      </div>
+
+      <!-- Formula and Math Section -->
+      <div class="p-6 rounded-xl bg-slate-900 text-white space-y-4">
+        <h3 class="text-lg font-bold text-white flex items-center gap-2">
+          <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
+          <span class="lang-en">The Statutory ZATCA Article 52 CAS Formula</span>
+          <span class="lang-ar hidden font-ar">المعادلة النظامية لتسوية الأصول وفق المادة 52</span>
+        </h3>
+        <div class="bg-slate-950 p-4 rounded-lg font-mono text-xs sm:text-sm text-emerald-300 border border-slate-800 leading-relaxed overflow-x-auto">
+          $$\text{Annual Adjustment (SAR)} = \left(\frac{\text{Total Input Tax Paid}}{\text{Adjustment Period (Years)}}\right) \times \left(\text{Actual Taxable Proportion}_t - \text{Baseline Initial Proportion}_0\right)$$
+        </div>
+        <ul class="text-xs text-slate-300 space-y-1.5 list-disc pl-5 leading-relaxed">
+          <li><strong>Total Input Tax Paid:</strong> The gross 15% VAT incurred on the original supplier tax invoice or customs declaration (SAR 480,000 on a SAR 3.2M purchase).</li>
+          <li><strong>Adjustment Period:</strong> 10 years for immovable property (annual fraction = 1/10th); 6 years for tangible movable assets (annual fraction = 1/6th).</li>
+          <li><strong>Usage Proportion:</strong> Percentage of supplies made with the asset that entitle the taxable person to input tax recovery (Standard Rated at 15% + Zero-Rated at 0%).</li>
+          <li><strong>Positive Result:</strong> Additional refund claimed from ZATCA in Field 9 (if current taxable use exceeds initial deduction).</li>
+          <li><strong>Negative Result:</strong> Mandatory clawback payable to ZATCA in Field 9 (if current taxable use drops due to exempt or non-business activities).</li>
+        </ul>
+      </div>
+
+      <!-- Detailed Examples & Step-by-Step Scenario -->
+      <div class="space-y-4 text-slate-700 text-sm leading-relaxed">
+        <h3 class="text-xl font-bold text-slate-900">
+          <span class="lang-en">Real-World Case Study: Commercial to Residential Conversion in Riyadh</span>
+          <span class="lang-ar hidden font-ar">دراسة حالة واقعية: تحويل مبنى تجاري إلى سكني بالرياض</span>
+        </h3>
+        <p>
+          Consider a corporate real estate development entity based in Riyadh that acquired a multi-story commercial complex in January 2021 for <strong>SAR 10,000,000 net</strong>, paying <strong>SAR 1,500,000 in input VAT</strong> (15%). Because the company intended to lease the entire facility to commercial logistics operators (a 100% standard-rated taxable activity), it claimed the entire SAR 1,500,000 as deductible input tax in its Q1 2021 ZATCA VAT return.
+        </p>
+        <p>
+          In 2024 (Year 4 of the 10-year scheme), market conditions shifted, and the company converted 40% of the building’s total leasable area into long-term residential housing apartments. Under Saudi VAT law, residential leases are <strong>exempt supplies</strong> without credit. Therefore, the actual taxable use for the 2024 calendar year dropped to <strong>60%</strong> (Commercial = 60%, Exempt Residential = 40%).
+        </p>
+        <div class="bg-slate-50 p-4 rounded-lg border border-slate-200 font-mono text-xs text-slate-800 space-y-1">
+          <p>• Annual Base VAT = SAR 1,500,000 ÷ 10 = SAR 150,000</p>
+          <p>• Usage Variance = 60% (Actual 2024) - 100% (Baseline 2021) = -40% (-0.40)</p>
+          <p>• Year 4 Adjustment = SAR 150,000 × (-0.40) = <strong>-SAR 60,000</strong></p>
+          <p>• Reporting Action: Repay SAR 60,000 to ZATCA in Box 9 of the Q4 2024 VAT Return.</p>
+        </div>
+        <p>
+          If the asset continues to operate at a 60/40 ratio for the remaining 6 years, the enterprise will repay an aggregate clawback of <strong>SAR 360,000</strong> back to ZATCA over the asset’s statutory lifecycle, perfectly reflecting its proportional economic utility.
+        </p>
+      </div>
+
+      <!-- FAQ Section -->
+      <div class="border-t border-slate-200 pt-8">
+        <h3 class="text-xl font-bold text-slate-900 mb-6">
+          <span class="lang-en">Frequently Asked Questions (ZATCA CAS & Real Estate VAT)</span>
+          <span class="lang-ar hidden font-ar">الأسئلة الشائعة حول تسوية الأصول الرأسمالية وضريبة العقارات</span>
+        </h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="p-4 rounded-lg bg-slate-50 border border-slate-200 space-y-1.5">
+            <h4 class="font-bold text-slate-900 text-sm">
+              <span class="lang-en">What is the minimum monetary threshold for CAS in KSA?</span>
+              <span class="lang-ar hidden font-ar">ما هو الحد الأدنى لتطبيق نظام الأصول الرأسمالية؟</span>
+            </h4>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              Under ZATCA regulations, only capital assets with an initial acquisition cost of <strong>SAR 50,000 or greater (excluding VAT)</strong> fall under the mandatory Capital Assets Scheme. Assets below this threshold are expensed or capitalized without multi-year clawback monitoring.
+            </p>
+          </div>
+
+          <div class="p-4 rounded-lg bg-slate-50 border border-slate-200 space-y-1.5">
+            <h4 class="font-bold text-slate-900 text-sm">
+              <span class="lang-en">Does RETT (Real Estate Transaction Tax) replace CAS?</span>
+              <span class="lang-ar hidden font-ar">هل تلغي ضريبة التصرفات العقارية (RETT) نظام الأصول الرأسمالية؟</span>
+            </h4>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              No. While RETT applies at 5% to disposals and transfers of real estate, input VAT previously incurred on commercial real estate construction or purchase prior to October 2020 (or under continuing VAT commercial operations) remains bound by Article 52 adjustment rules upon early sale.
+            </p>
+          </div>
+
+          <div class="p-4 rounded-lg bg-slate-50 border border-slate-200 space-y-1.5">
+            <h4 class="font-bold text-slate-900 text-sm">
+              <span class="lang-en">When must the CAS adjustment be submitted?</span>
+              <span class="lang-ar hidden font-ar">متى يجب تقديم تسوية الأصول الرأسمالية في الإقرار؟</span>
+            </h4>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              The adjustment must be computed and declared in the VAT return corresponding to the final tax period of the calendar/financial year in which the change of use occurred (typically the December monthly return or Q4 quarterly return).
+            </p>
+          </div>
+
+          <div class="p-4 rounded-lg bg-slate-50 border border-slate-200 space-y-1.5">
+            <h4 class="font-bold text-slate-900 text-sm">
+              <span class="lang-en">What records are required during a ZATCA audit?</span>
+              <span class="lang-ar hidden font-ar">ما هي المستندات المطلوبة عند الفحص والتدقيق الضريبي؟</span>
+            </h4>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              Taxpayers must preserve the original tax invoice, proof of import (customs bayān), fixed asset register, lease agreements, floor-area apportionments, and turnover allocation workings for a minimum of <strong>10 full years</strong> for movable assets and <strong>15 years</strong> for real estate.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-slate-900 border-t border-slate-800 py-10 text-slate-400 text-xs mt-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-6">
+      <div>
+        <p class="font-semibold text-slate-200">Saudi VAT Capital Assets Scheme (CAS) Engine</p>
+        <p class="mt-1 text-slate-400">Architected in accordance with ZATCA Value Added Tax Executive Regulations (Royal Decree M/113).</p>
+      </div>
+      <div class="flex items-center gap-4 text-slate-300 font-medium">
+        <a href="#" onclick="window.scrollTo({top: 0, behavior: 'smooth'}); return false;" class="hover:text-white transition">Back to Top</a>
+        <span>•</span>
+        <a href="https://gumroad.com" target="_blank" class="text-brand-400 hover:text-brand-300 transition">Download Master Excel Template</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Logic Engine -->
+  <script>
+    let currentLang = 'en';
+
+    function toggleLanguage() {
+      currentLang = currentLang === 'en' ? 'ar' : 'en';
+      document.documentElement.setAttribute('lang', currentLang);
+      document.documentElement.setAttribute('dir', currentLang === 'ar' ? 'rtl' : 'ltr');
+
+      const enEls = document.querySelectorAll('.lang-en');
+      const arEls = document.querySelectorAll('.lang-ar');
+
+      if (currentLang === 'ar') {
+        enEls.forEach(el => el.classList.add('hidden'));
+        arEls.forEach(el => el.classList.remove('hidden'));
+        document.body.classList.add('font-ar');
+      } else {
+        enEls.forEach(el => el.classList.remove('hidden'));
+        arEls.forEach(el => el.classList.add('hidden'));
+        document.body.classList.remove('font-ar');
+      }
+      calculate();
+    }
+
+    function syncSlider(sliderId, textId) {
+      const val = document.getElementById(sliderId).value;
+      document.getElementById(textId).innerText = val + '%';
+    }
+
+    function handleTypeChange() {
+      const type = document.getElementById('assetType').value;
+      const yearsInput = document.getElementById('schemeYears');
+      if (type === 'real_estate') {
+        yearsInput.value = 10;
+        yearsInput.readOnly = true;
+        yearsInput.classList.add('bg-slate-50');
+      } else if (type === 'movable') {
+        yearsInput.value = 6;
+        yearsInput.readOnly = true;
+        yearsInput.classList.add('bg-slate-50');
+      } else {
+        yearsInput.readOnly = false;
+        yearsInput.classList.remove('bg-slate-50');
+      }
+      calculate();
+    }
+
+    function toggleDisposalUI() {
+      const isDisposed = document.getElementById('isDisposed').checked;
+      const disposalFields = document.getElementById('disposalFields');
+      if (isDisposed) {
+        disposalFields.classList.remove('hidden');
+      } else {
+        disposalFields.classList.add('hidden');
+      }
+      calculate();
+    }
+
+    function calculateVATFromCost() {
+      const netCost = parseFloat(document.getElementById('netCost').value) || 0;
+      const vatInput = document.getElementById('totalVat');
+      vatInput.value = Math.round(netCost * 0.15);
+      calculate();
+    }
+
+    function formatSAR(num) {
+      return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'SAR', maximumFractionDigits: 0 }).format(num);
+    }
+
+    function calculate() {
+      const assetName = document.getElementById('assetName').value || 'Capital Asset';
+      const schemeYears = parseInt(document.getElementById('schemeYears').value) || 10;
+      const totalVat = parseFloat(document.getElementById('totalVat').value) || 0;
+      const startYear = parseInt(document.getElementById('startYear').value) || 2021;
+      const currentYear = parseInt(document.getElementById('currentYear').value) || 2024;
+      const initialPct = (parseFloat(document.getElementById('initialTaxablePct').value) || 0) / 100;
+      const actualPct = (parseFloat(document.getElementById('actualTaxablePct').value) || 0) / 100;
+      const isDisposed = document.getElementById('isDisposed').checked;
+      const disposalType = document.getElementById('disposalType').value;
+
+      const elapsedYearNumber = Math.max(1, Math.min(schemeYears, (currentYear - startYear) + 1));
+      const baseAnnualVat = schemeYears > 0 ? (totalVat / schemeYears) : 0;
+      
+      let annualAdjustment = 0;
+      let deltaPct = actualPct - initialPct;
+
+      if (!isDisposed) {
+        annualAdjustment = baseAnnualVat * deltaPct;
+      } else {
+        // Early disposal Art 52(5) remaining years calculation
+        const remainingYears = Math.max(0, (schemeYears - elapsedYearNumber) + 1);
+        const finalProportion = (disposalType === 'taxable_supply') ? 1.0 : 0.0;
+        deltaPct = finalProportion - initialPct;
+        annualAdjustment = baseAnnualVat * remainingYears * deltaPct;
+      }
+
+      // Update Metrics DOM
+      const resultsTitle = document.getElementById('resultsTitle');
+      if (currentLang === 'ar') {
+        resultsTitle.innerText = `السنة ${elapsedYearNumber} من أصل ${schemeYears} (سنة المراجعة ${currentYear})`;
+      } else {
+        resultsTitle.innerText = `Year ${elapsedYearNumber} of ${schemeYears} Adjustment (Tax Year ${currentYear})`;
+      }
+
+      document.getElementById('yearlyBaseVat').innerText = formatSAR(baseAnnualVat);
+      document.getElementById('yearlyBaseFormula').innerText = `(${formatSAR(totalVat)} ÷ ${schemeYears} Years)`;
+      document.getElementById('usageDelta').innerText = (deltaPct >= 0 ? '+' : '') + (deltaPct * 100).toFixed(1) + '%';
+      document.getElementById('usageDesc').innerText = `${(actualPct * 100).toFixed(1)}% Actual vs ${(initialPct * 100).toFixed(1)}% Baseline`;
+
+      const netAdjCard = document.getElementById('netAdjustmentCard');
+      const netAdjAmount = document.getElementById('netAdjAmount');
+      const netAdjSub = document.getElementById('netAdjSub');
+      const statusBadge = document.getElementById('statusBadge');
+      const guidance = document.getElementById('zatcaReportingGuidance');
+
+      netAdjAmount.innerText = formatSAR(annualAdjustment);
+
+      if (annualAdjustment < -0.01) {
+        // Clawback to ZATCA
+        netAdjCard.className = 'p-4 rounded-xl border bg-rose-50/70 border-rose-200 text-rose-900';
+        netAdjAmount.className = 'text-2xl font-black font-mono text-rose-700';
+        netAdjSub.innerText = currentLang === 'ar' ? 'سداد مسترد للهيئة (حقل 9/11)' : 'Clawback to ZATCA (Box 9/11)';
+        statusBadge.className = 'px-3 py-1 text-xs font-bold rounded-full bg-rose-100 text-rose-800 border border-rose-300';
+        statusBadge.innerText = currentLang === 'ar' ? 'مستحق للسداد للهيئة' : 'Clawback Payable to ZATCA';
+
+        guidance.innerHTML = currentLang === 'ar'
+          ? `قم بتسجيل مبلغ <strong>${formatSAR(Math.abs(annualAdjustment))}</strong> في <strong>الحقل رقم 9 (تعديل الأصول الرأسمالية)</strong> كقيمة سالبة لتخفيض ضريبة المدخلات المخصومة في إقرار نهاية السنة.`
+          : `Declare <strong>${formatSAR(Math.abs(annualAdjustment))}</strong> in <strong>Field 9 (Adjustment of Capital Assets)</strong> as a negative deduction / clawback on your year-end VAT return.`;
+      } else if (annualAdjustment > 0.01) {
+        // Additional VAT Recoverable
+        netAdjCard.className = 'p-4 rounded-xl border bg-emerald-50/70 border-emerald-200 text-emerald-900';
+        netAdjAmount.className = 'text-2xl font-black font-mono text-emerald-700';
+        netAdjSub.innerText = currentLang === 'ar' ? 'استرداد إضافي لصالح المنشأة' : 'Additional Input Refund';
+        statusBadge.className = 'px-3 py-1 text-xs font-bold rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300';
+        statusBadge.innerText = currentLang === 'ar' ? 'استرداد لصالح المنشأة' : 'Additional Refund Available';
+
+        guidance.innerHTML = currentLang === 'ar'
+          ? `يحق للمنشأة إضافة مبلغ <strong>${formatSAR(annualAdjustment)}</strong> في <strong>الحقل رقم 9 (تعديل الأصول الرأسمالية)</strong> كاسترداد إضافي لزيادة نسبة الاستخدام الخاضع للضريبة.`
+          : `You may claim an additional <strong>${formatSAR(annualAdjustment)}</strong> in <strong>Field 9 (Adjustment of Capital Assets)</strong> on your return, recovering previously unclaimed VAT.`;
+      } else {
+        // Neutral
+        netAdjCard.className = 'p-4 rounded-xl border bg-slate-50 border-slate-200 text-slate-800';
+        netAdjAmount.className = 'text-2xl font-black font-mono text-slate-800';
+        netAdjSub.innerText = currentLang === 'ar' ? 'لا يوجد تسوية مطلوبة' : 'Zero Net Variance';
+        statusBadge.className = 'px-3 py-1 text-xs font-bold rounded-full bg-slate-100 text-slate-700 border border-slate-200';
+        statusBadge.innerText = currentLang === 'ar' ? 'لا توجد فروقات' : 'No Adjustment Required';
+
+        guidance.innerHTML = currentLang === 'ar'
+          ? `الاستخدام الفعلي يطابق تماماً نسبة الخصم الأولية (${(initialPct * 100).toFixed(0)}%). لا يتطلب الإقرار أي تسوية للأصل الرأسمالي هذا العام.`
+          : `The actual taxable use matches your baseline deduction (${(initialPct * 100).toFixed(0)}%). No CAS adjustment entry is required in Field 9 for this tax year.`;
+      }
+
+      // Generate Dynamic Table Schedule
+      generateSchedule(schemeYears, startYear, currentYear, baseAnnualVat, initialPct, actualPct, isDisposed, disposalType);
+    }
+
+    function generateSchedule(totalYears, startYear, currentYear, annualBase, initialPct, actualPct, isDisposed, disposalType) {
+      const tbody = document.getElementById('scheduleBody');
+      tbody.innerHTML = '';
+      let totalAdjustments = 0;
+      const reviewIndex = (currentYear - startYear) + 1;
+
+      for (let i = 1; i <= totalYears; i++) {
+        const yr = startYear + (i - 1);
+        let yrActual = initialPct;
+        let yrAdj = 0;
+        let rowClass = 'hover:bg-slate-50/80 transition';
+        let statusLabel = '';
+
+        if (i < reviewIndex) {
+          // Past years assumed baseline if not changed
+          yrActual = initialPct;
+          yrAdj = 0;
+          statusLabel = currentLang === 'ar' ? 'مغلق (أساسي)' : 'Closed (Base)';
+        } else if (i === reviewIndex) {
+          // Current Active Review Year
+          rowClass = 'bg-brand-50/50 font-semibold border-l-4 border-brand-600';
+          yrActual = actualPct;
+          if (isDisposed) {
+            const remaining = (totalYears - i) + 1;
+            const finalProportion = (disposalType === 'taxable_supply') ? 1.0 : 0.0;
+            yrAdj = annualBase * remaining * (finalProportion - initialPct);
+            statusLabel = currentLang === 'ar' ? 'تصرف مبكر (نهائي)' : 'Disposed (Lump-sum)';
+          } else {
+            yrAdj = annualBase * (actualPct - initialPct);
+            statusLabel = currentLang === 'ar' ? 'سنة المراجعة الحالية' : 'Current Review Year';
+          }
+          totalAdjustments += yrAdj;
+        } else {
+          // Future years
+          if (isDisposed) {
+            yrActual = (disposalType === 'taxable_supply') ? 1.0 : 0.0;
+            yrAdj = 0; // Already accelerated in review year
+            statusLabel = currentLang === 'ar' ? 'تمت تسويته مسبقاً' : 'Pre-settled';
+          } else {
+            yrActual = actualPct; // Proj at current trend
+            yrAdj = annualBase * (actualPct - initialPct);
+            totalAdjustments += yrAdj;
+            statusLabel = currentLang === 'ar' ? 'توقع مستقبلي' : 'Projected';
+          }
+        }
+
+        const tr = document.createElement('tr');
+        tr.className = rowClass;
+        tr.innerHTML = `
+          <td class="py-2.5 px-3">Yr ${i}</td>
+          <td class="py-2.5 px-3 text-slate-500">${yr} <span class="text-[10px] text-slate-400">(${statusLabel})</span></td>
+          <td class="py-2.5 px-3">${formatSAR(annualBase)}</td>
+          <td class="py-2.5 px-3">${(initialPct * 100).toFixed(0)}%</td>
+          <td class="py-2.5 px-3">${(yrActual * 100).toFixed(0)}%</td>
+          <td class="py-2.5 px-3 text-right ${yrAdj < 0 ? 'text-rose-600 font-bold' : yrAdj > 0 ? 'text-emerald-600 font-bold' : 'text-slate-400'}">
+            ${yrAdj === 0 ? '-' : formatSAR(yrAdj)}
+          </td>
+        `;
+        tbody.appendChild(tr);
+      }
+
+      document.getElementById('tableTotalBaseVat').innerText = formatSAR(annualBase * totalYears);
+      const totalEl = document.getElementById('tableTotalAdj');
+      totalEl.innerText = formatSAR(totalAdjustments);
+      totalEl.className = `py-2.5 px-3 text-right ${totalAdjustments < 0 ? 'text-rose-600' : totalAdjustments > 0 ? 'text-emerald-600' : 'text-slate-700'}`;
+      document.getElementById('scheduleIndicator').innerText = `Years 1 - ${totalYears}`;
+    }
+
+    function exportCSV() {
+      const assetName = (document.getElementById('assetName').value || 'Asset').replace(/,/g, '');
+      const schemeYears = document.getElementById('schemeYears').value;
+      const totalVat = document.getElementById('totalVat').value;
+      const startYear = document.getElementById('startYear').value;
+      const currentYear = document.getElementById('currentYear').value;
+      const baseAnnualVat = totalVat / schemeYears;
+      const initialPct = document.getElementById('initialTaxablePct').value;
+      const actualPct = document.getElementById('actualTaxablePct').value;
+      const adj = document.getElementById('netAdjAmount').innerText.replace(/SAR|\s|,/g, '');
+
+      let csv = 'Saudi VAT Capital Assets Scheme (CAS) Audit Schedule\n';
+      csv += `Asset Name,${assetName}\n`;
+      csv += `Statutory Lifespan,${schemeYears} Years\n`;
+      csv += `Total Input VAT,SAR ${totalVat}\n`;
+      csv += `Acquisition Year,${startYear}\n`;
+      csv += `Review Year,${currentYear}\n`;
+      csv += `Initial Claim %,${initialPct}%\n`;
+      csv += `Actual Review Year %,${actualPct}%\n`;
+      csv += `Year Net Adjustment,SAR ${adj}\n\n`;
+      csv += 'Year Number,Calendar Year,Annual Base VAT,Initial %,Actual %,Adjustment (SAR)\n';
+
+      const rows = document.querySelectorAll('#scheduleBody tr');
+      rows.forEach(r => {
+        const cols = r.querySelectorAll('td');
+        if (cols.length >= 6) {
+          const yrNum = cols[0].innerText.trim();
+          const yrCal = cols[1].innerText.split(' ')[0].trim();
+          const bVat = cols[2].innerText.replace(/SAR|\s|,/g, '').trim();
+          const initP = cols[3].innerText.trim();
+          const actP = cols[4].innerText.trim();
+          const valAdj = cols[5].innerText.replace(/SAR|\s|,/g, '').trim();
+          csv += `${yrNum},${yrCal},${bVat},${initP},${actP},${valAdj}\n`;
+        }
+      });
+
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `ZATCA_CAS_Schedule_${assetName.replace(/\s+/g, '_')}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+
+    // Initial run
+    window.onload = function() {
+      calculate();
+    };
+  </script>
+</body>
+</html>
