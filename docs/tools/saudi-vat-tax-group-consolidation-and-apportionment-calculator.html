@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Saudi VAT Tax Group Consolidation & Apportionment Calculator | ZATCA Compliance</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    [dir="rtl"] body, [dir="rtl"] { font-family: 'Cairo', sans-serif; }
+    .arabic-font { font-family: 'Cairo', sans-serif; }
+    .tab-active { border-color: #059669; color: #059669; background-color: #ecfdf5; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 transition-colors duration-200">
+
+  <!-- Top Banner for Sticky CTA -->
+  <header class="bg-emerald-900 text-white text-xs sm:text-sm py-2 px-4 shadow-md sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-2">
+      <div class="flex items-center space-x-2 rtl:space-x-reverse">
+        <span class="bg-emerald-500 text-slate-900 font-bold px-2 py-0.5 rounded text-[11px] uppercase tracking-wider">ZATCA VAT Grouping</span>
+        <span id="bannerText">Consolidate intra-group sales, eliminate internal VAT, and apportion shared overhead input tax.</span>
+      </div>
+      <div class="flex items-center space-x-3 rtl:space-x-reverse">
+        <a href="https://gumroad.com" target="_blank" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs py-1 px-3 rounded shadow transition-all duration-150 transform hover:scale-105">
+          <span class="en-text">Download VBA Group Model ($29)</span>
+          <span class="ar-text hidden">تحميل نموذج الإكسل المتقدم (29$)</span>
+        </a>
+        <button id="langToggleBtn" onclick="toggleLanguage()" class="border border-emerald-400/50 hover:bg-emerald-800 text-emerald-100 px-2 py-0.5 rounded text-xs transition flex items-center gap-1 font-semibold">
+          🌐 <span id="langLabel">العربية</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="py-8 sm:py-12 bg-white border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="max-w-3xl">
+        <div class="inline-flex items-center space-x-2 rtl:space-x-reverse text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider mb-3">
+          <span class="w-2 h-2 rounded-full bg-emerald-600 animate-pulse"></span>
+          <span class="en-text">KSA VAT Implementing Regulations (Art. 10 - Tax Groups)</span>
+          <span class="ar-text hidden">اللائحة التنفيذية لضريبة القيمة المضافة (المادة 10 - المجموعات الضريبية)</span>
+        </div>
+        <h1 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight leading-tight mb-3">
+          <span class="en-text">VAT Tax Group Consolidation & Apportionment Calculator</span>
+          <span class="ar-text hidden">حاسبة التوحيد الضريبي والنسبة التناسبية لخصم ضريبة المدخلات للمجموعات</span>
+        </h1>
+        <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+          <span class="en-text">Automate group VAT return consolidation for up to 5 corporate legal entities in Saudi Arabia. Accurately disregard intra-group supplies, separate third-party taxable vs exempt sales, and calculate the proportional residual input tax deduction ratio under ZATCA guidelines.</span>
+          <span class="ar-text hidden">حساب وتوحيد الإقرار الضريبي لمجموعتك الضريبية المكونة من حتى 5 كيانات تجارية في المملكة. استبعاد التوريدات البينية المؤهلة، وفصل المبيعات الخاضعة والمعفاة للطرف الثالث، واحتساب النسبة النسبية لخصم المدخلات المشتركة وفق متطلبات هيئة الزكاة.</span>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main App Content -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- Interactive Form Area (7 Cols) -->
+      <div class="lg:col-span-8 space-y-6">
+        
+        <!-- Global Group Settings -->
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 sm:p-6">
+          <div class="flex items-center justify-between pb-4 mb-4 border-b border-slate-100">
+            <div class="flex items-center gap-2">
+              <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-sm">1</div>
+              <h2 class="font-bold text-slate-900 text-base sm:text-lg">
+                <span class="en-text">Tax Group Profile & Lead Entity Details</span>
+                <span class="ar-text hidden">بيانات المجموعة الضريبية والكيان الرئيسي</span>
+              </h2>
+            </div>
+            <span class="text-xs text-slate-400 font-mono">TIN / ZATCA Group ID</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">
+                <span class="en-text">Tax Group Name / Reference</span>
+                <span class="ar-text hidden">اسم المجموعة الضريبية / المرجع</span>
+              </label>
+              <input type="text" id="groupName" value="Al-Rowad Holding Group" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">
+                <span class="en-text">Tax Period / Quarter</span>
+                <span class="ar-text hidden">الفترة الضريبية / الربع</span>
+              </label>
+              <select id="taxPeriod" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-emerald-500 focus:outline-none bg-white">
+                <option value="Q1-2025">Q1 2025 (Jan - Mar)</option>
+                <option value="Q2-2025">Q2 2025 (Apr - Jun)</option>
+                <option value="Q3-2025">Q3 2025 (Jul - Sep)</option>
+                <option value="Q4-2025">Q4 2025 (Oct - Dec)</option>
+                <option value="Monthly">Monthly Filing (Current Month)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">
+                <span class="en-text">Standard VAT Rate (%)</span>
+                <span class="ar-text hidden">نسبة ضريبة القيمة المضافة القياسية (%)</span>
+              </label>
+              <input type="number" id="vatRate" value="15" readonly class="w-full text-sm bg-slate-100 border border-slate-300 rounded-lg px-3 py-2 text-slate-500 font-bold focus:outline-none">
+            </div>
+          </div>
+        </div>
+
+        <!-- Group Members Data Table -->
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 sm:p-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-4 mb-4 border-b border-slate-100 gap-2">
+            <div class="flex items-center gap-2">
+              <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-sm">2</div>
+              <div>
+                <h2 class="font-bold text-slate-900 text-base sm:text-lg">
+                  <span class="en-text">Member Entities Breakdown (SAR)</span>
+                  <span class="ar-text hidden">بيانات الكيانات الأعضاء بالمجموعة (ر.س)</span>
+                </h2>
+                <p class="text-xs text-slate-500">
+                  <span class="en-text">Enter standalone totals before intra-group eliminations</span>
+                  <span class="ar-text hidden">أدخل المبالغ المستقلة لكل شركة قبل استبعاد المعاملات البينية</span>
+                </p>
+              </div>
+            </div>
+            <div class="flex gap-2">
+              <button type="button" onclick="addEntityRow()" class="text-xs bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-semibold py-1.5 px-3 rounded-md transition flex items-center gap-1">
+                <span>+</span>
+                <span class="en-text">Add Entity</span>
+                <span class="ar-text hidden">إضافة شركة</span>
+              </button>
+              <button type="button" onclick="loadSampleData()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold py-1.5 px-3 rounded-md transition">
+                <span class="en-text">Load Demo Data</span>
+                <span class="ar-text hidden">بيانات تجريبية</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Dynamic Container for Entities -->
+          <div id="entitiesContainer" class="space-y-4">
+            <!-- Dynamic Rows Injected Here -->
+          </div>
+        </div>
+
+        <!-- Shared Overhead / Residual Input VAT (For Proportional Apportionment) -->
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 sm:p-6">
+          <div class="flex items-center gap-2 pb-4 mb-4 border-b border-slate-100">
+            <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-sm">3</div>
+            <div>
+              <h2 class="font-bold text-slate-900 text-base sm:text-lg">
+                <span class="en-text">Shared Overhead & Residual Input VAT Apportionment</span>
+                <span class="ar-text hidden">توزيع ضريبة المدخلات المشتركة (المصاريف العامة)</span>
+              </h2>
+              <p class="text-xs text-slate-500">
+                <span class="en-text">Input VAT incurred on shared head-office overheads (ERP, audit, legal, mixed HQ facility) that cannot be directly attributed.</span>
+                <span class="ar-text hidden">ضريبة المدخلات على المصاريف المشتركة للمقر الرئيسي غير المرتبطة مباشرة بنشاط خاضع أو معفى.</span>
+              </p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">
+                <span class="en-text">Shared Residual Input VAT Paid (SAR)</span>
+                <span class="ar-text hidden">إجمالي ضريبة المدخلات المشتركة المدفوعة (ر.س)</span>
+              </label>
+              <input type="number" id="sharedResidualVat" value="125000" step="any" oninput="calculateConsolidation()" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+              <p class="text-[11px] text-slate-400 mt-1">
+                <span class="en-text">This tax will be apportioned based on the Consolidated Taxable / Total ratio.</span>
+                <span class="ar-text hidden">سيتم استرداد هذه الضريبة بناءً على نسبة التوريدات الخاضعة إلى إجمالي التوريدات.</span>
+              </p>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">
+                <span class="en-text">Directly Disallowed Input VAT (SAR)</span>
+                <span class="ar-text hidden">ضريبة مدخلات محظورة صراحة (سيارات شخصية / ترفيه)</span>
+              </label>
+              <input type="number" id="disallowedInputVat" value="15000" step="any" oninput="calculateConsolidation()" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+              <p class="text-[11px] text-slate-400 mt-1">
+                <span class="en-text">Per Art. 41: Entertainment, passenger motor vehicles for private use, etc.</span>
+                <span class="ar-text hidden">وفق المادة 41: الترفيه وتكاليف المركبات غير المؤهلة للاسترداد.</span>
+              </p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Output / Consolidated Summary (4 Cols) -->
+      <div class="lg:col-span-4 space-y-6">
+        
+        <!-- Summary Card -->
+        <div class="bg-slate-900 text-white rounded-xl shadow-lg p-5 sm:p-6 sticky top-16 border border-slate-800">
+          <div class="flex justify-between items-center pb-3 border-b border-slate-800">
+            <h3 class="font-bold text-base text-emerald-400">
+              <span class="en-text">ZATCA Consolidated VAT Return</span>
+              <span class="ar-text hidden">ملخص الإقرار الموحد لهيئة الزكاة</span>
+            </h3>
+            <span class="text-[10px] bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded font-mono font-bold">15% STANDARD</span>
+          </div>
+
+          <!-- Highlight Net Pay / Refund -->
+          <div class="my-4 p-4 rounded-lg bg-slate-800/80 border border-slate-700 text-center">
+            <div class="text-xs text-slate-400 uppercase tracking-wider mb-1 font-semibold">
+              <span class="en-text">Net Group VAT Payable / (Refundable)</span>
+              <span class="ar-text hidden">صافي الضريبة المستحقة / (المستردة) للمجموعة</span>
+            </div>
+            <div id="netPayableDisplay" class="text-2xl sm:text-3xl font-extrabold text-amber-400 font-mono">
+              SAR 0.00
+            </div>
+            <div id="statusBadge" class="inline-block mt-2 text-[11px] font-bold px-2 py-0.5 rounded bg-amber-400/20 text-amber-300">
+              PAYABLE TO ZATCA
+            </div>
+          </div>
+
+          <!-- Line Items Breakdown -->
+          <div class="space-y-2.5 text-xs text-slate-300">
+            <div class="flex justify-between py-1 border-b border-slate-800">
+              <span class="text-slate-400">External Taxable Supplies (15%):</span>
+              <span id="resExtTaxable" class="font-mono font-medium text-white">SAR 0.00</span>
+            </div>
+            <div class="flex justify-between py-1 border-b border-slate-800">
+              <span class="text-slate-400">Zero-Rated Supplies (0%):</span>
+              <span id="resZeroRated" class="font-mono font-medium text-white">SAR 0.00</span>
+            </div>
+            <div class="flex justify-between py-1 border-b border-slate-800">
+              <span class="text-slate-400">Exempt Supplies (Margin/Fin):</span>
+              <span id="resExempt" class="font-mono font-medium text-white">SAR 0.00</span>
+            </div>
+            <div class="flex justify-between py-1 border-b border-slate-800 text-amber-200/90 font-semibold">
+              <span>Eliminated Intra-Group Sales:</span>
+              <span id="resEliminated" class="font-mono text-emerald-400">- SAR 0.00</span>
+            </div>
+            <div class="flex justify-between py-1 border-b border-slate-800">
+              <span class="text-slate-400">Total Group Output VAT (15%):</span>
+              <span id="resOutputVat" class="font-mono font-bold text-emerald-300">SAR 0.00</span>
+            </div>
+            <div class="flex justify-between py-1 border-b border-slate-800">
+              <span class="text-slate-400">Direct Input VAT Deductible:</span>
+              <span id="resDirectInput" class="font-mono text-white">SAR 0.00</span>
+            </div>
+            <div class="flex justify-between py-1 border-b border-slate-800">
+              <span class="text-slate-400">Apportioned Overhead Input VAT:</span>
+              <span id="resApportionedInput" class="font-mono text-white">SAR 0.00</span>
+            </div>
+            <div class="flex justify-between py-1 border-b border-slate-800 font-bold text-slate-200">
+              <span>Total Deductible Input VAT:</span>
+              <span id="resTotalDeductible" class="font-mono text-emerald-400">SAR 0.00</span>
+            </div>
+            <div class="flex justify-between py-1 pt-2 font-semibold text-slate-300 bg-slate-800/40 px-2 rounded">
+              <span>Proportional Recovery Ratio:</span>
+              <span id="resRecoveryRatio" class="font-mono text-amber-300">100.00%</span>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="mt-6 space-y-2.5">
+            <button onclick="window.print()" class="w-full bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold py-2 px-3 rounded-lg text-xs transition border border-slate-700 flex items-center justify-center gap-1.5">
+              <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+              <span class="en-text">Print Official Group Filing Summary</span>
+              <span class="ar-text hidden">طباعة ملخص الإقرار الضريبي الموحد</span>
+            </button>
+            <button onclick="exportToCSV()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2 px-3 rounded-lg text-xs transition shadow flex items-center justify-center gap-1.5">
+              <svg class="w-4 h-4 text-emerald-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+              <span class="en-text">Export CSV Audit Reconciliation</span>
+              <span class="ar-text hidden">تصدير ملف المطابقة الضريبية (CSV)</span>
+            </button>
+          </div>
+
+          <!-- Gumroad Promo Box -->
+          <div class="mt-5 p-3.5 rounded-lg bg-gradient-to-r from-amber-500/10 to-emerald-500/10 border border-amber-400/30 text-center">
+            <p class="text-xs text-amber-200 font-bold mb-1">
+              <span class="en-text">Need Multi-Year ZATCA Audit Trails?</span>
+              <span class="ar-text hidden">تحتاج نماذج إكسل احترافية جاهزة للفحص؟</span>
+            </p>
+            <p class="text-[11px] text-slate-300 leading-tight mb-2.5">
+              <span class="en-text">Get the Automated ZATCA Tax Group Consolidation Excel Model with macro reconciliation & XML export support.</span>
+              <span class="ar-text hidden">احصل على نموذج الإكسل المتقدم المؤتمت للمجموعات الضريبية مع كشوف الاستبعاد والمطابقة.</span>
+            </p>
+            <a href="https://gumroad.com" target="_blank" class="block w-full py-2 px-3 bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold rounded text-xs transition duration-150 uppercase tracking-wide">
+              <span class="en-text">Get Excel & VBA Template ($29)</span>
+              <span class="ar-text hidden">شراء قالب الإكسل المتقدم (29$)</span>
+            </a>
+          </div>
+
+          <!-- Regulatory Disclaimer Box -->
+          <div class="mt-4 pt-3 border-t border-slate-800 text-[10px] text-slate-400 leading-relaxed text-justify">
+            <strong class="text-slate-300 block mb-0.5">
+              <span class="en-text">Legal & Regulatory Disclaimer:</span>
+              <span class="ar-text hidden">إخلاء مسؤولية نظامي:</span>
+            </strong>
+            <span class="en-text">This tool provides advisory mathematical estimations per KSA VAT Regulations (Art. 10 & Art. 51). Final returns submitted through ERAD/ZATCA portal require certified auditor sign-off. Outputs must be verified against your registered group member legal deeds.</span>
+            <span class="ar-text hidden">هذه الأداة تقدم حسابات تقديرية استرشادية طبقاً للائحة التنفيذية لنظام ضريبة القيمة المضافة (المادتين 10 و51). الإقرارات المرفوعة رسمياً عبر بوابة إيراد/الهيئة تتطلب اعتماد المحاسب القانوني ومراجعة وثائق تأسيس المجموعة.</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Comprehensive 800+ Word Educational & SEO Guide -->
+    <section class="mt-16 bg-white border border-slate-200 rounded-xl p-6 sm:p-10 text-slate-700 leading-relaxed">
+      <div class="max-w-4xl mx-auto space-y-8">
+        
+        <div>
+          <h2 class="text-2xl font-bold text-slate-900 mb-4">
+            <span class="en-text">Comprehensive Guide to ZATCA VAT Tax Grouping in Saudi Arabia</span>
+            <span class="ar-text hidden">دليل شامل للتوحيد الضريبي والمجموعات الضريبية في المملكة العربية السعودية</span>
+          </h2>
+          <p class="text-sm text-slate-600 leading-relaxed mb-4">
+            Under Article 10 of the Saudi Arabian VAT Implementing Regulations enacted by the Zakat, Tax and Customs Authority (ZATCA), two or more legal entities resident in the Kingdom of Saudi Arabia may apply to be registered as a single <strong>VAT Tax Group</strong>. Upon approval, all member legal entities are treated as a single taxable person for VAT administration purposes, creating significant cash flow advantages and intercompany operational efficiencies while imposing shared joint and several liability across all members.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 border-t border-slate-100">
+          <div class="bg-slate-50 p-4 rounded-lg border border-slate-200">
+            <h3 class="font-bold text-slate-900 text-sm mb-2 text-emerald-800">
+              <span class="en-text">Key Benefits of Forming a VAT Group</span>
+              <span class="ar-text hidden">مزايا تأسيس المجموعة الضريبية</span>
+            </h3>
+            <ul class="text-xs space-y-2 text-slate-600 list-disc list-inside">
+              <li><strong>Intra-group Elimination:</strong> Supplies between members are completely outside the scope of VAT (Art. 10(7)). No 15% VAT invoices required internally.</li>
+              <li><strong>Single Consolidated Return:</strong> The representative (lead) member submits one single tax filing per quarter/month on ERAD for all subsidiaries.</li>
+              <li><strong>Working Capital Optimization:</strong> Cash is not locked up in output-input reimbursement cycles between sister companies.</li>
+              <li><strong>Consolidated Input Apportionment:</strong> Centralized overhead VAT can be efficiently managed using uniform proportional deduction ratios.</li>
+            </ul>
+          </div>
+
+          <div class="bg-slate-50 p-4 rounded-lg border border-slate-200">
+            <h3 class="font-bold text-slate-900 text-sm mb-2 text-emerald-800">
+              <span class="en-text">Eligibility Requirements (ZATCA Criteria)</span>
+              <span class="ar-text hidden">شروط الأهلية لتأسيس المجموعة</span>
+            </h3>
+            <ul class="text-xs space-y-2 text-slate-600 list-disc list-inside">
+              <li><strong>Legal Resident Status:</strong> Each legal person must be an established resident in the Kingdom of Saudi Arabia.</li>
+              <li><strong>Common Control Test:</strong> One entity must own or control &gt;50% of the voting capital in the others, or a third party controls &gt;50% of each member.</li>
+              <li><strong>Economic & Organizational Link:</strong> Entities must conduct an economic activity under joint executive alignment or complementary activities.</li>
+              <li><strong>Joint & Several Liability:</strong> All group members remain jointly liable for all tax debts incurred by the group during membership.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Mathematical Formula Breakdown -->
+        <div class="pt-6 border-t border-slate-100">
+          <h3 class="text-lg font-bold text-slate-900 mb-3">
+            <span class="en-text">Detailed Consolidation & Apportionment Formulas</span>
+            <span class="ar-text hidden">المعادلات الحسابية للتوحيد والنسبة التناسبية</span>
+          </h3>
+          
+          <div class="space-y-4 text-xs sm:text-sm font-mono bg-slate-900 text-slate-100 p-5 rounded-lg overflow-x-auto">
+            <p class="text-emerald-400 font-sans font-semibold">1. Consolidated Third-Party Output Tax Calculation:</p>
+            <p class="text-slate-300">Total Group Output VAT = ∑ [ External Third-Party Supplies (15%) × 15% ]</p>
+            <p class="text-slate-400 text-xs font-sans">*Note: Intra-group cross-charges are disregarded (Value = 0 for VAT purposes).</p>
+
+            <p class="text-emerald-400 font-sans font-semibold mt-3">2. ZATCA Proportional Deduction Ratio (Standard Method - Art. 51):</p>
+            <p class="text-slate-300">Deduction Ratio (P) = [ Total Taxable Supplies (15% + 0%) ] ÷ [ Total Taxable Supplies + Exempt Supplies ]</p>
+            <p class="text-slate-400 text-xs font-sans">*Exempt supplies include margin-based financial charges, life insurance, and certain residential leases.</p>
+
+            <p class="text-emerald-400 font-sans font-semibold mt-3">3. Deductible Apportioned Shared Input VAT:</p>
+            <p class="text-slate-300">Apportioned Input VAT = (Shared Residual Input VAT Incurred) × Deduction Ratio (P)</p>
+
+            <p class="text-emerald-400 font-sans font-semibold mt-3">4. Final Net Tax Payable / Refundable:</p>
+            <p class="text-slate-300">Net Payable = Total Output VAT - (Direct Deductible Input VAT + Apportioned Input VAT)</p>
+          </div>
+        </div>
+
+        <!-- Comparison Table: Standalone vs Group Filing -->
+        <div class="pt-6 border-t border-slate-100">
+          <h3 class="text-lg font-bold text-slate-900 mb-3">
+            <span class="en-text">Comparison: Standalone Returns vs. ZATCA VAT Group Consolidation</span>
+            <span class="ar-text hidden">مقارنة: الإقرارات المنفصلة مقابل المجموعة الضريبية الموحدة</span>
+          </h3>
+          <div class="overflow-x-auto">
+            <table class="min-w-full text-xs text-left rtl:text-right border border-slate-200 divide-y divide-slate-200">
+              <thead class="bg-slate-100 font-semibold text-slate-700">
+                <tr>
+                  <th class="p-3">Compliance Feature</th>
+                  <th class="p-3">Standalone Filing (Individual CR)</th>
+                  <th class="p-3">Consolidated VAT Tax Group</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-slate-600">
+                <tr>
+                  <td class="p-3 font-semibold">Intercompany Billings</td>
+                  <td class="p-3">Subject to mandatory 15% VAT, e-invoicing & Phase 2 integration</td>
+                  <td class="p-3 text-emerald-700 font-semibold">Completely disregarded; treated as internal transfers (0% VAT impact)</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-semibold">Return Filing Count</td>
+                  <td class="p-3">1 submission per entity per quarter/month (e.g. 5 returns)</td>
+                  <td class="p-3 text-emerald-700 font-semibold">1 unified master filing by Designated Lead Member</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-semibold">Legal Tax Liability</td>
+                  <td class="p-3">Solely limited to individual registered entity</td>
+                  <td class="p-3 text-amber-700 font-semibold">Joint & Several liability across all registered group members</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-semibold">ZATCA Fatoora E-Invoicing</td>
+                  <td class="p-3">Independent cryptographic stamps & UUID for internal sales</td>
+                  <td class="p-3 text-slate-700">Phase 2 required only for external third-party invoices</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Frequently Asked Questions (FAQ) -->
+        <div class="pt-6 border-t border-slate-100">
+          <h3 class="text-lg font-bold text-slate-900 mb-4">
+            <span class="en-text">Frequently Asked Questions (ZATCA Group VAT FAQ)</span>
+            <span class="ar-text hidden">الأسئلة الشائعة حول المجموعات الضريبية</span>
+          </h3>
+
+          <div class="space-y-4 text-xs sm:text-sm">
+            <div class="p-4 rounded-lg bg-slate-50 border border-slate-200">
+              <h4 class="font-bold text-slate-900 mb-1">
+                <span class="en-text">1. Can an offshore or non-resident entity join a Saudi VAT group?</span>
+                <span class="ar-text hidden">1. هل يمكن لشركة غير مقيمة الانضمام للمجموعة الضريبية السعودية؟</span>
+              </h4>
+              <p class="text-slate-600">
+                No. Under ZATCA regulations, only legal persons resident in Saudi Arabia can be members of a tax group. A foreign branch or non-resident entity cannot be included, even if owned 100% by the same parent holding company.
+              </p>
+            </div>
+
+            <div class="p-4 rounded-lg bg-slate-50 border border-slate-200">
+              <h4 class="font-bold text-slate-900 mb-1">
+                <span class="en-text">2. How are intra-group transactions handled under Phase 2 E-Invoicing (Fatoora)?</span>
+                <span class="ar-text hidden">2. كيف يتم التعامل مع الفوترة الإلكترونية المرحلة الثانية بين شركات المجموعة؟</span>
+              </h4>
+              <p class="text-slate-600">
+                Because supplies between members of the same tax group are not considered supplies for VAT purposes under Article 10, e-invoicing Phase 2 clearance/reporting rules do not apply to internal intra-group cross-charges. Tax invoices are only generated for external third parties.
+              </p>
+            </div>
+
+            <div class="p-4 rounded-lg bg-slate-50 border border-slate-200">
+              <h4 class="font-bold text-slate-900 mb-1">
+                <span class="en-text">3. What happens if a subsidiary leaves the group during the fiscal year?</span>
+                <span class="ar-text hidden">3. ماذا يحدث إذا انفصلت شركة تابعة عن المجموعة خلال السنة المالية؟</span>
+              </h4>
+              <p class="text-slate-600">
+                The designated lead member must notify ZATCA within 20 days of any change in eligibility or ownership. The departing entity must be de-grouped and reinstated with an independent standalone VAT registration, and an apportionment adjustment must be conducted.
+              </p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <!-- Sticky Bottom Quick Calculator Action Bar for Mobile -->
+  <div class="fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 p-3 sm:hidden z-40 shadow-lg">
+    <div class="flex items-center justify-between gap-3">
+      <div>
+        <div class="text-[10px] text-slate-500 uppercase font-semibold">Net Tax Due</div>
+        <div id="mobileNetPay" class="text-base font-bold text-slate-900 font-mono">SAR 0.00</div>
+      </div>
+      <a href="https://gumroad.com" target="_blank" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs py-2 px-3 rounded shadow">
+        Get Full Excel ($29)
+      </a>
+    </div>
+  </div>
+
+  <footer class="bg-slate-900 text-slate-400 text-xs py-8 mt-16 border-t border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 text-center space-y-2">
+      <p>Saudi VAT Group Consolidation & Input Apportionment Tool • Designed according to ZATCA VAT Law & Article 10 Regulations.</p>
+      <p class="text-slate-500 text-[11px]">All rights reserved © 2025 • Designed for Corporate Finance, CFOs, & Certified Saudi Tax Agents.</p>
+    </div>
+  </footer>
+
+  <!-- Javascript Logic -->
+  <script>
+    // State Management
+    let entities = [
+      {
+        id: 1,
+        name: "Al-Rowad Holding (HQ Lead)",
+        cr: "1010892341",
+        extTaxable: 3500000,
+        zeroRated: 200000,
+        exemptSales: 0,
+        intraGroup: 850000,
+        directInputVat: 210000
+      },
+      {
+        id: 2,
+        name: "Rowad Logistics & Supply LLC",
+        cr: "1010994512",
+        extTaxable: 1800000,
+        zeroRated: 450000,
+        exemptSales: 0,
+        intraGroup: 600000,
+        directInputVat: 140000
+      },
+      {
+        id: 3,
+        name: "Rowad FinTech & Financial Svcs",
+        cr: "1010348719",
+        extTaxable: 250000,
+        zeroRated: 0,
+        exemptSales: 1200000,
+        intraGroup: 150000,
+        directInputVat: 18000
+      }
+    ];
+
+    let isArabic = false;
+
+    function formatSAR(val) {
+      return "SAR " + (Number(val) || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function renderEntities() {
+      const container = document.getElementById('entitiesContainer');
+      container.innerHTML = "";
+
+      entities.forEach((entity, index) => {
+        const card = document.createElement('div');
+        card.className = "border border-slate-200 rounded-lg p-4 bg-slate-50/50 relative hover:border-emerald-300 transition-all";
+        card.innerHTML = `
+          <div class="flex justify-between items-center mb-3">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded bg-slate-200 text-slate-700 flex items-center justify-center text-xs font-bold font-mono">${index + 1}</span>
+              <input type="text" value="${entity.name}" onchange="updateEntityField(${index}, 'name', this.value)" class="font-bold text-sm bg-transparent border-b border-dashed border-slate-300 focus:outline-none focus:border-emerald-500 text-slate-800 sm:w-64">
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-[11px] text-slate-400 font-mono hidden sm:inline">CR:</span>
+              <input type="text" value="${entity.cr}" placeholder="CR 10 Digits" onchange="updateEntityField(${index}, 'cr', this.value)" class="text-xs bg-transparent border border-slate-200 rounded px-1.5 py-0.5 font-mono text-slate-600 w-24 sm:w-28 text-center">
+              ${entities.length > 1 ? `
+                <button onclick="removeEntity(${index})" class="text-rose-500 hover:text-rose-700 text-xs px-2 py-1 font-bold">
+                  ✕
+                </button>
+              ` : ''}
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+            <div>
+              <label class="block text-[10px] uppercase font-bold text-slate-500 mb-1">
+                <span class="en-text">3rd-Party Taxable (15%)</span>
+                <span class="ar-text hidden">مبيعات خاضعة (15%)</span>
+              </label>
+              <input type="number" value="${entity.extTaxable}" oninput="updateEntityField(${index}, 'extTaxable', this.value)" class="w-full text-xs font-mono border border-slate-300 rounded px-2 py-1.5 focus:ring-1 focus:ring-emerald-500 bg-white">
+            </div>
+            <div>
+              <label class="block text-[10px] uppercase font-bold text-slate-500 mb-1">
+                <span class="en-text">Zero-Rated (0%)</span>
+                <span class="ar-text hidden">مبيعات نسبة الصفر</span>
+              </label>
+              <input type="number" value="${entity.zeroRated}" oninput="updateEntityField(${index}, 'zeroRated', this.value)" class="w-full text-xs font-mono border border-slate-300 rounded px-2 py-1.5 focus:ring-1 focus:ring-emerald-500 bg-white">
+            </div>
+            <div>
+              <label class="block text-[10px] uppercase font-bold text-slate-500 mb-1">
+                <span class="en-text">Exempt Supplies</span>
+                <span class="ar-text hidden">توريدات معفاة</span>
+              </label>
+              <input type="number" value="${entity.exemptSales}" oninput="updateEntityField(${index}, 'exemptSales', this.value)" class="w-full text-xs font-mono border border-slate-300 rounded px-2 py-1.5 focus:ring-1 focus:ring-emerald-500 bg-white">
+            </div>
+            <div>
+              <label class="block text-[10px] uppercase font-bold text-amber-600 mb-1">
+                <span class="en-text">Internal Intra-Group</span>
+                <span class="ar-text hidden">مبيعات بينية للأعضاء</span>
+              </label>
+              <input type="number" value="${entity.intraGroup}" oninput="updateEntityField(${index}, 'intraGroup', this.value)" class="w-full text-xs font-mono border border-amber-300 rounded px-2 py-1.5 focus:ring-1 focus:ring-amber-500 bg-white">
+            </div>
+            <div>
+              <label class="block text-[10px] uppercase font-bold text-slate-500 mb-1">
+                <span class="en-text">Direct Input VAT</span>
+                <span class="ar-text hidden">ضريبة مدخلات مباشرة</span>
+              </label>
+              <input type="number" value="${entity.directInputVat}" oninput="updateEntityField(${index}, 'directInputVat', this.value)" class="w-full text-xs font-mono border border-slate-300 rounded px-2 py-1.5 focus:ring-1 focus:ring-emerald-500 bg-white">
+            </div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+
+      // Re-apply language labels inside dynamic cards
+      updateLanguageUI();
+      calculateConsolidation();
+    }
+
+    function updateEntityField(index, field, value) {
+      if (field === 'name' || field === 'cr') {
+        entities[index][field] = value;
+      } else {
+        entities[index][field] = parseFloat(value) || 0;
+      }
+      calculateConsolidation();
+    }
+
+    function addEntityRow() {
+      if (entities.length >= 6) {
+        alert(isArabic ? "الحد الأقصى في النسخة التجريبية 6 شركات. استخدم قالب الإكسل لشركات غير محدودة." : "Maximum 6 entities in online mode. Use our Excel model for unlimited entities.");
+        return;
+      }
+      entities.push({
+        id: Date.now(),
+        name: "New Group Affiliate " + (entities.length + 1),
+        cr: "101000" + Math.floor(1000 + Math.random() * 9000),
+        extTaxable: 500000,
+        zeroRated: 0,
+        exemptSales: 0,
+        intraGroup: 50000,
+        directInputVat: 35000
+      });
+      renderEntities();
+    }
+
+    function removeEntity(index) {
+      if (entities.length <= 1) return;
+      entities.splice(index, 1);
+      renderEntities();
+    }
+
+    function loadSampleData() {
+      entities = [
+        { id: 1, name: "Al-Rowad Holding (HQ Lead)", cr: "1010892341", extTaxable: 4200000, zeroRated: 250000, exemptSales: 0, intraGroup: 900000, directInputVat: 235000 },
+        { id: 2, name: "Rowad Logistics LLC", cr: "1010994512", extTaxable: 1950000, zeroRated: 600000, exemptSales: 0, intraGroup: 700000, directInputVat: 155000 },
+        { id: 3, name: "Rowad Fintech Solutions", cr: "1010348719", extTaxable: 400000, zeroRated: 0, exemptSales: 1600000, intraGroup: 200000, directInputVat: 28000 }
+      ];
+      document.getElementById('sharedResidualVat').value = 140000;
+      document.getElementById('disallowedInputVat').value = 18000;
+      renderEntities();
+    }
+
+    function calculateConsolidation() {
+      let totalExtTaxable = 0;
+      let totalZeroRated = 0;
+      let totalExempt = 0;
+      let totalIntraGroup = 0;
+      let totalDirectInput = 0;
+
+      entities.forEach(ent => {
+        totalExtTaxable += (ent.extTaxable || 0);
+        totalZeroRated += (ent.zeroRated || 0);
+        totalExempt += (ent.exemptSales || 0);
+        totalIntraGroup += (ent.intraGroup || 0);
+        totalDirectInput += (ent.directInputVat || 0);
+      });
+
+      const vatRate = 0.15;
+      const groupOutputVat = totalExtTaxable * vatRate;
+
+      const sharedResidualInput = parseFloat(document.getElementById('sharedResidualVat').value) || 0;
+      const disallowedVat = parseFloat(document.getElementById('disallowedInputVat').value) || 0;
+
+      // Apportionment ratio per ZATCA (Taxable + Zero Rated) / (Taxable + Zero Rated + Exempt)
+      const taxableSuppliesPool = totalExtTaxable + totalZeroRated;
+      const totalGroupTurnover = taxableSuppliesPool + totalExempt;
+
+      let recoveryRatio = 1.0;
+      if (totalGroupTurnover > 0) {
+        recoveryRatio = taxableSuppliesPool / totalGroupTurnover;
+      }
+
+      // Apportion residual vat (disallowing direct blocked portions first)
+      const netApportionableResidual = Math.max(0, sharedResidualInput - disallowedVat);
+      const apportionedInputVat = netApportionableResidual * recoveryRatio;
+
+      const totalDeductibleVat = totalDirectInput + apportionedInputVat;
+      const netPayable = groupOutputVat - totalDeductibleVat;
+
+      // Update DOM
+      document.getElementById('resExtTaxable').innerText = formatSAR(totalExtTaxable);
+      document.getElementById('resZeroRated').innerText = formatSAR(totalZeroRated);
+      document.getElementById('resExempt').innerText = formatSAR(totalExempt);
+      document.getElementById('resEliminated').innerText = "- " + formatSAR(totalIntraGroup);
+      document.getElementById('resOutputVat').innerText = formatSAR(groupOutputVat);
+      document.getElementById('resDirectInput').innerText = formatSAR(totalDirectInput);
+      document.getElementById('resApportionedInput').innerText = formatSAR(apportionedInputVat);
+      document.getElementById('resTotalDeductible').innerText = formatSAR(totalDeductibleVat);
+      document.getElementById('resRecoveryRatio').innerText = (recoveryRatio * 100).toFixed(2) + "%";
+
+      const netPayableElem = document.getElementById('netPayableDisplay');
+      const mobileNetPayElem = document.getElementById('mobileNetPay');
+      const statusBadge = document.getElementById('statusBadge');
+
+      if (netPayable >= 0) {
+        netPayableElem.innerText = formatSAR(netPayable);
+        netPayableElem.className = "text-2xl sm:text-3xl font-extrabold text-amber-400 font-mono";
+        mobileNetPayElem.innerText = formatSAR(netPayable);
+        statusBadge.innerText = isArabic ? "مستحق السداد لهيئة الزكاة" : "PAYABLE TO ZATCA";
+        statusBadge.className = "inline-block mt-2 text-[11px] font-bold px-2 py-0.5 rounded bg-amber-400/20 text-amber-300";
+      } else {
+        netPayableElem.innerText = formatSAR(Math.abs(netPayable));
+        netPayableElem.className = "text-2xl sm:text-3xl font-extrabold text-emerald-400 font-mono";
+        mobileNetPayElem.innerText = "-" + formatSAR(Math.abs(netPayable));
+        statusBadge.innerText = isArabic ? "رصيد ضريبة مدخلات دائن (مسترد)" : "VAT REFUND / CREDIT C/F";
+        statusBadge.className = "inline-block mt-2 text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-400/20 text-emerald-300";
+      }
+    }
+
+    function exportToCSV() {
+      const groupName = document.getElementById('groupName').value || 'VAT_Tax_Group';
+      const period = document.getElementById('taxPeriod').value || 'Period';
+      
+      let csvContent = "data:text/csv;charset=utf-8,";
+      csvContent += "Entity Name,CR Number,3rd-Party Taxable (15%),Zero-Rated (0%),Exempt Supplies,Intra-Group Disregarded,Direct Input VAT\r\n";
+      
+      entities.forEach(e => {
+        csvContent += `"${e.name}","${e.cr}",${e.extTaxable},${e.zeroRated},${e.exemptSales},${e.intraGroup},${e.directInputVat}\r\n`;
+      });
+
+      csvContent += "\r\n";
+      csvContent += `Consolidated 3rd-Party 15% Sales,${document.getElementById('resExtTaxable').innerText.replace(/[^0-9.-]+/g,"")}\r\n`;
+      csvContent += `Consolidated Zero-Rated 0% Sales,${document.getElementById('resZeroRated').innerText.replace(/[^0-9.-]+/g,"")}\r\n`;
+      csvContent += `Consolidated Exempt Sales,${document.getElementById('resExempt').innerText.replace(/[^0-9.-]+/g,"")}\r\n`;
+      csvContent += `Eliminated Intra-Group Sales,${document.getElementById('resEliminated').innerText.replace(/[^0-9.-]+/g,"")}\r\n`;
+      csvContent += `Total Group Output VAT (15%),${document.getElementById('resOutputVat').innerText.replace(/[^0-9.-]+/g,"")}\r\n`;
+      csvContent += `Total Group Deductible Input VAT,${document.getElementById('resTotalDeductible').innerText.replace(/[^0-9.-]+/g,"")}\r\n`;
+      csvContent += `Net Payable / (Refund),${document.getElementById('netPayableDisplay').innerText.replace(/[^0-9.-]+/g,"")}\r\n`;
+
+      const encodedUri = encodeURI(csvContent);
+      const link = document.createElement("a");
+      link.setAttribute("href", encodedUri);
+      link.setAttribute("download", `${groupName}_VAT_Consolidation_${period}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    function toggleLanguage() {
+      isArabic = !isArabic;
+      const htmlTag = document.documentElement;
+      const langLabel = document.getElementById('langLabel');
+      
+      if (isArabic) {
+        htmlTag.setAttribute('dir', 'rtl');
+        htmlTag.setAttribute('lang', 'ar');
+        langLabel.innerText = 'English';
+        document.getElementById('bannerText').innerText = "توحيد الإقرارات واستبعاد المبيعات البينية واحتساب النسبة التناسبية وفق متطلبات هيئة الزكاة.";
+      } else {
+        htmlTag.setAttribute('dir', 'ltr');
+        htmlTag.setAttribute('lang', 'en');
+        langLabel.innerText = 'العربية';
+        document.getElementById('bannerText').innerText = "Consolidate intra-group sales, eliminate internal VAT, and apportion shared overhead input tax.";
+      }
+
+      updateLanguageUI();
+      calculateConsolidation();
+    }
+
+    function updateLanguageUI() {
+      const enElements = document.querySelectorAll('.en-text');
+      const arElements = document.querySelectorAll('.ar-text');
+
+      enElements.forEach(el => {
+        if (isArabic) el.classList.add('hidden');
+        else el.classList.remove('hidden');
+      });
+
+      arElements.forEach(el => {
+        if (isArabic) el.classList.remove('hidden');
+        else el.classList.add('hidden');
+      });
+    }
+
+    // Initial setup
+    window.onload = function() {
+      renderEntities();
+    };
+  </script>
+</body>
+</html>
