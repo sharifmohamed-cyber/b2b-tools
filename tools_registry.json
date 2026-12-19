@@ -586,5 +586,12 @@
     "title_ar": "حاسبة التوحيد الضريبي وضريبة القيمة المضافة للمجموعات الضريبية (هيئة الزكاة والضريبة والجمارك)",
     "description_en": "Calculate consolidated VAT liabilities, intra-group eliminations, input tax apportionment, and proportional deduction ratios under ZATCA group tax rules.",
     "date": "2026-12-19"
+  },
+  {
+    "slug": "saudi-freight-demurrage-and-storage-port-penalty-calculator",
+    "title_en": "Saudi Sea & Land Freight Demurrage, Detention & Port Storage Calculator",
+    "title_ar": "حاسبة غرامات أرضيات الموانئ والتأخير وحاويات الشحن في السعودية",
+    "description_en": "Calculate Saudi port storage, carrier container demurrage and detention fees across Mawani ports with tier-based free-day demurrage schedules.",
+    "date": "2026-12-19"
   }
 ]
