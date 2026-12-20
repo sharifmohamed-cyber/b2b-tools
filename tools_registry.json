@@ -600,5 +600,12 @@
     "title_ar": "حاسبة السداد المبكر للتسهيلات البنكية وحسم الأرباح وفق ضوابط ساما",
     "description_en": "Calculate loan early settlement payoffs, unearned profit rebates, and maximum SAMA 3-month fee caps for Saudi SME Murabaha and commercial bank loans.",
     "date": "2026-12-20"
+  },
+  {
+    "slug": "saudi-vat-taxable-supplies-and-mandatory-registration-calculator",
+    "title_en": "Saudi VAT Mandatory Registration & Taxable Supplies Calculator",
+    "title_ar": "حاسبة التسجيل الإلزامي لضريبة القيمة المضافة والتوريدات الخاضعة",
+    "description_en": "Assess Saudi ZATCA VAT mandatory or voluntary registration thresholds based on past 12-month and projected 12-month taxable supplies and RCM imports.",
+    "date": "2026-12-20"
   }
 ]

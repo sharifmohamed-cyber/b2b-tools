@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Saudi VAT Mandatory Registration & Taxable Supplies Calculator | حاسبة التسجيل الإلزامي لضريبة القيمة المضافة</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        [dir="rtl"] body, [dir="rtl"] .font-arabic { font-family: 'Cairo', sans-serif; }
+        .arabic-text { font-family: 'Cairo', sans-serif; }
+        .badge-mandatory { background-color: #FEE2E2; color: #991B1B; border: 1px solid #F87171; }
+        .badge-voluntary { background-color: #FEF3C7; color: #92400E; border: 1px solid #FBBF24; }
+        .badge-exempt { background-color: #D1FAE5; color: #065F46; border: 1px solid #34D399; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Top Sticky Offer Bar -->
+    <div class="bg-gradient-to-r from-emerald-800 to-teal-900 text-white py-2 px-4 text-xs md:text-sm font-medium shadow-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center space-x-2 rtl:space-x-reverse">
+                <span class="bg-emerald-500 text-white text-[10px] font-bold px-2 py-0.5 rounded uppercase tracking-wider">ZATCA Ready</span>
+                <span id="topBarText">Audit-Proof ZATCA VAT Pre-Registration & Monthly Filing Excel Model ($29)</span>
+            </div>
+            <div class="flex items-center gap-3">
+                <a href="https://gumroad.com" target="_blank" class="bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold px-3 py-1 rounded text-xs transition duration-150 shadow-sm">
+                    <span id="topBarCta">Get Master Template</span> &rarr;
+                </a>
+                <button id="langToggle" onclick="toggleLanguage()" class="bg-white/10 hover:bg-white/20 border border-white/20 px-2.5 py-0.5 rounded text-xs transition">
+                    العربية
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header class="bg-white border-b border-slate-200 py-6 px-4">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+            <div>
+                <div class="flex items-center space-x-3 rtl:space-x-reverse">
+                    <div class="bg-emerald-600 text-white p-2 rounded-lg font-black text-xl">%</div>
+                    <div>
+                        <h1 class="text-xl md:text-2xl font-extrabold text-slate-900 leading-tight" id="pageTitle">
+                            Saudi VAT Taxable Supplies & Registration Calculator
+                        </h1>
+                        <p class="text-xs md:text-sm text-slate-500" id="pageSubtitle">
+                            ZATCA VAT Threshold Assessment Tool (SAR 375k Mandatory vs SAR 187.5k Voluntary)
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <button onclick="resetForm()" class="text-xs text-slate-500 hover:text-slate-800 underline px-2 py-1" id="btnReset">
+                    Reset Default Values
+                </button>
+                <button onclick="printSummary()" class="inline-flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                    <span id="btnPrint">Export PDF / Print</span>
+                </button>
+                <button onclick="exportCsv()" class="inline-flex items-center gap-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 px-3 py-1.5 rounded-lg text-xs font-semibold border border-emerald-300 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                    <span id="btnCsv">Export CSV</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Body Container -->
+    <main class="max-w-7xl mx-auto px-4 py-8 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-8">
+        
+        <!-- Left Column: Input Form (7 cols) -->
+        <div class="lg:col-span-7 space-y-6">
+            
+            <!-- Establishment Profile -->
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
+                <h2 class="text-base font-bold text-slate-800 border-b border-slate-100 pb-3 flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-600 inline-block"></span>
+                    <span id="secProfileTitle">1. Business Profile & Residency</span>
+                </h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4 text-xs md:text-sm">
+                    <div>
+                        <label class="block font-medium text-slate-700 mb-1" id="lblResidency">Residency Status</label>
+                        <select id="residencyStatus" onchange="calculateVAT()" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-slate-900 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 text-xs md:text-sm">
+                            <option value="resident" selected>Resident in KSA (مقيم في المملكة)</option>
+                            <option value="non_resident">Non-Resident Supplier (غير مقيم - إلزام من الريال الأول)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-medium text-slate-700 mb-1" id="lblAssessmentPeriod">Assessment Criteria</label>
+                        <select id="testType" onchange="calculateVAT()" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-slate-900 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 text-xs md:text-sm">
+                            <option value="dual" selected>Dual Test (Historical 12M + Expected 12M)</option>
+                            <option value="historical">Historical Only (Past 12 Months)</option>
+                            <option value="projected">Future Only (Next 12 Months / Anticipated)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Historic 12-Month Supplies Form -->
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
+                <h2 class="text-base font-bold text-slate-800 border-b border-slate-100 pb-3 flex items-center justify-between">
+                    <span class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-blue-600 inline-block"></span>
+                        <span id="secPastTitle">2. Past 12 Months Supplies (SAR)</span>
+                    </span>
+                    <span class="text-[11px] text-slate-400 font-normal" id="histNote">Actual billings</span>
+                </h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1" id="lblStdSales">
+                            Standard Rated Supplies (15%)
+                        </label>
+                        <p class="text-[11px] text-slate-400 mb-1">Commercial sales, local consulting, retail</p>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 rtl:left-auto rtl:right-0 pl-3 rtl:pr-3 flex items-center text-slate-400 text-xs font-bold">SAR</span>
+                            <input type="number" id="stdSuppliesPast" min="0" step="1000" value="320000" oninput="calculateVAT()" class="w-full pl-12 rtl:pl-3 rtl:pr-12 bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-slate-900 font-mono text-sm focus:ring-2 focus:ring-emerald-500">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1" id="lblZeroSales">
+                            Zero-Rated Supplies (0%)
+                        </label>
+                        <p class="text-[11px] text-slate-400 mb-1">Exports of goods/services, qualified medicines</p>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 rtl:left-auto rtl:right-0 pl-3 rtl:pr-3 flex items-center text-slate-400 text-xs font-bold">SAR</span>
+                            <input type="number" id="zeroSuppliesPast" min="0" step="1000" value="40000" oninput="calculateVAT()" class="w-full pl-12 rtl:pl-3 rtl:pr-12 bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-slate-900 font-mono text-sm focus:ring-2 focus:ring-emerald-500">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1" id="lblRcmPast">
+                            Imported Services under RCM
+                        </label>
+                        <p class="text-[11px] text-slate-400 mb-1">Foreign software, foreign legal/advisory costs</p>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 rtl:left-auto rtl:right-0 pl-3 rtl:pr-3 flex items-center text-slate-400 text-xs font-bold">SAR</span>
+                            <input type="number" id="rcmPast" min="0" step="1000" value="25000" oninput="calculateVAT()" class="w-full pl-12 rtl:pl-3 rtl:pr-12 bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-slate-900 font-mono text-sm focus:ring-2 focus:ring-emerald-500">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1" id="lblExemptPast">
+                            VAT-Exempt Financial / Res. Rent
+                        </label>
+                        <p class="text-[11px] text-slate-400 mb-1 text-rose-500">*Excluded from threshold test</p>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 rtl:left-auto rtl:right-0 pl-3 rtl:pr-3 flex items-center text-slate-400 text-xs font-bold">SAR</span>
+                            <input type="number" id="exemptPast" min="0" step="1000" value="50000" oninput="calculateVAT()" class="w-full pl-12 rtl:pl-3 rtl:pr-12 bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-slate-900 font-mono text-sm focus:ring-2 focus:ring-emerald-500">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1" id="lblCapAssetsPast">
+                            Capital Assets Sold (Historic)
+                        </label>
+                        <p class="text-[11px] text-slate-400 mb-1 text-rose-500">*Excluded by Article 48 of Implementing Regs</p>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 rtl:left-auto rtl:right-0 pl-3 rtl:pr-3 flex items-center text-slate-400 text-xs font-bold">SAR</span>
+                            <input type="number" id="capAssetsPast" min="0" step="1000" value="0" oninput="calculateVAT()" class="w-full pl-12 rtl:pl-3 rtl:pr-12 bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-slate-900 font-mono text-sm focus:ring-2 focus:ring-emerald-500">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Expected 12-Month Supplies Form -->
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
+                <h2 class="text-base font-bold text-slate-800 border-b border-slate-100 pb-3 flex items-center justify-between">
+                    <span class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-purple-600 inline-block"></span>
+                        <span id="secFutureTitle">3. Next 12 Months Projected Supplies (SAR)</span>
+                    </span>
+                    <span class="text-[11px] text-slate-400 font-normal" id="futNote">Contracts & Pipeline</span>
+                </h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1" id="lblStdSalesFut">
+                            Projected Standard Rated (15%)
+                        </label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 rtl:left-auto rtl:right-0 pl-3 rtl:pr-3 flex items-center text-slate-400 text-xs font-bold">SAR</span>
+                            <input type="number" id="stdSuppliesFut" min="0" step="1000" value="420000" oninput="calculateVAT()" class="w-full pl-12 rtl:pl-3 rtl:pr-12 bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-slate-900 font-mono text-sm focus:ring-2 focus:ring-emerald-500">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1" id="lblZeroSalesFut">
+                            Projected Zero-Rated (0%)
+                        </label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 rtl:left-auto rtl:right-0 pl-3 rtl:pr-3 flex items-center text-slate-400 text-xs font-bold">SAR</span>
+                            <input type="number" id="zeroSuppliesFut" min="0" step="1000" value="30000" oninput="calculateVAT()" class="w-full pl-12 rtl:pl-3 rtl:pr-12 bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-slate-900 font-mono text-sm focus:ring-2 focus:ring-emerald-500">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1" id="lblRcmFut">
+                            Projected RCM Inward Services
+                        </label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 rtl:left-auto rtl:right-0 pl-3 rtl:pr-3 flex items-center text-slate-400 text-xs font-bold">SAR</span>
+                            <input type="number" id="rcmFut" min="0" step="1000" value="20000" oninput="calculateVAT()" class="w-full pl-12 rtl:pl-3 rtl:pr-12 bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-slate-900 font-mono text-sm focus:ring-2 focus:ring-emerald-500">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1" id="lblCapAssetsFut">
+                            Capital Asset Sales Projected
+                        </label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 rtl:left-auto rtl:right-0 pl-3 rtl:pr-3 flex items-center text-slate-400 text-xs font-bold">SAR</span>
+                            <input type="number" id="capAssetsFut" min="0" step="1000" value="0" oninput="calculateVAT()" class="w-full pl-12 rtl:pl-3 rtl:pr-12 bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-slate-900 font-mono text-sm focus:ring-2 focus:ring-emerald-500">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Historical Out-of-Scope Deductions Breakdown -->
+            <div class="bg-slate-100 rounded-xl p-4 border border-slate-200 text-xs text-slate-600">
+                <p class="font-bold text-slate-700 mb-1" id="statutoryRuleTitle">Statutory Rule Reminder (Article 48 - KSA VAT Implementing Regs):</p>
+                <p id="statutoryRuleBody">Taxable supplies for VAT registration threshold include all standard rated supplies (15%), zero-rated supplies (0%), and imported services under Reverse Charge (RCM). Exempt financial supplies, residential leases, and disposals of capital assets are legally excluded from threshold testing.</p>
+            </div>
+
+        </div>
+
+        <!-- Right Column: Results Dashboard (5 cols) -->
+        <div class="lg:col-span-5 space-y-6">
+            
+            <!-- Core Status Card -->
+            <div class="bg-white rounded-xl shadow-lg border border-slate-200 overflow-hidden">
+                <div class="p-6">
+                    <div class="flex justify-between items-start mb-4">
+                        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider" id="lblAuditVerdict">ZATCA Registration Status</span>
+                        <span id="statusBadge" class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide badge-mandatory">
+                            Mandatory Registration
+                        </span>
+                    </div>
+                    <div class="mb-6">
+                        <div class="text-3xl font-extrabold text-slate-900 tracking-tight font-mono" id="maxThresholdValue">
+                            SAR 385,000
+                        </div>
+                        <p class="text-xs text-slate-500 mt-1" id="statusExplanation">
+                            Historical 12-month taxable turnover exceeds mandatory threshold of SAR 375,000.
+                        </p>
+                    </div>
+
+                    <!-- Metric Bars -->
+                    <div class="space-y-4 border-t border-slate-100 pt-4">
+                        <div>
+                            <div class="flex justify-between text-xs font-semibold mb-1">
+                                <span class="text-slate-600" id="lblPastBar">Past 12-Month Qualifying Supplies:</span>
+                                <span class="font-mono text-slate-900" id="valPastTurnover">SAR 385,000</span>
+                            </div>
+                            <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
+                                <div id="pastProgress" class="bg-blue-600 h-2.5 rounded-full transition-all duration-500" style="width: 100%"></div>
+                            </div>
+                            <div class="flex justify-between text-[10px] text-slate-400 mt-1">
+                                <span>0</span>
+                                <span>Vol: 187.5k</span>
+                                <span>Mand: 375k</span>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between text-xs font-semibold mb-1">
+                                <span class="text-slate-600" id="lblFutBar">Projected 12-Month Qualifying Supplies:</span>
+                                <span class="font-mono text-slate-900" id="valFutTurnover">SAR 470,000</span>
+                            </div>
+                            <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
+                                <div id="futProgress" class="bg-purple-600 h-2.5 rounded-full transition-all duration-500" style="width: 100%"></div>
+                            </div>
+                            <div class="flex justify-between text-[10px] text-slate-400 mt-1">
+                                <span>0</span>
+                                <span>Vol: 187.5k</span>
+                                <span>Mand: 375k</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Deadlines & Actions Box -->
+                    <div class="mt-6 p-4 rounded-lg bg-amber-50 border border-amber-200" id="deadlineBox">
+                        <h4 class="text-xs font-bold text-amber-900 uppercase flex items-center gap-1.5" id="boxAlertTitle">
+                            <svg class="w-4 h-4 text-amber-700" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>
+                            Required Compliance Action
+                        </h4>
+                        <p class="text-xs text-amber-800 mt-1.5" id="boxAlertDesc">
+                            Submit registration application to ZATCA within <strong>30 days</strong> from end of month when mandatory SAR 375k threshold was crossed. Operating unregistered incurs SAR 10,000 fine plus back-taxes.
+                        </p>
+                        <div class="mt-3 pt-2 border-t border-amber-200/60 flex justify-between text-xs text-amber-900 font-medium">
+                            <span id="lblFilingFreq">Expected Return Frequency:</span>
+                            <span class="font-bold font-mono" id="filingFreqValue">Quarterly (ربع سنوي)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Upsell CTA inside Card -->
+                <div class="bg-slate-900 p-5 text-white flex flex-col justify-between border-t border-slate-800">
+                    <div class="flex items-center gap-2 mb-2">
+                        <span class="bg-emerald-500 text-slate-900 text-[10px] font-black px-2 py-0.5 rounded uppercase">PRO SME SUITE</span>
+                        <span class="text-xs text-slate-300 font-semibold">ZATCA VAT Filing & General Ledger Pack</span>
+                    </div>
+                    <p class="text-xs text-slate-400 mb-4" id="upsellDesc">
+                        Get our automated macro-enabled Excel ledger with automated 12-month rolling threshold tracker, ZATCA XML invoice validator, and SIF compliant journal generator.
+                    </p>
+                    <a href="https://gumroad.com" target="_blank" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold py-2.5 px-4 rounded-lg text-center text-xs transition duration-150 flex items-center justify-center gap-2 shadow-lg">
+                        <span id="btnGetTemplate">Download Master Template ($29)</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Disclaimer Card -->
+            <div class="p-4 rounded-lg bg-slate-100 border border-slate-300 text-[11px] text-slate-600 leading-relaxed">
+                <p class="font-bold text-slate-700 mb-1">Legal Disclaimer / إخلاء مسؤولية قانونية:</p>
+                <p id="disclaimerText">
+                    This tool is an estimate calculator designed for operational guidance based on Saudi VAT Law (Royal Decree M/113) and ZATCA Implementing Regulations. Calculations do not constitute formal tax advice or legal certification. Taxpayers must verify all taxable transactions against current ZATCA executive bylaws and consult a certified SOCPA tax advisor before submitting statutory returns.
+                </p>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- SEO Guide, Technical Formula Breakdown & FAQ Section -->
+    <section class="bg-white border-t border-slate-200 mt-12 py-12 px-4">
+        <div class="max-w-5xl mx-auto space-y-12 text-slate-700 text-sm leading-relaxed">
+            
+            <!-- Overview & Thresholds Guide -->
+            <div>
+                <h2 class="text-xl md:text-2xl font-bold text-slate-900 mb-4" id="seoSec1Title">
+                    Comprehensive Guide to KSA VAT Registration Rules (ZATCA)
+                </h2>
+                <p class="mb-3" id="seoSec1P1">
+                    The Kingdom of Saudi Arabia, through the Zakat, Tax and Customs Authority (ZATCA), governs Value Added Tax (VAT) under Royal Decree No. M/113 and the Unified GCC VAT Agreement. Every establishment conducting business in Saudi Arabia must continually monitor its taxable supply turnover against specific statutory thresholds.
+                </p>
+                <p class="mb-4" id="seoSec1P2">
+                    Unlike many jurisdictions where VAT registration looks solely backward at historical revenues, Saudi VAT law mandates a <strong>two-tier dual evaluation</strong>: examining the turnover over the preceding 12 months, as well as projected billings over the subsequent 12 months. Crossing the threshold under either test triggers an immediate statutory registration requirement.
+                </p>
+                
+                <!-- Comparison Table -->
+                <div class="overflow-x-auto my-6">
+                    <table class="min-w-full text-xs text-left border border-slate-200 rtl:text-right">
+                        <thead class="bg-slate-100 text-slate-800 font-bold border-b border-slate-200">
+                            <tr>
+                                <th class="p-3">Registration Category</th>
+                                <th class="p-3">Threshold (SAR)</th>
+                                <th class="p-3">Legal Obligation</th>
+                                <th class="p-3">Filing Cycle Assigned</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200 text-slate-600">
+                            <tr>
+                                <td class="p-3 font-semibold text-slate-800">Mandatory Registration (إلزامي)</td>
+                                <td class="p-3 font-mono font-bold text-rose-600">SAR 375,000</td>
+                                <td class="p-3">Legally required within 30 days of period close.</td>
+                                <td class="p-3">Quarterly (if &le; SAR 40M) or Monthly (if &gt; SAR 40M)</td>
+                            </tr>
+                            <tr>
+                                <td class="p-3 font-semibold text-slate-800">Voluntary / Optional (اختياري)</td>
+                                <td class="p-3 font-mono font-bold text-amber-600">SAR 187,500</td>
+                                <td class="p-3">Optional. Allows deduction and refund of input VAT.</td>
+                                <td class="p-3">Quarterly</td>
+                            </tr>
+                            <tr>
+                                <td class="p-3 font-semibold text-slate-800">Exemption / Below Threshold (معفى)</td>
+                                <td class="p-3 font-mono font-bold text-emerald-600">&lt; SAR 187,500</td>
+                                <td class="p-3">Cannot register unless expenses exceed SAR 187,500.</td>
+                                <td class="p-3">N/A (Do not collect 15% VAT)</td>
+                            </tr>
+                            <tr>
+                                <td class="p-3 font-semibold text-slate-800">Non-Resident Supplier</td>
+                                <td class="p-3 font-mono font-bold text-purple-600">SAR 1 (Zero Threshold)</td>
+                                <td class="p-3">Must register before making 1st taxable supply if customer cannot use RCM.</td>
+                                <td class="p-3">Monthly</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Formula & Calculation Mechanics -->
+            <div class="border-t border-slate-200 pt-8">
+                <h3 class="text-lg md:text-xl font-bold text-slate-900 mb-4" id="seoSec2Title">
+                    Formula Breakdown: What Counts Towards Taxable Turnover?
+                </h3>
+                <p class="mb-3" id="seoSec2P1">
+                    According to <strong>Article 48 of the Saudi VAT Implementing Regulations</strong>, taxable turnover for registration is calculated as follows:
+                </p>
+                <div class="p-4 bg-slate-900 text-slate-100 font-mono text-xs md:text-sm rounded-lg overflow-x-auto my-4 space-y-1">
+                    <div>Taxable Supplies = (Standard Rated Sales @ 15%) + (Zero-Rated Exports @ 0%) + (Reverse Charge Inward Services)</div>
+                    <div class="text-rose-400 font-semibold mt-2">EXCLUSIONS:</div>
+                    <div class="text-slate-400">- Exempt Supplies (Article 29: Margin on financial services, residential lease)</div>
+                    <div class="text-slate-400">- Capital Asset Sales (Disposal of production machinery, company transport fleet, office fixtures)</div>
+                </div>
+                <p class="mb-2" id="seoSec2P2">
+                    <strong>Why are Capital Asset Sales Excluded?</strong> If a company liquidates an old factory equipment item for SAR 400,000, that is an extraordinary transaction rather than regular economic commercial activity. Art. 48 specifically excludes proceeds from capital asset sales from the calculation of the SAR 375,000 threshold to prevent artificial, one-time mandatory registrations for non-commercial micro businesses.
+                </p>
+            </div>
+
+            <!-- Frequently Asked Questions -->
+            <div class="border-t border-slate-200 pt-8">
+                <h3 class="text-lg md:text-xl font-bold text-slate-900 mb-6" id="seoFaqTitle">
+                    Frequently Asked Questions (FAQ) - ZATCA VAT Registration
+                </h3>
+                
+                <div class="space-y-4">
+                    <div class="bg-slate-50 border border-slate-200 rounded-lg p-4">
+                        <h4 class="font-bold text-slate-900 text-sm mb-1" id="faq1Q">What is the penalty for failure to register for VAT on time in Saudi Arabia?</h4>
+                        <p class="text-xs text-slate-600" id="faq1A">Under Article 60 of the VAT Law, failing to apply for VAT registration within the statutory 30-day deadline attracts a fixed penalty of <strong>SAR 10,000</strong>. Furthermore, ZATCA will assess retroactively all 15% VAT on supplies made since the date registration was due, plus late payment penalties of 5% for every 30 days of delayed tax clearance.</p>
+                    </div>
+
+                    <div class="bg-slate-50 border border-slate-200 rounded-lg p-4">
+                        <h4 class="font-bold text-slate-900 text-sm mb-1" id="faq2Q">Can a newly established Saudi company voluntarily register before making any sales?</h4>
+                        <p class="text-xs text-slate-600" id="faq2A">Yes. If the establishment has not yet invoiced clients but has incurred qualified operational start-up expenses exceeding the <strong>SAR 187,500 voluntary threshold</strong> in the preceding 12 months (or projects expenses exceeding that in the next 12 months), it can voluntarily register to recover input VAT paid on fit-outs, equipment, and consulting.</p>
+                    </div>
+
+                    <div class="bg-slate-50 border border-slate-200 rounded-lg p-4">
+                        <h4 class="font-bold text-slate-900 text-sm mb-1" id="faq3Q">Do exports of goods or services outside KSA count toward the SAR 375,000 threshold?</h4>
+                        <p class="text-xs text-slate-600" id="faq3A"><strong>Yes.</strong> Zero-rated supplies (such as IT development provided to foreign overseas clients or physical export of goods outside GCC) are considered taxable supplies at a rate of 0%. Therefore, they count 100% towards the SAR 375,000 mandatory registration threshold.</p>
+                    </div>
+
+                    <div class="bg-slate-50 border border-slate-200 rounded-lg p-4">
+                        <h4 class="font-bold text-slate-900 text-sm mb-1" id="faq4Q">When does a business transition from quarterly to monthly VAT returns?</h4>
+                        <p class="text-xs text-slate-600" id="faq4A">In Saudi Arabia, all VAT-registered persons with annual taxable supplies of <strong>SAR 40 Million or less</strong> file VAT returns on a quarterly basis. Once annual taxable supplies exceed SAR 40,000,000, ZATCA requires monthly returns beginning from the subsequent tax period.</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-400 text-xs py-8 px-4 border-t border-slate-800">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4 text-center md:text-left rtl:md:text-right">
+            <div>
+                <p class="font-bold text-white mb-1">Saudi Tax & Zakat Operational Micro-Tools</p>
+                <p class="text-slate-500">Designed for Saudi Financial Controllers, Tax Advisors, and Corporate Accountants.</p>
+            </div>
+            <div class="flex items-center gap-4 text-slate-400">
+                <a href="https://gumroad.com" target="_blank" class="hover:text-emerald-400 transition">Excel Accounting Templates</a>
+                <span>&bull;</span>
+                <a href="#" onclick="window.scrollTo({top: 0, behavior: 'smooth'}); return false;" class="hover:text-white transition">Back to Top &uarr;</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Vanilla JavaScript Calculation Engine & Bilingual Logic -->
+    <script>
+        let currentLang = 'en';
+
+        const i18n = {
+            en: {
+                topBarText: "Audit-Proof ZATCA VAT Pre-Registration & Monthly Filing Excel Model ($29)",
+                topBarCta: "Get Master Template",
+                pageTitle: "Saudi VAT Taxable Supplies & Registration Calculator",
+                pageSubtitle: "ZATCA VAT Threshold Assessment Tool (SAR 375k Mandatory vs SAR 187.5k Voluntary)",
+                btnReset: "Reset Default Values",
+                btnPrint: "Export PDF / Print",
+                btnCsv: "Export CSV",
+                secProfileTitle: "1. Business Profile & Residency",
+                lblResidency: "Residency Status",
+                lblAssessmentPeriod: "Assessment Criteria",
+                secPastTitle: "2. Past 12 Months Supplies (SAR)",
+                histNote: "Actual billings",
+                lblStdSales: "Standard Rated Supplies (15%)",
+                lblZeroSales: "Zero-Rated Supplies (0%)",
+                lblRcmPast: "Imported Services under RCM",
+                lblExemptPast: "VAT-Exempt Financial / Res. Rent",
+                lblCapAssetsPast: "Capital Assets Sold (Historic)",
+                secFutureTitle: "3. Next 12 Months Projected Supplies (SAR)",
+                futNote: "Contracts & Pipeline",
+                lblStdSalesFut: "Projected Standard Rated (15%)",
+                lblZeroSalesFut: "Projected Zero-Rated (0%)",
+                lblRcmFut: "Projected RCM Inward Services",
+                lblCapAssetsFut: "Capital Asset Sales Projected",
+                statutoryRuleTitle: "Statutory Rule Reminder (Article 48 - KSA VAT Implementing Regs):",
+                statutoryRuleBody: "Taxable supplies for VAT registration threshold include all standard rated supplies (15%), zero-rated supplies (0%), and imported services under Reverse Charge (RCM). Exempt financial supplies, residential leases, and disposals of capital assets are legally excluded from threshold testing.",
+                lblAuditVerdict: "ZATCA Registration Status",
+                lblPastBar: "Past 12-Month Qualifying Supplies:",
+                lblFutBar: "Projected 12-Month Qualifying Supplies:",
+                boxAlertTitle: "Required Compliance Action",
+                lblFilingFreq: "Expected Return Frequency:",
+                upsellDesc: "Get our automated macro-enabled Excel ledger with automated 12-month rolling threshold tracker, ZATCA XML invoice validator, and SIF compliant journal generator.",
+                btnGetTemplate: "Download Master Template ($29)",
+                disclaimerText: "This tool is an estimate calculator designed for operational guidance based on Saudi VAT Law (Royal Decree M/113) and ZATCA Implementing Regulations. Calculations do not constitute formal tax advice or legal certification. Taxpayers must verify all taxable transactions against current ZATCA executive bylaws and consult a certified SOCPA tax advisor before submitting statutory returns."
+            },
+            ar: {
+                topBarText: "نموذج إكسل الشامل لتتبع حد التسجيل في ضريبة القيمة المضافة والإقرارات الزكوية ($29)",
+                topBarCta: "تحميل النموذج الاحترافي",
+                pageTitle: "حاسبة التسجيل الإلزامي لضريبة القيمة المضافة والتوريدات الخاضعة",
+                pageSubtitle: "أداة هيئة الزكاة والضريبة والجمارك لاحتساب حد التسجيل (375 ألف إلزامي / 187.5 ألف اختياري)",
+                btnReset: "استعادة القيم الافتراضية",
+                btnPrint: "طباعة / تصدير PDF",
+                btnCsv: "تصدير ملف CSV",
+                secProfileTitle: "1. الملف التعريفي للمنشأة والإقامة",
+                lblResidency: "حالة الإقامة الضريبية",
+                lblAssessmentPeriod: "معيار الفحص والتقييم",
+                secPastTitle: "2. توريدات الـ 12 شهراً السابقة (ريال)",
+                histNote: "المبيعات والفواتير الفعلية",
+                lblStdSales: "توريدات خاضعة بالنسبة الأساسية (15%)",
+                lblZeroSales: "توريدات خاضعة لنسبة الصفر (0%)",
+                lblRcmPast: "خدمات مستوردة (آلية الاحتساب العكسي)",
+                lblExemptPast: "خدمات معفاة (عقارات سكنية/مالية)",
+                lblCapAssetsPast: "أصول رأسمالية مباعة (مستبعدة)",
+                secFutureTitle: "3. التوريدات المتوقعة للـ 12 شهراً القادمة (ريال)",
+                futNote: "العقود والتدفقات المستقبلية",
+                lblStdSalesFut: "توريدات مستقبلية خاضعة (15%)",
+                lblZeroSalesFut: "توريدات مستقبلية نسبة الصفر (0%)",
+                lblRcmFut: "خدمات مستوردة متوقعة (احتساب عكسي)",
+                lblCapAssetsFut: "بيع أصول رأسمالية متوقعة",
+                statutoryRuleTitle: "تذكير باللائحة التنفيذية (المادة 48 - نظام ضريبة القيمة المضافة):",
+                statutoryRuleBody: "تشمل التوريدات المحتسبة لحد التسجيل: التوريدات بالنسبة الأساسية (15%)، توريدات نسبة الصفر (0%)، والخدمات المستوردة الخاضعة للاحتساب العكسي. تُستبعد نظاماً التوريدات المعفاة (تأجير سكني، فوائد بنكية) ومبيعات الأصول الرأسمالية.",
+                lblAuditVerdict: "نتيجة التدقيق وحالة التسجيل لدى الزكاة",
+                lblPastBar: "التوريدات المؤهلة لـ 12 شهراً سابقة:",
+                lblFutBar: "التوريدات المؤهلة لـ 12 شهراً قادمة:",
+                boxAlertTitle: "الإجراء النظامي المطلوب",
+                lblFilingFreq: "دورية تقديم الإقرارات المتوقعة:",
+                upsellDesc: "احصل على نموذج الإكسل البرمجي الآلي المتوافق مع متطلبات هيئة الزكاة، لحساب حد التسجيل المتدحرج، ومطابقة الفواتير الإلكترونية والقيود اليومية.",
+                btnGetTemplate: "تحميل النموذج المحاسبي الكامل ($29)",
+                disclaimerText: "هذه الحاسبة هي أداة تقديرية إرشادية مبنية على نظام ضريبة القيمة المضافة السعودي (المرسوم الملكي م/113) ولائحته التنفيذية. لا تعتبر مخرجاتها فتوى ضريبية رسمية أو اعتماداً قانونياً. يجب التحقق من كافة العمليات وفق قرارات هيئة الزكاة والضريبة والجمارك واستشارة محاسب قانوني مرخص قبل التسجيل أو تقديم الإقرارات."
+            }
+        };
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'en' ? 'ar' : 'en';
+            document.documentElement.setAttribute('dir', currentLang === 'ar' ? 'rtl' : 'ltr');
+            document.documentElement.setAttribute('lang', currentLang);
+            document.getElementById('langToggle').innerText = currentLang === 'en' ? 'العربية' : 'English';
+
+            // Apply Translations
+            const dict = i18n[currentLang];
+            for (const key in dict) {
+                const el = document.getElementById(key);
+                if (el) {
+                    el.innerText = dict[key];
+                }
+            }
+            calculateVAT();
+        }
+
+        function parseVal(id) {
+            const val = parseFloat(document.getElementById(id).value);
+            return isNaN(val) ? 0 : Math.max(0, val);
+        }
+
+        function formatSAR(num) {
+            return 'SAR ' + num.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+        }
+
+        function calculateVAT() {
+            const residency = document.getElementById('residencyStatus').value;
+            const testType = document.getElementById('testType').value;
+
+            // Historic Inputs (Capital assets & exempt are excluded from taxable test)
+            const stdPast = parseVal('stdSuppliesPast');
+            const zeroPast = parseVal('zeroSuppliesPast');
+            const rcmPast = parseVal('rcmPast');
+            
+            // Future Inputs
+            const stdFut = parseVal('stdSuppliesFut');
+            const zeroFut = parseVal('zeroSuppliesFut');
+            const rcmFut = parseVal('rcmFut');
+
+            // Qualifying Turnover
+            const pastTaxableTurnover = stdPast + zeroPast + rcmPast;
+            const futureTaxableTurnover = stdFut + zeroFut + rcmFut;
+
+            document.getElementById('valPastTurnover').innerText = formatSAR(pastTaxableTurnover);
+            document.getElementById('valFutTurnover').innerText = formatSAR(futureTaxableTurnover);
+
+            // Progress Bars
+            const maxThresholdCap = 375000;
+            const pastPct = Math.min(100, (pastTaxableTurnover / maxThresholdCap) * 100);
+            const futPct = Math.min(100, (futureTaxableTurnover / maxThresholdCap) * 100);
+            
+            const pastBar = document.getElementById('pastProgress');
+            const futBar = document.getElementById('futProgress');
+            
+            pastBar.style.width = pastPct + '%';
+            futBar.style.width = futPct + '%';
+
+            pastBar.className = pastTaxableTurnover >= 375000 ? 'bg-rose-600 h-2.5 rounded-full' : (pastTaxableTurnover >= 187500 ? 'bg-amber-500 h-2.5 rounded-full' : 'bg-emerald-500 h-2.5 rounded-full');
+            futBar.className = futureTaxableTurnover >= 375000 ? 'bg-rose-600 h-2.5 rounded-full' : (futureTaxableTurnover >= 187500 ? 'bg-amber-500 h-2.5 rounded-full' : 'bg-emerald-500 h-2.5 rounded-full');
+
+            const statusBadge = document.getElementById('statusBadge');
+            const maxValEl = document.getElementById('maxThresholdValue');
+            const explanationEl = document.getElementById('statusExplanation');
+            const alertBox = document.getElementById('deadlineBox');
+            const alertTitle = document.getElementById('boxAlertTitle');
+            const alertDesc = document.getElementById('boxAlertDesc');
+            const filingFreqEl = document.getElementById('filingFreqValue');
+
+            let isMandatory = false;
+            let isVoluntary = false;
+            let relevantTurnover = 0;
+
+            if (residency === 'non_resident') {
+                // Non-resident threshold is SAR 0
+                relevantTurnover = Math.max(pastTaxableTurnover, futureTaxableTurnover);
+                isMandatory = relevantTurnover > 0;
+                maxValEl.innerText = formatSAR(relevantTurnover);
+                
+                if (isMandatory) {
+                    statusBadge.className = 'px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide badge-mandatory';
+                    statusBadge.innerText = currentLang === 'ar' ? 'تسجيل إلزامي (غير مقيم)' : 'Mandatory (Non-Resident)';
+                    explanationEl.innerText = currentLang === 'ar' 
+                        ? 'المورد غير المقيم الذي يقوم بتوريدات خاضعة لغير مكلفين ملزم بالتسجيل من الريال الأول.'
+                        : 'Non-resident suppliers making taxable supplies in KSA have a SAR 0 registration threshold.';
+                    alertDesc.innerHTML = currentLang === 'ar'
+                        ? 'يجب تعيين ممثل ضريبي مقيم أو التسجيل المباشر لدى الزكاة والضريبة قبل إجراء أول توريد.'
+                        : 'Must appoint an accredited KSA tax representative or register directly prior to issuing initial supply.';
+                    filingFreqEl.innerText = currentLang === 'ar' ? 'شهري (Monthly)' : 'Monthly (شهري)';
+                } else {
+                    statusBadge.className = 'px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide badge-exempt';
+                    statusBadge.innerText = currentLang === 'ar' ? 'لا توجد توريدات' : 'No Taxable Activity';
+                    explanationEl.innerText = currentLang === 'ar' ? 'لم يتم تسجيل أي توريدات داخل المملكة حتى الآن.' : 'No supplies declared in KSA.';
+                    alertDesc.innerHTML = currentLang === 'ar' ? 'لا يلزم التسجيل طالما لم يتم تنفيذ أي مبيعات خاضعة.' : 'No registration needed until taxable transactions commence.';
+                    filingFreqEl.innerText = 'N/A';
+                }
+                return;
+            }
+
+            // Resident Assessment
+            if (testType === 'dual') {
+                relevantTurnover = Math.max(pastTaxableTurnover, futureTaxableTurnover);
+                if (pastTaxableTurnover >= 375000 || futureTaxableTurnover >= 375000) {
+                    isMandatory = true;
+                } else if (pastTaxableTurnover >= 187500 || futureTaxableTurnover >= 187500) {
+                    isVoluntary = true;
+                }
+            } else if (testType === 'historical') {
+                relevantTurnover = pastTaxableTurnover;
+                if (pastTaxableTurnover >= 375000) isMandatory = true;
+                else if (pastTaxableTurnover >= 187500) isVoluntary = true;
+            } else {
+                relevantTurnover = futureTaxableTurnover;
+                if (futureTaxableTurnover >= 375000) isMandatory = true;
+                else if (futureTaxableTurnover >= 187500) isVoluntary = true;
+            }
+
+            maxValEl.innerText = formatSAR(relevantTurnover);
+
+            // Set Filing Frequency Indicator
+            if (relevantTurnover > 40000000) {
+                filingFreqEl.innerText = currentLang === 'ar' ? 'شهري (> 40 مليون ريال)' : 'Monthly (> SAR 40M turnover)';
+            } else if (isMandatory || isVoluntary) {
+                filingFreqEl.innerText = currentLang === 'ar' ? 'ربع سنوي (≤ 40 مليون ريال)' : 'Quarterly (≤ SAR 40M turnover)';
+            } else {
+                filingFreqEl.innerText = currentLang === 'ar' ? 'غير مكلف حالياً' : 'N/A (Not Registered)';
+            }
+
+            if (isMandatory) {
+                statusBadge.className = 'px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide badge-mandatory';
+                statusBadge.innerText = currentLang === 'ar' ? 'تسجيل إلزامي (Mandatory)' : 'Mandatory Registration';
+                explanationEl.innerText = currentLang === 'ar' 
+                    ? 'تجاوزت التوريدات الخاضعة حد التسجيل الإلزامي البالغ 375,000 ريال سعودي.' 
+                    : 'Qualifying supplies exceed the mandatory statutory threshold of SAR 375,000.';
+                
+                alertBox.className = 'mt-6 p-4 rounded-lg bg-rose-50 border border-rose-200';
+                alertTitle.className = 'text-xs font-bold text-rose-900 uppercase flex items-center gap-1.5';
+                alertTitle.innerText = currentLang === 'ar' ? 'مطلوب إجراء نظامي عاجل' : 'Urgent Legal Obligation';
+                alertDesc.innerHTML = currentLang === 'ar'
+                    ? 'يجب تقديم طلب التسجيل عبر بوابة هيئة الزكاة (ZATCA) خلال <strong>30 يوماً</strong> من نهاية الشهر الذي تم تجاوز الحد فيه. عدم التسجيل يعرض المنشأة لغرامة 10,000 ريال إضافة للضريبة المستحقة بأثر رجعي.'
+                    : 'Submit VAT registration to ZATCA within <strong>30 days</strong> from the month-end when the SAR 375k threshold was breached. Failure incurs a SAR 10,000 penalty plus retroactive tax assessments.';
+            } else if (isVoluntary) {
+                statusBadge.className = 'px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide badge-voluntary';
+                statusBadge.innerText = currentLang === 'ar' ? 'تسجيل اختياري (Voluntary)' : 'Voluntary Registration';
+                explanationEl.innerText = currentLang === 'ar'
+                    ? 'التوريدات تقع بين حد التسجيل الاختياري (187,500 ريال) والإلزامي (375,000 ريال).' 
+                    : 'Turnover falls between voluntary threshold (SAR 187.5k) and mandatory threshold (SAR 375k).';
+                
+                alertBox.className = 'mt-6 p-4 rounded-lg bg-amber-50 border border-amber-200';
+                alertTitle.className = 'text-xs font-bold text-amber-900 uppercase flex items-center gap-1.5';
+                alertTitle.innerText = currentLang === 'ar' ? 'خيار متاح للتسجيل الاختياري' : 'Voluntary Registration Available';
+                alertDesc.innerHTML = currentLang === 'ar'
+                    ? 'المنشأة غير ملزمة نظاماً، ولكن يحق لها التسجيل اختيارياً لاسترداد ضريبة المدخلات على المشتريات ومصاريف التأسيس.'
+                    : 'Registration is not legally mandated, but your business is eligible to register voluntarily to claim back input VAT on operational expenses.';
+            } else {
+                statusBadge.className = 'px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide badge-exempt';
+                statusBadge.innerText = currentLang === 'ar' ? 'دون حد التسجيل (Exempt)' : 'Below Threshold (Exempt)';
+                explanationEl.innerText = currentLang === 'ar'
+                    ? 'التوريدات الخاضعة أقل من 187,500 ريال سعودي. لا يلزم التسجيل ولا يجوز تحصيل ضريبة 15%.'
+                    : 'Taxable supplies are below SAR 187,500. Registration not permitted unless operational costs exceed threshold.';
+                
+                alertBox.className = 'mt-6 p-4 rounded-lg bg-emerald-50 border border-emerald-200';
+                alertTitle.className = 'text-xs font-bold text-emerald-900 uppercase flex items-center gap-1.5';
+                alertTitle.innerText = currentLang === 'ar' ? 'المنشأة غير خاضعة للتسجيل' : 'No Registration Required';
+                alertDesc.innerHTML = currentLang === 'ar'
+                    ? 'لا يجوز إصدار فواتير ضريبية أو إضافة 15% على العملاء قبل بلوغ حد التسجيل والتسجيل الفعلي لدى الهيئة.'
+                    : 'Do not charge 15% VAT on client invoices. Monitor turnover at the end of each calendar month.';
+            }
+        }
+
+        function resetForm() {
+            document.getElementById('residencyStatus').value = 'resident';
+            document.getElementById('testType').value = 'dual';
+            document.getElementById('stdSuppliesPast').value = 320000;
+            document.getElementById('zeroSuppliesPast').value = 40000;
+            document.getElementById('rcmPast').value = 25000;
+            document.getElementById('exemptPast').value = 50000;
+            document.getElementById('capAssetsPast').value = 0;
+
+            document.getElementById('stdSuppliesFut').value = 420000;
+            document.getElementById('zeroSuppliesFut').value = 30000;
+            document.getElementById('rcmFut').value = 20000;
+            document.getElementById('capAssetsFut').value = 0;
+            calculateVAT();
+        }
+
+        function printSummary() {
+            window.print();
+        }
+
+        function exportCsv() {
+            const residency = document.getElementById('residencyStatus').value;
+            const testType = document.getElementById('testType').value;
+            
+            const stdPast = parseVal('stdSuppliesPast');
+            const zeroPast = parseVal('zeroSuppliesPast');
+            const rcmPast = parseVal('rcmPast');
+            const exemptPast = parseVal('exemptPast');
+            const capAssetsPast = parseVal('capAssetsPast');
+            const totalPast = stdPast + zeroPast + rcmPast;
+
+            const stdFut = parseVal('stdSuppliesFut');
+            const zeroFut = parseVal('zeroSuppliesFut');
+            const rcmFut = parseVal('rcmFut');
+            const totalFut = stdFut + zeroFut + rcmFut;
+
+            let verdict = totalPast >= 375000 || totalFut >= 375000 ? 'Mandatory Registration' : (totalPast >= 187500 || totalFut >= 187500 ? 'Voluntary Registration' : 'Below Threshold');
+
+            const rows = [
+                ['Parameter', 'Value (SAR) / Status'],
+                ['Residency Status', residency],
+                ['Assessment Mode', testType],
+                ['Historic Standard Supplies (15%)', stdPast],
+                ['Historic Zero-Rated Supplies (0%)', zeroPast],
+                ['Historic Imported RCM Services', rcmPast],
+                ['Historic Exempt Financial / Rent', exemptPast],
+                ['Historic Capital Asset Disposals', capAssetsPast],
+                ['Historic Taxable Supplies Total', totalPast],
+                ['Projected Standard Supplies (15%)', stdFut],
+                ['Projected Zero-Rated Supplies (0%)', zeroFut],
+                ['Projected Inward RCM Services', rcmFut],
+                ['Projected Taxable Supplies Total', totalFut],
+                ['Statutory Audit Verdict', verdict]
+            ];
+
+            let csvContent = 'data:text/csv;charset=utf-8,';
+            rows.forEach(r => {
+                csvContent += r.map(cell => `"${cell}"`).join(',') + '\r\n';
+            });
+
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement('a');
+            link.setAttribute('href', encodedUri);
+            link.setAttribute('download', 'zatca_vat_registration_audit.csv');
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // Init
+        window.addEventListener('DOMContentLoaded', () => {
+            calculateVAT();
+        });
+    </script>
+</body>
+</html>
