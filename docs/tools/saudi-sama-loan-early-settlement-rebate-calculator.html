@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>حاسبة السداد المبكر للتسهيلات البنكية | Saudi SAMA Early Settlement Calculator</title>
+  <meta name="description" content="احسب قيمة السداد المبكر للتسهيلات والقروض التجارية وخصم الأرباح غير المستحقة وفق ضوابط البنك المركزي السعودي (ساما). Calculate Saudi commercial loan early payoff, unearned profit rebate, and SAMA fee caps.">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Cairo', 'Inter', 'sans-serif'],
+            mono: ['Courier New', 'monospace']
+          },
+          colors: {
+            emerald: {
+              850: '#064e3b',
+              950: '#022c22'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    .font-en { font-family: 'Inter', sans-serif; }
+    .font-ar { font-family: 'Cairo', sans-serif; }
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type=number] { -moz-appearance: textfield; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 font-ar antialiased min-h-screen flex flex-col">
+
+  <!-- Top Banner / Gumroad Promotion -->
+  <div class="sticky top-0 z-50 bg-gradient-to-r from-emerald-900 via-teal-900 to-slate-900 text-white px-4 py-2.5 shadow-md border-b border-emerald-500/30 text-xs sm:text-sm font-semibold flex items-center justify-between">
+    <div class="flex items-center space-x-2 space-x-reverse mx-auto sm:mx-0">
+      <span class="bg-emerald-500 text-white px-2 py-0.5 rounded text-xs uppercase tracking-wider">CFO & SME Toolkit</span>
+      <span id="bannerText">قالب إكسل الشامل لحسابات السداد المبكر والتمويل المصرفي وفق شروط ساما ($29)</span>
+    </div>
+    <a href="https://gumroad.com" target="_blank" rel="noopener" class="hidden sm:inline-flex items-center gap-1.5 bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold px-3.5 py-1 rounded transition-all transform active:scale-95 shadow-sm text-xs">
+      <span>تحميل القالب الآلي</span>
+      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+    </a>
+  </div>
+
+  <!-- Header Navigation -->
+  <header class="bg-white border-b border-slate-200 py-4 px-4 sm:px-8">
+    <div class="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-black text-xl shadow-md shadow-emerald-500/20">
+          % 
+        </div>
+        <div>
+          <h1 id="appTitle" class="text-lg sm:text-xl font-extrabold text-slate-900">حاسبة السداد المبكر وحسم الأرباح للتسهيلات التجارية (ساما)</h1>
+          <p id="appSubtitle" class="text-xs text-slate-500">حساب مخالصة القروض، حسم الأرباح غير المستحقة، وغرامة الشهور الثلاثة وفق البنك المركزي السعودي</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="langToggleBtn" onclick="toggleLanguage()" class="border border-slate-300 hover:bg-slate-100 text-slate-700 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors flex items-center gap-1.5">
+          <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"></path></svg>
+          <span id="langLabel">English</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-grow max-w-7xl mx-auto w-full px-4 sm:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- Left: Calculator Inputs Column -->
+      <div class="lg:col-span-5 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+        <div class="border-b border-slate-100 pb-4 mb-6 flex justify-between items-center">
+          <h2 id="inputHeader" class="text-base font-bold text-slate-900 flex items-center gap-2">
+            <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
+            <span>مدخلات التمويل والتسهيل</span>
+          </h2>
+          <button type="button" onclick="resetDefaults()" id="resetBtn" class="text-xs text-slate-400 hover:text-emerald-600 transition font-medium">استعادة الافتراضي</button>
+        </div>
+
+        <form id="calcForm" class="space-y-4" onsubmit="event.preventDefault();">
+          <!-- Financing Structure / Contract Type -->
+          <div>
+            <label id="lblLoanType" class="block text-xs font-bold text-slate-700 mb-1">صيغة التمويل المصرفي</label>
+            <select id="loanType" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-sm font-semibold focus:ring-2 focus:ring-emerald-500 focus:outline-none" onchange="calculatePayoff()">
+              <option value="murabaha" selected>مرابحة تجارية بأقساط متناقصة (Diminishing Balance Murabaha)</option>
+              <option value="tawarruq">تورق مصرفي / تمويل سيولة (Commercial Tawarruq)</option>
+              <option value="fixed_install">أقساط ثابتة متساوية (Equal Monthly Installments)</option>
+            </select>
+          </div>
+
+          <!-- Original Principal Amount -->
+          <div>
+            <div class="flex justify-between items-center mb-1">
+              <label id="lblPrincipal" class="text-xs font-bold text-slate-700">مبلغ التمويل الأصلي الممنوح (ر.س)</label>
+              <span class="text-[11px] text-slate-400 font-mono">Principal (SAR)</span>
+            </div>
+            <div class="relative">
+              <input type="number" id="principal" value="1000000" min="10000" step="5000" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-sm font-bold text-slate-900 focus:ring-2 focus:ring-emerald-500 focus:outline-none" oninput="calculatePayoff()">
+              <div class="absolute inset-y-0 left-0 pr-3 flex items-center pointer-events-none text-xs text-slate-400 font-bold font-mono pl-3">
+                SAR
+              </div>
+            </div>
+          </div>
+
+          <!-- Annual Profit Rate (APR / Margin) -->
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label id="lblAnnualRate" class="block text-xs font-bold text-slate-700 mb-1">هامش الربح السنوي (%)</label>
+              <div class="relative">
+                <input type="number" id="annualRate" value="6.5" min="0.5" max="40" step="0.1" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-sm font-bold text-slate-900 focus:ring-2 focus:ring-emerald-500 focus:outline-none" oninput="calculatePayoff()">
+                <div class="absolute inset-y-0 left-0 flex items-center pl-2.5 text-xs text-slate-400 font-bold">
+                  %
+                </div>
+              </div>
+            </div>
+            <div>
+              <label id="lblTotalTenor" class="block text-xs font-bold text-slate-700 mb-1">مدة التمويل (أشهر)</label>
+              <input type="number" id="totalTenor" value="48" min="6" max="360" step="1" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-sm font-bold text-slate-900 focus:ring-2 focus:ring-emerald-500 focus:outline-none" oninput="calculatePayoff()">
+            </div>
+          </div>
+
+          <!-- Installments Paid So Far -->
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label id="lblPaidTenor" class="block text-xs font-bold text-slate-700 mb-1">الأقساط المسددة (شهر)</label>
+              <input type="number" id="paidTenor" value="18" min="1" max="359" step="1" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-sm font-bold text-slate-900 focus:ring-2 focus:ring-emerald-500 focus:outline-none" oninput="calculatePayoff()">
+            </div>
+            <div>
+              <label id="lblUnpaidAdmin" class="block text-xs font-bold text-slate-700 mb-1">رسوم طرف ثالث معلقة (ر.س)</label>
+              <input type="number" id="thirdPartyFees" value="0" min="0" step="100" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-sm font-bold text-slate-900 focus:ring-2 focus:ring-emerald-500 focus:outline-none" oninput="calculatePayoff()">
+            </div>
+          </div>
+
+          <!-- SAMA Clause Controls -->
+          <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2">
+            <span id="lblSamaOptionsTitle" class="block text-xs font-extrabold text-slate-800">محددات البنك المركزي (ساما) للسداد المبكر:</span>
+            <label class="flex items-start gap-2 cursor-pointer text-xs text-slate-700 font-medium">
+              <input type="checkbox" id="apply3MoPenalty" checked class="mt-0.5 rounded text-emerald-600 focus:ring-emerald-500" onchange="calculatePayoff()">
+              <span id="lblApplyPenalty">تطبيق تعويض البنك بسقف كلفة أجل (3 أشهر أرباح) كحد أقصى</span>
+            </label>
+            <label class="flex items-start gap-2 cursor-pointer text-xs text-slate-700 font-medium">
+              <input type="checkbox" id="includeDueCurrentMonth" checked class="mt-0.5 rounded text-emerald-600 focus:ring-emerald-500" onchange="calculatePayoff()">
+              <span id="lblIncludeCurrent">إدراج قسط الشهر الحالي المستحق في إجمالي المخالصة</span>
+            </label>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="pt-2 flex gap-2">
+            <button type="button" onclick="window.print()" class="w-1/2 border border-slate-300 hover:bg-slate-100 text-slate-700 py-2.5 px-3 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5">
+              <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+              <span id="btnPrint">طباعة المخالصة</span>
+            </button>
+            <button type="button" onclick="exportCSV()" class="w-1/2 bg-slate-800 hover:bg-slate-900 text-white py-2.5 px-3 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5">
+              <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+              <span id="btnExport">تصدير جدول الأقساط CSV</span>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Right: Detailed Results & SAMA Payoff Breakdown -->
+      <div class="lg:col-span-7 space-y-6">
+        <!-- Master Payoff Card -->
+        <div class="bg-gradient-to-br from-slate-900 via-emerald-950 to-slate-900 rounded-2xl text-white p-6 sm:p-7 shadow-lg relative overflow-hidden border border-emerald-800/40">
+          <div class="relative z-10 flex flex-col justify-between h-full">
+            <div class="flex justify-between items-start gap-4 mb-4">
+              <div>
+                <span id="pillTag" class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold border border-emerald-500/30 mb-2">مبلغ السداد المبكر الواجب سداده للمصرف</span>
+                <h3 id="resSettlementAmount" class="text-3xl sm:text-4xl font-black font-mono text-emerald-400 tracking-tight">0.00 <span class="text-base font-sans text-slate-300">ر.س</span></h3>
+              </div>
+              <div class="text-left rtl:text-left ltr:text-right">
+                <span id="lblRebateValue" class="text-xs text-slate-400 block">إجمالي الأرباح المخصومة (وفر المنشأة)</span>
+                <span id="resUnearnedProfit" class="text-xl font-bold font-mono text-amber-300">0.00 ر.س</span>
+              </div>
+            </div>
+
+            <!-- Mini Key Metrics Row -->
+            <div class="grid grid-cols-3 gap-3 border-t border-slate-700/60 pt-4 mt-2 text-center text-xs">
+              <div class="bg-slate-800/60 p-2.5 rounded-lg border border-slate-700/40">
+                <span id="m1Label" class="text-slate-400 block mb-1">أصل التمويل المتبقي</span>
+                <span id="resPrincipalRemaining" class="font-mono font-bold text-white text-sm">0.00 ر.س</span>
+              </div>
+              <div class="bg-slate-800/60 p-2.5 rounded-lg border border-slate-700/40">
+                <span id="m2Label" class="text-slate-400 block mb-1">تعويض الـ 3 أشهر (ساما)</span>
+                <span id="resSamaPenalty" class="font-mono font-bold text-amber-400 text-sm">0.00 ر.س</span>
+              </div>
+              <div class="bg-slate-800/60 p-2.5 rounded-lg border border-slate-700/40">
+                <span id="m3Label" class="text-slate-400 block mb-1">الأقساط المتبقية ملغاة</span>
+                <span id="resRemainingTenor" class="font-mono font-bold text-white text-sm">30 شهر</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SAMA Breakdown Table -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+          <h3 id="tableTitle" class="text-sm font-extrabold text-slate-900 mb-4 flex items-center justify-between">
+            <span>تفاصيل تسوية المخالصة (SAMA Payoff Statement)</span>
+            <span class="text-xs font-normal text-slate-500 font-mono">وفق أسلوب الرصيد المتناقص</span>
+          </h3>
+          <div class="space-y-3 text-xs sm:text-sm">
+            <div class="flex justify-between py-2 border-b border-slate-100">
+              <span id="row1Label" class="text-slate-600">مجموع الأقساط المستقبلية المتبقية حسب الجدول الأصلي:</span>
+              <span id="resTotalRemainingInstallments" class="font-mono font-bold text-slate-900">0.00 ر.س</span>
+            </div>
+            <div class="flex justify-between py-2 border-b border-slate-100 text-emerald-700 font-semibold bg-emerald-50/50 px-2 rounded">
+              <span id="row2Label">يخصم: الأرباح غير المستحقة للمصرف (Unearned Profit Rebate):</span>
+              <span id="resRebateDeduction" class="font-mono font-bold text-emerald-700">- 0.00 ر.س</span>
+            </div>
+            <div class="flex justify-between py-2 border-b border-slate-100">
+              <span id="row3Label" class="text-slate-600">يضاف: تعويض كلفة الأجل (أرباح الشهور الثلاثة التالية بحد أقصى):</span>
+              <span id="resFeeAddition" class="font-mono font-bold text-amber-600">+ 0.00 ر.س</span>
+            </div>
+            <div class="flex justify-between py-2 border-b border-slate-100">
+              <span id="row4Label" class="text-slate-600">يضاف: رسوم وتكاليف طرف ثالث غير مستردة (إن وجدت):</span>
+              <span id="resThirdPartyCost" class="font-mono font-bold text-slate-900">0.00 ر.س</span>
+            </div>
+            <div class="flex justify-between py-2.5 text-slate-900 font-extrabold bg-slate-100 px-3 rounded-lg text-sm">
+              <span id="rowTotalLabel">صافي المبلغ النهائي المطلوب لفك الرهن وإنهاء التسهيل:</span>
+              <span id="resFinalNetSettlement" class="font-mono text-emerald-700 text-base">0.00 ر.س</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- CTA Card for Offline Excel Template -->
+        <div class="bg-gradient-to-r from-amber-500/10 via-amber-500/5 to-transparent border border-amber-300/60 p-5 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div class="space-y-1 text-right rtl:text-right ltr:text-left">
+            <div class="flex items-center gap-2">
+              <span class="bg-amber-500 text-white font-extrabold text-[10px] uppercase px-2 py-0.5 rounded">Master Template</span>
+              <h4 id="ctaTitle" class="text-sm font-bold text-slate-900">قالب إكسل الشامل للسداد المبكر وإعادة هيكلة ديون الشركات (VBA)</h4>
+            </div>
+            <p id="ctaDesc" class="text-xs text-slate-600">يتضمن محاكي جداول الإطفاء المصرفي، حاسبة توفير إعادة التمويل، وصيغة خطابات المخالصة المعتمدة لدى البنوك السعودية.</p>
+          </div>
+          <a href="https://gumroad.com" target="_blank" rel="noopener" id="ctaBtn" class="whitespace-nowrap bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs py-2.5 px-4 rounded-xl shadow transition duration-200 transform active:scale-95 flex items-center gap-1">
+            <span>شراء القالب المكتبي ($29)</span>
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+          </a>
+        </div>
+
+        <!-- Bilingual Disclaimer Mandatory Requirement -->
+        <div class="p-4 rounded-xl bg-slate-100 border border-slate-200 text-slate-600 text-xs leading-relaxed">
+          <div class="flex items-start gap-2">
+            <svg class="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+            <div>
+              <p id="disclaimerAr" class="font-semibold text-slate-700 mb-1">تنويه نظامي هام: النتائج الصادرة عن هذه الحاسبة هي تقديرات استرشادية مبنية على ضوابط السداد المبكر الصادرة عن البنك المركزي السعودي (ساما) وطريقة الرصيد المتناقص. يجب مراجعة العقد التمويلي المبرم مع المصرف وطلب خطاب المخالصة البنكية الرسمي النهائي قبل تنفيذ أي تحويل مالي.</p>
+              <p id="disclaimerEn" class="font-en text-[11px] text-slate-500">Regulatory Disclaimer: All figures generated are indicative estimates calculated in accordance with general SAMA early settlement rules and reducing-balance methodology. They must be validated against your financier's executed facility agreement and official settlement quotation before executing payouts.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Comprehensive 800+ Word SEO & Knowledge Guide Section -->
+    <section class="mt-14 bg-white border border-slate-200 rounded-3xl p-6 sm:p-10 shadow-sm">
+      <div class="max-w-4xl mx-auto space-y-10 text-slate-700">
+        
+        <div class="border-b border-slate-200 pb-6">
+          <h2 id="guideMainTitle" class="text-2xl font-black text-slate-900 mb-3">الدليل الشامل لأحكام السداد المبكر للتسهيلات البنكية وقروض المنشآت وفق ضوابط البنك المركزي السعودي (ساما)</h2>
+          <p id="guideIntro" class="text-sm leading-relaxed text-slate-600">تعد قرارات السداد المبكر للقروض والتمويلات المصرفية من أهم أدوات الإدارة المالية للمدراء الماليين (CFOs) ومسؤولي الخزينة في الشركات والمنشآت الصغيرة والمتوسطة داخل المملكة العربية السعودية. يهدف هذا الدليل إلى توضيح الصيغ الحسابية، الأحكام التنظيمية لساما، وكيفية استرداد الأرباح غير المستحقة لتقليص الأعباء التمويلية.</p>
+        </div>
+
+        <!-- SAMA Core Rules -->
+        <div class="space-y-4">
+          <h3 id="sec1Title" class="text-lg font-bold text-slate-900 flex items-center gap-2">
+            <span class="w-2 h-5 bg-emerald-600 rounded"></span>
+            <span>1. الضوابط النظامية لساما بشأن السداد المبكر للتمويل التجاري والأفراد</span>
+          </h3>
+          <p class="text-sm leading-relaxed">
+            ألزم البنك المركزي السعودي البنوك وشركات التمويل المرخصة بمجموعة من القواعد الصارمة لحماية المستفيدين والشركات عند رغبتهم في سداد التمويل قبل حلول أجله. ترتكز هذه الضوابط على حرمان جهة التمويل من تقاضي أي أرباح مستقبلية عن الفترة التالية لتاريخ السداد الفعلي، مع منحها تعويضاً محدداً عن التكاليف الإدارية والتشغيلية.
+          </p>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm pt-2">
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <h4 class="font-bold text-slate-900 mb-1.5 text-emerald-800">سقف التعويض المالي (حد الـ 3 أشهر)</h4>
+              <p class="text-slate-600 leading-normal">يحق للبنك المطالبة بتعويض لا يتجاوز كلفة الأجل (أرباح) للأشهر الثلاثة التالية للسداد المبكر، أو ما تبقى من أرباح العقد إذا كانت المدة المتبقية أقل من ذلك.</p>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <h4 class="font-bold text-slate-900 mb-1.5 text-emerald-800">طريقة الرصيد المتناقص (Reducing Balance)</h4>
+              <p class="text-slate-600 leading-normal">توزع كلفة الأجل (الربح) على أقساط التمويل على أساس الرصيد المتناقص للمبلغ، ولا يجوز توزيع الأرباح بنسب متساوية إذا ترتب على ذلك زيادة أرباح الفترات الأولى بطرق غير عادلة.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mathematical Formula Breakdown -->
+        <div class="space-y-4">
+          <h3 id="sec2Title" class="text-lg font-bold text-slate-900 flex items-center gap-2">
+            <span class="w-2 h-5 bg-emerald-600 rounded"></span>
+            <span>2. المعادلات الرياضية لاحتساب السداد المبكر والربح غير المستحق</span>
+          </h3>
+          <p class="text-sm leading-relaxed">
+            تقوم عملية الإطفاء المصرفي (Amortization) بحساب القسط الشهري الثابت وتوزيع مكوناته بين استرداد رأس المال (Principal Repayment) والربح الدوري (Periodic Profit Margin) وفق المعادلات التالية:
+          </p>
+          <div class="bg-slate-900 text-slate-100 p-4 sm:p-5 rounded-2xl font-mono text-xs sm:text-sm space-y-3 overflow-x-auto">
+            <div>
+              <span class="text-emerald-400 font-bold">1. Monthly Installment (PMT):</span>
+              <p class="text-slate-300 mt-1">PMT = P * [ r * (1 + r)^n ] / [ (1 + r)^n - 1 ]</p>
+              <span class="text-[11px] text-slate-400 block mt-0.5 font-sans">(P = أصل التمويل، r = معدل الربح الشهري، n = إجمالي عدد الأقساط بالأشهر)</span>
+            </div>
+            <div class="border-t border-slate-800 pt-2">
+              <span class="text-emerald-400 font-bold">2. Interest for Month (t):</span>
+              <p class="text-slate-300 mt-1">Profit(t) = Balance(t-1) * r</p>
+            </div>
+            <div class="border-t border-slate-800 pt-2">
+              <span class="text-emerald-400 font-bold">3. SAMA Early Payoff Sum:</span>
+              <p class="text-slate-300 mt-1">Settlement = Principal_Remaining + SAMA_Comp(max 3 months profit) + ThirdParty_Costs</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Frequently Asked Questions (FAQ) -->
+        <div class="space-y-4">
+          <h3 id="sec3Title" class="text-lg font-bold text-slate-900 flex items-center gap-2">
+            <span class="w-2 h-5 bg-emerald-600 rounded"></span>
+            <span>3. الأسئلة الشائعة حول السداد المبكر في البنوك السعودية (FAQ)</span>
+          </h3>
+          <div class="space-y-3">
+            <div class="border border-slate-200 rounded-xl p-4">
+              <h4 class="font-bold text-slate-900 text-sm mb-1">هل يحق للمصرف فرض غرامات سداد مبكر إضافية بخلاف تعويض كلفة الـ 3 أشهر؟</h4>
+              <p class="text-xs text-slate-600 leading-relaxed">وفقاً للوائح البنك المركزي السعودي المحدثة، لا يجوز للبنك تقاضي أي غرامات تأديبية جزائية. يقتصر التعويض على كلفة أجل لا تتجاوز 3 أشهر، بالإضافة إلى أي رسوم مدفوعة لطرف ثالث لم يتم استردادها مثل تكاليف التقييم العقاري أو التأمين.</p>
+            </div>
+            <div class="border border-slate-200 rounded-xl p-4">
+              <h4 class="font-bold text-slate-900 text-sm mb-1">متى تكون إعادة هيكلة التمويل أفضل من السداد المبكر؟</h4>
+              <p class="text-xs text-slate-600 leading-relaxed">إذا كانت المنشأة قادرة على استثمار السيولة المتاحة في أنشطة تشغيلية ذات عائد استثماري (ROI) يفوق هامش ربح التمويل المصرفي، فإن الإبقاء على التمويل أو جدولته قد يكون أكثر كفاءة مالية من تصفية السيولة للسداد المبكر.</p>
+            </div>
+            <div class="border border-slate-200 rounded-xl p-4">
+              <h4 class="font-bold text-slate-900 text-sm mb-1">ما هي الخطوات الإجرائية للحصول على خطاب المخالصة وفك الرهن؟</h4>
+              <p class="text-xs text-slate-600 leading-relaxed">1) تقديم طلب سداد مبكر عبر القنوات المصرفية للشركات. 2) استلام عرض السداد المحدد بتاريخ صلاحية (غالباً 7-10 أيام عمل). 3) تحويل المبلغ لحساب التسوية. 4) إصدار خطاب المخالصة ورفع الرهن العقاري أو التجاري عبر منصة ناجز ووزارة التجارة.</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-slate-900 text-slate-400 text-xs py-8 px-4 border-t border-slate-800 mt-12 text-center">
+    <div class="max-w-7xl mx-auto space-y-2">
+      <p>© 2025 حاسبة السداد المبكر للتسهيلات البنكية (SAMA) - حلول الحوسبة المالية للشركات والمنشآت السعودية</p>
+      <p class="text-slate-500">تم تصميم وتطوير هذه الأداة لمطابقة ضوابط التمويل الصادرة عن البنك المركزي السعودي (ساما).</p>
+    </div>
+  </footer>
+
+  <!-- Calculation Engine Script -->
+  <script>
+    let currentLang = 'ar';
+
+    const translations = {
+      ar: {
+        bannerText: 'قالب إكسل الشامل لحسابات السداد المبكر والتمويل المصرفي وفق شروط ساما ($29)',
+        appTitle: 'حاسبة السداد المبكر وحسم الأرباح للتسهيلات التجارية (ساما)',
+        appSubtitle: 'حساب مخالصة القروض، حسم الأرباح غير المستحقة، وغرامة الشهور الثلاثة وفق البنك المركزي السعودي',
+        langLabel: 'English',
+        inputHeader: 'مدخلات التمويل والتسهيل',
+        resetBtn: 'استعادة الافتراضي',
+        lblLoanType: 'صيغة التمويل المصرفي',
+        lblPrincipal: 'مبلغ التمويل الأصلي الممنوح (ر.س)',
+        lblAnnualRate: 'هامش الربح السنوي (%)',
+        lblTotalTenor: 'مدة التمويل (أشهر)',
+        lblPaidTenor: 'الأقساط المسددة (شهر)',
+        lblUnpaidAdmin: 'رسوم طرف ثالث معلقة (ر.س)',
+        lblSamaOptionsTitle: 'محددات البنك المركزي (ساما) للسداد المبكر:',
+        lblApplyPenalty: 'تطبيق تعويض البنك بسقف كلفة أجل (3 أشهر أرباح) كحد أقصى',
+        lblIncludeCurrent: 'إدراج قسط الشهر الحالي المستحق في إجمالي المخالصة',
+        btnPrint: 'طباعة المخالصة',
+        btnExport: 'تصدير جدول الأقساط CSV',
+        pillTag: 'مبلغ السداد المبكر الواجب سداده للمصرف',
+        lblRebateValue: 'إجمالي الأرباح المخصومة (وفر المنشأة)',
+        m1Label: 'أصل التمويل المتبقي',
+        m2Label: 'تعويض الـ 3 أشهر (ساما)',
+        m3Label: 'الأقساط المتبقية ملغاة',
+        tableTitle: 'تفاصيل تسوية المخالصة (SAMA Payoff Statement)',
+        row1Label: 'مجموع الأقساط المستقبلية المتبقية حسب الجدول الأصلي:',
+        row2Label: 'يخصم: الأرباح غير المستحقة للمصرف (Unearned Profit Rebate):',
+        row3Label: 'يضاف: تعويض كلفة الأجل (أرباح الشهور الثلاثة التالية بحد أقصى):',
+        row4Label: 'يضاف: رسوم وتكاليف طرف ثالث غير مستردة (إن وجدت):',
+        rowTotalLabel: 'صافي المبلغ النهائي المطلوب لفك الرهن وإنهاء التسهيل:',
+        ctaTitle: 'قالب إكسل الشامل للسداد المبكر وإعادة هيكلة ديون الشركات (VBA)',
+        ctaDesc: 'يتضمن محاكي جداول الإطفاء المصرفي، حاسبة توفير إعادة التمويل، وصيغة خطابات المخالصة المعتمدة لدى البنوك السعودية.',
+        ctaBtn: 'شراء القالب المكتبي ($29)',
+        monthWord: 'شهر',
+        sar: 'ر.س'
+      },
+      en: {
+        bannerText: 'Automated SAMA Corporate Loan Early Settlement & Rebate Master Excel Template ($29)',
+        appTitle: 'SAMA SME Loan Early Settlement & Profit Rebate Calculator',
+        appSubtitle: 'Accurate payoff settlement, unearned profit rebate, and 3-month fee cap based on Saudi Central Bank rules',
+        langLabel: 'عربي',
+        inputHeader: 'Facility & Loan Parameters',
+        resetBtn: 'Reset Defaults',
+        lblLoanType: 'Financing Structure',
+        lblPrincipal: 'Original Principal Amount (SAR)',
+        lblAnnualRate: 'Annual Profit Rate APR (%)',
+        lblTotalTenor: 'Total Tenor (Months)',
+        lblPaidTenor: 'Installments Paid (Months)',
+        lblUnpaidAdmin: 'Pending Third-Party Fees (SAR)',
+        lblSamaOptionsTitle: 'SAMA Early Payoff Guidelines:',
+        lblApplyPenalty: 'Apply SAMA 3-Month Term-Cost / Profit Compensation Cap',
+        lblIncludeCurrent: 'Include current month due installment in final settlement',
+        btnPrint: 'Print Settlement',
+        btnExport: 'Export Schedule CSV',
+        pillTag: 'Total Required Early Payoff Settlement',
+        lblRebateValue: 'Unearned Profit Rebate (Client Savings)',
+        m1Label: 'Remaining Principal',
+        m2Label: '3-Month SAMA Compensation',
+        m3Label: 'Cancelled Future Months',
+        tableTitle: 'SAMA Payoff Settlement Breakdown',
+        row1Label: 'Total Remaining Future Installments (Contractual):',
+        row2Label: 'Deduct: Unearned Bank Profit (Rebate):',
+        row3Label: 'Add: SAMA Compensation Fee (Max 3 Mo. Profit):',
+        row4Label: 'Add: Non-refundable 3rd Party Fees (if any):',
+        rowTotalLabel: 'Net Payoff Amount to Release Facility / Lien:',
+        ctaTitle: 'Offline Corporate Debt Restructuring & Early Settlement Excel (VBA)',
+        ctaDesc: 'Complete automated model with diminishing balance schedules, refinancing yield analysis, and official bank clearance letters.',
+        ctaBtn: 'Get Excel Template ($29)',
+        monthWord: 'Months',
+        sar: 'SAR'
+      }
+    };
+
+    function formatSAR(num) {
+      return new Intl.NumberFormat('en-US', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      }).format(num) + ' ' + translations[currentLang].sar;
+    }
+
+    // Schedule generation cache for CSV export
+    let amortSchedule = [];
+
+    function calculatePayoff() {
+      const principal = parseFloat(document.getElementById('principal').value) || 0;
+      const annualRate = (parseFloat(document.getElementById('annualRate').value) || 0) / 100;
+      const totalTenor = parseInt(document.getElementById('totalTenor').value) || 1;
+      const paidTenor = parseInt(document.getElementById('paidTenor').value) || 0;
+      const thirdPartyFees = parseFloat(document.getElementById('thirdPartyFees').value) || 0;
+      const apply3MoPenalty = document.getElementById('apply3MoPenalty').checked;
+      const includeDueCurrent = document.getElementById('includeDueCurrentMonth').checked;
+
+      // Safeguard paidTenor < totalTenor
+      const validPaid = Math.min(paidTenor, totalTenor - 1);
+      const remainingMonths = totalTenor - validPaid;
+      const monthlyRate = annualRate / 12;
+
+      // Standard Reducing Balance PMT formula
+      let monthlyPmt = 0;
+      if (monthlyRate > 0) {
+        monthlyPmt = principal * (monthlyRate * Math.pow(1 + monthlyRate, totalTenor)) / (Math.pow(1 + monthlyRate, totalTenor) - 1);
+      } else {
+        monthlyPmt = principal / totalTenor;
+      }
+
+      // Build complete month-by-month amortization schedule
+      amortSchedule = [];
+      let currentBalance = principal;
+      let totalProfitAllMonths = 0;
+      let paidProfitSum = 0;
+      let paidPrincipalSum = 0;
+      let unearnedProfitSum = 0;
+      let next3MonthsProfit = 0;
+      let principalRemainingAtSettlement = 0;
+
+      for (let m = 1; m <= totalTenor; m++) {
+        const interestForMonth = currentBalance * monthlyRate;
+        const principalForMonth = monthlyPmt - interestForMonth;
+        const balanceAfter = Math.max(0, currentBalance - principalForMonth);
+
+        totalProfitAllMonths += interestForMonth;
+
+        if (m <= validPaid) {
+          paidProfitSum += interestForMonth;
+          paidPrincipalSum += principalForMonth;
+        } else {
+          unearnedProfitSum += interestForMonth;
+          // Track the next 1, 2, or 3 months' profit for SAMA compensation cap
+          if (m > validPaid && m <= validPaid + 3) {
+            next3MonthsProfit += interestForMonth;
+          }
+        }
+
+        if (m === validPaid) {
+          principalRemainingAtSettlement = currentBalance;
+        }
+
+        amortSchedule.push({
+          month: m,
+          installment: monthlyPmt,
+          principalPart: principalForMonth,
+          profitPart: interestForMonth,
+          remainingBalance: balanceAfter,
+          isPaid: m <= validPaid
+        });
+
+        currentBalance = balanceAfter;
+      }
+
+      // If validPaid was 0
+      if (validPaid === 0) {
+        principalRemainingAtSettlement = principal;
+      }
+
+      // Compensation fee capped at max 3 months profit or remaining profit
+      let penaltyFee = 0;
+      if (apply3MoPenalty) {
+        penaltyFee = Math.min(next3MonthsProfit, unearnedProfitSum);
+      }
+
+      // Total remaining scheduled payments without rebate
+      const contractualRemainingInstallments = remainingMonths * monthlyPmt;
+      
+      // Net SAMA early payoff calculation:
+      // Net = Principal Remaining + Penalty Fee (max 3 months profit) + Third Party Costs
+      const netSettlement = principalRemainingAtSettlement + penaltyFee + thirdPartyFees;
+      const clientSavings = contractualRemainingInstallments - netSettlement;
+
+      // Update UI
+      document.getElementById('resSettlementAmount').innerHTML = formatSAR(netSettlement);
+      document.getElementById('resUnearnedProfit').innerText = formatSAR(unearnedProfitSum);
+      document.getElementById('resPrincipalRemaining').innerText = formatSAR(principalRemainingAtSettlement);
+      document.getElementById('resSamaPenalty').innerText = formatSAR(penaltyFee);
+      document.getElementById('resRemainingTenor').innerText = remainingMonths + ' ' + translations[currentLang].monthWord;
+
+      document.getElementById('resTotalRemainingInstallments').innerText = formatSAR(contractualRemainingInstallments);
+      document.getElementById('resRebateDeduction').innerText = '- ' + formatSAR(unearnedProfitSum);
+      document.getElementById('resFeeAddition').innerText = '+ ' + formatSAR(penaltyFee);
+      document.getElementById('resThirdPartyCost').innerText = '+ ' + formatSAR(thirdPartyFees);
+      document.getElementById('resFinalNetSettlement').innerText = formatSAR(netSettlement);
+    }
+
+    function resetDefaults() {
+      document.getElementById('principal').value = 1000000;
+      document.getElementById('annualRate').value = 6.5;
+      document.getElementById('totalTenor').value = 48;
+      document.getElementById('paidTenor').value = 18;
+      document.getElementById('thirdPartyFees').value = 0;
+      document.getElementById('apply3MoPenalty').checked = true;
+      document.getElementById('includeDueCurrentMonth').checked = true;
+      calculatePayoff();
+    }
+
+    function exportCSV() {
+      if (!amortSchedule || amortSchedule.length === 0) return;
+      let csvContent = "data:text/csv;charset=utf-8,";
+      csvContent += "Month,Status,Installment,Principal_Portion,Profit_Portion,Ending_Balance\n";
+      
+      amortSchedule.forEach(row => {
+        const status = row.isPaid ? "PAID" : "FUTURE_UNEARNED";
+        csvContent += `${row.month},${status},${row.installment.toFixed(2)},${row.principalPart.toFixed(2)},${row.profitPart.toFixed(2)},${row.remainingBalance.toFixed(2)}\n`;
+      });
+
+      const encodedUri = encodeURI(csvContent);
+      const link = document.createElement("a");
+      link.setAttribute("href", encodedUri);
+      link.setAttribute("download", `SAMA_Payoff_Schedule_${Date.now()}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    function toggleLanguage() {
+      currentLang = currentLang === 'ar' ? 'en' : 'ar';
+      const root = document.documentElement;
+      const body = document.body;
+
+      if (currentLang === 'en') {
+        root.setAttribute('dir', 'ltr');
+        root.setAttribute('lang', 'en');
+        body.classList.remove('font-ar');
+        body.classList.add('font-en');
+      } else {
+        root.setAttribute('dir', 'rtl');
+        root.setAttribute('lang', 'ar');
+        body.classList.remove('font-en');
+        body.classList.add('font-ar');
+      }
+
+      const t = translations[currentLang];
+      for (const [key, val] of Object.entries(t)) {
+        const el = document.getElementById(key);
+        if (el) {
+          el.innerText = val;
+        }
+      }
+      calculatePayoff();
+    }
+
+    window.onload = function() {
+      calculatePayoff();
+    };
+  </script>
+</body>
+</html>

@@ -593,5 +593,12 @@
     "title_ar": "حاسبة غرامات أرضيات الموانئ والتأخير وحاويات الشحن في السعودية",
     "description_en": "Calculate Saudi port storage, carrier container demurrage and detention fees across Mawani ports with tier-based free-day demurrage schedules.",
     "date": "2026-12-19"
+  },
+  {
+    "slug": "saudi-sama-loan-early-settlement-rebate-calculator",
+    "title_en": "Saudi SAMA SME Loan Early Settlement & Profit Rebate Calculator",
+    "title_ar": "حاسبة السداد المبكر للتسهيلات البنكية وحسم الأرباح وفق ضوابط ساما",
+    "description_en": "Calculate loan early settlement payoffs, unearned profit rebates, and maximum SAMA 3-month fee caps for Saudi SME Murabaha and commercial bank loans.",
+    "date": "2026-12-20"
   }
 ]
