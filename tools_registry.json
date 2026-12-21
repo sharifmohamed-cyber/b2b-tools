@@ -614,5 +614,12 @@
     "title_ar": "حاسبة تعديل نظام السلع الرأسية لضريبة القيمة المضافة في السعودية",
     "description_en": "Calculate annual capital goods adjustments under ZATCA VAT regulations for high-value assets. Ensure accurate tax recovery and compliance.",
     "date": "2026-12-21"
+  },
+  {
+    "slug": "saudi-sez-tax-and-customs-incentive-calculator",
+    "title_en": "Saudi Special Economic Zones (SEZ) Tax & Customs Incentive Calculator",
+    "title_ar": "حاسبة الحوافز الضريبية والجمركية للمناطق الاقتصادية الخاصة السعودية (ECZA)",
+    "description_en": "Calculate corporate tax savings (5% vs 20%), 0% withholding tax, and customs duty exemptions for Saudi Special Economic Zones under ECZA regulations.",
+    "date": "2026-12-21"
   }
 ]

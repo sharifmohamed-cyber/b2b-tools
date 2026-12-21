@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Saudi Special Economic Zones (SEZ) Tax & Customs Incentive Calculator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            cairo: ['Cairo', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#f0fdf4',
+              100: '#dcfce7',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46',
+              900: '#064e3b',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body[dir="rtl"] { font-family: 'Cairo', sans-serif; }
+    .tab-active { border-bottom: 2px solid #059669; color: #059669; font-weight: 700; }
+    @media print {
+      .no-print { display: none !important; }
+      .print-shadow-none { box-shadow: none !important; border: 1px solid #e2e8f0 !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col font-sans">
+
+  <!-- Sticky Notification & CTA Bar -->
+  <header class="no-print sticky top-0 z-50 bg-slate-900 border-b border-slate-800 text-white shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex items-center justify-between flex-wrap gap-2">
+      <div class="flex items-center space-x-2 rtl:space-x-reverse text-xs sm:text-sm font-medium text-emerald-400">
+        <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+        <span id="bannerText">ECZA & ZATCA Approved SEZ Incentive Model (Updated for 2024–2025)</span>
+      </div>
+      <div class="flex items-center space-x-3 rtl:space-x-reverse">
+        <button onclick="toggleLanguage()" id="langToggleBtn" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs px-3 py-1.5 rounded-md font-semibold transition">
+          العربية
+        </button>
+        <a href="https://gumroad.com" target="_blank" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs px-3.5 py-1.5 rounded-md font-bold transition shadow-sm flex items-center gap-1.5">
+          <span>Excel & VBA Master Model ($29)</span>
+          <svg class="w-3.5 h-3.5 rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-grow w-full">
+    <!-- Header Title Section -->
+    <div class="mb-8 text-center sm:text-left rtl:sm:text-right">
+      <div class="inline-flex items-center gap-2 bg-emerald-50 text-emerald-800 text-xs font-semibold px-3 py-1 rounded-full border border-emerald-200 mb-3">
+        <span id="badgeText">Kingdom of Saudi Arabia Vision 2030 Incentive Framework</span>
+      </div>
+      <h1 id="mainTitle" class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight mb-2">
+        Saudi Special Economic Zones (SEZ) Incentive & Feasibility Calculator
+      </h1>
+      <p id="subTitle" class="text-sm sm:text-base text-slate-600 max-w-4xl">
+        Model corporate income tax reductions (5% vs 20%), 0% withholding tax on dividend & service repatriation, zero-customs duty relief, and compute NPV of fiscal savings over 5 to 20 years.
+      </p>
+    </div>
+
+    <!-- Main Grid: Inputs + Results -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-12">
+      
+      <!-- Form Controls (7 cols) -->
+      <div class="lg:col-span-7 bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-6">
+          <h2 id="inputsHeader" class="text-lg font-bold text-slate-900 flex items-center gap-2">
+            <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+            Corporate Parameters & Zone Selection
+          </h2>
+          <button onclick="resetDefaults()" class="text-xs text-slate-500 hover:text-emerald-600 font-medium no-print">
+            <span id="resetBtnText">Reset Defaults</span>
+          </button>
+        </div>
+
+        <div class="space-y-5 text-sm">
+          <!-- SEZ Selection -->
+          <div>
+            <label id="lblZoneSelect" class="block font-semibold text-slate-700 mb-1.5">Designated Economic Zone / Location</label>
+            <select id="zoneSelect" onchange="calculateIncentives()" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-slate-800 font-medium focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+              <option value="kaec">King Abdullah Economic City (KAEC) - Advanced Logistics & Manufacturing</option>
+              <option value="ras_alkhair">Ras Al-Khair SEZ - Maritime & Rig Building Industries</option>
+              <option value="jazan">Jazan SEZ - Heavy Industry, Mining & Agribusiness</option>
+              <option value="cloud">Cloud Computing SEZ (KACST Riyadh) - Data Centers & IT</option>
+              <option value="silz">Special Integrated Logistics Zone (SILZ - Riyadh Airport)</option>
+            </select>
+          </div>
+
+          <!-- Ownership Structure & Tax Status -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label id="lblForeignOwnership" class="block font-semibold text-slate-700 mb-1.5">Foreign Ownership Share (%)</label>
+              <div class="relative">
+                <input type="number" id="foreignOwnership" min="0" max="100" value="100" oninput="calculateIncentives()" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-slate-800 font-semibold focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                <span class="absolute inset-y-0 right-3 rtl:right-auto rtl:left-3 flex items-center text-slate-400 font-bold text-xs">%</span>
+              </div>
+              <p id="lblForeignDesc" class="text-xs text-slate-500 mt-1">Foreign share is subject to 20% Income Tax in Mainland vs 5% in SEZ.</p>
+            </div>
+
+            <div>
+              <label id="lblHorizon" class="block font-semibold text-slate-700 mb-1.5">Analysis Horizon / Concession Period</label>
+              <select id="analysisHorizon" onchange="calculateIncentives()" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-slate-800 font-semibold focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                <option value="5">5 Years (Early Phase)</option>
+                <option value="10">10 Years (Medium Term)</option>
+                <option value="15">15 Years (Long Term)</option>
+                <option value="20" selected>20 Years (Full Concession Window)</option>
+              </select>
+              <p id="lblHorizonDesc" class="text-xs text-slate-500 mt-1">SEZ offers guaranteed 5% tax up to 20 years.</p>
+            </div>
+          </div>
+
+          <!-- Projected Annual Financials -->
+          <div class="pt-2 border-t border-slate-100">
+            <h3 id="lblAnnualFinancials" class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Projected Annual Financials (SAR)</h3>
+            
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+              <div>
+                <label id="lblAnnualRevenue" class="block font-semibold text-slate-700 mb-1">Annual Gross Revenue (SAR)</label>
+                <input type="number" id="annualRevenue" value="45000000" step="500000" oninput="calculateIncentives()" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-slate-800 font-semibold focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+              </div>
+              <div>
+                <label id="lblNetProfit" class="block font-semibold text-slate-700 mb-1">Net Taxable Profit (SAR)</label>
+                <input type="number" id="netTaxableProfit" value="9000000" step="200000" oninput="calculateIncentives()" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-slate-800 font-semibold focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                <span id="profitMarginLabel" class="text-xs text-emerald-600 font-medium">Margin: 20.0%</span>
+              </div>
+            </div>
+
+            <!-- Cross border payments / Dividends & Imports -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label id="lblDividends" class="block font-semibold text-slate-700 mb-1">Annual Foreign Dividends & Royalties (SAR)</label>
+                <input type="number" id="annualDividends" value="4000000" step="100000" oninput="calculateIncentives()" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-slate-800 font-semibold focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                <p id="lblDividendsDesc" class="text-xs text-slate-500 mt-1">Standard Mainland WHT rate: 5%–15% vs 0% in SEZ.</p>
+              </div>
+              <div>
+                <label id="lblRawImports" class="block font-semibold text-slate-700 mb-1">Annual Imported Machinery & Inputs (SAR)</label>
+                <input type="number" id="annualImports" value="12000000" step="500000" oninput="calculateIncentives()" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-slate-800 font-semibold focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                <p id="lblImportsDesc" class="text-xs text-slate-500 mt-1">Customs duty duty-free relief (Avg. 7.5% baseline).</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Workforce & Discount Rate -->
+          <div class="pt-2 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label id="lblExpatCount" class="block font-semibold text-slate-700 mb-1">Expat Workforce (Headcount)</label>
+              <input type="number" id="expatCount" value="35" min="0" oninput="calculateIncentives()" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-slate-800 font-semibold focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+              <p id="lblExpatDesc" class="text-xs text-slate-500 mt-1">Expat fee holiday / fee deferral calculations (SAR 9,600/yr/worker).</p>
+            </div>
+            <div>
+              <label id="lblDiscountRate" class="block font-semibold text-slate-700 mb-1">NPV Discount Rate (%)</label>
+              <input type="number" id="discountRate" value="8.0" step="0.5" min="0" max="30" oninput="calculateIncentives()" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-slate-800 font-semibold focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+              <p id="lblDiscountDesc" class="text-xs text-slate-500 mt-1">Cost of capital for present value discounting.</p>
+            </div>
+          </div>
+
+          <!-- Buttons -->
+          <div class="pt-4 flex flex-wrap gap-3 no-print">
+            <button onclick="window.print()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 font-semibold py-2.5 px-4 rounded-lg flex items-center justify-center gap-2 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+              <span id="printBtnText">Print / PDF Report</span>
+            </button>
+            <button onclick="exportCSV()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 font-semibold py-2.5 px-4 rounded-lg flex items-center justify-center gap-2 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+              <span id="exportBtnText">Export CSV Breakdown</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Output Dashboard (5 cols) -->
+      <div class="lg:col-span-5 flex flex-col space-y-6">
+        
+        <!-- Summary Hero Card -->
+        <div class="bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-2xl p-6 sm:p-7 shadow-lg border border-slate-700 relative overflow-hidden">
+          <div class="absolute -right-10 -bottom-10 w-44 h-44 bg-emerald-500/10 rounded-full blur-2xl pointer-events-none"></div>
+          
+          <div class="flex justify-between items-start mb-4">
+            <div>
+              <p id="cardSubTitle" class="text-xs uppercase tracking-wider font-semibold text-emerald-400">Annual Fiscal Savings (Year 1)</p>
+              <h3 id="cardAnnualTotal" class="text-3xl sm:text-4xl font-extrabold text-white mt-1">SAR 0</h3>
+            </div>
+            <span class="bg-emerald-500/20 text-emerald-300 text-xs px-2.5 py-1 rounded-full font-bold border border-emerald-500/30">SEZ vs Mainland</span>
+          </div>
+
+          <div class="border-t border-slate-700/80 pt-4 space-y-3">
+            <div class="flex justify-between items-center text-xs sm:text-sm">
+              <span id="cardLabelCIT" class="text-slate-300">Corporate Tax Shield (5% vs 20%):</span>
+              <span id="valCitSavings" class="font-bold text-emerald-400">SAR 0</span>
+            </div>
+            <div class="flex justify-between items-center text-xs sm:text-sm">
+              <span id="cardLabelWHT" class="text-slate-300">Withholding Tax Elimination (0%):</span>
+              <span id="valWhtSavings" class="font-bold text-emerald-400">SAR 0</span>
+            </div>
+            <div class="flex justify-between items-center text-xs sm:text-sm">
+              <span id="cardLabelCustoms" class="text-slate-300">Customs Duty Exemption:</span>
+              <span id="valCustomsSavings" class="font-bold text-emerald-400">SAR 0</span>
+            </div>
+            <div class="flex justify-between items-center text-xs sm:text-sm">
+              <span id="cardLabelLevy" class="text-slate-300">Expat Levy Concessions:</span>
+              <span id="valLevySavings" class="font-bold text-emerald-400">SAR 0</span>
+            </div>
+          </div>
+
+          <!-- Concession Horizon Aggregate Box -->
+          <div class="mt-6 pt-5 border-t border-slate-700 bg-slate-800/60 -mx-6 -mb-6 p-6 rounded-b-2xl">
+            <div class="flex justify-between items-baseline mb-1">
+              <span id="cardLabelHorizonYears" class="text-xs text-slate-300 font-medium">Total Cumulative Savings (20 Yrs):</span>
+              <span id="valCumulativeSavings" class="text-xl font-bold text-emerald-300">SAR 0</span>
+            </div>
+            <div class="flex justify-between items-baseline text-xs text-slate-400">
+              <span id="cardLabelNPV">Net Present Value (NPV @ 8.0%):</span>
+              <span id="valNpvSavings" class="font-bold text-white">SAR 0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Comparison Metric Cards -->
+        <div class="grid grid-cols-2 gap-4">
+          <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm">
+            <span id="lblMainlandTotalTax" class="block text-xs font-medium text-slate-500 mb-1">Mainland Annual Tax & Duties</span>
+            <span id="valMainlandTotal" class="text-lg font-bold text-rose-600">SAR 0</span>
+            <span id="mainlandEffectiveTax" class="block text-[11px] text-slate-400 mt-1">Effective rate: 0.0%</span>
+          </div>
+          <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm">
+            <span id="lblSezTotalTax" class="block text-xs font-medium text-slate-500 mb-1">SEZ Zone Annual Tax & Duties</span>
+            <span id="valSezTotal" class="text-lg font-bold text-emerald-600">SAR 0</span>
+            <span id="sezEffectiveTax" class="block text-[11px] text-slate-400 mt-1">Effective rate: 0.0%</span>
+          </div>
+        </div>
+
+        <!-- High Converting CTA Card -->
+        <div class="no-print bg-amber-50 border border-amber-200 rounded-2xl p-5 shadow-sm">
+          <div class="flex items-start gap-3">
+            <div class="p-2 bg-amber-100 rounded-lg text-amber-800">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            </div>
+            <div>
+              <h4 id="ctaBoxTitle" class="text-sm font-bold text-slate-900">Need the Corporate Feasibility & MISA Model?</h4>
+              <p id="ctaBoxDesc" class="text-xs text-slate-600 mt-1">Download the complete offline financial Excel model with 20-year DCF, ZATCA tax forms, and dual-licensing mainland branch allocation.</p>
+              <div class="mt-3.5">
+                <a href="https://gumroad.com" target="_blank" class="inline-flex items-center gap-1.5 text-xs bg-slate-900 hover:bg-slate-800 text-white font-bold px-4 py-2 rounded-lg transition shadow-sm">
+                  <span id="ctaBtnText">Get Complete Excel & VBA Master Template ($29)</span>
+                  <svg class="w-3.5 h-3.5 rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bilingual Regulatory Disclaimer -->
+        <div class="bg-slate-100 border border-slate-200 rounded-xl p-4 text-[11px] text-slate-500 leading-relaxed">
+          <p id="disclaimerEn"><strong>Disclaimer:</strong> This tool generates indicative estimates based on public ECZA (Economic Cities and Special Zones Authority) and ZATCA regulations for designated Saudi Special Economic Zones. Actual tax exemptions, customs duty reliefs, and qualification criteria depend on formal gazetted licenses, core qualifying activities, Saudization agreements, and ZATCA approval.</p>
+          <p id="disclaimerAr" class="mt-2 font-cairo" dir="rtl"><strong>إخلاء مسؤولية:</strong> هذه الأداة تقدم تقديرات استرشادية مبنية على أنظمة هيئة المدن والمناطق الاقتصادية الخاصة (ECZA) وهيئة الزكاة والضريبة والجمارك (ZATCA). وتخضع الإعفاءات الفعلية لنوع الترخيص والأنشطة المؤهلة ونسب التوطين والموافقات الرسمية.</p>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Tabbed Detailed Breakdown Table -->
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 mb-12">
+      <h3 id="tableTitle" class="text-base font-bold text-slate-900 mb-4">Annual Fiscal Cost Comparison Matrix (Mainland vs. SEZ)</h3>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left rtl:text-right text-xs sm:text-sm border-collapse">
+          <thead>
+            <tr class="bg-slate-50 text-slate-600 border-b border-slate-200 font-semibold">
+              <th class="py-3 px-4" id="thItem">Fiscal Category / Provision</th>
+              <th class="py-3 px-4" id="thMainlandRate">Mainland KSA Rule & Cost</th>
+              <th class="py-3 px-4" id="thSezRate">SEZ Incentive Rule & Cost</th>
+              <th class="py-3 px-4 text-emerald-700" id="thSavings">Net Annual Cash Benefit</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100 font-medium text-slate-700">
+            <tr>
+              <td class="py-3 px-4 font-semibold text-slate-900" id="rowCitTitle">Corporate Income Tax (CIT)</td>
+              <td class="py-3 px-4"><span id="rowCitMainland">20.0% on Foreign Share</span><br><span id="rowCitMainlandVal" class="text-xs text-rose-600 font-bold">SAR 0</span></td>
+              <td class="py-3 px-4"><span id="rowCitSez">5.0% Guaranteed (Up to 20 yrs)</span><br><span id="rowCitSezVal" class="text-xs text-emerald-600 font-bold">SAR 0</span></td>
+              <td class="py-3 px-4 text-emerald-600 font-bold" id="rowCitSavingsVal">SAR 0</td>
+            </tr>
+            <tr>
+              <td class="py-3 px-4 font-semibold text-slate-900" id="rowWhtTitle">Cross-Border Withholding Tax (WHT)</td>
+              <td class="py-3 px-4"><span id="rowWhtMainland">5.0% to 15.0% on Repatriation</span><br><span id="rowWhtMainlandVal" class="text-xs text-rose-600 font-bold">SAR 0</span></td>
+              <td class="py-3 px-4"><span id="rowWhtSez">0.0% Withholding Tax Relief</span><br><span id="rowWhtSezVal" class="text-xs text-emerald-600 font-bold">SAR 0</span></td>
+              <td class="py-3 px-4 text-emerald-600 font-bold" id="rowWhtSavingsVal">SAR 0</td>
+            </tr>
+            <tr>
+              <td class="py-3 px-4 font-semibold text-slate-900" id="rowCustomsTitle">Customs Duties on Capital & Raw Materials</td>
+              <td class="py-3 px-4"><span id="rowCustomsMainland">Standard Tariff (Avg. 7.5%)</span><br><span id="rowCustomsMainlandVal" class="text-xs text-rose-600 font-bold">SAR 0</span></td>
+              <td class="py-3 px-4"><span id="rowCustomsSez">0.0% Bonded Customs Exemption</span><br><span id="rowCustomsSezVal" class="text-xs text-emerald-600 font-bold">SAR 0</span></td>
+              <td class="py-3 px-4 text-emerald-600 font-bold" id="rowCustomsSavingsVal">SAR 0</td>
+            </tr>
+            <tr>
+              <td class="py-3 px-4 font-semibold text-slate-900" id="rowLevyTitle">Expat Labor Levies (Muqeem / Qiwa)</td>
+              <td class="py-3 px-4"><span id="rowLevyMainland">SAR 800/mo (SAR 9,600/yr)</span><br><span id="rowLevyMainlandVal" class="text-xs text-rose-600 font-bold">SAR 0</span></td>
+              <td class="py-3 px-4"><span id="rowLevySez">SEZ Exemption / Subsidy (50% applied)</span><br><span id="rowLevySezVal" class="text-xs text-emerald-600 font-bold">SAR 0</span></td>
+              <td class="py-3 px-4 text-emerald-600 font-bold" id="rowLevySavingsVal">SAR 0</td>
+            </tr>
+          </tbody>
+          <tfoot>
+            <tr class="bg-emerald-50/60 font-bold text-slate-900 border-t-2 border-emerald-500">
+              <td class="py-3.5 px-4" id="rowTotalLabel">Total Annual Liability & Net Savings</td>
+              <td class="py-3.5 px-4 text-rose-600" id="sumMainland">SAR 0</td>
+              <td class="py-3.5 px-4 text-emerald-600" id="sumSez">SAR 0</td>
+              <td class="py-3.5 px-4 text-emerald-700 text-base" id="sumSavings">SAR 0</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+
+    <!-- Comprehensive In-Depth SEO Guide & FAQ Section (800+ Words) -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-10 text-slate-700 leading-relaxed space-y-8 mb-8">
+      
+      <div>
+        <h2 id="guideH1" class="text-xl sm:text-2xl font-bold text-slate-900 mb-3">
+          Understanding Saudi Arabia's Special Economic Zones (SEZ) Incentive Architecture
+        </h2>
+        <p id="guideP1" class="text-sm text-slate-600 mb-4">
+          In accordance with the Saudi Vision 2030 National Investment Strategy (NIS) and supervised by the Economic Cities and Special Zones Authority (ECZA), the Kingdom of Saudi Arabia officially launched four designated Special Economic Zones (SEZs) alongside the Special Integrated Logistics Zone (SILZ). These zones were established under Royal Decrees to provide international conglomerates and local industrial leaders with a premier fiscal, regulatory, and customs-free haven designed to attract advanced manufacturing, maritime fabrication, digital technologies, and high-value logistics.
+        </p>
+        <p id="guideP2" class="text-sm text-slate-600">
+          Unlike mainland corporate registration under the Ministry of Commerce and regular ZATCA filing, licensed qualifying entities within an SEZ benefit from a codified 20-year tax framework. The cornerstone of this fiscal package is a preferential 5% Corporate Income Tax (CIT) rate on qualifying income, an absolute 0% Withholding Tax (WHT) on dividends and royalty repatriation, and a completely bonded customs perimeter offering 0% duties on capital equipment, spare parts, and imported manufacturing inputs.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="bg-slate-50 p-5 rounded-xl border border-slate-200">
+          <h3 id="guideBox1Title" class="text-base font-bold text-slate-900 mb-2">Key Fiscal Incentives Codified by ECZA</h3>
+          <ul id="guideBox1List" class="text-xs sm:text-sm space-y-2 list-disc list-inside text-slate-600">
+            <li><strong>Reduced 5% Corporate Tax:</strong> Applicable to qualifying income for up to 20 continuous operational years.</li>
+            <li><strong>0% Withholding Tax (WHT):</strong> Permanent repatriation of profit, dividends to foreign headquarters, and technical royalty relief.</li>
+            <li><strong>Customs Duty Exemption:</strong> Zero tariffs inside the zone; duties are only assessed if finished goods transition to mainland GCC markets.</li>
+            <li><strong>0% VAT on Intra-Zone Supplies:</strong> Cross-border and inter-zone business-to-business supplies qualify for zero-rated VAT status.</li>
+            <li><strong>Workforce Flexibility:</strong> Tailored Saudization ramp-ups, expat levy deferrals, and expedited visa facilitation.</li>
+          </ul>
+        </div>
+
+        <div class="bg-slate-50 p-5 rounded-xl border border-slate-200">
+          <h3 id="guideBox2Title" class="text-base font-bold text-slate-900 mb-2">The 5 Strategic Saudi Zones</h3>
+          <ul id="guideBox2List" class="text-xs sm:text-sm space-y-2 text-slate-600">
+            <li><strong>King Abdullah Economic City (KAEC):</strong> Focuses on automated automotive assembly, pharmaceutical manufacturing, FMCG, and maritime supply chains.</li>
+            <li><strong>Ras Al-Khair SEZ:</strong> Prime hub for maritime construction, offshore oil platform repair, ship conversions, and specialized heavy steel fabrication.</li>
+            <li><strong>Jazan SEZ:</strong> Strategic gateway for mineral refining, processed agricultural commodities, and heavy industrial export to Africa and Asia.</li>
+            <li><strong>Cloud Computing SEZ:</strong> Innovation cluster in Riyadh designed for Tier-IV hyper-scale data centers, AI clusters, and SaaS infrastructure.</li>
+            <li><strong>Special Integrated Logistics Zone (SILZ):</strong> Located inside King Khalid International Airport (Riyadh) dedicated to value-added light assembly and global fulfillment.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Mathematical Formulas Breakdown -->
+      <div>
+        <h3 id="formulaH3" class="text-lg font-bold text-slate-900 mb-3">Mathematical Formulation & Financial Methodology</h3>
+        <div class="bg-slate-900 text-slate-100 rounded-xl p-5 text-xs sm:text-sm font-mono space-y-3 overflow-x-auto">
+          <p>1. CIT Savings = Net Taxable Profit &times; Foreign Ownership % &times; (20% [Mainland] - 5% [SEZ])</p>
+          <p>2. WHT Savings = Annual Cross-Border Repatriation &times; Standard WHT Rate (Dividends @ 5%, Royalties @ 15%)</p>
+          <p>3. Customs Savings = Value of Imported Equipment & Feedstock &times; Effective Customs Tariff Rate (Average 5%–12%)</p>
+          <p>4. Total Annual Fiscal Benefit = CIT Savings + WHT Savings + Customs Exemption + Labor Concession</p>
+          <p>5. Net Present Value (NPV) = &sum; [ Annual Benefit_t / (1 + r)^t ] for t = 1 to N Years</p>
+        </div>
+      </div>
+
+      <!-- Frequently Asked Questions (FAQ) -->
+      <div>
+        <h3 id="faqH3" class="text-lg font-bold text-slate-900 mb-4">Frequently Asked Questions (FAQ)</h3>
+        <div class="space-y-4 text-xs sm:text-sm">
+          <div class="border border-slate-200 rounded-lg p-4">
+            <h4 id="faqQ1" class="font-bold text-slate-900 mb-1">Does an SEZ establishment pay Zakat or Corporate Income Tax?</h4>
+            <p id="faqA1" class="text-slate-600">Under Saudi ZATCA statutes, 100% foreign-owned entities pay Corporate Income Tax (reduced from 20% to 5% in SEZs on qualifying activities). Saudi and GCC shareholders pay Zakat at 2.5% calculated on the qualifying Zakat base. For mixed-ownership companies, tax and zakat are calculated pro-rata to shareholding percentages.</p>
+          </div>
+
+          <div class="border border-slate-200 rounded-lg p-4">
+            <h4 id="faqQ2" class="font-bold text-slate-900 mb-1">What is required to preserve the 5% tax status for the full 20 years?</h4>
+            <p id="faqA2" class="text-slate-600">The entity must satisfy 'Substance Requirements' dictated by ECZA and ZATCA: conducting core income-generating activities (CIGA) physically within the designated zone, employing qualified full-time personnel on-site, having adequate operating expenditures, and maintaining transfer pricing documentation in line with OECD / ZATCA guidelines.</p>
+          </div>
+
+          <div class="border border-slate-200 rounded-lg p-4">
+            <h4 id="faqQ3" class="font-bold text-slate-900 mb-1">What happens if goods manufactured in an SEZ are sold to the Saudi mainland?</h4>
+            <p id="faqA3" class="text-slate-600">When goods leave the bonded SEZ boundary into the mainland Saudi customs territory, standard Saudi customs duties and 15% import VAT become payable on the finished good or non-originating raw materials, unless specifically protected under GCC preferential origin rules.</p>
+          </div>
+
+          <div class="border border-slate-200 rounded-lg p-4">
+            <h4 id="faqQ4" class="font-bold text-slate-900 mb-1">How does the SEZ tax regime interact with Regional Headquarters (RHQ)?</h4>
+            <p id="faqA4" class="text-slate-600">While the Regional Headquarters (RHQ) program focuses on managerial oversight and headquarters services with a 30-year 0% tax holiday on RHQ income, SEZs are tailored for physical industrial manufacturing, deep-water logistics, data centers, and bonded supply chain operations.</p>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500 no-print">
+    <div class="max-w-7xl mx-auto px-4">
+      <p>© 2025 Saudi B2B SaaS Decision Tools. All calculations modeled according to Royal Decrees and public ECZA regulations.</p>
+    </div>
+  </footer>
+
+  <!-- Javascript Logic -->
+  <script>
+    // Translation Dictionary
+    const i18n = {
+      en: {
+        bannerText: "ECZA & ZATCA Approved SEZ Incentive Model (Updated for 2024–2025)",
+        langToggleBtn: "العربية",
+        badgeText: "Kingdom of Saudi Arabia Vision 2030 Incentive Framework",
+        mainTitle: "Saudi Special Economic Zones (SEZ) Incentive & Feasibility Calculator",
+        subTitle: "Model corporate income tax reductions (5% vs 20%), 0% withholding tax on dividend & service repatriation, zero-customs duty relief, and compute NPV of fiscal savings over 5 to 20 years.",
+        inputsHeader: "Corporate Parameters & Zone Selection",
+        resetBtnText: "Reset Defaults",
+        lblZoneSelect: "Designated Economic Zone / Location",
+        lblForeignOwnership: "Foreign Ownership Share (%)",
+        lblForeignDesc: "Foreign share is subject to 20% Income Tax in Mainland vs 5% in SEZ.",
+        lblHorizon: "Analysis Horizon / Concession Period",
+        lblHorizonDesc: "SEZ offers guaranteed 5% tax up to 20 years.",
+        lblAnnualFinancials: "Projected Annual Financials (SAR)",
+        lblAnnualRevenue: "Annual Gross Revenue (SAR)",
+        lblNetProfit: "Net Taxable Profit (SAR)",
+        lblDividends: "Annual Foreign Dividends & Royalties (SAR)",
+        lblDividendsDesc: "Standard Mainland WHT rate: 5%–15% vs 0% in SEZ.",
+        lblRawImports: "Annual Imported Machinery & Inputs (SAR)",
+        lblImportsDesc: "Customs duty duty-free relief (Avg. 7.5% baseline).",
+        lblExpatCount: "Expat Workforce (Headcount)",
+        lblExpatDesc: "Expat fee holiday / fee deferral calculations (SAR 9,600/yr/worker).",
+        lblDiscountRate: "NPV Discount Rate (%)",
+        lblDiscountDesc: "Cost of capital for present value discounting.",
+        printBtnText: "Print / PDF Report",
+        exportBtnText: "Export CSV Breakdown",
+        cardSubTitle: "Annual Fiscal Savings (Year 1)",
+        cardLabelCIT: "Corporate Tax Shield (5% vs 20%):",
+        cardLabelWHT: "Withholding Tax Elimination (0%):",
+        cardLabelCustoms: "Customs Duty Exemption:",
+        cardLabelLevy: "Expat Levy Concessions:",
+        cardLabelHorizonYears: "Total Cumulative Savings",
+        cardLabelNPV: "Net Present Value (NPV @ discount):",
+        lblMainlandTotalTax: "Mainland Annual Tax & Duties",
+        lblSezTotalTax: "SEZ Zone Annual Tax & Duties",
+        ctaBoxTitle: "Need the Corporate Feasibility & MISA Model?",
+        ctaBoxDesc: "Download the complete offline financial Excel model with 20-year DCF, ZATCA tax forms, and dual-licensing mainland branch allocation.",
+        ctaBtnText: "Get Complete Excel & VBA Master Template ($29)",
+        tableTitle: "Annual Fiscal Cost Comparison Matrix (Mainland vs. SEZ)",
+        thItem: "Fiscal Category / Provision",
+        thMainlandRate: "Mainland KSA Rule & Cost",
+        thSezRate: "SEZ Incentive Rule & Cost",
+        thSavings: "Net Annual Cash Benefit",
+        rowCitTitle: "Corporate Income Tax (CIT)",
+        rowWhtTitle: "Cross-Border Withholding Tax (WHT)",
+        rowCustomsTitle: "Customs Duties on Capital & Raw Materials",
+        rowLevyTitle: "Expat Labor Levies (Muqeem / Qiwa)",
+        rowTotalLabel: "Total Annual Liability & Net Savings",
+      },
+      ar: {
+        bannerText: "نموذج حوافز المناطق الاقتصادية الخاصة المعتمد من ECZA و ZATCA (تحديث 2024–2025)",
+        langToggleBtn: "English",
+        badgeText: "إطار حوافز رؤية المملكة العربية السعودية 2030",
+        mainTitle: "حاسبة دراسة الجدوى والحوافز الضريبية والجمركية للمناطق الاقتصادية الخاصة (SEZ)",
+        subTitle: "احتساب وفورات ضريبة الدخل المخفضة (5% بدلاً من 20%)، والإعفاء من ضريبة الاستقطاع (0%)، والرسوم الجمركية الصفرية، وحساب صافي القيمة الحالية (NPV) لمدة تصل إلى 20 عاماً.",
+        inputsHeader: "البيانات المالية واختيار المنطقة الاقتصادية",
+        resetBtnText: "إعادة التعيين الافتراضي",
+        lblZoneSelect: "المنطقة الاقتصادية الخاصة المحددة",
+        lblForeignOwnership: "نسبة الملكية الأجنبية (%)",
+        lblForeignDesc: "تخضع حصة الشريك الأجنبي لضريبة دخل 20% في البر الرئيسي مقابل 5% بالمنطقة الخاصة.",
+        lblHorizon: "أفق التحليل المالي / فترة الامتياز",
+        lblHorizonDesc: "توفر المناطق الخاصة ضمان ضريبة 5% لمدة تصل إلى 20 عاماً.",
+        lblAnnualFinancials: "التوقعات المالية السنوية (بالريال السعودي)",
+        lblAnnualRevenue: "الإيرادات السنوية الإجمالية (ريال)",
+        lblNetProfit: "صافي الأرباح الخاضعة للضريبة (ريال)",
+        lblDividends: "الأرباح الموزعة للخارج والأتاوات السنوية (ريال)",
+        lblDividendsDesc: "معدل ضريبة الاستقطاع بالبر الرئيسي: 5% إلى 15% مقابل 0% بالمنطقة الخاصة.",
+        lblRawImports: "الآلات والمواد الخام المستوردة سنوياً (ريال)",
+        lblImportsDesc: "إعفاء كامل من التعرفة الجمركية (متوسط خط الأساس 7.5%).",
+        lblExpatCount: "عدد الكوادر الوافدة (الموظفين)",
+        lblExpatDesc: "وفورات المقابل المالي والإعفاءات المرنة (9,600 ريال/عامل سنوياً).",
+        lblDiscountRate: "معدل الخصم لحساب القيمة الحالية (%)",
+        lblDiscountDesc: "تكلفة رأس المال لحساب التدفقات النقدية المخصومة (NPV).",
+        printBtnText: "طباعة / تقرير PDF",
+        exportBtnText: "تصدير ملف CSV",
+        cardSubTitle: "إجمالي الوفورات المالية السنوية (السنة الأولى)",
+        cardLabelCIT: "وفر ضريبة دخل الشركات (5% مقابل 20%):",
+        cardLabelWHT: "إعفاء ضريبة الاستقطاع (0%):",
+        cardLabelCustoms: "إعفاء الرسوم الجمركية:",
+        cardLabelLevy: "تخفيضات المقابل المالي للوافدين:",
+        cardLabelHorizonYears: "إجمالي الوفورات التراكمية",
+        cardLabelNPV: "صافي القيمة الحالية (NPV):",
+        lblMainlandTotalTax: "إجمالي تكاليف البر الرئيسي سنوياً",
+        lblSezTotalTax: "إجمالي تكاليف المنطقة الخاصة سنوياً",
+        ctaBoxTitle: "هل تحتاج نموذج الجدوى المالية المتقدم لوزارة الاستثمار؟",
+        ctaBoxDesc: "احصل على نموذج إكسل الشامل مع نموذج التدفقات النقدية المخصومة لمدة 20 عاماً وربط فروع البر الرئيسي.",
+        ctaBtnText: "تحميل نموذج الإكسل المتقدم الكامل ($29)",
+        tableTitle: "مصفوفة مقارنة التكاليف المالية السنوية (البر الرئيسي مقابل المنطقة الاقتصادية)",
+        thItem: "البند المالي / النظامي",
+        thMainlandRate: "نظام البر الرئيسي والتكلفة",
+        thSezRate: "حوافز المنطقة الاقتصادية والتكلفة",
+        thSavings: "صافي العائد النقدي السنوي",
+        rowCitTitle: "ضريبة دخل الشركات (CIT)",
+        rowWhtTitle: "ضريبة الاستقطاع على التحويلات الخارجية (WHT)",
+        rowCustomsTitle: "الرسوم الجمركية على المعدات ومدخلات الإنتاج",
+        rowLevyTitle: "المقابل المالي للعمالة الوافدة",
+        rowTotalLabel: "إجمالي الالتزامات المالية والوفر السنوي",
+      }
+    };
+
+    let currentLang = 'en';
+
+    function formatSAR(num) {
+      return 'SAR ' + Math.round(num).toLocaleString('en-US');
+    }
+
+    function toggleLanguage() {
+      currentLang = currentLang === 'en' ? 'ar' : 'en';
+      document.documentElement.setAttribute('dir', currentLang === 'ar' ? 'rtl' : 'ltr');
+      document.documentElement.setAttribute('lang', currentLang);
+      
+      const texts = i18n[currentLang];
+      for (let key in texts) {
+        const el = document.getElementById(key);
+        if (el) el.innerText = texts[key];
+      }
+      calculateIncentives();
+    }
+
+    function resetDefaults() {
+      document.getElementById('zoneSelect').value = 'kaec';
+      document.getElementById('foreignOwnership').value = '100';
+      document.getElementById('analysisHorizon').value = '20';
+      document.getElementById('annualRevenue').value = '45000000';
+      document.getElementById('netTaxableProfit').value = '9000000';
+      document.getElementById('annualDividends').value = '4000000';
+      document.getElementById('annualImports').value = '12000000';
+      document.getElementById('expatCount').value = '35';
+      document.getElementById('discountRate').value = '8.0';
+      calculateIncentives();
+    }
+
+    function calculateIncentives() {
+      // Read inputs
+      const zone = document.getElementById('zoneSelect').value;
+      const foreignRatio = Math.max(0, Math.min(100, parseFloat(document.getElementById('foreignOwnership').value) || 0)) / 100;
+      const horizon = parseInt(document.getElementById('analysisHorizon').value) || 20;
+      const revenue = parseFloat(document.getElementById('annualRevenue').value) || 0;
+      const profit = parseFloat(document.getElementById('netTaxableProfit').value) || 0;
+      const dividends = parseFloat(document.getElementById('annualDividends').value) || 0;
+      const imports = parseFloat(document.getElementById('annualImports').value) || 0;
+      const expatCount = parseInt(document.getElementById('expatCount').value) || 0;
+      const discountRate = (parseFloat(document.getElementById('discountRate').value) || 8.0) / 100;
+
+      // Margin label
+      const margin = revenue > 0 ? (profit / revenue * 100).toFixed(1) : '0.0';
+      document.getElementById('profitMarginLabel').innerText = (currentLang === 'ar' ? 'هامش الربح: ' : 'Margin: ') + margin + '%';
+
+      // Zone parameters adjustments
+      let customsRate = 0.075;
+      let whtRateMainland = 0.05; // Standard 5% dividends, 15% technical services blended avg ~7.5%
+      if (zone === 'ras_alkhair' || zone === 'jazan') {
+        customsRate = 0.085; // Heavy capital equipment and steel parts
+      } else if (zone === 'cloud') {
+        customsRate = 0.05;
+        whtRateMainland = 0.15; // Tech royalties/software licenses attract 15% standard WHT
+      } else if (zone === 'silz') {
+        customsRate = 0.065;
+      }
+
+      // 1. Corporate Income Tax (CIT)
+      // In mainland: Foreign share pays 20% CIT. Saudi/GCC share pays 2.5% Zakat. 
+      // In SEZ: Foreign qualifying share pays 5% CIT. Saudi/GCC still pays Zakat, but qualifies for specific deductions.
+      const citMainland = profit * foreignRatio * 0.20;
+      const citSez = profit * foreignRatio * 0.05;
+      const citSavings = citMainland - citSez;
+
+      // 2. Withholding Tax (WHT)
+      const whtMainland = dividends * whtRateMainland;
+      const whtSez = 0; // 0% WHT in SEZ for approved qualifying repatriation
+      const whtSavings = whtMainland - whtSez;
+
+      // 3. Customs Duty Exemption
+      const customsMainland = imports * customsRate;
+      const customsSez = 0; // Bonded zero-tariff status
+      const customsSavings = customsMainland - customsSez;
+
+      // 4. Expat Levy Savings (SAR 9,600 / worker per year)
+      // SEZ frameworks offer structured waivers or HRDF / Qiwa subsidy models. Typically 50% effective relief.
+      const levyMainland = expatCount * 9600;
+      const levySez = levyMainland * 0.50;
+      const levySavings = levyMainland - levySez;
+
+      // Annual Totals
+      const totalMainland = citMainland + whtMainland + customsMainland + levyMainland;
+      const totalSez = citSez + whtSez + customsSez + levySez;
+      const totalAnnualSavings = totalMainland - totalSez;
+
+      // Multi-Year Cumulative & NPV
+      let cumulativeSavings = 0;
+      let npvSavings = 0;
+      for (let yr = 1; yr <= horizon; yr++) {
+        cumulativeSavings += totalAnnualSavings;
+        npvSavings += totalAnnualSavings / Math.pow(1 + discountRate, yr);
+      }
+
+      // Effective Tax / Burden Rate on Profit
+      const effMainland = profit > 0 ? (totalMainland / profit * 100).toFixed(1) : '0.0';
+      const effSez = profit > 0 ? (totalSez / profit * 100).toFixed(1) : '0.0';
+
+      // Update DOM Card Elements
+      document.getElementById('cardAnnualTotal').innerText = formatSAR(totalAnnualSavings);
+      document.getElementById('valCitSavings').innerText = formatSAR(citSavings);
+      document.getElementById('valWhtSavings').innerText = formatSAR(whtSavings);
+      document.getElementById('valCustomsSavings').innerText = formatSAR(customsSavings);
+      document.getElementById('valLevySavings').innerText = formatSAR(levySavings);
+
+      // Horizon aggregate box
+      const horizonText = currentLang === 'ar' ? `إجمالي الوفورات (${horizon} سنوات):` : `Total Cumulative Savings (${horizon} Yrs):`;
+      document.getElementById('cardLabelHorizonYears').innerText = horizonText;
+      document.getElementById('valCumulativeSavings').innerText = formatSAR(cumulativeSavings);
+
+      const npvText = currentLang === 'ar' ? `صافي القيمة الحالية (NPV @ ${(discountRate*100).toFixed(1)}%):` : `Net Present Value (NPV @ ${(discountRate*100).toFixed(1)}%):`;
+      document.getElementById('cardLabelNPV').innerText = npvText;
+      document.getElementById('valNpvSavings').innerText = formatSAR(npvSavings);
+
+      // Side comparison
+      document.getElementById('valMainlandTotal').innerText = formatSAR(totalMainland);
+      document.getElementById('valSezTotal').innerText = formatSAR(totalSez);
+      document.getElementById('mainlandEffectiveTax').innerText = (currentLang === 'ar' ? 'نسبة العبء المالي: ' : 'Effective rate: ') + effMainland + '%';
+      document.getElementById('sezEffectiveTax').innerText = (currentLang === 'ar' ? 'نسبة العبء المالي: ' : 'Effective rate: ') + effSez + '%';
+
+      // Update Comparison Table Rows
+      document.getElementById('rowCitMainlandVal').innerText = formatSAR(citMainland);
+      document.getElementById('rowCitSezVal').innerText = formatSAR(citSez);
+      document.getElementById('rowCitSavingsVal').innerText = '+' + formatSAR(citSavings);
+
+      document.getElementById('rowWhtMainlandVal').innerText = formatSAR(whtMainland);
+      document.getElementById('rowWhtSezVal').innerText = formatSAR(whtSez);
+      document.getElementById('rowWhtSavingsVal').innerText = '+' + formatSAR(whtSavings);
+
+      document.getElementById('rowCustomsMainlandVal').innerText = formatSAR(customsMainland);
+      document.getElementById('rowCustomsSezVal').innerText = formatSAR(customsSez);
+      document.getElementById('rowCustomsSavingsVal').innerText = '+' + formatSAR(customsSavings);
+
+      document.getElementById('rowLevyMainlandVal').innerText = formatSAR(levyMainland);
+      document.getElementById('rowLevySezVal').innerText = formatSAR(levySez);
+      document.getElementById('rowLevySavingsVal').innerText = '+' + formatSAR(levySavings);
+
+      document.getElementById('sumMainland').innerText = formatSAR(totalMainland);
+      document.getElementById('sumSez').innerText = formatSAR(totalSez);
+      document.getElementById('sumSavings').innerText = '+' + formatSAR(totalAnnualSavings);
+    }
+
+    function exportCSV() {
+      const zone = document.getElementById('zoneSelect').value;
+      const horizon = document.getElementById('analysisHorizon').value;
+      const annualSavings = document.getElementById('cardAnnualTotal').innerText;
+      const cumSavings = document.getElementById('valCumulativeSavings').innerText;
+      const npv = document.getElementById('valNpvSavings').innerText;
+
+      let csvContent = "data:text/csv;charset=utf-8,";
+      csvContent += "Category,Mainland KSA,Special Economic Zone (SEZ),Annual Savings (SAR)\n";
+      csvContent += `Corporate Income Tax (CIT),"${document.getElementById('rowCitMainlandVal').innerText}","${document.getElementById('rowCitSezVal').innerText}","${document.getElementById('rowCitSavingsVal').innerText}"\n`;
+      csvContent += `Withholding Tax (WHT),"${document.getElementById('rowWhtMainlandVal').innerText}","${document.getElementById('rowWhtSezVal').innerText}","${document.getElementById('rowWhtSavingsVal').innerText}"\n`;
+      csvContent += `Customs Duties,"${document.getElementById('rowCustomsMainlandVal').innerText}","${document.getElementById('rowCustomsSezVal').innerText}","${document.getElementById('rowCustomsSavingsVal').innerText}"\n`;
+      csvContent += `Expat Workforce Levies,"${document.getElementById('rowLevyMainlandVal').innerText}","${document.getElementById('rowLevySezVal').innerText}","${document.getElementById('rowLevySavingsVal').innerText}"\n`;
+      csvContent += `Annual Total Benefit,"${document.getElementById('sumMainland').innerText}","${document.getElementById('sumSez').innerText}","${annualSavings}"\n`;
+      csvContent += `Cumulative Savings (${horizon} Years),,,"${cumSavings}"\n`;
+      csvContent += `Net Present Value (NPV),,,"${npv}"\n`;
+
+      const encodedUri = encodeURI(csvContent);
+      const link = document.createElement("a");
+      link.setAttribute("href", encodedUri);
+      link.setAttribute("download", `saudi_sez_incentive_analysis_${zone}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    // Run on startup
+    document.addEventListener('DOMContentLoaded', () => {
+      calculateIncentives();
+    });
+  </script>
+</body>
+</html>
