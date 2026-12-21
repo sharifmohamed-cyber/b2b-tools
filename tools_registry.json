@@ -607,5 +607,12 @@
     "title_ar": "حاسبة التسجيل الإلزامي لضريبة القيمة المضافة والتوريدات الخاضعة",
     "description_en": "Assess Saudi ZATCA VAT mandatory or voluntary registration thresholds based on past 12-month and projected 12-month taxable supplies and RCM imports.",
     "date": "2026-12-20"
+  },
+  {
+    "slug": "saudi-vat-capital-goods-scheme-adjustment-calculator",
+    "title_en": "Saudi VAT Capital Goods Scheme Adjustment Calculator",
+    "title_ar": "حاسبة تعديل نظام السلع الرأسية لضريبة القيمة المضافة في السعودية",
+    "description_en": "Calculate annual capital goods adjustments under ZATCA VAT regulations for high-value assets. Ensure accurate tax recovery and compliance.",
+    "date": "2026-12-21"
   }
 ]
