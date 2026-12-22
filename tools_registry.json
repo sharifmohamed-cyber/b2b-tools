@@ -621,5 +621,12 @@
     "title_ar": "حاسبة الحوافز الضريبية والجمركية للمناطق الاقتصادية الخاصة السعودية (ECZA)",
     "description_en": "Calculate corporate tax savings (5% vs 20%), 0% withholding tax, and customs duty exemptions for Saudi Special Economic Zones under ECZA regulations.",
     "date": "2026-12-21"
+  },
+  {
+    "slug": "saudi-contractor-classification-and-financial-capacity-calculator",
+    "title_en": "Saudi Contractor Classification & Financial Capacity Ceiling Calculator (Balady)",
+    "title_ar": "حاسبة درجات تصنيف المقاولين وسقف الطاقة المالية (منصة بلدي)",
+    "description_en": "Calculate your Balady contractor classification grade (1 to 5), project bidding limit, and aggregate financial capacity ceiling under MOMRAH regulations.",
+    "date": "2026-12-22"
   }
 ]

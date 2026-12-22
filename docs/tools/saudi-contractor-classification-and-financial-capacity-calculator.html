@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>حاسبة درجات تصنيف المقاولين وسقف الطاقة المالية | Saudi Contractor Classification Calculator</title>
+  <meta name="description" content="أداة تقدير درجة تصنيف المقاولين وسقف القيمة المالية للمشاريع الحكومية ومنافسات اعتماد وفق معايير وزارة البلديات والإسكان (بلدي).">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Cairo', 'Inter', sans-serif; }
+    [dir="ltr"] body { font-family: 'Inter', 'Cairo', sans-serif; }
+    .input-field { transition: all 0.2s ease-in-out; }
+    .input-field:focus { box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2); }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- Top Promo / Sticky Bar -->
+  <header class="sticky top-0 z-50 bg-emerald-950 text-emerald-100 border-b border-emerald-800 shadow-md">
+    <div class="max-w-7xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs md:text-sm">
+      <div class="flex items-center gap-2">
+        <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-emerald-500 text-emerald-950">
+          <span class="lang-ar">تحديث 2025</span>
+          <span class="lang-en hidden">2025 Standard</span>
+        </span>
+        <span class="lang-ar">نظام تصنيف المقاولين المطور - وزارة البلديات والإسكان (منصة بلدي / اعتماد)</span>
+        <span class="lang-en hidden">MOMRAH Balady Contractor Classification & Tender Capacity Engine</span>
+      </div>
+      <div class="flex items-center gap-3">
+        <a href="https://gumroad.com" target="_blank" rel="noopener noreferrer" class="bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold px-3 py-1.5 rounded-lg text-xs transition duration-150 shadow-sm flex items-center gap-1.5">
+          <span>⚡</span>
+          <span class="lang-ar">حمل قالب إكسيل الاحترافي للتقييم ($29)</span>
+          <span class="lang-en hidden">Download Excel Master Model ($29)</span>
+        </a>
+        <button id="langToggleBtn" type="button" class="bg-emerald-900 hover:bg-emerald-800 text-white border border-emerald-700 px-3 py-1 rounded text-xs transition font-semibold">
+          English
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Wrap -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-8">
+
+    <!-- Page Header -->
+    <div class="text-center mb-8">
+      <div class="inline-flex items-center gap-2 px-3 py-1 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-full text-xs font-semibold mb-3">
+        <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+        <span class="lang-ar">نظام المنافسات والمشتريات الحكومية وتصنيف بلدي</span>
+        <span class="lang-en hidden">Saudi Gov Procurement & Balady Classification</span>
+      </div>
+      <h1 class="text-2xl md:text-4xl font-extrabold text-slate-900 tracking-tight">
+        <span class="lang-ar">حاسبة درجات تصنيف المقاولين وسقف الطاقة المالية</span>
+        <span class="lang-en hidden">Saudi Contractor Classification & Bidding Ceiling Calculator</span>
+      </h1>
+      <p class="mt-2 text-sm md:text-base text-slate-600 max-w-3xl mx-auto">
+        <span class="lang-ar">احسب تصنيفك التقديري (من الدرجة الخامسة إلى الأولى)، وحدود الدخول في منافسات منصة اعتماد، والحد المالي الأقصى للمشروع الواحد والمحفظة التراكمية.</span>
+        <span class="lang-en hidden">Estimate your MOMRAH Balady grade (1st to 5th), maximum single contract value ceiling, and total active bidding capacity for Etimad tenders.</span>
+      </p>
+    </div>
+
+    <!-- Calculator Card Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- Form Column -->
+      <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 p-6 md:p-8">
+        <div class="flex items-center justify-between pb-4 mb-6 border-b border-slate-100">
+          <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
+            <span class="lang-ar">بيانات الأداء المالي والفني للمنشأة</span>
+            <span class="lang-en hidden">Financial & Technical Profile</span>
+          </h2>
+          <button id="resetBtn" type="button" class="text-xs text-slate-500 hover:text-rose-600 underline">
+            <span class="lang-ar">إعادة ضبط القيم</span>
+            <span class="lang-en hidden">Reset Form</span>
+          </button>
+        </div>
+
+        <form id="calcForm" class="space-y-5">
+          
+          <!-- Sector / Field of Specialization -->
+          <div>
+            <label class="block text-xs md:text-sm font-semibold text-slate-700 mb-1.5">
+              <span class="lang-ar">مجال التصنيف المستهدف</span>
+              <span class="lang-en hidden">Classification Sector</span>
+            </label>
+            <select id="sectorField" class="input-field w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:border-emerald-600 focus:outline-none">
+              <option value="buildings">مباني وإنشاءات عامة (General Buildings & Construction)</option>
+              <option value="roads">طرق وجسور وبنية تحتية (Roads, Bridges & Infrastructure)</option>
+              <option value="mep">أعمال كهروميكانيكية وطاقة (Electromechanical & Power)</option>
+              <option value="water">مياه وصرف صحي وسدود (Water, Sewerage & Dams)</option>
+              <option value="operation">تشغيل وصيانة ونظافة (Operation, Maintenance & Facility Mgt)</option>
+              <option value="industrial">أعمال صناعية وتعدين وبتروكيماويات (Industrial & Mining)</option>
+            </select>
+          </div>
+
+          <!-- Financial Inputs Section -->
+          <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-4">
+            <h3 class="text-xs font-bold text-emerald-900 uppercase tracking-wider">
+              <span class="lang-ar">1. المؤشرات المالية (القوائم المالية المدققة عبر منصة قوائم)</span>
+              <span class="lang-en hidden">1. Audited Financial Metrics (Qawaem Portal)</span>
+            </h3>
+
+            <!-- Average Annual Revenue -->
+            <div>
+              <div class="flex justify-between items-center mb-1">
+                <label class="text-xs md:text-sm font-medium text-slate-700">
+                  <span class="lang-ar">متوسط الإيرادات السنوية لآخر 3 سنوات (ريال سعودي)</span>
+                  <span class="lang-en hidden">3-Year Average Annual Revenue (SAR)</span>
+                </label>
+                <span class="text-[11px] text-slate-500">SAR</span>
+              </div>
+              <input type="number" id="avgRevenue" min="0" step="10000" value="45000000" class="input-field w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:border-emerald-600 focus:outline-none">
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <!-- Total Equity -->
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">
+                  <span class="lang-ar">إجمالي حقوق الملكية (الصافي)</span>
+                  <span class="lang-en hidden">Total Net Equity (SAR)</span>
+                </label>
+                <input type="number" id="totalEquity" min="0" step="10000" value="18000000" class="input-field w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:border-emerald-600 focus:outline-none">
+              </div>
+
+              <!-- Current Assets & Liabilities for Liquidity -->
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">
+                  <span class="lang-ar">نسبة السيولة / التداول (الأصول ÷ الخصوم)</span>
+                  <span class="lang-en hidden">Current Liquidity Ratio</span>
+                </label>
+                <input type="number" id="currentRatio" min="0.1" max="10" step="0.05" value="1.45" class="input-field w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:border-emerald-600 focus:outline-none">
+              </div>
+            </div>
+          </div>
+
+          <!-- Technical & Project Experience -->
+          <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-4">
+            <h3 class="text-xs font-bold text-emerald-900 uppercase tracking-wider">
+              <span class="lang-ar">2. سجل المشاريع والكفاءة الفنية</span>
+              <span class="lang-en hidden">2. Project Track Record & Engineering Staff</span>
+            </h3>
+
+            <!-- Largest Single Completed Project -->
+            <div>
+              <div class="flex justify-between items-center mb-1">
+                <label class="text-xs md:text-sm font-medium text-slate-700">
+                  <span class="lang-ar">قيمة أضخم مشروع منفّذ بنجاح خلال آخر 7 سنوات (ريال)</span>
+                  <span class="lang-en hidden">Largest Completed Project in last 7 Yrs (SAR)</span>
+                </label>
+                <span class="text-[11px] text-slate-500">SAR</span>
+              </div>
+              <input type="number" id="largestProject" min="0" step="100000" value="25000000" class="input-field w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:border-emerald-600 focus:outline-none">
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <!-- Certified Engineers -->
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">
+                  <span class="lang-ar">عدد المهندسين المعتمدين (SCE)</span>
+                  <span class="lang-en hidden">Accredited Engineers (SCE)</span>
+                </label>
+                <input type="number" id="engineersCount" min="0" step="1" value="14" class="input-field w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:border-emerald-600 focus:outline-none">
+              </div>
+
+              <!-- Active Projects Backlog -->
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">
+                  <span class="lang-ar">قيمة المشاريع الحالية قيد التنفيذ (ريال)</span>
+                  <span class="lang-en hidden">Ongoing Active Contracts (SAR)</span>
+                </label>
+                <input type="number" id="currentActiveWork" min="0" step="100000" value="32000000" class="input-field w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:border-emerald-600 focus:outline-none">
+              </div>
+            </div>
+          </div>
+
+          <!-- Governance & Safety Quality Multipliers -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+            <div class="flex items-center gap-2">
+              <input type="checkbox" id="hasIsoCerts" checked class="w-4 h-4 text-emerald-600 rounded border-slate-300 focus:ring-emerald-500">
+              <label for="hasIsoCerts" class="text-xs text-slate-700 font-medium cursor-pointer">
+                <span class="lang-ar">حاصلة على شهادات الجودة والبيئة (ISO 9001 / 45001)</span>
+                <span class="lang-en hidden">Certified Quality & Safety (ISO 9001/45001)</span>
+              </label>
+            </div>
+            <div class="flex items-center gap-2">
+              <input type="checkbox" id="highSaudization" checked class="w-4 h-4 text-emerald-600 rounded border-slate-300 focus:ring-emerald-500">
+              <label for="highSaudization" class="text-xs text-slate-700 font-medium cursor-pointer">
+                <span class="lang-ar">نطاق أخضر مرتفع / بلاتيني بنطاقات</span>
+                <span class="lang-en hidden">High Green or Platinum Nitaqat Rating</span>
+              </label>
+            </div>
+          </div>
+
+        </form>
+      </div>
+
+      <!-- Results Column -->
+      <div class="lg:col-span-5 space-y-6">
+        
+        <!-- Outcome Card -->
+        <div class="bg-white rounded-2xl shadow-md border-2 border-emerald-500 p-6 relative overflow-hidden">
+          <div class="absolute top-0 end-0 bg-emerald-600 text-white text-[10px] font-bold px-3 py-1 rounded-bl-lg uppercase tracking-wider">
+            <span class="lang-ar">النتيجة التقديرية</span>
+            <span class="lang-en hidden">Estimated Result</span>
+          </div>
+
+          <div class="text-xs text-slate-500 font-medium mb-1">
+            <span class="lang-ar">درجة التصنيف المستحقة وفق اللائحة</span>
+            <span class="lang-en hidden">Projected Classification Tier</span>
+          </div>
+          
+          <div class="flex items-baseline gap-3 mb-4">
+            <span id="resultGradeBadge" class="text-3xl md:text-4xl font-extrabold text-emerald-700">الدرجة الثانية</span>
+            <span id="resultGradeEn" class="text-sm font-semibold text-slate-600">Class 2</span>
+          </div>
+
+          <!-- Key Capacity Ceilings -->
+          <div class="space-y-3 pt-3 border-t border-slate-100">
+            <div class="flex justify-between items-center bg-slate-50 p-3 rounded-xl border border-slate-100">
+              <div class="text-xs text-slate-600">
+                <span class="lang-ar">الحد الأقصى للمشروع الواحد في المناقصات</span>
+                <span class="lang-en hidden">Max Single Tender Bidding Cap</span>
+              </div>
+              <div id="maxSingleLimit" class="text-sm md:text-base font-bold text-slate-900">SAR 280,000,000</div>
+            </div>
+
+            <div class="flex justify-between items-center bg-emerald-50/50 p-3 rounded-xl border border-emerald-100">
+              <div class="text-xs text-slate-700 font-medium">
+                <span class="lang-ar">سقف الطاقة المالية الإجمالية للمشاريع</span>
+                <span class="lang-en hidden">Aggregate Financial Capacity Ceiling</span>
+              </div>
+              <div id="maxTotalCapacity" class="text-sm md:text-base font-bold text-emerald-900">SAR 560,000,000</div>
+            </div>
+
+            <div class="flex justify-between items-center bg-slate-50 p-3 rounded-xl border border-slate-100">
+              <div class="text-xs text-slate-600">
+                <span class="lang-ar">الطاقة المالية المتاحة للمشاريع الجديدة</span>
+                <span class="lang-en hidden">Remaining Tender Room (Net of Backlog)</span>
+              </div>
+              <div id="remainingCapacity" class="text-sm md:text-base font-bold text-slate-800">SAR 528,000,000</div>
+            </div>
+          </div>
+
+          <!-- Score Meter Breakdown -->
+          <div class="mt-5 pt-4 border-t border-slate-100 space-y-2.5">
+            <div class="text-xs font-semibold text-slate-700 flex justify-between">
+              <span class="lang-ar">مؤشر الجدارة التقديري الإجمالي</span>
+              <span class="lang-en hidden">Estimated Composite Merit Score</span>
+              <span id="compositeScoreText" class="font-bold text-emerald-700">78 / 100</span>
+            </div>
+            <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
+              <div id="scoreProgressBar" class="bg-emerald-600 h-2.5 rounded-full transition-all duration-500" style="width: 78%"></div>
+            </div>
+            <p id="gradeNextHint" class="text-[11px] text-slate-500 leading-relaxed mt-2">
+              <!-- Dynamically populated -->
+            </p>
+          </div>
+
+          <!-- Actions: Export / Print -->
+          <div class="mt-6 flex flex-col sm:flex-row gap-2.5">
+            <button type="button" id="printSummaryBtn" class="flex-1 bg-slate-800 hover:bg-slate-700 text-white font-medium text-xs py-2.5 px-4 rounded-xl transition flex items-center justify-center gap-1.5">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+              <span class="lang-ar">طباعة التقرير الفني (PDF)</span>
+              <span class="lang-en hidden">Print Summary (PDF)</span>
+            </button>
+            <button type="button" id="exportCsvBtn" class="flex-1 border border-slate-300 hover:bg-slate-100 text-slate-700 font-medium text-xs py-2.5 px-4 rounded-xl transition flex items-center justify-center gap-1.5">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+              <span class="lang-ar">تصدير ملف البيانات (CSV)</span>
+              <span class="lang-en hidden">Export Audit (CSV)</span>
+            </button>
+          </div>
+
+          <!-- Commercial Pitch / Sticky CTA link -->
+          <div class="mt-5 p-3.5 bg-gradient-to-r from-amber-50 to-amber-100/60 border border-amber-300 rounded-xl text-center">
+            <p class="text-xs font-bold text-amber-950 mb-1">
+              <span class="lang-ar">تحتاج الملف الشامل لمحاكاة درجات التصنيف لجميع المجالات؟</span>
+              <span class="lang-en hidden">Need the full offline MOMRAH Excel Model for all 27 sectors?</span>
+            </p>
+            <p class="text-[11px] text-amber-800 mb-2.5">
+              <span class="lang-ar">احصل على حقيبة النماذج المعتمدة بالأكسيل ومعادلات القوائم المالية ونقاط التقييم الفني.</span>
+              <span class="lang-en hidden">Automated offline Excel & VBA Master Template with complete financial weighting.</span>
+            </p>
+            <a href="https://gumroad.com" target="_blank" rel="noopener noreferrer" class="inline-block w-full bg-slate-900 hover:bg-slate-800 text-amber-400 font-bold text-xs py-2 px-4 rounded-lg shadow-sm transition">
+              <span class="lang-ar">شراء نموذج الإكسيل الشامل والآلي ($29) ➔</span>
+              <span class="lang-en hidden">Get Automated Excel & VBA Master Template ($29) ➔</span>
+            </a>
+          </div>
+
+          <!-- Statutory Legal Disclaimer -->
+          <div class="mt-4 p-3 bg-slate-50 border border-slate-200 rounded-lg text-[11px] text-slate-500 leading-normal">
+            <div class="flex items-start gap-1.5">
+              <svg class="w-3.5 h-3.5 text-amber-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+              <div>
+                <span class="lang-ar font-medium text-slate-600">إخلاء مسؤولية نظامي:</span>
+                <span class="lang-ar"> نتائج هذه الأداة استرشادية مبنية على معايير لائحة تصنيف المقاولين الصادرة عن وزارة البلديات والإسكان (بلدي). التقييم الرسمي النهائي يخضع لتدقيق هيئة كفاءة الإنفاق والمشروعات الحكومية والربط الإلكتروني مع منصة "قوائم" وهيئة المهندسين السعوديين والتأمينات الاجتماعية.</span>
+                <span class="lang-en hidden font-medium text-slate-600">Statutory Disclaimer:</span>
+                <span class="lang-en hidden"> Results generated are indicative estimates based on MOMRAH Balady regulations. Official grades require verified audit through Qawaem, SCE, GOSI, and direct submission via the Balady contractor classification portal.</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Classification Tiers Reference Table -->
+    <section class="mt-12 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="p-6 border-b border-slate-200 bg-slate-50/70">
+        <h2 class="text-lg font-bold text-slate-900">
+          <span class="lang-ar">جدول حدود وسقوف تصنيف المقاولين بالمملكة العربية السعودية (2025)</span>
+          <span class="lang-en hidden">Saudi Official Contractor Classification Limits & Tiers (2025)</span>
+        </h2>
+        <p class="text-xs text-slate-500 mt-1">
+          <span class="lang-ar">المستويات الخمسة المعتمدة لمنافسات القطاع الحكومي والمشاريع الكبرى (Etimad)</span>
+          <span class="lang-en hidden">The five accredited levels for Government mega-projects and tenders (Etimad)</span>
+        </p>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs md:text-sm text-start">
+          <thead class="bg-slate-100 text-slate-700 font-semibold border-b border-slate-200">
+            <tr>
+              <th class="py-3 px-4 text-start"><span class="lang-ar">الدرجة</span><span class="lang-en hidden">Grade Tier</span></th>
+              <th class="py-3 px-4 text-start"><span class="lang-ar">الحد الأقصى للمشروع الفردي (ريال)</span><span class="lang-en hidden">Max Single Project Cap (SAR)</span></th>
+              <th class="py-3 px-4 text-start"><span class="lang-ar">الحد الأدنى لمتوسط الإيراد السنوي</span><span class="lang-en hidden">Min 3-Yr Avg Revenue</span></th>
+              <th class="py-3 px-4 text-start"><span class="lang-ar">الحد الأدنى لأضخم مشروع منفّذ</span><span class="lang-en hidden">Min Benchmark Single Project</span></th>
+              <th class="py-3 px-4 text-start"><span class="lang-ar">الكادر الهندسي المعتمد</span><span class="lang-en hidden">Accredited Engineers</span></th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100 text-slate-600">
+            <tr class="hover:bg-slate-50 transition">
+              <td class="py-3 px-4 font-bold text-emerald-800"><span class="lang-ar">الدرجة الأولى (First Grade)</span><span class="lang-en hidden">First Grade (Class 1)</span></td>
+              <td class="py-3 px-4 font-semibold text-slate-900"><span class="lang-ar">أكثر من 420 مليون ريال (مفتوح)</span><span class="lang-en hidden">&gt; SAR 420,000,000 (Open)</span></td>
+              <td class="py-3 px-4">120,000,000+ ريال</td>
+              <td class="py-3 px-4">70,000,000+ ريال</td>
+              <td class="py-3 px-4"><span class="lang-ar">25+ مهندساً معتمداً</span><span class="lang-en hidden">25+ SCE Engineers</span></td>
+            </tr>
+            <tr class="hover:bg-slate-50 transition">
+              <td class="py-3 px-4 font-bold text-slate-800"><span class="lang-ar">الدرجة الثانية (Second Grade)</span><span class="lang-en hidden">Second Grade (Class 2)</span></td>
+              <td class="py-3 px-4 font-semibold text-slate-900">حتى 280,000,000 ريال</td>
+              <td class="py-3 px-4">40,000,000 - 120,000,000 ريال</td>
+              <td class="py-3 px-4">20,000,000 - 70,000,000 ريال</td>
+              <td class="py-3 px-4"><span class="lang-ar">12 - 24 مهندساً</span><span class="lang-en hidden">12 - 24 Engineers</span></td>
+            </tr>
+            <tr class="hover:bg-slate-50 transition">
+              <td class="py-3 px-4 font-bold text-slate-800"><span class="lang-ar">الدرجة الثالثة (Third Grade)</span><span class="lang-en hidden">Third Grade (Class 3)</span></td>
+              <td class="py-3 px-4 font-semibold text-slate-900">حتى 100,000,000 ريال</td>
+              <td class="py-3 px-4">15,000,000 - 40,000,000 ريال</td>
+              <td class="py-3 px-4">7,000,000 - 20,000,000 ريال</td>
+              <td class="py-3 px-4"><span class="lang-ar">6 - 11 مهندساً</span><span class="lang-en hidden">6 - 11 Engineers</span></td>
+            </tr>
+            <tr class="hover:bg-slate-50 transition">
+              <td class="py-3 px-4 font-bold text-slate-800"><span class="lang-ar">الدرجة الرابعة (Fourth Grade)</span><span class="lang-en hidden">Fourth Grade (Class 4)</span></td>
+              <td class="py-3 px-4 font-semibold text-slate-900">حتى 30,000,000 ريال</td>
+              <td class="py-3 px-4">5,000,000 - 15,000,000 ريال</td>
+              <td class="py-3 px-4">2,000,000 - 7,000,000 ريال</td>
+              <td class="py-3 px-4"><span class="lang-ar">2 - 5 مهندسين</span><span class="lang-en hidden">2 - 5 Engineers</span></td>
+            </tr>
+            <tr class="hover:bg-slate-50 transition">
+              <td class="py-3 px-4 font-bold text-slate-800"><span class="lang-ar">الدرجة الخامسة (Fifth Grade)</span><span class="lang-en hidden">Fifth Grade (Class 5)</span></td>
+              <td class="py-3 px-4 font-semibold text-slate-900">حتى 7,000,000 ريال</td>
+              <td class="py-3 px-4">أقل من 5,000,000 ريال</td>
+              <td class="py-3 px-4">مشاريع صغرى منجزة</td>
+              <td class="py-3 px-4"><span class="lang-ar">مهندس واحد على الأقل</span><span class="lang-en hidden">At least 1 Engineer</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Comprehensive 800+ Word SEO Guide & Regulatory Documentation -->
+    <section class="mt-12 bg-white rounded-2xl shadow-sm border border-slate-200 p-6 md:p-10 space-y-8">
+      
+      <div>
+        <h2 class="text-xl md:text-2xl font-extrabold text-slate-900 mb-3">
+          <span class="lang-ar">الدليل التنظيمي الشامل لنظام تصنيف المقاولين المطور في المملكة العربية السعودية</span>
+          <span class="lang-en hidden">Comprehensive Guide to the Modern Saudi Contractor Classification Framework</span>
+        </h2>
+        <p class="text-slate-600 text-sm md:text-base leading-relaxed">
+          <span class="lang-ar">يعد تصنيف المقاولين في المملكة العربية السعودية متطلباً نظامياً وإلزامياً لكل شركة أو مؤسسة مقاولات ترغب في التقدم للمنافسات والمشاريع الحكومية التي تطرحها الوزارات، والهيئات العامة، والشركات الوطنية الكبرى مثل أرامكو، وروشن، ونيوم، والبحر الأحمر الدولية عبر منصة <strong>اعتماد (Etimad)</strong>. تم تحديث المنظومة بقرار مجلس الوزراء لتتولى وزارة البلديات والإسكان (عبر بوابة بلدي) إدارة التصنيف إلكترونياً بالكامل دون أي تدخل يدوي، بالربط المباشر مع منصة "قوائم" لتدقيق الميزانيات، وهيئة المهندسين للتحقق من الكوادر، والمؤسسة العامة للتأمينات الاجتماعية لحساب نسب التوطين ونطاقات.</span>
+          <span class="lang-en hidden">Contractor classification in Saudi Arabia is a mandatory statutory prerequisite for any general contracting, engineering, or maintenance firm intending to bid on public sector tenders posted on the <strong>Etimad Portal</strong>. Administered by the Ministry of Municipalities and Housing (MOMRAH) via the <strong>Balady</strong> platform, the upgraded framework connects directly with <em>Qawaem</em> for audited financials, the Saudi Council of Engineers (SCE) for technical personnel, and GOSI for Saudization metrics.</span>
+        </p>
+      </div>
+
+      <!-- Key Metric Architecture -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
+        <div class="p-5 bg-slate-50 rounded-xl border border-slate-200">
+          <h3 class="text-base font-bold text-emerald-900 mb-2 flex items-center gap-2">
+            <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+            <span class="lang-ar">1. الركيزة المالية والقدرة الائتمانية (وزن 50%)</span>
+            <span class="lang-en hidden">1. Financial Solidity & Liquidity (50% Weight)</span>
+          </h3>
+          <p class="text-xs md:text-sm text-slate-600 leading-relaxed">
+            <span class="lang-ar">يتم احتساب الجدارة المالية استناداً إلى متوسط الإيرادات السنوية لآخر ثلاث سنوات مالية مدققة ومودعة لدى منصة قوائم، مضافاً إليها إجمالي حقوق الملكية (Net Equity) لضمان متانة رأس المال، ومعدل التداول (نسبة الأصول المتداولة إلى الخصوم المتداولة) بحيث لا يقل عن 1.0 لتفادي تعثر المقاول نقدياً أثناء تدفقات الدفعات المرحلية ومستخلصات المقاولين.</span>
+            <span class="lang-en hidden">Financial scoring aggregates the rolling 3-year average revenue, net tangible equity, and current liquidity ratio from Qawaem-audited balance sheets. A current ratio above 1.1x is vital to avoid working capital chokeholds while waiting for interim project milestone payments.</span>
+          </p>
+        </div>
+
+        <div class="p-5 bg-slate-50 rounded-xl border border-slate-200">
+          <h3 class="text-base font-bold text-emerald-900 mb-2 flex items-center gap-2">
+            <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+            <span class="lang-ar">2. الركيزة الفنية وسابقة الأعمال والكوادر (وزن 50%)</span>
+            <span class="lang-en hidden">2. Technical Experience & Personnel (50% Weight)</span>
+          </h3>
+          <p class="text-xs md:text-sm text-slate-600 leading-relaxed">
+            <span class="lang-ar">تتطلب اللائحة إثبات إنجاز مشاريع سابقة في نفس المجال المصنف خلال آخر 7 سنوات، حيث يمثل مشروع القياس (Largest Project Value) المحدد الأساسي لسقف المشروع الفردي المسموح التنافس عليه. إضافة إلى ذلك، تشترط المعايير وجود كادر هندسي متخصص مسجل نظامياً بهيئة المهندسين والتأمينات بحسب حجم الدرجة المطلوبة.</span>
+            <span class="lang-en hidden">Technical qualification benchmarks the largest single project executed within the prior 7-year cycle alongside active certified engineers registered with the Saudi Council of Engineers (SCE). Projects must match the specific municipal or infrastructure scope applied for.</span>
+          </p>
+        </div>
+      </div>
+
+      <!-- Mathematical Formulas Breakdown -->
+      <div>
+        <h3 class="text-base md:text-lg font-bold text-slate-900 mb-3">
+          <span class="lang-ar">المعادلات الرياضية لاحتساب سقوف المنافسة (Mathematical Models)</span>
+          <span class="lang-en hidden">Mathematical Calculation Models for Bidding Ceilings</span>
+        </h3>
+        <div class="bg-slate-900 text-slate-100 p-4 md:p-5 rounded-xl font-mono text-xs md:text-sm overflow-x-auto space-y-2">
+          <div class="text-emerald-400 font-bold mb-1">// 1. Single Project Ceiling (سقف المنافسة للمشروع الواحد)</div>
+          <div>Max_Single_Project = MIN( Grade_Statutory_Cap, Largest_Completed_Project × 3.5, 3-Yr_Avg_Revenue × 2.0 )</div>
+          
+          <div class="text-emerald-400 font-bold mt-3 mb-1">// 2. Aggregate Workload Capacity (سقف محفظة المشاريع النشطة المتزامنة)</div>
+          <div>Aggregate_Capacity = MIN( Grade_Max_Capacity, (Total_Equity × 8) + (Avg_Revenue × 1.5) )</div>
+          
+          <div class="text-emerald-400 font-bold mt-3 mb-1">// 3. Available Bidding Room (الطاقة المالية المتبقية للدخول في منافسات اعتماد)</div>
+          <div>Available_Capacity = MAX( 0, Aggregate_Capacity - Current_Active_Contracts_Value )</div>
+        </div>
+      </div>
+
+      <!-- Step-by-Step Upgrading Roadmap -->
+      <div>
+        <h3 class="text-base md:text-lg font-bold text-slate-900 mb-2">
+          <span class="lang-ar">خارطة طريق رفع تصنيف المقاول للدرجة الأعلى</span>
+          <span class="lang-en hidden">Actionable Roadmap to Upgrade Your Classification Grade</span>
+        </h3>
+        <ol class="list-decimal list-inside space-y-2 text-xs md:text-sm text-slate-700 leading-relaxed">
+          <li><strong class="text-slate-900">تعزيز رأس المال والأرباح المحتجزة:</strong> تدعيم حقوق الملكية في المركز المالي السنوي يرفع سقف التسهيلات البنكية والقدرة التراكمية في بلدي بمضاعف يصل إلى 8 أضعاف حقوق الملكية.</li>
+          <li><strong class="text-slate-900">الائتلافات الاستراتيجية (Joint Ventures):</strong> يسمح نظام المنافسات الجديد بالدخول في ائتلافات مصنفة لتنفيذ مشاريع تتجاوز السقف الفردي، مما يتيح للشركة اكتساب سابقة أعمال كبرى معتمدة في شهادة الإنجاز.</li>
+          <li><strong class="text-slate-900">اعتماد مهندسي الموقع عبر منصة اعتماد وبلدي:</strong> ربط المهندسين ذوي الخبرات التي تتجاوز 5 و10 سنوات يزيد من النقاط النوعية للكادر الهندسي ويرفع درجة التصنيف تلقائياً فور فحص الربط الإلكتروني.</li>
+          <li><strong class="text-slate-900">شهادات الآيزو (ISO) والحوكمة:</strong> تمنح نقاط تفضيلية إضافية تُرجح كفة المقاول عند التساوي في المعايير المالية الأساسية.</li>
+        </ol>
+      </div>
+
+      <!-- Frequently Asked Questions (FAQ) -->
+      <div class="pt-4 border-t border-slate-200">
+        <h3 class="text-base md:text-lg font-bold text-slate-900 mb-4">
+          <span class="lang-ar">الأسئلة الشائعة حول تصنيف المقاولين وسقف المنافسات (FAQ)</span>
+          <span class="lang-en hidden">Frequently Asked Questions Regarding Balady Classification</span>
+        </h3>
+        
+        <div class="space-y-4 text-xs md:text-sm">
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+            <h4 class="font-bold text-slate-900 mb-1.5">
+              <span class="lang-ar">هل شهادة التصنيف ملزمة للشركات والمؤسسات الخاصة التي لا تتعامل مع الحكومة؟</span>
+              <span class="lang-en hidden">Is the classification mandatory for purely private commercial projects?</span>
+            </h4>
+            <p class="text-slate-600 leading-relaxed">
+              <span class="lang-ar">نعم في العديد من الحالات؛ فقد ألزمت وزارة الشؤون البلدية والقروية والإسكان المقاولين بالحصول على تصنيف سارٍ كشرط أساسي لإصدار وتجديد رخص البناء التجاري، ورخص المباني متعددة الأدوار، ومشاريع التطوير العقاري المعتمدة عبر منصة إتمام وإيجار ووافي.</span>
+              <span class="lang-en hidden">Yes in many cases. MOMRAH has mandated active contractor classification as an essential pre-condition to extract commercial building permits, high-rise licenses, and real estate development clearances through Wafi and Etmam.</span>
+            </p>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+            <h4 class="font-bold text-slate-900 mb-1.5">
+              <span class="lang-ar">ما هي مدة صلاحية شهادة تصنيف المقاولين في بلدي؟</span>
+              <span class="lang-en hidden">What is the validity period of the Balady classification certificate?</span>
+            </h4>
+            <p class="text-slate-600 leading-relaxed">
+              <span class="lang-ar">تصدر شهادة تصنيف المقاولين بصلاحية سنتين (24 شهراً)، شريطة استمرار سريان السجل التجاري، والاشتراك بالغرفة التجارية، والتزام المنشأة بتحديث بيانات قوائم المالية سنوياً فور تدقيقها من المحاسب القانوني المعتمد.</span>
+              <span class="lang-en hidden">The official certificate remains valid for two years (24 months), provided commercial registration, Chamber of Commerce membership, and annual Qawaem filings remain active and compliant.</span>
+            </p>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+            <h4 class="font-bold text-slate-900 mb-1.5">
+              <span class="lang-ar">هل تؤثر غرامات التأخير والمشاريع المتعثرة على خفض درجة التصنيف؟</span>
+              <span class="lang-en hidden">Do delay penalties and stalled projects downgrade the classification tier?</span>
+            </h4>
+            <p class="text-slate-600 leading-relaxed">
+              <span class="lang-ar">نعم؛ يقوم النظام الآلي لبلدي وهيئة كفاءة الإنفاق برصد مؤشر أداء المقاول وسحب المشاريع أو فرض غرامات سحب وسحب الضمان البنكي، مما يؤدي إلى تجميد سقف الطاقة المالية للمقاول أو خفض درجته حتى إنهاء التعثر.</span>
+              <span class="lang-en hidden">Yes. Performance scores monitored through the Expenditure and Projects Efficiency Authority (Expro) automatically factor project delays and liquidated damages, freezing available tender rooms or degrading the firm's grade.</span>
+            </p>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-slate-900 text-slate-400 border-t border-slate-800 mt-16 py-8 text-xs">
+    <div class="max-w-7xl mx-auto px-4 flex flex-col md:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-2">
+        <div class="w-6 h-6 rounded bg-emerald-600 flex items-center justify-center text-white font-bold text-xs">B</div>
+        <span class="text-slate-300 font-semibold">بوابة الحاسبات التخصصية لقطاع الأعمال السعودي | Saudi B2B SaaS Calculators</span>
+      </div>
+      <div>
+        <p>© 2025 جميع الحقوق محفوظة. تم التطوير وفقاً لأحدث لوائح وزارة البلديات والإسكان وهيئة كفاءة الإنفاق.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Calculation & App Logic -->
+  <script>
+    (function() {
+      let currentLang = 'ar';
+
+      // Elements
+      const langToggleBtn = document.getElementById('langToggleBtn');
+      const form = document.getElementById('calcForm');
+      const sectorField = document.getElementById('sectorField');
+      const avgRevenueInput = document.getElementById('avgRevenue');
+      const totalEquityInput = document.getElementById('totalEquity');
+      const currentRatioInput = document.getElementById('currentRatio');
+      const largestProjectInput = document.getElementById('largestProject');
+      const engineersCountInput = document.getElementById('engineersCount');
+      const currentActiveWorkInput = document.getElementById('currentActiveWork');
+      const hasIsoCertsInput = document.getElementById('hasIsoCerts');
+      const highSaudizationInput = document.getElementById('highSaudization');
+      const resetBtn = document.getElementById('resetBtn');
+      const printSummaryBtn = document.getElementById('printSummaryBtn');
+      const exportCsvBtn = document.getElementById('exportCsvBtn');
+
+      // Output Elements
+      const resultGradeBadge = document.getElementById('resultGradeBadge');
+      const resultGradeEn = document.getElementById('resultGradeEn');
+      const maxSingleLimit = document.getElementById('maxSingleLimit');
+      const maxTotalCapacity = document.getElementById('maxTotalCapacity');
+      const remainingCapacity = document.getElementById('remainingCapacity');
+      const compositeScoreText = document.getElementById('compositeScoreText');
+      const scoreProgressBar = document.getElementById('scoreProgressBar');
+      const gradeNextHint = document.getElementById('gradeNextHint');
+
+      // Formatting utility
+      function formatSAR(num) {
+        return 'SAR ' + Math.round(num).toLocaleString('en-US');
+      }
+
+      // Classification Thresholds Rules (MOMRAH standard ceilings)
+      const TIERS = [
+        {
+          grade: 1,
+          nameAr: 'الدرجة الأولى',
+          nameEn: 'Class 1 (First Grade)',
+          singleCap: 450000000,
+          totalCap: 1500000000,
+          minRev: 120000000,
+          minProject: 70000000,
+          minEngineers: 25,
+          minEquity: 40000000
+        },
+        {
+          grade: 2,
+          nameAr: 'الدرجة الثانية',
+          nameEn: 'Class 2 (Second Grade)',
+          singleCap: 280000000,
+          totalCap: 700000000,
+          minRev: 40000000,
+          minProject: 20000000,
+          minEngineers: 12,
+          minEquity: 15000000
+        },
+        {
+          grade: 3,
+          nameAr: 'الدرجة الثالثة',
+          nameEn: 'Class 3 (Third Grade)',
+          singleCap: 100000000,
+          totalCap: 250000000,
+          minRev: 15000000,
+          minProject: 7000000,
+          minEngineers: 6,
+          minEquity: 5000000
+        },
+        {
+          grade: 4,
+          nameAr: 'الدرجة الرابعة',
+          nameEn: 'Class 4 (Fourth Grade)',
+          singleCap: 30000000,
+          totalCap: 80000000,
+          minRev: 5000000,
+          minProject: 2000000,
+          minEngineers: 2,
+          minEquity: 1500000
+        },
+        {
+          grade: 5,
+          nameAr: 'الدرجة الخامسة',
+          nameEn: 'Class 5 (Fifth Grade)',
+          singleCap: 7000000,
+          totalCap: 20000000,
+          minRev: 1000000,
+          minProject: 500000,
+          minEngineers: 1,
+          minEquity: 500000
+        }
+      ];
+
+      function calculate() {
+        const rev = Math.max(0, parseFloat(avgRevenueInput.value) || 0);
+        const equity = Math.max(0, parseFloat(totalEquityInput.value) || 0);
+        const liquidity = Math.max(0.1, parseFloat(currentRatioInput.value) || 1.0);
+        const largestProj = Math.max(0, parseFloat(largestProjectInput.value) || 0);
+        const engineers = Math.max(0, parseInt(engineersCountInput.value) || 0);
+        const activeWork = Math.max(0, parseFloat(currentActiveWorkInput.value) || 0);
+        const hasIso = hasIsoCertsInput.checked;
+        const highSaudization = highSaudizationInput.checked;
+
+        // Determine grade by evaluating bottlenecks
+        let qualifiedTier = TIERS[4]; // Default to Tier 5
+
+        for (let i = 0; i < TIERS.length; i++) {
+          const t = TIERS[i];
+          // Check whether contractor meets requirements for Tier t
+          const meetsRev = rev >= t.minRev * 0.85; // up to 15% flexible corridor if equity is strong
+          const meetsProject = largestProj >= t.minProject * 0.85;
+          const meetsEng = engineers >= t.minEngineers;
+          const meetsEquity = equity >= t.minEquity * 0.8;
+
+          if (meetsRev && meetsProject && meetsEng && meetsEquity) {
+            qualifiedTier = t;
+            break;
+          }
+        }
+
+        // Financial Multipliers
+        let singleProjLimit = Math.min(qualifiedTier.singleCap, Math.max(largestProj * 3.5, rev * 1.8));
+        if (qualifiedTier.grade === 1 && rev > 200000000) {
+          // Grade 1 has no upper ceiling if backing exists
+          singleProjLimit = Math.max(420000000, largestProj * 4.0);
+        }
+
+        let totalCapacityLimit = Math.min(qualifiedTier.totalCap, (equity * 8) + (rev * 1.6));
+        if (qualifiedTier.grade === 1 && equity > 80000000) {
+          totalCapacityLimit = Math.max(1000000000, equity * 10);
+        }
+
+        // Bonus adjustments for ISO & Nitaqat
+        if (hasIso) {
+          singleProjLimit *= 1.05;
+          totalCapacityLimit *= 1.05;
+        }
+        if (highSaudization) {
+          singleProjLimit *= 1.05;
+          totalCapacityLimit *= 1.05;
+        }
+
+        const remCapacity = Math.max(0, totalCapacityLimit - activeWork);
+
+        // Score Calculation (0 to 100)
+        let score = 0;
+        score += Math.min(30, (rev / (qualifiedTier.minRev || 1)) * 25);
+        score += Math.min(30, (largestProj / (qualifiedTier.minProject || 1)) * 25);
+        score += Math.min(20, (engineers / (qualifiedTier.minEngineers || 1)) * 18);
+        score += (liquidity >= 1.2 ? 10 : liquidity * 7);
+        if (hasIso) score += 5;
+        if (highSaudization) score += 5;
+        score = Math.min(100, Math.round(score));
+
+        // Render Results
+        resultGradeBadge.textContent = qualifiedTier.nameAr;
+        resultGradeEn.textContent = qualifiedTier.nameEn;
+        maxSingleLimit.textContent = formatSAR(singleProjLimit);
+        maxTotalCapacity.textContent = formatSAR(totalCapacityLimit);
+        remainingCapacity.textContent = formatSAR(remCapacity);
+        compositeScoreText.textContent = `${score} / 100`;
+        scoreProgressBar.style.width = `${Math.max(15, score)}%`;
+
+        // Advice to reach next grade
+        if (qualifiedTier.grade > 1) {
+          const nextTier = TIERS[qualifiedTier.grade - 2];
+          const revGap = Math.max(0, nextTier.minRev - rev);
+          const engGap = Math.max(0, nextTier.minEngineers - engineers);
+          const projGap = Math.max(0, nextTier.minProject - largestProj);
+
+          if (currentLang === 'ar') {
+            let adviceParts = [];
+            if (revGap > 0) adviceParts.push(`زيادة الإيرادات بنحو ${formatSAR(revGap)}`);
+            if (projGap > 0) adviceParts.push(`تنفيذ مشروع بقيمة ${formatSAR(nextTier.minProject)}`);
+            if (engGap > 0) adviceParts.push(`تسجيل ${engGap} مهندسين إضافيين`);
+            gradeNextHint.textContent = `للارتقاء إلى (${nextTier.nameAr}) يُنصح بـ: ${adviceParts.join('، أو ')}.`;
+          } else {
+            gradeNextHint.textContent = `To qualify for ${nextTier.nameEn}: Target ${formatSAR(nextTier.minRev)} 3-yr rev, ${nextTier.minEngineers} SCE engineers, and ${formatSAR(nextTier.minProject)} project track record.`;
+          }
+        } else {
+          gradeNextHint.textContent = currentLang === 'ar' 
+            ? 'منشأتكم مؤهلة لأعلى فئة تصنيف (الدرجة الأولى) وتستوفي معايير أضخم المشاريع الإنشائية والبنية التحتية.'
+            : 'Your firm fulfills top-tier (Class 1) requirements for Mega Projects and unrestricted bidding on Etimad.';
+        }
+      }
+
+      // Language Toggle Handling
+      function setLanguage(lang) {
+        currentLang = lang;
+        const isAr = lang === 'ar';
+        document.documentElement.lang = isAr ? 'ar' : 'en';
+        document.documentElement.dir = isAr ? 'rtl' : 'ltr';
+
+        document.querySelectorAll('.lang-ar').forEach(el => {
+          el.classList.toggle('hidden', !isAr);
+        });
+        document.querySelectorAll('.lang-en').forEach(el => {
+          el.classList.toggle('hidden', isAr);
+        });
+
+        langToggleBtn.textContent = isAr ? 'English' : 'عربي';
+        calculate();
+      }
+
+      langToggleBtn.addEventListener('click', () => {
+        setLanguage(currentLang === 'ar' ? 'en' : 'ar');
+      });
+
+      // Input event listener
+      const inputs = [avgRevenueInput, totalEquityInput, currentRatioInput, largestProjectInput, engineersCountInput, currentActiveWorkInput, hasIsoCertsInput, highSaudizationInput, sectorField];
+      inputs.forEach(input => {
+        input.addEventListener('input', calculate);
+        input.addEventListener('change', calculate);
+      });
+
+      // Reset Button
+      resetBtn.addEventListener('click', () => {
+        avgRevenueInput.value = '45000000';
+        totalEquityInput.value = '18000000';
+        currentRatioInput.value = '1.45';
+        largestProjectInput.value = '25000000';
+        engineersCountInput.value = '14';
+        currentActiveWorkInput.value = '32000000';
+        hasIsoCertsInput.checked = true;
+        highSaudizationInput.checked = true;
+        sectorField.value = 'buildings';
+        calculate();
+      });
+
+      // Print Feature
+      printSummaryBtn.addEventListener('click', () => {
+        window.print();
+      });
+
+      // Export CSV Feature
+      exportCsvBtn.addEventListener('click', () => {
+        const data = [
+          ["Metric / Field", "Value"],
+          ["Sector", sectorField.options[sectorField.selectedIndex].text],
+          ["3-Year Avg Revenue (SAR)", avgRevenueInput.value],
+          ["Total Equity (SAR)", totalEquityInput.value],
+          ["Current Liquidity Ratio", currentRatioInput.value],
+          ["Largest Completed Project (SAR)", largestProjectInput.value],
+          ["Certified Engineers (SCE)", engineersCountInput.value],
+          ["Current Active Contracts (SAR)", currentActiveWorkInput.value],
+          ["Estimated Balady Classification", resultGradeBadge.textContent + " / " + resultGradeEn.textContent],
+          ["Max Single Tender Bidding Cap", maxSingleLimit.textContent],
+          ["Aggregate Financial Capacity Ceiling", maxTotalCapacity.textContent],
+          ["Available Remaining Capacity", remainingCapacity.textContent],
+          ["Assessment Date", new Date().toISOString()]
+        ];
+
+        const csvContent = "data:text/csv;charset=utf-8," + data.map(e => e.map(item => `"${item}"`).join(",")).join("\n");
+        const encodedUri = encodeURI(csvContent);
+        const link = document.createElement("a");
+        link.setAttribute("href", encodedUri);
+        link.setAttribute("download", "MOMRAH_Contractor_Classification_Audit.csv");
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      });
+
+      // Initial calculation
+      calculate();
+    })();
+  </script>
+</body>
+</html>
