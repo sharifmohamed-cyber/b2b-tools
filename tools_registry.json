@@ -628,5 +628,12 @@
     "title_ar": "حاسبة درجات تصنيف المقاولين وسقف الطاقة المالية (منصة بلدي)",
     "description_en": "Calculate your Balady contractor classification grade (1 to 5), project bidding limit, and aggregate financial capacity ceiling under MOMRAH regulations.",
     "date": "2026-12-22"
+  },
+  {
+    "slug": "saudi-etimad-performance-bond-and-final-guarantee-calculator",
+    "title_en": "Saudi Etimad Performance Bond & Final Guarantee Calculator",
+    "title_ar": "حاسبة الضمان النهائي وضمان حسن التنفيذ لمنصة اعتماد والمشاريع الحكومية",
+    "description_en": "Calculate Saudi government tender performance bond (5%), advance payment guarantee, and bank commission costs under GTPL regulations on Etimad.",
+    "date": "2026-12-22"
   }
 ]

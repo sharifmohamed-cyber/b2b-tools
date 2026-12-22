@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Saudi Etimad Performance Bond & Final Guarantee Calculator | حاسبة الضمان النهائي لمنصة اعتماد</title>
+  <meta name="description" content="Calculate Saudi Etimad final performance bond (5%), advance payment guarantee, issuance commission, and VAT under KSA Government Tender & Procurement Law (GTPL)." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#f0fdf4',
+              100: '#dcfce7',
+              500: '#16a34a',
+              600: '#15803d',
+              700: '#166534',
+              800: '#14532d',
+              900: '#0f3a21'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            arabic: ['Cairo', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    .font-ar { font-family: 'Cairo', sans-serif; }
+    .font-en { font-family: 'Inter', sans-serif; }
+    [dir="rtl"] .en-only { display: none; }
+    [dir="ltr"] .ar-only { display: none; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col">
+
+  <!-- Top Banner CTA -->
+  <div class="bg-gradient-to-r from-brand-900 via-brand-800 to-slate-900 text-white px-4 py-2.5 text-xs sm:text-sm font-medium sticky top-0 z-50 shadow-md">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+      <div class="flex items-center gap-2 text-center sm:text-left">
+        <span class="bg-amber-400 text-slate-900 px-2 py-0.5 rounded text-[10px] font-bold tracking-wider uppercase">KSA GTPL 2024</span>
+        <span class="en-only">Download Automated Saudi Government Tender Bid & Performance Bond Excel Master Toolkit</span>
+        <span class="ar-only font-ar">احصل على حقيبة إكسيل الاحترافية لحساب كفالات وضمانات منافسات منصة اعتماد ($29)</span>
+      </div>
+      <a href="https://gumroad.com" target="_blank" rel="noopener" class="bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold px-3 py-1 rounded transition whitespace-nowrap text-xs shadow inline-flex items-center gap-1.5">
+        <span>Get Template ($29)</span>
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+      </a>
+    </div>
+  </div>
+
+  <!-- Header Navigation -->
+  <header class="bg-white border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 py-4 sm:px-6 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-lg bg-brand-700 text-white flex items-center justify-center font-bold text-xl shadow">
+          ع
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight en-only">Etimad Performance Bond & Bank Guarantee Calculator</h1>
+          <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight ar-only font-ar">حاسبة الضمان النهائي وضمان حسن التنفيذ (منصة اعتماد)</h1>
+          <p class="text-xs text-slate-500 en-only">Government Tender & Procurement Law (Royal Decree M/128)</p>
+          <p class="text-xs text-slate-500 ar-only font-ar">وفق نظام المنافسات والمشتريات الحكومية السعودي الجديد ولائحته التنفيذية</p>
+        </div>
+      </div>
+      <button id="langToggleBtn" class="border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs sm:text-sm font-semibold px-3 py-1.5 rounded-lg transition">
+        العربية / English
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="max-w-7xl mx-auto px-4 py-6 sm:px-6 flex-1 w-full">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- Form Inputs Column (7 cols) -->
+      <div class="lg:col-span-7 space-y-6">
+        <div class="bg-white p-5 sm:p-6 rounded-xl border border-slate-200 shadow-sm">
+          <h2 class="text-lg font-bold text-slate-900 mb-4 pb-2 border-b border-slate-100 flex items-center justify-between">
+            <span class="en-only">1. Contract & Guarantee Parameters</span>
+            <span class="ar-only font-ar">١. محددات العقد والضمان البنكي</span>
+            <span class="text-xs font-normal text-brand-700 bg-brand-50 px-2 py-0.5 rounded border border-brand-200">KSA GTPL Art. 61-64</span>
+          </h2>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <!-- Contract Award Value -->
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-slate-700 mb-1">
+                <span class="en-only">Contract Award Value (SAR, Excluding or Including VAT)</span>
+                <span class="ar-only font-ar">قيمة ترسية العقد الإجمالية (ريال سعودي)</span>
+              </label>
+              <div class="relative rounded-md shadow-sm">
+                <input type="number" id="contractValue" value="5000000" min="1000" step="10000" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-lg text-slate-900 font-semibold focus:ring-2 focus:ring-brand-500 focus:outline-none pr-14 text-sm" />
+                <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-xs font-bold text-slate-400">SAR</div>
+              </div>
+              <p class="text-[11px] text-slate-500 mt-1 en-only">As stated in the official Etimad award letter.</p>
+              <p class="text-[11px] text-slate-500 mt-1 ar-only font-ar">القيمة المعتمدة في خطاب الترسية النهائي عبر منصة اعتماد الحكومية.</p>
+            </div>
+
+            <!-- Performance Bond Percentage -->
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">
+                <span class="en-only">Performance Bond Rate (%)</span>
+                <span class="ar-only font-ar">نسبة الضمان النهائي المطلوب (%)</span>
+              </label>
+              <select id="bondRatePercent" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-slate-900 font-medium focus:ring-2 focus:ring-brand-500 text-sm">
+                <option value="5" selected>5.0% - Standard GTPL Public Tender (النظامي 5%)</option>
+                <option value="10">10.0% - Direct Purchase / Critical Projects (الشراء المباشر 10%)</option>
+                <option value="0">0.0% - Exempt (SME up to 100k SAR or State Agency)</option>
+                <option value="custom">Custom Percentage (نسبة مخصصة)</option>
+              </select>
+            </div>
+
+            <!-- Custom Rate Input if custom selected -->
+            <div id="customRateDiv" class="hidden">
+              <label class="block text-xs font-semibold text-slate-700 mb-1">
+                <span class="en-only">Custom Guarantee Rate (%)</span>
+                <span class="ar-only font-ar">النسبة المئوية المخصصة للضمان (%)</span>
+              </label>
+              <input type="number" id="customRateVal" value="5.0" step="0.1" min="0" max="50" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-slate-900 text-sm" />
+            </div>
+
+            <!-- Advance Payment Guarantee Required? -->
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">
+                <span class="en-only">Advance Payment (الدفعة المقدمة)</span>
+                <span class="ar-only font-ar">ضمان الدفعة المقدمة (إن وجد)</span>
+              </label>
+              <select id="advancePayOption" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-slate-900 font-medium focus:ring-2 focus:ring-brand-500 text-sm">
+                <option value="0">No Advance Payment (بدون دفعة مقدمة)</option>
+                <option value="5">5% Advance Payment Guarantee</option>
+                <option value="10" selected>10% Standard Advance Payment Guarantee (10%)</option>
+                <option value="15">15% Maximum Non-Consulting Limit (15%)</option>
+                <option value="20">20% Maximum Direct Agreement Limit (20%)</option>
+              </select>
+            </div>
+
+            <!-- Contract / Bond Validity Duration (Months) -->
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">
+                <span class="en-only">Contract Duration (Months)</span>
+                <span class="ar-only font-ar">مدة تنفيذ العقد (بالأشهر)</span>
+              </label>
+              <input type="number" id="contractMonths" value="12" min="1" max="120" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-slate-900 text-sm" />
+            </div>
+
+            <!-- Defect Liability / Maintenance Period -->
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">
+                <span class="en-only">Maintenance / Liability Period (Months)</span>
+                <span class="ar-only font-ar">فترة الصيانة والضمان بعد التسليم الابتدائي</span>
+              </label>
+              <select id="maintenanceMonths" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-slate-900 text-sm">
+                <option value="0">None (Supply & Service only)</option>
+                <option value="12" selected>12 Months (1 Year - Standard Works / سنة واحدة)</option>
+                <option value="24">24 Months (2 Years - Electro-mechanical / سنتين)</option>
+                <option value="36">36 Months (3 Years / 3 سنوات)</option>
+              </select>
+            </div>
+          </div>
+
+          <h3 class="text-sm font-bold text-slate-900 mt-6 mb-3 pt-3 border-t border-slate-100 flex items-center justify-between">
+            <span class="en-only">2. Commercial Bank LG Pricing & Collateral</span>
+            <span class="ar-only font-ar">٢. عمولة البنك المصدر للكفالة ونسبة الهامش النقدي</span>
+          </h3>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-medium text-slate-700 mb-1">
+                <span class="en-only">Bank Commission (% p.a.)</span>
+                <span class="ar-only font-ar">عمولة البنك السنوية (% سنوي)</span>
+              </label>
+              <input type="number" id="bankCommissionRate" value="1.25" step="0.05" min="0.1" max="10" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-slate-900 text-sm" />
+              <span class="text-[10px] text-slate-400 en-only">Usually 0.75% - 2.5% p.a.</span>
+              <span class="text-[10px] text-slate-400 ar-only font-ar">عادة بين ٠٫٧٥٪ و ٢٫٥٪ سنوياً</span>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-700 mb-1">
+                <span class="en-only">Bank Issuance Fixed Fee (SAR)</span>
+                <span class="ar-only font-ar">رسوم إصدار مقطوعة (ريال)</span>
+              </label>
+              <input type="number" id="fixedBankFee" value="500" step="50" min="0" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-slate-900 text-sm" />
+              <span class="text-[10px] text-slate-400 en-only">Saudi Bank admin fee</span>
+              <span class="text-[10px] text-slate-400 ar-only font-ar">مصاريف فتح ملف مصرفي</span>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-700 mb-1">
+                <span class="en-only">Cash Margin / Retention (%)</span>
+                <span class="ar-only font-ar">التغطية النقدية المطلوبة (Cash Margin)</span>
+              </label>
+              <input type="number" id="cashMarginPercent" value="10" step="5" min="0" max="100" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-slate-900 text-sm" />
+              <span class="text-[10px] text-slate-400 en-only">Tied liquidity (0% to 100%)</span>
+              <span class="text-[10px] text-slate-400 ar-only font-ar">سيولة مجمدة بحساب الضمان</span>
+            </div>
+          </div>
+
+          <!-- Extension & Buffer Option -->
+          <div class="mt-4 pt-3 border-t border-slate-100 flex items-center gap-2">
+            <input type="checkbox" id="addGraceBuffer" checked class="w-4 h-4 text-brand-600 rounded border-slate-300 focus:ring-brand-500" />
+            <label for="addGraceBuffer" class="text-xs text-slate-600 cursor-pointer">
+              <span class="en-only">Include 60-day buffer post-provisional acceptance (Required by Saudi government entities before release)</span>
+              <span class="ar-only font-ar">إضافة فترة أمان 60 يوماً بعد التسليم الابتدائي (إجراء معتاد لدى الجهات الحكومية قبل الإفراج عن الخطاب)</span>
+            </label>
+          </div>
+
+        </div>
+
+        <!-- Quick Calculation Action Buttons -->
+        <div class="flex flex-wrap gap-3 items-center justify-between">
+          <button id="printSummaryBtn" class="bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 font-semibold px-4 py-2 rounded-lg text-sm flex items-center gap-2 transition">
+            <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+            <span class="en-only">Print Official Audit Summary</span>
+            <span class="ar-only font-ar">طباعة ملخص التدقيق البنكي</span>
+          </button>
+          <button id="exportCsvBtn" class="bg-slate-800 hover:bg-slate-900 text-white font-semibold px-4 py-2 rounded-lg text-sm flex items-center gap-2 transition">
+            <svg class="w-4 h-4 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            <span class="en-only">Export Guarantee Schedule (.CSV)</span>
+            <span class="ar-only font-ar">تصدير جدول التكاليف (CSV)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Output / Results Column (5 cols) -->
+      <div class="lg:col-span-5 space-y-6">
+        <div class="bg-white rounded-xl border border-brand-200 shadow-sm p-6 relative overflow-hidden">
+          <div class="absolute top-0 right-0 w-32 h-32 bg-brand-50 rounded-full blur-2xl -mr-10 -mt-10 pointer-events-none"></div>
+          
+          <div class="flex items-center justify-between mb-4">
+            <span class="text-xs font-bold tracking-wider uppercase text-brand-700 bg-brand-100/70 px-2.5 py-1 rounded">
+              <span class="en-only">Etimad Guarantee Breakdown</span>
+              <span class="ar-only font-ar">تفاصيل الكفالة المصرفية للترسية</span>
+            </span>
+            <span class="text-xs text-slate-500 font-mono">GTPL-M128</span>
+          </div>
+
+          <!-- Performance Bond Value Hero -->
+          <div class="p-4 bg-slate-900 rounded-xl text-white mb-4 shadow">
+            <div class="text-xs text-slate-400 font-medium en-only">Final Performance Bond (الضمان النهائي 5%)</div>
+            <div class="text-xs text-slate-400 font-medium ar-only font-ar">قيمة الضمان النهائي لحسن التنفيذ المالي (ريال)</div>
+            <div class="text-3xl font-extrabold tracking-tight text-amber-400 mt-1 font-mono" id="resFinalBondAmount">SAR 0.00</div>
+            <div class="text-[11px] text-slate-300 mt-1 flex justify-between">
+              <span class="en-only">Required within 10 days of notification</span>
+              <span class="ar-only font-ar">إلزامية التقديم خلال 10 أيام عمل من الترسية</span>
+              <span id="resBondPercentageLabel" class="font-bold text-amber-300">5%</span>
+            </div>
+          </div>
+
+          <!-- Sub Breakdown Grid -->
+          <div class="space-y-3 text-xs border-b border-slate-100 pb-4">
+            <div class="flex justify-between items-center py-1 border-b border-slate-50">
+              <span class="text-slate-600 en-only">Advance Payment Guarantee (if taken):</span>
+              <span class="text-slate-600 ar-only font-ar">ضمان الدفعة المقدمة المستحق:</span>
+              <span class="font-bold text-slate-900 font-mono text-sm" id="resAdvanceBondAmount">SAR 0.00</span>
+            </div>
+            <div class="flex justify-between items-center py-1 border-b border-slate-50">
+              <span class="text-slate-600 en-only">Total Guarantee Amount in Circulation:</span>
+              <span class="text-slate-600 ar-only font-ar">إجمالي الكفالات البنكية المعلقة:</span>
+              <span class="font-bold text-slate-900 font-mono text-sm" id="resTotalLgFaceValue">SAR 0.00</span>
+            </div>
+            <div class="flex justify-between items-center py-1 border-b border-slate-50">
+              <span class="text-slate-600 en-only">Estimated Total LG Validity (Days / Months):</span>
+              <span class="text-slate-600 ar-only font-ar">إجمالي مدة سريان خطاب الضمان:</span>
+              <span class="font-semibold text-slate-800 font-mono" id="resValidityDuration">0 Months</span>
+            </div>
+            <div class="flex justify-between items-center py-1 border-b border-slate-50">
+              <span class="text-slate-600 en-only">Total Bank Commission (Over Full Term):</span>
+              <span class="text-slate-600 ar-only font-ar">إجمالي تكلفة عمولة البنك للمدة كاملة:</span>
+              <span class="font-bold text-rose-600 font-mono text-sm" id="resBankCommissionCost">SAR 0.00</span>
+            </div>
+            <div class="flex justify-between items-center py-1 border-b border-slate-50">
+              <span class="text-slate-600 en-only">VAT on Bank Charges (15%):</span>
+              <span class="text-slate-600 ar-only font-ar">ضريبة القيمة المضافة لرسوم البنك (15%):</span>
+              <span class="font-mono font-medium text-slate-700" id="resVatOnBankFees">SAR 0.00</span>
+            </div>
+            <div class="flex justify-between items-center py-1">
+              <span class="text-slate-700 font-bold en-only">Total Out-of-Pocket Bank Financing Cost:</span>
+              <span class="text-slate-700 font-bold ar-only font-ar">صافي المصاريف البنكية والضريبية الفعلية:</span>
+              <span class="font-mono font-bold text-slate-900 text-sm" id="resTotalOutflowBank">SAR 0.00</span>
+            </div>
+          </div>
+
+          <!-- Cash Margin Requirement -->
+          <div class="mt-4 p-3.5 bg-amber-50 rounded-lg border border-amber-200">
+            <div class="flex justify-between items-start">
+              <div>
+                <h4 class="text-xs font-bold text-amber-900 en-only">Locked Cash Collateral (Tied Capital)</h4>
+                <h4 class="text-xs font-bold text-amber-900 ar-only font-ar">السيولة النقدية المحجوزة لدى البنك كرهن</h4>
+                <p class="text-[11px] text-amber-800 mt-0.5 en-only">Cash deposited into bank margin account during guarantee period.</p>
+                <p class="text-[11px] text-amber-800 mt-0.5 ar-only font-ar">رأس المال المجمد المقيد كهامش نقدي حتى إفراج منصة اعتماد.</p>
+              </div>
+              <div class="text-right">
+                <span class="text-sm font-extrabold text-amber-950 font-mono block" id="resCashMarginAmount">SAR 0.00</span>
+                <span class="text-[10px] text-amber-700" id="resCashMarginPercentText">10% of LG Face Value</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Legal Mandatory Disclaimer -->
+          <div class="mt-4 p-3 bg-slate-100 rounded text-[11px] text-slate-500 leading-relaxed border border-slate-200">
+            <strong class="text-slate-700 en-only">Statutory Notice:</strong>
+            <strong class="text-slate-700 ar-only font-ar">تنبيه نظامي هام:</strong>
+            <span class="en-only"> This calculator generates estimates in accordance with Saudi GTPL (Royal Decree M/128) and Ministry of Finance Etimad guidelines. Actual bank issuance fees, collateral requirements, and approval terms depend on corporate credit ratings, SAMA regulations, and individual banking agreements. Verified with your financial institution prior to signing government covenants.</span>
+            <span class="ar-only font-ar"> هذه المخرجات تعتبر تقديرات استرشادية وفق نظام المنافسات والمشتريات الحكومية السعودي ولوائحه التنفيذية. تختلف عمولة البنك ونسبة التغطية النقدية بحسب التصنيف الائتماني للمنشأة وسياسات البنك المركزي السعودي (ساما). يجب مراجعة البنك المعتمد قبل التوقيع.</span>
+          </div>
+
+          <!-- Conversion Card Link to Gumroad Master Template -->
+          <div class="mt-5 pt-4 border-t border-slate-200">
+            <a href="https://gumroad.com" target="_blank" rel="noopener" class="w-full block bg-gradient-to-r from-brand-700 to-brand-800 hover:from-brand-800 hover:to-brand-900 text-white font-bold text-center py-3 px-4 rounded-xl shadow-lg transition-transform hover:-translate-y-0.5">
+              <div class="text-sm flex items-center justify-center gap-1.5">
+                <span class="en-only">Get Offline VBA Automated Etimad Guarantee Model ($29)</span>
+                <span class="ar-only font-ar">تحميل نموذج إكسيل المالي المتكامل لضمانات اعتماد ($29)</span>
+              </div>
+              <div class="text-[11px] text-brand-200 font-normal mt-0.5 en-only">Multi-contract portfolio tracking, bank letter generator & cash flow forecast</div>
+              <div class="text-[11px] text-brand-200 font-normal mt-0.5 ar-only font-ar">إدارة محافظ الكفالات الحكومية ومتابعة خطابات الإفراج والتدفقات النقدية</div>
+            </a>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- Comprehensive In-Depth SEO Guide & FAQ Section (800+ Words) -->
+    <section class="mt-12 bg-white rounded-2xl border border-slate-200 p-6 sm:p-10 shadow-sm">
+      <div class="max-w-4xl mx-auto space-y-8">
+        
+        <div class="border-b border-slate-200 pb-6">
+          <h2 class="text-2xl font-extrabold text-slate-900 en-only">Comprehensive Guide to Saudi Etimad Performance Bonds & Bank Guarantees</h2>
+          <h2 class="text-2xl font-extrabold text-slate-900 ar-only font-ar">دليل شامل للضمان النهائي وحسن التنفيذ وفق نظام المنافسات والمشتريات الحكومية</h2>
+          <p class="text-sm text-slate-600 mt-2 leading-relaxed en-only">
+            Under the revised Government Tender and Procurement Law (GTPL - Royal Decree No. M/128, dated 13/11/1440H) and its Executive Regulations overseen by the Ministry of Finance, public sector contracting in Saudi Arabia mandates rigorous financial instruments to safeguard public funds. This operational guide provides contractors, procurement managers, and CFOs with deep technical clarity regarding final performance guarantees, advance payment letters of guarantee, bank underwriting fees, and release protocols via the Etimad portal.
+          </p>
+          <p class="text-sm text-slate-600 mt-2 leading-relaxed ar-only font-ar">
+            يُعد تقديم الضمان البنكي النهائي لحسن التنفيذ (Performance Bond) أحد المتطلبات القانونية الصارمة بموجب نظام المنافسات والمشتريات الحكومية الصادر بالمرسوم الملكي رقم (م/128) ولائحته التنفيذية. يهدف هذا الضمان لحماية المال العام وضمان التزام المتعاقد الفائز ببنود كراسة الشروط والمواصفات حتى التسليم الابتدائي والنهائي للمشروع عبر بوابة اعتماد.
+          </p>
+        </div>
+
+        <!-- Core Legal Clauses -->
+        <div class="space-y-4">
+          <h3 class="text-lg font-bold text-slate-900 en-only">1. Performance Bond Mandates: Articles 61, 62 & 63 of GTPL</h3>
+          <h3 class="text-lg font-bold text-slate-900 ar-only font-ar">١. الضوابط النظامية للضمان النهائي: المواد 61 و 62 و 63</h3>
+          <p class="text-sm text-slate-600 leading-relaxed en-only">
+            When an Etimad bid evaluation is concluded and an award decision is issued, the winning bidder must present an unconditional, irrevocable Letter of Guarantee (LG) issued by a licensed Saudi commercial bank operating under Saudi Central Bank (SAMA) supervision. Key structural criteria include:
+          </p>
+          <p class="text-sm text-slate-600 leading-relaxed ar-only font-ar">
+            فور إعلان قرار الترسية عبر منصة اعتماد، يُلزم المقاول أو المورد بتقديم خطاب ضمان نهائي غير مشروط وغير قابل للإلغاء صادر من أحد البنوك السعودية المرخصة من البنك المركزي السعودي (ساما). وتتلخص أهم القواعد النظامية فيما يلي:
+          </p>
+          
+          <ul class="list-disc list-inside text-sm text-slate-700 space-y-2 bg-slate-50 p-4 rounded-xl border border-slate-200">
+            <li>
+              <strong>Statutory Quantum:</strong> Typically 5% of the total awarded contract value. For direct purchase arrangements exceeding statutory minimums or high-urgency supplies, the procuring government entity may stipulate up to 10%.
+            </li>
+            <li>
+              <strong>Ten-Day Strict Delivery Window:</strong> Article 61 dictates that the contractor must furnish the final guarantee within <strong>10 business days</strong> from notification of award. An extension of an additional 10 business days may be granted by the government agency upon formal justification.
+            </li>
+            <li>
+              <strong>Forfeiture & Revocation:</strong> If the winning contractor fails to submit the performance guarantee within the specified timeframe, the government entity is statutorily authorized to revoke the award, confiscate the initial bid bond (usually 1% to 2%), and award the contract to the second-ranked competitor.
+            </li>
+            <li>
+              <strong>SME Exemptions:</strong> Micro and small enterprises (classified under Monsha'at) may be eligible for specific guarantee exemptions for small-scale supply contracts under SAR 100,000, depending on procurement agency policies.
+            </li>
+          </ul>
+        </div>
+
+        <!-- Advance Payment Mechanics -->
+        <div class="space-y-4">
+          <h3 class="text-lg font-bold text-slate-900 en-only">2. Advance Payment Guarantees (ضمان الدفعة المقدمة)</h3>
+          <h3 class="text-lg font-bold text-slate-900 ar-only font-ar">٢. آلية خطاب ضمان الدفعة المقدمة واستردادها</h3>
+          <p class="text-sm text-slate-600 leading-relaxed en-only">
+            Under Article 64, government entities may grant the contractor an advance payment upon contract signing to facilitate mobilization and materials purchasing. However, release of this liquidity is contingent upon the contractor providing a separate 100% matching bank guarantee covering the exact amount of the advance payment:
+          </p>
+          <div class="overflow-x-auto">
+            <table class="min-w-full text-xs text-left border border-slate-200 rounded-lg">
+              <thead class="bg-slate-100 text-slate-800 font-bold uppercase">
+                <tr>
+                  <th class="p-3 border-b">Contract Category</th>
+                  <th class="p-3 border-b">Advance Payment Limit</th>
+                  <th class="p-3 border-b">Guarantee Obligation</th>
+                  <th class="p-3 border-b">Amortization Protocol</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 text-slate-700">
+                <tr>
+                  <td class="p-3 font-semibold">Public Works / Construction</td>
+                  <td class="p-3">Up to 10% of contract (Cap: SAR 50M)</td>
+                  <td class="p-3">Equal (100% of advance amount)</td>
+                  <td class="p-3">Proportionally deducted from each monthly IPC</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-semibold">Direct Procurement</td>
+                  <td class="p-3">Up to 20% by MoF ministerial waiver</td>
+                  <td class="p-3">Equal (100% of advance amount)</td>
+                  <td class="p-3">Deducted on milestones until fully cleared</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-semibold">Consulting Services</td>
+                  <td class="p-3">Up to 5% - 10% of total advisory fee</td>
+                  <td class="p-3">Equal bank guarantee required</td>
+                  <td class="p-3">Recovered from deliverables invoices</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Formulas & Banking Cost Calculations -->
+        <div class="space-y-4">
+          <h3 class="text-lg font-bold text-slate-900 en-only">3. Mathematical Formula for Bank Commission & Working Capital Impact</h3>
+          <h3 class="text-lg font-bold text-slate-900 ar-only font-ar">٣. معادلات حساب عمولة البنك والاحتياطي المالي المطلوب</h3>
+          <p class="text-sm text-slate-600 leading-relaxed en-only">
+            Saudi commercial banks (such as SNB, Al Rajhi, Riyad Bank, BSFR, Alinma) calculate Letter of Guarantee (LG) issuance and quarterly maintenance commissions based on the face value of the instrument, corporate risk ratings, and the tenure in days.
+          </p>
+          <div class="bg-slate-900 text-slate-100 p-4 rounded-xl font-mono text-xs space-y-2 leading-relaxed">
+            <p class="text-amber-400 font-bold"># Core Formula Definitions:</p>
+            <p>Performance_Bond_Value (SAR) = Contract_Award_Value &times; Bond_Rate_Percentage (e.g., 5%)</p>
+            <p>Total_Tenure_Days = (Contract_Months &times; 30.416) + (Maintenance_Months &times; 30.416) + Buffer_Days (60)</p>
+            <p>Annualized_Bank_Fee = Total_LG_Face_Value &times; Bank_Commission_Rate_per_Annum</p>
+            <p>Total_Bank_Commission = Annualized_Bank_Fee &times; (Total_Tenure_Days / 365.25) + Fixed_Issuance_Fee</p>
+            <p>VAT_Amount = Total_Bank_Commission &times; 15%</p>
+            <p>Locked_Cash_Margin = Total_LG_Face_Value &times; Cash_Margin_Percentage</p>
+          </div>
+        </div>
+
+        <!-- Frequently Asked Questions -->
+        <div class="space-y-4">
+          <h3 class="text-lg font-bold text-slate-900 en-only">4. Frequently Asked Questions (FAQ)</h3>
+          <h3 class="text-lg font-bold text-slate-900 ar-only font-ar">٤. الأسئلة الشائعة حول ضمانات العقود الحكومية</h3>
+          
+          <div class="space-y-3">
+            <details class="bg-slate-50 border border-slate-200 rounded-lg p-3 cursor-pointer">
+              <summary class="font-bold text-xs sm:text-sm text-slate-800">
+                <span class="en-only">When is the final performance bond formally released back to the contractor?</span>
+                <span class="ar-only font-ar">متى يتم الإفراج النظامي عن الضمان النهائي واسترداده من الجهة الحكومية؟</span>
+              </summary>
+              <div class="mt-2 text-xs text-slate-600 leading-relaxed">
+                <p class="en-only">According to Article 63, the performance guarantee remains valid until the completion of the contract and provisional delivery (التسليم الابتدائي) for service/supply agreements, or until final handover (التسليم النهائي) post the 1-year defect liability maintenance period for works contracts. The government entity submits an electronic release notice via Etimad to the issuing bank.</p>
+                <p class="ar-only font-ar">وفق المادة 63، يُحتفظ بالضمان حتى إتمام تنفيذ العقد والاستلام الابتدائي في عقود التوريد والخدمات، أو حتى الاستلام النهائي بعد انتهاء مدة الصيانة (سنة على الأقل عادة) في عقود الأشغال العامة، وتخاطب الجهة الحكومية البنك إلكترونياً عبر اعتماد للإفراج عن الضمان.</p>
+              </div>
+            </details>
+
+            <details class="bg-slate-50 border border-slate-200 rounded-lg p-3 cursor-pointer">
+              <summary class="font-bold text-xs sm:text-sm text-slate-800">
+                <span class="en-only">Can a company reduce the value of the performance guarantee during execution?</span>
+                <span class="ar-only font-ar">هل يمكن تخفيض قيمة الضمان النهائي تدريجياً مع تقدم الإنجاز؟</span>
+              </summary>
+              <div class="mt-2 text-xs text-slate-600 leading-relaxed">
+                <p class="en-only">Under GTPL, performance bonds are strictly indivisible and must remain at the full 5% contract value until provisional handover. However, Advance Payment Guarantees can be progressively reduced quarterly or semi-annually as the government entity recovers advance amounts from validated Interim Payment Certificates (IPCs).</p>
+                <p class="ar-only font-ar">الأصل في نظام المنافسات أن الضمان النهائي لا يُخفض ويبقى بكامل قيمته حتى الاستلام الابتدائي. أما ضمان الدفعة المقدمة، فيمكن تخفيضه تدريجياً وبصفة دورية بقدر ما يتم استرداده واقتطاعه من المستخلصات المالية المعتمدة.</p>
+              </div>
+            </details>
+
+            <details class="bg-slate-50 border border-slate-200 rounded-lg p-3 cursor-pointer">
+              <summary class="font-bold text-xs sm:text-sm text-slate-800">
+                <span class="en-only">What happens if the contractor fails to renew an expiring performance bond?</span>
+                <span class="ar-only font-ar">ماذا يترتب على عدم تجديد الضمان النهائي قبل انتهاء تاريخ سريانه؟</span>
+              </summary>
+              <div class="mt-2 text-xs text-slate-600 leading-relaxed">
+                <p class="en-only">If a project suffers schedule extensions and the contractor neglects to renew the guarantee at least 30 days prior to expiry, the procuring entity is legally required to instruct the issuing bank to liquidate and confiscate the full face value into the Saudi Central Bank treasury account.</p>
+                <p class="ar-only font-ar">إذا تأخر المقاول عن تجديد الضمان قبل انتهاء صلاحيته بـ 30 يوماً عند تمديد مدة العقد، يحق للجهة الحكومية مخاطبة البنك لمصادرة وتسييل قيمة الضمان فوراً وتحويلها إلى خزينة الدولة لحين تصحيح الوضع.</p>
+              </div>
+            </details>
+          </div>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 mt-12 py-6 text-center text-xs text-slate-500">
+    <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="en-only">&copy; 2024 Saudi Etimad Guarantee Architect. Based on KSA Procurement Law M/128.</div>
+      <div class="ar-only font-ar">&copy; 2024 حاسبة الضمانات المالية لمنافسات منصة اعتماد - مرخصة للمنشآت والمقاولين بالسعودية</div>
+      <div class="flex items-center gap-4 text-xs font-semibold text-slate-600">
+        <a href="https://gumroad.com" target="_blank" class="hover:text-brand-700">Excel Master Toolkit</a>
+        <a href="#" onclick="window.print(); return false;" class="hover:text-brand-700">Print Spec Sheet</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Calculation & Interaction Engine -->
+  <script>
+    // Language Switcher Logic
+    const htmlEl = document.documentElement;
+    const langToggleBtn = document.getElementById('langToggleBtn');
+    let currentLang = 'en';
+
+    langToggleBtn.addEventListener('click', () => {
+      if (currentLang === 'en') {
+        currentLang = 'ar';
+        htmlEl.setAttribute('dir', 'rtl');
+        htmlEl.setAttribute('lang', 'ar');
+        document.body.classList.remove('font-sans');
+        document.body.classList.add('font-arabic');
+      } else {
+        currentLang = 'en';
+        htmlEl.setAttribute('dir', 'ltr');
+        htmlEl.setAttribute('lang', 'en');
+        document.body.classList.remove('font-arabic');
+        document.body.classList.add('font-sans');
+      }
+      recalculate();
+    });
+
+    // Input DOM Elements
+    const contractValueInput = document.getElementById('contractValue');
+    const bondRatePercentSelect = document.getElementById('bondRatePercent');
+    const customRateDiv = document.getElementById('customRateDiv');
+    const customRateValInput = document.getElementById('customRateVal');
+    const advancePayOptionSelect = document.getElementById('advancePayOption');
+    const contractMonthsInput = document.getElementById('contractMonths');
+    const maintenanceMonthsSelect = document.getElementById('maintenanceMonths');
+    const bankCommissionRateInput = document.getElementById('bankCommissionRate');
+    const fixedBankFeeInput = document.getElementById('fixedBankFee');
+    const cashMarginPercentInput = document.getElementById('cashMarginPercent');
+    const addGraceBufferCheck = document.getElementById('addGraceBuffer');
+
+    // Output DOM Elements
+    const resFinalBondAmount = document.getElementById('resFinalBondAmount');
+    const resBondPercentageLabel = document.getElementById('resBondPercentageLabel');
+    const resAdvanceBondAmount = document.getElementById('resAdvanceBondAmount');
+    const resTotalLgFaceValue = document.getElementById('resTotalLgFaceValue');
+    const resValidityDuration = document.getElementById('resValidityDuration');
+    const resBankCommissionCost = document.getElementById('resBankCommissionCost');
+    const resVatOnBankFees = document.getElementById('resVatOnBankFees');
+    const resTotalOutflowBank = document.getElementById('resTotalOutflowBank');
+    const resCashMarginAmount = document.getElementById('resCashMarginAmount');
+    const resCashMarginPercentText = document.getElementById('resCashMarginPercentText');
+
+    function formatSAR(val) {
+      return 'SAR ' + val.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function recalculate() {
+      const contractVal = Math.max(0, parseFloat(contractValueInput.value) || 0);
+      
+      // Bond Percentage
+      let bondRate = 5;
+      if (bondRatePercentSelect.value === 'custom') {
+        customRateDiv.classList.remove('hidden');
+        bondRate = Math.max(0, parseFloat(customRateValInput.value) || 0);
+      } else {
+        customRateDiv.classList.add('hidden');
+        bondRate = parseFloat(bondRatePercentSelect.value) || 0;
+      }
+
+      const advanceRate = parseFloat(advancePayOptionSelect.value) || 0;
+      const contractMonths = Math.max(1, parseFloat(contractMonthsInput.value) || 1);
+      const maintenanceMonths = parseFloat(maintenanceMonthsSelect.value) || 0;
+      const bankCommRatePa = (parseFloat(bankCommissionRateInput.value) || 0) / 100;
+      const fixedFee = Math.max(0, parseFloat(fixedBankFeeInput.value) || 0);
+      const cashMarginRate = (parseFloat(cashMarginPercentInput.value) || 0) / 100;
+      const hasBuffer = addGraceBufferCheck.checked;
+
+      // 1. Bond Calculations
+      const finalBondVal = contractVal * (bondRate / 100);
+      const advanceBondVal = contractVal * (advanceRate / 100);
+      const totalLgFaceValue = finalBondVal + advanceBondVal;
+
+      // 2. Tenures
+      const totalMonths = contractMonths + maintenanceMonths;
+      const graceDays = hasBuffer ? 60 : 0;
+      const totalDays = Math.round((totalMonths * 30.416) + graceDays);
+      const totalYearsEquivalent = totalDays / 365.25;
+
+      // 3. Bank Charges
+      // Final bond runs for contract + maintenance + grace
+      const finalBondAnnualFee = finalBondVal * bankCommRatePa;
+      const finalBondCommTotal = finalBondAnnualFee * totalYearsEquivalent;
+
+      // Advance payment guarantee typically amortizes during contract execution only (avg balance ~ 50% or full during first half)
+      // Standard banking pricing holds advance guarantee through contract duration
+      const advanceYearsEquivalent = Math.max(0.5, (contractMonths * 30.416 + (hasBuffer ? 30 : 0)) / 365.25);
+      const advanceBondCommTotal = advanceBondVal * bankCommRatePa * advanceYearsEquivalent;
+
+      const combinedCommission = finalBondCommTotal + advanceBondCommTotal + fixedFee;
+      const vatAmount = combinedCommission * 0.15;
+      const totalBankFinancingCost = combinedCommission + vatAmount;
+
+      // 4. Cash Margin (Liquid Collateral Locked)
+      const lockedCash = totalLgFaceValue * cashMarginRate;
+
+      // Update DOM
+      resFinalBondAmount.textContent = formatSAR(finalBondVal);
+      resBondPercentageLabel.textContent = bondRate + '% of Contract';
+      resAdvanceBondAmount.textContent = formatSAR(advanceBondVal);
+      resTotalLgFaceValue.textContent = formatSAR(totalLgFaceValue);
+      
+      if (currentLang === 'ar') {
+        resValidityDuration.textContent = `${totalMonths} شهر (${totalDays} يوم)`;
+        resCashMarginPercentText.textContent = `${(cashMarginRate * 100).toFixed(0)}% من إجمالي قيمة الكفالة`;
+      } else {
+        resValidityDuration.textContent = `${totalMonths} M (${totalDays} Days)`;
+        resCashMarginPercentText.textContent = `${(cashMarginRate * 100).toFixed(0)}% of LG Face Value`;
+      }
+
+      resBankCommissionCost.textContent = formatSAR(combinedCommission);
+      resVatOnBankFees.textContent = formatSAR(vatAmount);
+      resTotalOutflowBank.textContent = formatSAR(totalBankFinancingCost);
+      resCashMarginAmount.textContent = formatSAR(lockedCash);
+    }
+
+    // Event Listeners for Live Computation
+    [contractValueInput, bondRatePercentSelect, customRateValInput, advancePayOptionSelect,
+     contractMonthsInput, maintenanceMonthsSelect, bankCommissionRateInput, fixedBankFeeInput,
+     cashMarginPercentInput, addGraceBufferCheck].forEach(el => {
+      el.addEventListener('input', recalculate);
+      el.addEventListener('change', recalculate);
+    });
+
+    // Initial run
+    recalculate();
+
+    // Print Summary Feature
+    document.getElementById('printSummaryBtn').addEventListener('click', () => {
+      window.print();
+    });
+
+    // CSV Export Feature
+    document.getElementById('exportCsvBtn').addEventListener('click', () => {
+      const contractVal = parseFloat(contractValueInput.value) || 0;
+      const bondAmt = resFinalBondAmount.textContent.replace(/[^0-9.-]+/g, "");
+      const advanceAmt = resAdvanceBondAmount.textContent.replace(/[^0-9.-]+/g, "");
+      const totalLg = resTotalLgFaceValue.textContent.replace(/[^0-9.-]+/g, "");
+      const commission = resBankCommissionCost.textContent.replace(/[^0-9.-]+/g, "");
+      const vat = resVatOnBankFees.textContent.replace(/[^0-9.-]+/g, "");
+      const totalCost = resTotalOutflowBank.textContent.replace(/[^0-9.-]+/g, "");
+      const margin = resCashMarginAmount.textContent.replace(/[^0-9.-]+/g, "");
+
+      const csvContent = "data:text/csv;charset=utf-8," 
+        + "Parameter,Value (SAR / Days)\n"
+        + `Contract Value awarded,${contractVal}\n`
+        + `Performance Bond (Face Value),${bondAmt}\n`
+        + `Advance Payment Guarantee,${advanceAmt}\n`
+        + `Total Combined LG Commitments,${totalLg}\n`
+        + `Total Bank Issuance Commission,${commission}\n`
+        + `KSA VAT on Bank Fees (15%),${vat}\n`
+        + `Total Direct Bank Outflow,${totalCost}\n`
+        + `Tied Cash Margin Collateral,${margin}\n`
+        + `Standard Reference,Saudi Government Tender & Procurement Law (GTPL)\n`;
+
+      const encodedUri = encodeURI(csvContent);
+      const link = document.createElement("a");
+      link.setAttribute("href", encodedUri);
+      link.setAttribute("download", `Etimad_Performance_Bond_Summary_${Date.now()}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    });
+  </script>
+</body>
+</html>
