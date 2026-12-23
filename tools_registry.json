@@ -642,5 +642,12 @@
     "title_ar": "حساب بلاغات إصابات العمل وتعويضاتها حسب نظام العمل السعودي وقيوة",
     "description_en": "Calculate work injury compensation, temporary disability pay, permanent disability shares, and GOSI occupational hazard claims under Saudi Labor Law.",
     "date": "2026-12-23"
+  },
+  {
+    "slug": "saudi-supply-chain-financing-and-factoring-cost-calculator",
+    "title_en": "Saudi Supply Chain Financing & Invoice Factoring Cost Calculator",
+    "title_ar": "حاسبة تمويل سلاسل الإمداد وخصم الفواتير التجارية في السعودية",
+    "description_en": "Calculate invoice factoring fees, reserve retention, SAMA APR, and net liquidity for Saudi SME corporate receivables and supply chain finance.",
+    "date": "2026-12-23"
   }
 ]

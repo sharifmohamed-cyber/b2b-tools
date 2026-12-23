@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Saudi Supply Chain Financing & Invoice Factoring Calculator | حاسبة خصم الفواتير وتمويل سلاسل الإمداد</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        cairo: ['Cairo', 'sans-serif'],
+                        inter: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            500: '#22c55e',
+                            600: '#16a34a',
+                            700: '#15803d',
+                            800: '#166534',
+                            900: '#14532d',
+                        },
+                        finance: {
+                            navy: '#0f172a',
+                            slate: '#1e293b',
+                            gold: '#d97706',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Cairo', 'Inter', sans-serif;
+        }
+        [dir="ltr"] body {
+            font-family: 'Inter', 'Cairo', sans-serif;
+        }
+        .num-ar { font-feature-settings: "tnum"; }
+        @media print {
+            .no-print { display: none !important; }
+            .print-only { display: block !important; }
+            body { background: #ffffff !important; color: #000000 !important; }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Sticky Promotional Top Bar -->
+    <div class="no-print bg-gradient-to-r from-emerald-900 via-finance-slate to-slate-900 text-white text-xs md:text-sm py-2.5 px-4 shadow-md sticky top-0 z-50 border-b border-emerald-500/30">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+            <div class="flex items-center gap-2 text-center sm:text-start">
+                <span class="bg-emerald-500 text-slate-950 font-black px-2 py-0.5 rounded text-xs uppercase tracking-wide">SAMA / Fintech</span>
+                <span id="topbar-text">نموذج إكسيل المتقدم لحساب تكاليف خصم الفواتير وإدارة التدفقات النقدية (متوافق مع البنوك وشركات الفنتك)</span>
+            </div>
+            <a href="https://gumroad.com" target="_blank" class="inline-flex items-center gap-1.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-3.5 py-1 rounded shadow transition-all transform hover:scale-105">
+                <span id="topbar-cta">تحميل شيت الإكسيل الشامل (29$)</span>
+                <svg class="w-4 h-4 rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+            </a>
+        </div>
+    </div>
+
+    <!-- Navbar -->
+    <header class="no-print bg-white border-b border-slate-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-emerald-600 flex items-center justify-center text-white shadow-md shadow-emerald-500/20">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold text-slate-900 leading-tight" id="nav-title">حاسبة خصم الفواتير وتمويل سلاسل الإمداد</h1>
+                    <p class="text-xs text-slate-500 hidden sm:block" id="nav-subtitle">حساب معدل النسبة السنوي (APR)، الهامش المحتجز، والتكلفة الفعلية للتمويل</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2.5">
+                <button id="langToggleBtn" onclick="toggleLanguage()" class="px-3.5 py-1.5 border border-slate-300 rounded-lg text-xs font-semibold text-slate-700 hover:bg-slate-100 transition flex items-center gap-1.5">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"/></svg>
+                    <span id="langLabel">English</span>
+                </button>
+                <button onclick="window.print()" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                    <span id="print-btn-label">طباعة تقرير</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Body Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-grow">
+        
+        <!-- Header Intro -->
+        <div class="mb-8 text-center sm:text-start">
+            <div class="inline-flex items-center gap-2 bg-emerald-50 text-emerald-800 text-xs font-bold px-3 py-1 rounded-full border border-emerald-200 mb-2.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                <span id="badge-text">معايير البنك المركزي السعودي (ساما) ومنصات التمويل الجماعي والفنتك (ليندو، منافع، رقمية)</span>
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight" id="header-heading">تحليل التدفق النقدي والتكلفة الفعلية لخصم فواتير الموردين</h2>
+            <p class="mt-1 text-sm sm:text-base text-slate-600 max-w-3xl" id="header-desc">احسب بدقة الدفعة المقدمة الفورية، الهامش المحتجز كضمان، رسوم المعالجة، والخصم المالي الشهري، مع قياس معدل النسبة السنوي الفعلي (APR) وفق متطلبات الإفصاح المالي في المملكة العربية السعودية.</p>
+        </div>
+
+        <!-- Interactive Calculator Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            
+            <!-- Input Form Card (7 Cols) -->
+            <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
+                <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-6">
+                    <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2" id="form-heading">
+                        <span class="p-1.5 bg-emerald-100 text-emerald-700 rounded-lg">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+                        </span>
+                        <span>بيانات الفاتورة وشروط جهة التمويل</span>
+                    </h3>
+                    <button type="button" onclick="resetDefaults()" class="text-xs font-semibold text-emerald-600 hover:text-emerald-800 transition" id="reset-btn">إعادة ضبط الافتراضيات</button>
+                </div>
+
+                <form id="factoringForm" class="space-y-5" onsubmit="event.preventDefault();">
+                    <!-- Gross Invoice Amount -->
+                    <div>
+                        <div class="flex justify-between items-center mb-1.5">
+                            <label class="text-sm font-bold text-slate-700" for="invoiceAmount" id="lbl-inv-amount">إجمالي قيمة الفاتورة شاملة الضريبة (ر.س)</label>
+                            <span class="text-xs text-slate-400 font-medium" id="sub-inv-amount">Gross Invoice Value (SAR)</span>
+                        </div>
+                        <div class="relative rounded-xl shadow-sm">
+                            <input type="number" id="invoiceAmount" value="500000" min="1000" step="1000" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 text-slate-900 font-bold text-base transition">
+                            <div class="absolute inset-y-0 ltr:right-0 rtl:left-0 flex items-center px-4 pointer-events-none text-slate-400 font-bold text-xs">SAR</div>
+                        </div>
+                    </div>
+
+                    <!-- Grid for Advance Rate & Payment Tenor -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <div class="flex justify-between items-center mb-1.5">
+                                <label class="text-sm font-bold text-slate-700" for="advanceRate" id="lbl-adv-rate">نسبة الدفعة المقدمة (Advance %)</label>
+                                <span class="text-xs font-bold text-emerald-600" id="advRateDisplay">80%</span>
+                            </div>
+                            <input type="range" id="advanceRate" min="50" max="95" step="5" value="80" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-emerald-600">
+                            <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+                                <span>50%</span>
+                                <span>80% (معتاد)</span>
+                                <span>95%</span>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between items-center mb-1.5">
+                                <label class="text-sm font-bold text-slate-700" for="paymentTenor" id="lbl-tenor">فترة السداد المتوقعة (بالأيام)</label>
+                                <span class="text-xs text-slate-400" id="sub-tenor">Tenor / Days to Pay</span>
+                            </div>
+                            <div class="relative rounded-xl shadow-sm">
+                                <input type="number" id="paymentTenor" value="90" min="15" max="180" step="5" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 text-slate-900 font-semibold transition">
+                                <div class="absolute inset-y-0 ltr:right-0 rtl:left-0 flex items-center px-3.5 pointer-events-none text-slate-400 text-xs font-bold" id="tenor-unit">يوم / Days</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Financing Discount Rate & Structure -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+                        <div>
+                            <div class="flex justify-between items-center mb-1.5">
+                                <label class="text-sm font-bold text-slate-700" for="discountRate" id="lbl-disc-rate">معدل الخصم الشهري (%)</label>
+                                <span class="text-xs text-slate-400" id="sub-disc-rate">Monthly Factor Fee</span>
+                            </div>
+                            <div class="relative rounded-xl shadow-sm">
+                                <input type="number" id="discountRate" value="1.25" min="0.2" max="5.0" step="0.05" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 text-slate-900 font-semibold transition">
+                                <div class="absolute inset-y-0 ltr:right-0 rtl:left-0 flex items-center px-3.5 pointer-events-none text-slate-400 text-xs font-bold">% / mo</div>
+                            </div>
+                            <p class="text-[11px] text-slate-400 mt-1" id="disc-hint">يتراوح عادة بين 0.9% إلى 1.75% شهرياً لدى منصات الفنتك</p>
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between items-center mb-1.5">
+                                <label class="text-sm font-bold text-slate-700" for="originationFeeRate" id="lbl-orig-fee">رسوم التأسيس والمنصة (%)</label>
+                                <span class="text-xs text-slate-400" id="sub-orig-fee">Origination / Admin Fee</span>
+                            </div>
+                            <div class="relative rounded-xl shadow-sm">
+                                <input type="number" id="originationFeeRate" value="0.75" min="0" max="5.0" step="0.05" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 text-slate-900 font-semibold transition">
+                                <div class="absolute inset-y-0 ltr:right-0 rtl:left-0 flex items-center px-3.5 pointer-events-none text-slate-400 text-xs font-bold">% Flat</div>
+                            </div>
+                            <p class="text-[11px] text-slate-400 mt-1" id="orig-hint">رسوم المنصة الإدارية لمرة واحدة تُحسب من إجمالي الفاتورة</p>
+                        </div>
+                    </div>
+
+                    <!-- Financing Mechanism & Recourse -->
+                    <div class="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-3">
+                        <span class="text-xs font-bold text-slate-800 block uppercase tracking-wider" id="lbl-recourse-opt">طبيعة التمويل والرجوع القانوني (Recourse Type)</span>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <label class="flex items-center gap-3 p-3 bg-white border border-slate-200 rounded-lg cursor-pointer hover:border-emerald-500 transition">
+                                <input type="radio" name="recourseType" value="with_recourse" checked class="accent-emerald-600">
+                                <div class="text-xs">
+                                    <span class="font-bold text-slate-800 block" id="lbl-with-recourse">بحق الرجوع (With Recourse)</span>
+                                    <span class="text-slate-500" id="desc-with-recourse">المورد يضمن سداد العميل (تكلفة أقل)</span>
+                                </div>
+                            </label>
+                            <label class="flex items-center gap-3 p-3 bg-white border border-slate-200 rounded-lg cursor-pointer hover:border-emerald-500 transition">
+                                <input type="radio" name="recourseType" value="non_recourse" class="accent-emerald-600">
+                                <div class="text-xs">
+                                    <span class="font-bold text-slate-800 block" id="lbl-non-recourse">بدون حق الرجوع (Non-Recourse)</span>
+                                    <span class="text-slate-500" id="desc-non-recourse">الجهة الممولة تتحمل خطر التعثر (+0.5% مخاطر)</span>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- VAT Option on Fees -->
+                    <div class="flex items-center justify-between pt-2">
+                        <div class="flex items-center gap-2">
+                            <input type="checkbox" id="includeVatOnFees" checked class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500">
+                            <label for="includeVatOnFees" class="text-xs font-semibold text-slate-700 cursor-pointer" id="lbl-vat-fees">احتساب ضريبة القيمة المضافة (15% VAT) على رسوم الخدمات الإدارية والمنصة</label>
+                        </div>
+                        <span class="text-[11px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded font-mono">ZATCA Reg</span>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Results & Breakdown Panel (5 Cols) -->
+            <div class="lg:col-span-5 space-y-6">
+                
+                <!-- Cash Summary Card -->
+                <div class="bg-gradient-to-br from-slate-900 via-finance-navy to-slate-950 text-white rounded-2xl p-6 sm:p-7 shadow-xl border border-slate-800 relative overflow-hidden">
+                    <div class="absolute -right-12 -top-12 w-40 h-40 bg-emerald-500/10 rounded-full blur-2xl pointer-events-none"></div>
+                    
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <p class="text-xs font-bold text-emerald-400 uppercase tracking-widest" id="res-card-label">صافي السيولة النقدية الفورية (اليوم الأول)</p>
+                            <h3 class="text-3xl sm:text-4xl font-black mt-1 text-white tracking-tight" id="resImmediateCash">0.00 <span class="text-lg font-bold text-emerald-400">SAR</span></h3>
+                        </div>
+                        <span class="bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs font-bold px-2.5 py-1 rounded-lg" id="resAdvancePctBadge">80% تمويل</span>
+                    </div>
+
+                    <p class="text-xs text-slate-300 border-t border-slate-800 pt-3 leading-relaxed" id="resImmediateSubtext">
+                        مبلغ السيولة المودع فوراً بحساب الشركة البنكي بعد استقطاع رسوم التأسيس ومقدم الخصم.
+                    </p>
+
+                    <!-- Metric Cards Inside Box -->
+                    <div class="grid grid-cols-2 gap-3 mt-5 pt-4 border-t border-slate-800/80">
+                        <div class="bg-slate-800/60 p-3 rounded-xl border border-slate-700/50">
+                            <span class="text-[11px] text-slate-400 block" id="res-lbl-reserve">الهامش المحتجز (الضمان)</span>
+                            <span class="text-base font-bold text-amber-400 block mt-0.5" id="resReserveAmount">0.00 SAR</span>
+                            <span class="text-[10px] text-slate-400" id="res-sub-reserve">يُصرف عند سداد العميل</span>
+                        </div>
+                        <div class="bg-slate-800/60 p-3 rounded-xl border border-slate-700/50">
+                            <span class="text-[11px] text-slate-400 block" id="res-lbl-apr">معدل النسبة السنوي (APR)</span>
+                            <span class="text-base font-bold text-emerald-300 block mt-0.5" id="resAprRate">0.00%</span>
+                            <span class="text-[10px] text-slate-400" id="res-sub-apr">المعيار السنوي الفعلي (ساما)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cost Breakdown Table Card -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+                    <h4 class="text-sm font-bold text-slate-900 mb-4 pb-2 border-b border-slate-100 flex items-center justify-between">
+                        <span id="cost-breakdown-title">تفصيل تكاليف التمويل والخصومات</span>
+                        <span class="text-xs font-normal text-slate-500" id="cost-cur-lbl">العملة: ريال سعودي</span>
+                    </h4>
+
+                    <div class="space-y-3 text-xs sm:text-sm">
+                        <div class="flex justify-between items-center text-slate-600">
+                            <span id="row-gross-inv">إجمالي قيمة الفاتورة</span>
+                            <span class="font-bold text-slate-900" id="tableGrossInv">0.00</span>
+                        </div>
+                        <div class="flex justify-between items-center text-slate-600">
+                            <span id="row-gross-adv">قيمة الدفعة المقدمة المعتمدة</span>
+                            <span class="font-semibold text-slate-800" id="tableGrossAdv">0.00</span>
+                        </div>
+                        <div class="flex justify-between items-center text-rose-600">
+                            <span id="row-factor-fee">تكلفة خصم التمويل الدورية (Discount)</span>
+                            <span class="font-bold" id="tableFactorFee">-0.00</span>
+                        </div>
+                        <div class="flex justify-between items-center text-rose-600">
+                            <span id="row-admin-fee">رسوم المعالجة والمنصة الإدارية</span>
+                            <span class="font-bold" id="tableAdminFee">-0.00</span>
+                        </div>
+                        <div class="flex justify-between items-center text-rose-600">
+                            <span id="row-vat-fee">ضريبة القيمة المضافة (15% على الرسوم)</span>
+                            <span class="font-bold" id="tableVatFee">-0.00</span>
+                        </div>
+                        <div class="pt-3 border-t border-slate-200 flex justify-between items-center font-bold text-slate-900 text-sm">
+                            <span id="row-total-cost">إجمالي التكلفة المالية للعملية</span>
+                            <span class="text-rose-600" id="tableTotalCost">0.00</span>
+                        </div>
+                        <div class="flex justify-between items-center text-emerald-700 bg-emerald-50 p-2 rounded-lg font-bold text-xs">
+                            <span id="row-final-release">الدفعة المتبقية عند سداد العميل (Rebate)</span>
+                            <span id="tableFinalRelease">0.00</span>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="mt-6 pt-4 border-t border-slate-100 flex flex-col sm:flex-row gap-2.5">
+                        <button onclick="exportCSV()" class="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl transition">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                            <span id="btn-export-csv">تصدير جدول التسوية (CSV)</span>
+                        </button>
+                        <a href="https://gumroad.com" target="_blank" class="flex-1 flex items-center justify-center gap-1.5 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-md shadow-emerald-600/20 transition">
+                            <span id="btn-excel-template">شيت النماذج الشامل ($29)</span>
+                            <svg class="w-4 h-4 rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Official Regulatory Disclaimer -->
+                <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 text-xs text-amber-900 leading-relaxed">
+                    <div class="flex items-start gap-2">
+                        <svg class="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                        <div>
+                            <span class="font-bold block" id="disclaimer-title">إخلاء مسؤولية تنظيمي ومالي:</span>
+                            <p id="disclaimer-text">تعتبر نتائج هذه الحاسبة تقديرات استرشادية مبنية على الأعراف المصرفية وقواعد الإفصاح الصادرة عن البنك المركزي السعودي (SAMA). تختلف الرسوم وهوامش الربح وشروط حق الرجوع الفعلي وفق التقييم الائتماني لكل عميل لدى شركات التمويل المرخصة ومنصات التقنية المالية، ويجب الرجوع لعقد التسهيلات النهائي والأنظمة السارية قبل توقيع أي اتفاقية تجارية.</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Comprehensive 800+ Word Educational & SEO Guide -->
+        <section class="mt-16 bg-white rounded-2xl border border-slate-200 p-6 sm:p-10 shadow-sm">
+            
+            <div class="max-w-4xl mx-auto space-y-10 text-slate-700 leading-relaxed">
+                
+                <!-- Title & Overview -->
+                <div>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-4" id="seo-h2-1">الدليل الشامل لتمويل سلاسل الإمداد وخصم الفواتير التجارية للشركات السعودية</h2>
+                    <p class="text-sm sm:text-base text-slate-600 leading-relaxed" id="seo-p-1">
+                        يُعد تمويل سلاسل الإمداد (Supply Chain Finance - SCF) وخصم الفواتير التجارية (Invoice Factoring / Reverse Factoring) من أسرع حلول السيولة النقدية نمواً في المملكة العربية السعودية، مدعوماً برؤية المملكة 2030 وبرامج تطوير القطاع المالي المعتمدة من البنك المركزي السعودي (ساما) وهيئة السوق المالية، بالإضافة إلى مبادرات الهيئة العامة للمنشآت الصغيرة والمتوسطة (منشآت) وبرنامج كفالة.
+                    </p>
+                </div>
+
+                <!-- How Invoice Factoring Works in KSA -->
+                <div class="border-t border-slate-100 pt-8">
+                    <h3 class="text-xl font-bold text-slate-900 mb-3" id="seo-h3-1">ما هو الفرق بين خصم الفواتير (Factoring) وتمويل سلاسل الإمداد العكسي (Reverse Factoring)؟</h3>
+                    <p class="text-sm mb-4 leading-relaxed" id="seo-p-2">
+                        في بيئة الأعمال السعودية ومشاريع التوريد الحكومية التابعة لمنصة "اعتماد" أو عقود الشركات الكبرى (مثل أرامكو، سابك، الاتصالات السعودية، وروشن)، يواجه المقاولون والموردون فترات تحصيل تتراوح بين 60 إلى 120 يوماً. يتميز التمويل بالآتي:
+                    </p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                            <h4 class="font-bold text-slate-900 text-sm mb-1.5" id="box1-title">1. خصم الفواتير التقليدي (Invoice Factoring)</h4>
+                            <p class="text-xs text-slate-600" id="box1-desc">يقوم المورد ببيع أو رهن مستحقات الفاتورة المعتمدة لشركة تمويل أو منصة فنتك مرخصة للحصول على سيولة فورية تصل إلى 80%-90% من القيمة، ويتحمل المورد تكلفة الفائدة ومصاريف التأسيس.</p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                            <h4 class="font-bold text-slate-900 text-sm mb-1.5" id="box2-title">2. تمويل الموردين العكسي (Reverse Factoring)</h4>
+                            <p class="text-xs text-slate-600" id="box2-desc">تبادر به الشركة الكبرى المشترية (Anchor Buyer) لدعم شبكة مورديها، حيث تستند شركة التمويل إلى الجدارة الائتمانية للشركة المشترية، مما يمنح المورد الصغير هوامش ربح منخفضة جداً تمكنه من الاستمرار بدون تعثر تشغيلي.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Mathematical Formulas & APR -->
+                <div class="border-t border-slate-100 pt-8">
+                    <h3 class="text-xl font-bold text-slate-900 mb-3" id="seo-h3-2">المعادلات الرياضية لحساب تكلفة الخصم ومعدل النسبة السنوي (APR)</h3>
+                    <p class="text-sm mb-4 leading-relaxed" id="seo-p-3">
+                        تعتمد الحاسبة على القواعد الصادرة عن البنك المركزي السعودي لحساب التكلفة الفعلية ومعدل النسبة السنوي بما يضمن حماية المنشآت وتوفير الشفافية الكاملة قبل التعاقد:
+                    </p>
+                    <div class="space-y-3 font-mono text-xs bg-slate-900 text-slate-100 p-5 rounded-xl border border-slate-800">
+                        <p><strong class="text-emerald-400">1. الدفعة المقدمة المعتمدة (Advance Amount):</strong><br>الدفعة المقدمة = إجمالي الفاتورة × نسبة التمويل المعتمدة (مثال: 500,000 × 80% = 400,000 ر.س)</p>
+                        <p><strong class="text-emerald-400">2. تكلفة الخصم الدورية (Financing Factor Discount):</strong><br>رسوم الخصم = الدفعة المقدمة × (معدل الخصم الشهري ÷ 30) × عدد أيام السداد المتوقعة</p>
+                        <p><strong class="text-emerald-400">3. رسوم التأسيس الإدارية (Origination Fee):</strong><br>رسوم المنصة = إجمالي قيمة الفاتورة × نسبة رسوم التأسيس + ضريبة القيمة المضافة (15%)</p>
+                        <p><strong class="text-emerald-400">4. معدل النسبة السنوي المعياري (Annual Percentage Rate - APR):</strong><br>APR = [(إجمالي التكلفة بدون الضريبة ÷ الدفعة المقدمة الفورية) × (365 ÷ فترة السداد بالأيام)] × 100</p>
+                    </div>
+                </div>
+
+                <!-- ZATCA & Tax Considerations -->
+                <div class="border-t border-slate-100 pt-8">
+                    <h3 class="text-xl font-bold text-slate-900 mb-3" id="seo-h3-3">المعالجة الزكوية والضريبية (ZATCA) لعمليات خصم الفواتير</h3>
+                    <p class="text-sm leading-relaxed mb-3" id="seo-p-4">
+                        وفقاً للائحة التنفيذية لضريبة القيمة المضافة الصادرة عن هيئة الزكاة والضريبة والجمارك (ZATCA):
+                    </p>
+                    <ul class="list-disc list-inside text-sm space-y-2 text-slate-600">
+                        <li id="tax-point-1"><strong class="text-slate-800">الفوائد وهوامش المرابحة:</strong> تُعفى الأرباح التمويلية وهوامش المرابحة الخالصة من ضريبة القيمة المضافة (معفاة ضريبياً).</li>
+                        <li id="tax-point-2"><strong class="text-slate-800">الرسوم الإدارية ورسوم المنصة:</strong> تخضع رسوم التأسيس والاشتراك والخدمات الإدارية لمنصات الفنتك لنسبة الضريبة الأساسية 15% وتصدر بها فاتورة ضريبية إلكترونية قابلة للخصم كمدخلات.</li>
+                        <li id="tax-point-3"><strong class="text-slate-800">استحقاق ضريبة المبيعات:</strong> يظل المورد ملزماً بالإقرار عن كامل ضريبة القيمة المضافة الصادرة في الفاتورة الأصلية للعميل وفق تاريخ التوريد أو استلام الدفعة أيهما أسبق، بصرف النظر عن موعد صرف تمويل الخصم.</li>
+                    </ul>
+                </div>
+
+                <!-- Frequently Asked Questions (FAQ) -->
+                <div class="border-t border-slate-100 pt-8">
+                    <h3 class="text-xl font-bold text-slate-900 mb-6" id="seo-faq-h3">الأسئلة الشائعة حول تمويل الفواتير في السعودية (FAQs)</h3>
+                    
+                    <div class="space-y-4">
+                        <details class="group bg-slate-50 p-4 rounded-xl border border-slate-200 transition" open>
+                            <summary class="font-bold text-slate-800 cursor-pointer flex justify-between items-center text-sm">
+                                <span id="faq-q1">ما هو الفرق بين التمويل بحق الرجوع (With Recourse) وبدون حق الرجوع (Non-Recourse)؟</span>
+                                <span class="text-emerald-600 group-open:rotate-180 transition transform">▼</span>
+                            </summary>
+                            <p class="mt-3 text-xs sm:text-sm text-slate-600 leading-relaxed" id="faq-a1">
+                                في التمويل "بحق الرجوع"، يظل المورد مسؤولاً قانونياً بالتضامن عن سداد المبلغ في حال عجز المشتري النهائي عن الدفع في تاريخ الاستحقاق، وعادة ما تكون تكلفته أقل. أما في التمويل "بدون حق الرجوع"، تتحمل جهة التمويل مخاطر التخلف عن السداد وتعثر العميل، ولذلك تكون الرسوم وهوامش الخصم أعلى بنسبة إضافية.
+                            </p>
+                        </details>
+
+                        <details class="group bg-slate-50 p-4 rounded-xl border border-slate-200 transition">
+                            <summary class="font-bold text-slate-800 cursor-pointer flex justify-between items-center text-sm">
+                                <span id="faq-q2">متى يتم تحرير الهامش المحتجز (Reserve Retained)؟</span>
+                                <span class="text-emerald-600 group-open:rotate-180 transition transform">▼</span>
+                            </summary>
+                            <p class="mt-3 text-xs sm:text-sm text-slate-600 leading-relaxed" id="faq-a2">
+                                يمثل الهامش المحتجز (المتبقي من نسبة الدفعة المقدمة، كنسبة 20% في حال كان التمويل 80%) وسادة أمان للممول ضد الخصومات التجارية أو غرامات التأخير أو نزاعات الفحص. يتم تحويل هذا المبلغ إلى حساب المورد فور تسديد المشتري لكامل قيمة الفاتورة وإقفال العملية.
+                            </p>
+                        </details>
+
+                        <details class="group bg-slate-50 p-4 rounded-xl border border-slate-200 transition">
+                            <summary class="font-bold text-slate-800 cursor-pointer flex justify-between items-center text-sm">
+                                <span id="faq-q3">هل تتوافق منصات تمويل الفواتير في السعودية مع أحكام الشريعة الإسلامية؟</span>
+                                <span class="text-emerald-600 group-open:rotate-180 transition transform">▼</span>
+                            </summary>
+                            <p class="mt-3 text-xs sm:text-sm text-slate-600 leading-relaxed" id="faq-a3">
+                                نعم، غالبية البنوك ومنصات التقنية المالية المرخصة من البنك المركزي السعودي (SAMA) تعتمد هياكل متوافقة مع الشريعة مثل عقود التورق، المرابحة، أو بيع السلم، حيث تتم مراجعتها واعتمادها من قبل لجان شرعية مستقلة وموثقة.
+                            </p>
+                        </details>
+
+                        <details class="group bg-slate-50 p-4 rounded-xl border border-slate-200 transition">
+                            <summary class="font-bold text-slate-800 cursor-pointer flex justify-between items-center text-sm">
+                                <span id="faq-q4">كيف يؤثر خصم الفواتير على تصنيف سمة (SIMAH) والقدرة الاقتراضية للشركة؟</span>
+                                <span class="text-emerald-600 group-open:rotate-180 transition transform">▼</span>
+                            </summary>
+                            <p class="mt-3 text-xs sm:text-sm text-slate-600 leading-relaxed" id="faq-a4">
+                                يساعد خصم الفواتير في تسريع دورة تحويل النقد (Cash Conversion Cycle - CCC) وتوفير السيولة التشغيلية دون إضافة قروض بنكية طويلة الأجل في الميزانية العمومية، بشرط الالتزام بالسداد ومطابقة السجلات الائتمانية مع الشركة السعودية للمعلومات الائتمانية (سمة).
+                            </p>
+                        </details>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="no-print bg-slate-900 text-slate-400 text-xs py-8 border-t border-slate-800 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-3">
+            <p id="footer-copy">© 2025 حاسبة تمويل سلاسل الإمداد وخصم الفواتير - أداة مالية مهنية لدعم الشركات والمنشآت السعودية وفق معايير ساما وزاتكا.</p>
+            <p class="text-slate-500" id="footer-note">مخصصة للمدراء الماليين، محاسبي المقاولات، وفرق سلاسل الإمداد بالمملكة العربية السعودية.</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript Engine -->
+    <script>
+        let currentLang = 'ar';
+
+        const i18n = {
+            ar: {
+                topbarText: "نموذج إكسيل المتقدم لحساب تكاليف خصم الفواتير وإدارة التدفقات النقدية (متوافق مع البنوك وشركات الفنتك)",
+                topbarCta: "تحميل شيت الإكسيل الشامل (29$)",
+                navTitle: "حاسبة خصم الفواتير وتمويل سلاسل الإمداد",
+                navSubtitle: "حساب معدل النسبة السنوي (APR)، الهامش المحتجز، والتكلفة الفعلية للتمويل",
+                langLabel: "English",
+                printBtn: "طباعة تقرير",
+                badgeText: "معايير البنك المركزي السعودي (ساما) ومنصات التمويل الجماعي والفنتك (ليندو، منافع، رقمية)",
+                headerHeading: "تحليل التدفق النقدي والتكلفة الفعلية لخصم فواتير الموردين",
+                headerDesc: "احسب بدقة الدفعة المقدمة الفورية، الهامش المحتجز كضمان، رسوم المعالجة، والخصم المالي الشهري، مع قياس معدل النسبة السنوي الفعلي (APR) وفق متطلبات الإفصاح المالي في المملكة العربية السعودية.",
+                formHeading: "بيانات الفاتورة وشروط جهة التمويل",
+                resetBtn: "إعادة ضبط الافتراضيات",
+                lblInvAmount: "إجمالي قيمة الفاتورة شاملة الضريبة (ر.س)",
+                subInvAmount: "Gross Invoice Value (SAR)",
+                lblAdvRate: "نسبة الدفعة المقدمة (Advance %)",
+                lblTenor: "فترة السداد المتوقعة (بالأيام)",
+                subTenor: "Tenor / Days to Pay",
+                tenorUnit: "يوم / Days",
+                lblDiscRate: "معدل الخصم الشهري (%)",
+                subDiscRate: "Monthly Factor Fee",
+                discHint: "يتراوح عادة بين 0.9% إلى 1.75% شهرياً لدى منصات الفنتك",
+                lblOrigFee: "رسوم التأسيس والمنصة (%)",
+                subOrigFee: "Origination / Admin Fee",
+                origHint: "رسوم المنصة الإدارية لمرة واحدة تُحسب من إجمالي الفاتورة",
+                lblRecourseOpt: "طبيعة التمويل والرجوع القانوني (Recourse Type)",
+                lblWithRecourse: "بحق الرجوع (With Recourse)",
+                descWithRecourse: "المورد يضمن سداد العميل (تكلفة أقل)",
+                lblNonRecourse: "بدون حق الرجوع (Non-Recourse)",
+                descNonRecourse: "الجهة الممولة تتحمل خطر التعثر (+0.5% مخاطر)",
+                lblVatFees: "احتساب ضريبة القيمة المضافة (15% VAT) على رسوم الخدمات الإدارية والمنصة",
+                resCardLabel: "صافي السيولة النقدية الفورية (اليوم الأول)",
+                resImmediateSubtext: "مبلغ السيولة المودع فوراً بحساب الشركة البنكي بعد استقطاع رسوم التأسيس ومقدم الخصم.",
+                resLblReserve: "الهامش المحتجز (الضمان)",
+                resSubReserve: "يُصرف عند سداد العميل",
+                resLblApr: "معدل النسبة السنوي (APR)",
+                resSubApr: "المعيار السنوي الفعلي (ساما)",
+                costBreakdownTitle: "تفصيل تكاليف التمويل والخصومات",
+                costCurLbl: "العملة: ريال سعودي",
+                rowGrossInv: "إجمالي قيمة الفاتورة",
+                rowGrossAdv: "قيمة الدفعة المقدمة المعتمدة",
+                rowFactorFee: "تكلفة خصم التمويل الدورية (Discount)",
+                rowAdminFee: "رسوم المعالجة والمنصة الإدارية",
+                rowVatFee: "ضريبة القيمة المضافة (15% على الرسوم)",
+                rowTotalCost: "إجمالي التكلفة المالية للعملية",
+                rowFinalRelease: "الدفعة المتبقية عند سداد العميل (Rebate)",
+                btnExportCsv: "تصدير جدول التسوية (CSV)",
+                btnExcelTemplate: "شيت النماذج الشامل ($29)",
+                disclaimerTitle: "إخلاء مسؤولية تنظيمي ومالي:",
+                disclaimerText: "تعتبر نتائج هذه الحاسبة تقديرات استرشادية مبنية على الأعراف المصرفية وقواعد الإفصاح الصادرة عن البنك المركزي السعودي (SAMA). تختلف الرسوم وهوامش الربح وشروط حق الرجوع الفعلي وفق التقييم الائتماني لكل عميل لدى شركات التمويل المرخصة ومنصات التقنية المالية، ويجب الرجوع لعقد التسهيلات النهائي والأنظمة السارية قبل توقيع أي اتفاقية تجارية.",
+                fundingBadgeSuffix: "تمويل"
+            },
+            en: {
+                topbarText: "Advanced Excel & VBA Master Template for Invoice Factoring & Cash Flow Control (SAMA & Fintech compliant)",
+                topbarCta: "Get Master Excel Sheet ($29)",
+                navTitle: "Supply Chain Finance & Invoice Factoring Calculator",
+                navSubtitle: "Compute SAMA APR, Reserve Margin, Net Advance, and True Cost of Capital",
+                langLabel: "العربية",
+                printBtn: "Print Report",
+                badgeText: "Aligned with SAMA Standards & KSA Fintech Factoring Platforms (Lendo, Manafa, Raqamyah)",
+                headerHeading: "Instant Working Capital & Invoice Factoring Analysis",
+                headerDesc: "Calculate day-1 net cash, reserve retention escrow, origination fees, and official SAMA Annual Percentage Rate (APR) for B2B supplier financing in Saudi Arabia.",
+                formHeading: "Invoice Parameters & Financing Terms",
+                resetBtn: "Reset to Defaults",
+                lblInvAmount: "Gross Invoice Face Value (Incl. VAT)",
+                subInvAmount: "Gross Invoice Value (SAR)",
+                lblAdvRate: "Advance Rate Percentage (%)",
+                lblTenor: "Expected Collection Tenor (Days)",
+                subTenor: "Days until Buyer Pays",
+                tenorUnit: "Days",
+                lblDiscRate: "Monthly Discount / Factor Rate (%)",
+                subDiscRate: "Monthly Factor Fee",
+                discHint: "Typically ranges between 0.9% and 1.75% per month across Saudi fintechs",
+                lblOrigFee: "Origination / Platform Fee (%)",
+                subOrigFee: "One-off Platform Fee",
+                origHint: "One-off administrative charge calculated against total gross invoice value",
+                lblRecourseOpt: "Recourse Structure & Credit Risk",
+                lblWithRecourse: "With Recourse",
+                descWithRecourse: "Supplier retains ultimate credit risk (Lower cost)",
+                lblNonRecourse: "Non-Recourse",
+                descNonRecourse: "Financier assumes debtor default risk (+0.5% premium)",
+                lblVatFees: "Apply 15% VAT on administrative and origination platform charges",
+                resCardLabel: "Net Immediate Cash Flow (Day 1 Release)",
+                resImmediateSubtext: "Direct liquid cash wired to your business account on day one after upfront fee deductions.",
+                resLblReserve: "Retained Escrow (Reserve)",
+                resSubReserve: "Released upon customer settlement",
+                resLblApr: "Annual Percentage Rate (APR)",
+                resSubApr: "True SAMA annual benchmark",
+                costBreakdownTitle: "Comprehensive Fee & Settlement Breakdown",
+                costCurLbl: "Currency: SAR",
+                rowGrossInv: "Gross Invoice Face Value",
+                rowGrossAdv: "Approved Advance Amount",
+                rowFactorFee: "Financing Discount Charge",
+                rowAdminFee: "Platform & Admin Origination Fee",
+                rowVatFee: "VAT on Admin Charges (15%)",
+                rowTotalCost: "Total Financing & Processing Cost",
+                rowFinalRelease: "Final Release Due to Supplier (Escrow Net)",
+                btnExportCsv: "Export Settlement Summary (CSV)",
+                btnExcelTemplate: "Master Excel Sheet ($29)",
+                disclaimerTitle: "Regulatory & Financial Disclaimer:",
+                disclaimerText: "The calculations generated by this tool are indicative estimates based on Saudi Central Bank (SAMA) retail and SME disclosure standards. Actual underwriting rates, discount margins, and security structures vary based on credit assessments by licensed financial institutions and fintechs. Consult formal agreements and current laws before commercial execution.",
+                fundingBadgeSuffix: "Financed"
+            }
+        };
+
+        function formatSAR(val) {
+            return new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(val);
+        }
+
+        function calculateFactoring() {
+            const grossInvoice = parseFloat(document.getElementById('invoiceAmount').value) || 0;
+            const advancePct = parseFloat(document.getElementById('advanceRate').value) || 80;
+            const tenorDays = parseFloat(document.getElementById('paymentTenor').value) || 90;
+            let monthlyDiscount = parseFloat(document.getElementById('discountRate').value) || 1.25;
+            const originationPct = parseFloat(document.getElementById('originationFeeRate').value) || 0.75;
+            const includeVat = document.getElementById('includeVatOnFees').checked;
+            const recourseRadio = document.querySelector('input[name="recourseType"]:checked');
+            const isNonRecourse = recourseRadio ? recourseRadio.value === 'non_recourse' : false;
+
+            // Non-recourse surcharge
+            if (isNonRecourse) {
+                monthlyDiscount += 0.50;
+            }
+
+            document.getElementById('advRateDisplay').textContent = advancePct + '%';
+
+            // 1. Approved Advance Gross
+            const grossAdvance = grossInvoice * (advancePct / 100);
+            
+            // 2. Reserve retained
+            const reserveAmount = grossInvoice - grossAdvance;
+
+            // 3. Discount Fee = Gross Advance * (monthlyRate / 30) * tenorDays
+            const discountFactorAmount = grossAdvance * ((monthlyDiscount / 100) / 30) * tenorDays;
+
+            // 4. Origination Fee = Gross Invoice * originationPct
+            const originationFeeAmount = grossInvoice * (originationPct / 100);
+
+            // 5. VAT on admin fee
+            const vatOnFees = includeVat ? (originationFeeAmount * 0.15) : 0;
+
+            // 6. Net Immediate Day 1 Cash
+            const netImmediateCash = grossAdvance - discountFactorAmount - originationFeeAmount - vatOnFees;
+
+            // 7. Total Cost
+            const totalCost = discountFactorAmount + originationFeeAmount + vatOnFees;
+
+            // 8. Final release to supplier upon payment
+            const finalRelease = reserveAmount;
+
+            // 9. SAMA APR = [(Cost excl VAT / Net Cash) * (365 / Tenor)] * 100
+            let apr = 0;
+            if (netImmediateCash > 0 && tenorDays > 0) {
+                const costForApr = discountFactorAmount + originationFeeAmount;
+                apr = (costForApr / netImmediateCash) * (365 / tenorDays) * 100;
+            }
+
+            // Update UI
+            document.getElementById('resImmediateCash').innerHTML = `${formatSAR(netImmediateCash)} <span class="text-lg font-bold text-emerald-400">SAR</span>`;
+            document.getElementById('resReserveAmount').textContent = `${formatSAR(reserveAmount)} SAR`;
+            document.getElementById('resAprRate').textContent = `${apr.toFixed(2)}%`;
+            
+            const badgeSuffix = currentLang === 'ar' ? 'تمويل' : 'Financed';
+            document.getElementById('resAdvancePctBadge').textContent = `${advancePct}% ${badgeSuffix}`;
+
+            // Table rows
+            document.getElementById('tableGrossInv').textContent = `${formatSAR(grossInvoice)} SAR`;
+            document.getElementById('tableGrossAdv').textContent = `${formatSAR(grossAdvance)} SAR`;
+            document.getElementById('tableFactorFee').textContent = `-${formatSAR(discountFactorAmount)} SAR`;
+            document.getElementById('tableAdminFee').textContent = `-${formatSAR(originationFeeAmount)} SAR`;
+            document.getElementById('tableVatFee').textContent = `-${formatSAR(vatOnFees)} SAR`;
+            document.getElementById('tableTotalCost').textContent = `${formatSAR(totalCost)} SAR`;
+            document.getElementById('tableFinalRelease').textContent = `${formatSAR(finalRelease)} SAR`;
+        }
+
+        function resetDefaults() {
+            document.getElementById('invoiceAmount').value = '500000';
+            document.getElementById('advanceRate').value = '80';
+            document.getElementById('paymentTenor').value = '90';
+            document.getElementById('discountRate').value = '1.25';
+            document.getElementById('originationFeeRate').value = '0.75';
+            document.getElementById('includeVatOnFees').checked = true;
+            const radios = document.getElementsByName('recourseType');
+            if (radios.length > 0) radios[0].checked = true;
+            calculateFactoring();
+        }
+
+        function exportCSV() {
+            const grossInv = document.getElementById('tableGrossInv').textContent.replace(' SAR', '');
+            const grossAdv = document.getElementById('tableGrossAdv').textContent.replace(' SAR', '');
+            const netCash = document.getElementById('resImmediateCash').textContent.replace(' SAR', '').trim();
+            const reserve = document.getElementById('resReserveAmount').textContent.replace(' SAR', '');
+            const discount = document.getElementById('tableFactorFee').textContent.replace(' SAR', '');
+            const admin = document.getElementById('tableAdminFee').textContent.replace(' SAR', '');
+            const vat = document.getElementById('tableVatFee').textContent.replace(' SAR', '');
+            const totalCost = document.getElementById('tableTotalCost').textContent.replace(' SAR', '');
+            const apr = document.getElementById('resAprRate').textContent;
+
+            let csvContent = "data:text/csv;charset=utf-8,";
+            csvContent += "Parameter / Metric,Value (SAR / %)\n";
+            csvContent += `Gross Invoice Face Value,${grossInv}\n`;
+            csvContent += `Approved Advance Amount,${grossAdv}\n`;
+            csvContent += `Net Immediate Day 1 Cash Flow,${netCash}\n`;
+            csvContent += `Retained Reserve Escrow,${reserve}\n`;
+            csvContent += `Discount Financing Fee,${discount}\n`;
+            csvContent += `Admin & Platform Fee,${admin}\n`;
+            csvContent += `VAT on Admin Fee,${vat}\n`;
+            csvContent += `Total Financing Cost,${totalCost}\n`;
+            csvContent += `SAMA Benchmark APR,${apr}\n`;
+
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", `Saudi_Invoice_Factoring_Settlement_${new Date().toISOString().slice(0,10)}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'ar' ? 'en' : 'ar';
+            const html = document.documentElement;
+            const t = i18n[currentLang];
+
+            if (currentLang === 'en') {
+                html.setAttribute('dir', 'ltr');
+                html.setAttribute('lang', 'en');
+            } else {
+                html.setAttribute('dir', 'rtl');
+                html.setAttribute('lang', 'ar');
+            }
+
+            // Topbar
+            document.getElementById('topbar-text').textContent = t.topbarText;
+            document.getElementById('topbar-cta').textContent = t.topbarCta;
+            document.getElementById('nav-title').textContent = t.navTitle;
+            document.getElementById('nav-subtitle').textContent = t.navSubtitle;
+            document.getElementById('langLabel').textContent = t.langLabel;
+            document.getElementById('print-btn-label').textContent = t.printBtn;
+            document.getElementById('badge-text').textContent = t.badgeText;
+            document.getElementById('header-heading').textContent = t.headerHeading;
+            document.getElementById('header-desc').textContent = t.headerDesc;
+            document.getElementById('form-heading').lastElementChild.textContent = t.formHeading;
+            document.getElementById('reset-btn').textContent = t.resetBtn;
+            document.getElementById('lbl-inv-amount').textContent = t.lblInvAmount;
+            document.getElementById('sub-inv-amount').textContent = t.subInvAmount;
+            document.getElementById('lbl-adv-rate').textContent = t.lblAdvRate;
+            document.getElementById('lbl-tenor').textContent = t.lblTenor;
+            document.getElementById('sub-tenor').textContent = t.subTenor;
+            document.getElementById('tenor-unit').textContent = t.tenorUnit;
+            document.getElementById('lbl-disc-rate').textContent = t.lblDiscRate;
+            document.getElementById('sub-disc-rate').textContent = t.subDiscRate;
+            document.getElementById('disc-hint').textContent = t.discHint;
+            document.getElementById('lbl-orig-fee').textContent = t.lblOrigFee;
+            document.getElementById('sub-orig-fee').textContent = t.subOrigFee;
+            document.getElementById('orig-hint').textContent = t.origHint;
+            document.getElementById('lbl-recourse-opt').textContent = t.lblRecourseOpt;
+            document.getElementById('lbl-with-recourse').textContent = t.lblWithRecourse;
+            document.getElementById('desc-with-recourse').textContent = t.descWithRecourse;
+            document.getElementById('lbl-non-recourse').textContent = t.lblNonRecourse;
+            document.getElementById('desc-non-recourse').textContent = t.descNonRecourse;
+            document.getElementById('lbl-vat-fees').textContent = t.lblVatFees;
+
+            // Result Card
+            document.getElementById('res-card-label').textContent = t.resCardLabel;
+            document.getElementById('resImmediateSubtext').textContent = t.resImmediateSubtext;
+            document.getElementById('res-lbl-reserve').textContent = t.resLblReserve;
+            document.getElementById('res-sub-reserve').textContent = t.resSubReserve;
+            document.getElementById('res-lbl-apr').textContent = t.resLblApr;
+            document.getElementById('res-sub-apr').textContent = t.resSubApr;
+            
+            // Table
+            document.getElementById('cost-breakdown-title').textContent = t.costBreakdownTitle;
+            document.getElementById('cost-cur-lbl').textContent = t.costCurLbl;
+            document.getElementById('row-gross-inv').textContent = t.rowGrossInv;
+            document.getElementById('row-gross-adv').textContent = t.rowGrossAdv;
+            document.getElementById('row-factor-fee').textContent = t.rowFactorFee;
+            document.getElementById('row-admin-fee').textContent = t.rowAdminFee;
+            document.getElementById('row-vat-fee').textContent = t.rowVatFee;
+            document.getElementById('row-total-cost').textContent = t.rowTotalCost;
+            document.getElementById('row-final-release').textContent = t.rowFinalRelease;
+            document.getElementById('btn-export-csv').textContent = t.btnExportCsv;
+            document.getElementById('btn-excel-template').textContent = t.btnExcelTemplate;
+            document.getElementById('disclaimer-title').textContent = t.disclaimerTitle;
+            document.getElementById('disclaimer-text').textContent = t.disclaimerText;
+
+            calculateFactoring();
+        }
+
+        // Event Listeners for real-time reactivity
+        const formInputs = ['invoiceAmount', 'advanceRate', 'paymentTenor', 'discountRate', 'originationFeeRate', 'includeVatOnFees'];
+        formInputs.forEach(id => {
+            const elem = document.getElementById(id);
+            if (elem) {
+                elem.addEventListener('input', calculateFactoring);
+                elem.addEventListener('change', calculateFactoring);
+            }
+        });
+
+        const recourseRadios = document.querySelectorAll('input[name="recourseType"]');
+        recourseRadios.forEach(radio => {
+            radio.addEventListener('change', calculateFactoring);
+        });
+
+        // Initial Run
+        window.addEventListener('DOMContentLoaded', calculateFactoring);
+    </script>
+</body>
+</html>
