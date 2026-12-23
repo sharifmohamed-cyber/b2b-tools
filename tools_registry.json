@@ -635,5 +635,12 @@
     "title_ar": "حاسبة الضمان النهائي وضمان حسن التنفيذ لمنصة اعتماد والمشاريع الحكومية",
     "description_en": "Calculate Saudi government tender performance bond (5%), advance payment guarantee, and bank commission costs under GTPL regulations on Etimad.",
     "date": "2026-12-22"
+  },
+  {
+    "slug": "saudi-qiwa-work-injury-reporting-and-compensation-claim-calculator",
+    "title_en": "Saudi Qiwa Work Injury Reporting & Compensation Claim Calculator",
+    "title_ar": "حساب بلاغات إصابات العمل وتعويضاتها حسب نظام العمل السعودي وقيوة",
+    "description_en": "Calculate work injury compensation, temporary disability pay, permanent disability shares, and GOSI occupational hazard claims under Saudi Labor Law.",
+    "date": "2026-12-23"
   }
 ]

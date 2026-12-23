@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Saudi Qiwa Work Injury Reporting & Compensation Claim Calculator</title>
+    <meta name="description" content="Calculate work injury compensation, temporary disability pay, permanent disability shares, and GOSI occupational hazard claims under Saudi Labor Law.">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Cairo', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .rtl { direction: rtl; }
+        .ltr { direction: ltr; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col justify-between">
+
+    <!-- Top Header & Language Toggle -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-50 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="bg-emerald-600 text-white p-2 rounded-lg font-bold text-xl">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold text-slate-950" id="brand-title">KSA Work Injury & GOSI Calculator</h1>
+                    <p class="text-xs text-slate-500" id="brand-subtitle">Qiwa & Saudi Labor Law Compliance Engine</p>
+                </div>
+            </div>
+            <button onclick="toggleLanguage()" id="lang-btn" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-4 py-2 rounded-lg text-sm transition border border-slate-300">
+                العربية
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
+        
+        <!-- Hero / Intro Section -->
+        <div class="mb-8 text-center max-w-3xl mx-auto">
+            <h2 class="text-3xl font-extrabold text-slate-900 tracking-tight mb-3" id="main-heading">Work Injury & Compensation Calculator</h2>
+            <p class="text-base text-slate-600" id="main-desc">Accurately compute employer liabilities, temporary disability daily allowances, permanent partial/total disability lump sums, and monthly GOSI occupational hazard entitlements under Saudi Labor Law Articles 137-147.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            
+            <!-- Calculator Inputs Column -->
+            <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
+                <h3 class="text-xl font-bold text-slate-900 mb-6 pb-2 border-b border-slate-100" id="inputs-heading">Injury & Wage Parameters</h3>
+                
+                <form id="injury-form" onsubmit="return false;" class="space-y-6">
+                    
+                    <!-- Basic Wage + Housing -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-2" id="label-basic">
+                                Monthly Basic Salary (SAR)
+                            </label>
+                            <input type="number" id="basic-salary" value="8000" min="0" step="100" class="w-full rounded-lg border border-slate-300 px-4 py-2.5 text-slate-900 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-2" id="label-allowance">
+                                Monthly Housing Allowance (SAR)
+                            </label>
+                            <input type="number" id="housing-allowance" value="2000" min="0" step="100" class="w-full rounded-lg border border-slate-300 px-4 py-2.5 text-slate-900 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500">
+                        </div>
+                    </div>
+
+                    <!-- Other Allowances included in total wage for injuries -->
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-2" id="label-other">
+                            Other Regular Monthly Allowances (SAR)
+                        </label>
+                        <input type="number" id="other-allowance" value="0" min="0" step="100" class="w-full rounded-lg border border-slate-300 px-4 py-2.5 text-slate-900 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500">
+                        <p class="text-xs text-slate-500 mt-1" id="note-wage">Total wage equals Basic + Housing + Other allowances for injury compensation computations.</p>
+                    </div>
+
+                    <!-- Injury Severity & Duration -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-2" id="label-severity">
+                                Injury Severity / Outcome
+                            </label>
+                            <select id="injury-severity" class="w-full rounded-lg border border-slate-300 px-4 py-2.5 text-slate-900 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500">
+                                <option value="temporary" id="opt-temp">Temporary Total Disability (Sick Leave)</option>
+                                <option value="permanent-partial" id="opt-part">Permanent Partial Disability</option>
+                                <option value="permanent-total" id="opt-total">Permanent Total Disability / Death</option>
+                            </select>
+                        </div>
+                        <div id="days-container">
+                            <label class="block text-sm font-semibold text-slate-700 mb-2" id="label-days">
+                                Temporary Disability Days Off
+                            </label>
+                            <input type="number" id="disability-days" value="45" min="1" max="730" class="w-full rounded-lg border border-slate-300 px-4 py-2.5 text-slate-900 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500">
+                        </div>
+                        <div id="percentage-container" class="hidden">
+                            <label class="block text-sm font-semibold text-slate-700 mb-2" id="label-percentage">
+                                Disability Percentage (% per Medical Board)
+                            </label>
+                            <input type="number" id="disability-percentage" value="25" min="1" max="99" class="w-full rounded-lg border border-slate-300 px-4 py-2.5 text-slate-900 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500">
+                        </div>
+                    </div>
+
+                    <!-- Treatment coverage & Responsibility -->
+                    <div class="space-y-4 pt-2 border-t border-slate-100">
+                        <div class="flex items-center space-x-3">
+                            <input type="checkbox" id="employer-negligence" class="h-4 w-4 text-emerald-600 focus:ring-emerald-500 border-slate-300 rounded">
+                            <label class="text-sm font-medium text-slate-700" id="label-negligence">
+                                Direct Gross Negligence / Safety Violation by Employer
+                            </label>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <input type="checkbox" id="gosi-registered" checked class="h-4 w-4 text-emerald-600 focus:ring-emerald-500 border-slate-300 rounded">
+                            <label class="text-sm font-medium text-slate-700" id="label-gosi">
+                                Employee Registered with GOSI Occupational Hazards Branch
+                            </label>
+                        </div>
+                    </div>
+
+                </form>
+            </div>
+
+            <!-- Results & Output Column -->
+            <div class="lg:col-span-5 space-y-6">
+                
+                <div class="bg-slate-900 text-white rounded-2xl shadow-xl p-6 sm:p-8 relative overflow-hidden">
+                    <div class="absolute -right-10 -bottom-10 opacity-10">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-64 w-64" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                        </svg>
+                    </div>
+
+                    <h3 class="text-xl font-bold mb-6 text-emerald-400" id="res-heading">Compensation Breakdown</h3>
+                    
+                    <div class="space-y-4 mb-6">
+                        <div class="flex justify-between items-center pb-3 border-b border-slate-800">
+                            <span class="text-sm text-slate-300" id="res-lbl-wage">Total Monthly Wage:</span>
+                            <span class="font-bold text-lg" id="res-total-wage">SAR 10,000</span>
+                        </div>
+                        <div class="flex justify-between items-center pb-3 border-b border-slate-800">
+                            <span class="text-sm text-slate-300" id="res-lbl-treatment">Medical Treatment & Hosp.:</span>
+                            <span class="font-bold text-emerald-400" id="res-treatment">Employer / GOSI Covered</span>
+                        </div>
+                        <div class="flex justify-between items-center pb-3 border-b border-slate-800">
+                            <span class="text-sm text-slate-300" id="res-lbl-allowance">Temporary Disability Pay:</span>
+                            <span class="font-bold text-xl text-white" id="res-temp-pay">SAR 10,000</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-slate-300" id="res-lbl-lump">Permanent / Death Benefit:</span>
+                            <span class="font-bold text-2xl text-emerald-400" id="res-final-compensation">SAR 0</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-800/80 rounded-xl p-4 text-xs text-slate-300 mb-6 border border-slate-700" id="res-notes">
+                        Temporary disability allowance is 100% of wage for first 60 days, then 75% thereafter until recovery or permanent disability ruling.
+                    </div>
+
+                    <button onclick="exportSummary()" class="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-3 px-4 rounded-xl transition flex items-center justify-center space-x-2 shadow-lg">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                        </svg>
+                        <span id="btn-export">Download Audit Report (CSV)</span>
+                    </button>
+                </div>
+
+                <!-- Disclaimer Box -->
+                <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 text-xs text-amber-800" id="disclaimer-box">
+                    <strong class="font-semibold" id="disc-title">Legal Disclaimer:</strong>
+                    <span id="disc-text"> This tool is for estimation purposes under Saudi Labor Law and GOSI regulations. Final settlement amounts and injury classifications must be verified via Qiwa platform, GOSI portal, and authorized medical boards.</span>
+                </div>
+
+                <!-- Gumroad Sticky CTA Banner -->
+                <div class="bg-gradient-to-r from-emerald-600 to-teal-700 text-white rounded-2xl p-6 shadow-lg text-center">
+                    <h4 class="font-bold text-lg mb-2" id="cta-heading">Need Automated HR & Payroll Audits?</h4>
+                    <p class="text-xs text-emerald-100 mb-4" id="cta-desc">Get our complete Offline Excel & VBA Master Template featuring WPS formatting, EOSB calculation, and Qiwa compliance checklists.</p>
+                    <a href="https://gumroad.com" target="_blank" class="inline-block bg-white text-emerald-900 font-bold py-2.5 px-6 rounded-xl shadow hover:bg-emerald-50 transition text-sm" id="cta-btn">
+                        Download Master Template ($29)
+                    </a>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Comprehensive SEO Guide & FAQ Section -->
+        <section class="mt-16 bg-white rounded-2xl shadow-sm border border-slate-200 p-8">
+            <h3 class="text-2xl font-bold text-slate-900 mb-4" id="guide-title">Comprehensive Guide to Saudi Work Injury and GOSI Compensation</h3>
+            
+            <div class="prose prose-slate max-w-none space-y-6 text-sm text-slate-600">
+                <p id="guide-p1">
+                    Under the Saudi Labor Law (Royal Decree No. M/51) and the General Organization for Social Insurance (GOSI) regulations, employers operating within the Kingdom of Saudi Arabia bear strict responsibilities regarding workplace safety, immediate medical treatment, and financial compensation for occupational injuries, diseases, or fatalities.
+                </p>
+
+                <h4 class="text-lg font-semibold text-slate-900 pt-2" id="guide-h2">1. Employer Obligations and Medical Treatment</h4>
+                <p id="guide-p2">
+                    If an employee sustains a work injury or contracts an occupational disease, the employer is legally obligated to provide immediate first aid and transport the worker to a medical facility. All costs related to treatment, medication, hospitalization, X-rays, and medical equipment must be fully borne by the employer or GOSI's occupational hazard branch, provided the worker is duly registered.
+                </p>
+
+                <h4 class="text-lg font-semibold text-slate-900 pt-2" id="guide-h3">2. Temporary Disability Allowances</h4>
+                <p id="guide-p3">
+                    During the period of temporary disability preventing the employee from performing their duties, the worker is entitled to a daily allowance equal to their full wage for the first 60 days, and 75% of the wage thereafter for up to one year, or until recovery, establishment of permanent disability, or death, whichever occurs first.
+                </p>
+
+                <h4 class="text-lg font-semibold text-slate-900 pt-2" id="guide-h4">3. Permanent Disability & Death Compensation</h4>
+                <p id="guide-p4">
+                    When an injury results in permanent partial or total disability, or death, GOSI provides structured pensions or lump-sum compensation. If the employer failed to register the worker with GOSI despite legal requirements, the employer becomes directly liable to pay equivalent compensation as mandated by Articles 137 to 147 of the Saudi Labor Law.
+                </p>
+
+                <!-- FAQ Section -->
+                <div class="pt-6 border-t border-slate-100">
+                    <h4 class="text-xl font-bold text-slate-900 mb-4" id="faq-title">Frequently Asked Questions</h4>
+                    
+                    <div class="space-y-4">
+                        <div>
+                            <h5 class="font-semibold text-slate-900" id="faq-q1">What constitutes a work injury in Saudi Arabia?</h5>
+                            <p class="text-slate-600 mt-1" id="faq-a1">Any injury sustained by the worker during working hours, or accidents occurring while commuting directly to or from the workplace, as well as occupational diseases listed in GOSI schedules.</p>
+                        </div>
+                        <div>
+                            <h5 class="font-semibold text-slate-900" id="faq-q2">What happens if the employer fails to report the injury on Qiwa?</h5>
+                            <p class="text-slate-600 mt-1" id="faq-a2">Failing to report work injuries through Qiwa or GOSI within statutory deadlines can lead to heavy administrative penalties from the Ministry of Human Resources and Social Development (MHRSD) and full personal liability for the employer.</p>
+                        </div>
+                        <div>
+                            <h5 class="font-semibold text-slate-900" id="faq-q3">Are commuting accidents covered?</h5>
+                            <p class="text-slate-600 mt-1" id="faq-a3">Yes, accidents occurring during the normal commute between the employee's residence and the workplace are generally classified as work-related injuries under GOSI occupational hazards regulations.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 mt-12 py-6 text-center text-xs text-slate-500">
+        <p id="footer-text">&copy; 2025 KSA Work Injury & GOSI Calculator. Built for HR Professionals, Accountants, and Operations Managers in Saudi Arabia.</p>
+    </footer>
+
+    <!-- Calculation & Language Toggle Script -->
+    <script>
+        let currentLang = 'en';
+
+        const translations = {
+            en: {
+                brandTitle: "KSA Work Injury & GOSI Calculator",
+                brandSubtitle: "Qiwa & Saudi Labor Law Compliance Engine",
+                langBtn: "العربية",
+                mainHeading: "Work Injury & Compensation Calculator",
+                mainDesc: "Accurately compute employer liabilities, temporary disability daily allowances, permanent partial/total disability lump sums, and monthly GOSI occupational hazard entitlements under Saudi Labor Law Articles 137-147.",
+                inputsHeading: "Injury & Wage Parameters",
+                labelBasic: "Monthly Basic Salary (SAR)",
+                labelAllowance: "Monthly Housing Allowance (SAR)",
+                labelOther: "Other Regular Monthly Allowances (SAR)",
+                noteWage: "Total wage equals Basic + Housing + Other allowances for injury compensation computations.",
+                labelSeverity: "Injury Severity / Outcome",
+                optTemp: "Temporary Total Disability (Sick Leave)",
+                optPart: "Permanent Partial Disability",
+                optTotal: "Permanent Total Disability / Death",
+                labelDays: "Temporary Disability Days Off",
+                labelPercentage: "Disability Percentage (% per Medical Board)",
+                labelNegligence: "Direct Gross Negligence / Safety Violation by Employer",
+                labelGosi: "Employee Registered with GOSI Occupational Hazards Branch",
+                resHeading: "Compensation Breakdown",
+                resLblWage: "Total Monthly Wage:",
+                resLblTreatment: "Medical Treatment & Hosp.:",
+                resLblAllowance: "Temporary Disability Pay:",
+                resLblLump: "Permanent / Death Benefit:",
+                resNotesTemp: "Temporary disability allowance is 100% of wage for first 60 days, then 75% thereafter until recovery or permanent disability ruling.",
+                resNotesPart: "Permanent partial disability compensation is calculated as a percentage of the total disability or death lump sum based on the medical board rating.",
+                resNotesTotal: "Permanent total disability or death compensation equals 36 months of wages under GOSI / Labor Law regulations.",
+                btnExport: "Download Audit Report (CSV)",
+                discTitle: "Legal Disclaimer:",
+                discText: " This tool is for estimation purposes under Saudi Labor Law and GOSI regulations. Final settlement amounts and injury classifications must be verified via Qiwa platform, GOSI portal, and authorized medical boards.",
+                ctaHeading: "Need Automated HR & Payroll Audits?",
+                ctaDesc: "Get our complete Offline Excel & VBA Master Template featuring WPS formatting, EOSB calculation, and Qiwa compliance checklists.",
+                ctaBtn: "Download Master Template ($29)",
+                guideTitle: "Comprehensive Guide to Saudi Work Injury and GOSI Compensation",
+                guideP1: "Under the Saudi Labor Law (Royal Decree No. M/51) and the General Organization for Social Insurance (GOSI) regulations, employers operating within the Kingdom of Saudi Arabia bear strict responsibilities regarding workplace safety, immediate medical treatment, and financial compensation for occupational injuries, diseases, or fatalities.",
+                guideH2: "1. Employer Obligations and Medical Treatment",
+                guideP2: "If an employee sustains a work injury or contracts an occupational disease, the employer is legally obligated to provide immediate first aid and transport the worker to a medical facility. All costs related to treatment, medication, hospitalization, X-rays, and medical equipment must be fully borne by the employer or GOSI's occupational hazard branch, provided the worker is duly registered.",
+                guideH3: "2. Temporary Disability Allowances",
+                guideP3: "During the period of temporary disability preventing the employee from performing their duties, the worker is entitled to a daily allowance equal to their full wage for the first 60 days, and 75% of the wage thereafter for up to one year, or until recovery, establishment of permanent disability, or death, whichever occurs first.",
+                guideH4: "3. Permanent Disability & Death Compensation",
+                guideP4: "When an injury results in permanent partial or total disability, or death, GOSI provides structured pensions or lump-sum compensation. If the employer failed to register the worker with GOSI despite legal requirements, the employer becomes directly liable to pay equivalent compensation as mandated by Articles 137 to 147 of the Saudi Labor Law.",
+                faqTitle: "Frequently Asked Questions",
+                faqQ1: "What constitutes a work injury in Saudi Arabia?",
+                faqA1: "Any injury sustained by the worker during working hours, or accidents occurring while commuting directly to or from the workplace, as well as occupational diseases listed in GOSI schedules.",
+                faqQ2: "What happens if the employer fails to report the injury on Qiwa?",
+                faqA2: "Failing to report work injuries through Qiwa or GOSI within statutory deadlines can lead to heavy administrative penalties from the Ministry of Human Resources and Social Development (MHRSD) and full personal liability for the employer.",
+                faqQ3: "Are commuting accidents covered?",
+                faqA3: "Yes, accidents occurring during the normal commute between the employee's residence and the workplace are generally classified as work-related injuries under GOSI occupational hazards regulations.",
+                footerText: "© 2025 KSA Work Injury & GOSI Calculator. Built for HR Professionals, Accountants, and Operations Managers in Saudi Arabia."
+            },
+            ar: {
+                brandTitle: "حاسبة إصابات العمل والتأمينات الاجتماعية",
+                brandSubtitle: "محرك الامتثال لنظام العمل السعودي وقيوة",
+                langBtn: "English",
+                mainHeading: "حاسبة إصابات العمل وتعويضاتها",
+                mainDesc: "احسب بدقة التزامات صاحب العمل، بدلات التعطل المؤقت اليومية، التعويضات عن العجز الجزئي أو الكلي، واستحقاقات الأخطار المهنية حسب المواد 137-147 من نظام العمل السعودي.",
+                inputsHeading: "بيانات الإصابة والأجور",
+                labelBasic: "الراتب الأساسي الشهري (ريال)",
+                labelAllowance: "بدل السكن الشهري (ريال)",
+                labelOther: "البدلات الشهرية الثابتة الأخرى (ريال)",
+                noteWage: "إجمالي الأجر يساوي الأساسي + السكن + البدلات الأخرى لحساب تعويضات الإصابات.",
+                labelSeverity: "درجة وطبيعة الإصابة",
+                optTemp: "عجز مؤقت كامل (إجازة مرضية إصابية)",
+                optPart: "عجز جزئي مستديم",
+                optTotal: "عجز كلي مستديم / الوفاة",
+                labelDays: "أيام الانقطاع بسبب العجز المؤقت",
+                labelPercentage: "نسبة العجز (% حسب الهيئة الطبية)",
+                labelNegligence: "إهمال جسيم مباشر / مخالفة قواعد السلامة من صاحب العمل",
+                labelGosi: "الموظف مسجل في فرع الأخطار المهنية بالتأمينات الاجتماعية (GOSI)",
+                resHeading: "تفصيل التعويضات",
+                resLblWage: "إجمالي الراتب الشهري:",
+                resLblTreatment: "العلاج الطبي والمستشفيات:",
+                resLblAllowance: "تعويض العجز المؤقت:",
+                resLblLump: "تعويض العجز / الوفاة:",
+                resNotesTemp: "بدل العجز المؤقت يساوي 100% من الأجر لأول 60 يوماً، ثم 75% بعد ذلك حتى الشفاء أو إقرار العجز المستديم.",
+                resNotesPart: "تعويض العجز الجزئي المستديم يُحسب كنسبة مئوية من تعويض العجز الكلي أو الوفاة بناءً على تقرير اللجنة الطبية.",
+                resNotesTotal: "تعويض العجز الكلي المستديم أو الوفاة يعادل أجر 36 شهراً وفقاً لأنظمة التأمينات الاجتماعية ونظام العمل.",
+                btnExport: "تحميل تقرير التدقيق (CSV)",
+                discTitle: "إخلاء مسؤولية قانوني:",
+                discText: " هذه الأداة مخصصة لتقدير التعويضات الاسترشادية وفقاً لنظام العمل السعودي ولوائح التأمينات الاجتماعية. يجب التحقق من المبالغ النهائية واعتماد الإصابات عبر منصة قيوة وبوابة التأمينات واللجان الطبية المختصة.",
+                ctaHeading: "هل تحتاج لتدقيق آلي للرواتب والموارد البشرية؟",
+                ctaDesc: "احصل على نموذج إكسل و VBA المتكامل الذي يتضمن تنسيق حماية الأجور WPS، حساب مكافأة نهاية الخدمة، وقوائم تدقيق قيوة.",
+                ctaBtn: "تحميل النموذج الرئيسي (29$)",
+                guideTitle: "الدليل الشامل لإصابات العمل وتعويضات التأمينات الاجتماعية في السعودية",
+                guideP1: "بموجب نظام العمل السعودي (مرسوم ملكي رقم م/51) ولوائح المؤسسة العامة للتأمينات الاجتماعية (GOSI)، يتحمل أصحاب العمل العاملون في المملكة مسؤوليات صارمة تجاه سلامة بيئة العمل، وتوفير العلاج الطبي الفوري، ودفع التعويضات المالية عن إصابات العمل، الأمراض المهنية، أو الوفيات.",
+                guideH2: "1. التزامات صاحب العمل والعلاج الطبي",
+                guideP2: "إذا تعرض الموظف لإ إصابة عمل أو مرض مهني، يلتزم صاحب العمل قانوناً بتقديم الإسعافات الأولية فوراً ونقله للمنشأة العلاجية. تتحمل المنشأة أو التأمينات الاجتماعية كافة تكاليف العلاج والأدوية والتنويم والأشعة والأجهزة الطبية بشرط تسجيل العامل نظامياً.",
+                guideH3: "2. بدلات العجز المؤقت",
+                guideP3: "خلال فترة العجز المؤقت عن العمل، يستحق العامل بدلًا يوميًا يعادل أجره الكامل للأول 60 يوماً، و75% من أجره بعد ذلك لمدة تصل إلى سنة كاملة أو حتى تمام الشفاء أو إقرار العجز المستديم أوالوفاة أيهما أقرب.",
+                guideH4: "3. تعويضات العجز المستديم والوفاة",
+                guideP4: "عندما ينتج عن الإصابة عجز جزئي أو كلي مستديم أو وفاء، توفر التأمينات الاجتماعية المعاشات أو التعويضات المقطوعة المنظمة. وإذا تقاعس صاحب العمل عن تسجيل الموظف في التأمينات، فإنه يتحمل شخصياً المسؤولية الكاملة عن دفع تعويضات موازية وفقاً للمواد 137 إلى 147 من نظام العمل.",
+                faqTitle: "الأسئلة الشائعة",
+                faqQ1: "ما الذي يعتبر إصابة عمل في المملكة العربية السعودية؟",
+                faqA1: "أي إصابة يواجهها العامل أثناء ساعات العمل، أو الحوادث التي تقع أثناء الذهاب مباشرة لمقر العمل أو العودة منه، بالإضافة إلى الأمراض المهنية المدرجة في جداول التأمينات الاجتماعية.",
+                faqQ2: "ماذا يحدث إذا تخلف صاحب العمل عن الإبلاغ عن الإصابة عبر قيوة؟",
+                faqA2: "التقاعس عن الإبلاغ عن إصابات العمل عبر منصة قيوة أو التأمينات الاجتماعية خلال المهل النظامية يعرض المنشأة لعقوبات إدارية جسيمة من وزارة الموارد البشرية والتنمية الاجتماعية ومسؤولية قانونية شخصية كاملة.",
+                faqQ3: "هل حوادث الطريق أثناء التنقل مغطاة؟",
+                faqA3: "نعم، الحوادث التي تقع أثناء التنقل الطبيعي بين مسكن العامل ومقر عمله تعتبر عموماً إصابات عمل مغطاة تحت لوائح الأخطار المهنية في التأمينات الاجتماعية.",
+                footerText: "© 2025 حاسبة إصابات العمل والتأمينات الاجتماعية السعودية. صُممت لخدمة محترفي الموارد البشرية والمحاسبين ومديري العمليات في المملكة."
+            }
+        };
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'en' ? 'ar' : 'en';
+            const htmlEl = document.documentElement;
+            if (currentLang === 'ar') {
+                htmlEl.setAttribute('dir', 'rtl');
+                htmlEl.setAttribute('lang', 'ar');
+            } else {
+                htmlEl.setAttribute('dir', 'ltr');
+                htmlEl.setAttribute('lang', 'en');
+            }
+
+            const t = translations[currentLang];
+            document.getElementById('brand-title').innerText = t.brandTitle;
+            document.getElementById('brand-subtitle').innerText = t.brandSubtitle;
+            document.getElementById('lang-btn').innerText = t.langBtn;
+            document.getElementById('main-heading').innerText = t.mainHeading;
+            document.getElementById('main-desc').innerText = t.mainDesc;
+            document.getElementById('inputs-heading').innerText = t.inputsHeading;
+            document.getElementById('label-basic').innerText = t.labelBasic;
+            document.getElementById('label-allowance').innerText = t.labelAllowance;
+            document.getElementById('label-other').innerText = t.labelOther;
+            document.getElementById('note-wage').innerText = t.noteWage;
+            document.getElementById('label-severity').innerText = t.labelSeverity;
+            document.getElementById('opt-temp').innerText = t.optTemp;
+            document.getElementById('opt-part').innerText = t.optPart;
+            document.getElementById('opt-total').innerText = t.optTotal;
+            document.getElementById('label-days').innerText = t.labelDays;
+            document.getElementById('label-percentage').innerText = t.labelPercentage;
+            document.getElementById('label-negligence').innerText = t.labelNegligence;
+            document.getElementById('label-gosi').innerText = t.labelGosi;
+            document.getElementById('res-heading').innerText = t.resHeading;
+            document.getElementById('res-lbl-wage').innerText = t.resLblWage;
+            document.getElementById('res-lbl-treatment').innerText = t.resLblTreatment;
+            document.getElementById('res-lbl-allowance').innerText = t.resLblAllowance;
+            document.getElementById('res-lbl-lump').innerText = t.resLblLump;
+            document.getElementById('btn-export').innerText = t.btnExport;
+            document.getElementById('disc-title').innerText = t.discTitle;
+            document.getElementById('disc-text').innerText = t.discText;
+            document.getElementById('cta-heading').innerText = t.ctaHeading;
+            document.getElementById('cta-desc').innerText = t.ctaDesc;
+            document.getElementById('cta-btn').innerText = t.ctaBtn;
+            document.getElementById('guide-title').innerText = t.guideTitle;
+            document.getElementById('guide-p1').innerText = t.guideP1;
+            document.getElementById('guide-h2').innerText = t.guideH2;
+            document.getElementById('guide-p2').innerText = t.guideP2;
+            document.getElementById('guide-h3').innerText = t.guideH3;
+            document.getElementById('guide-p3').innerText = t.guideP3;
+            document.getElementById('guide-h4').innerText = t.guideH4;
+            document.getElementById('guide-p4').innerText = t.guideP4;
+            document.getElementById('faq-title').innerText = t.faqTitle;
+            document.getElementById('faq-q1').innerText = t.faqQ1;
+            document.getElementById('faq-a1').innerText = t.faqA1;
+            document.getElementById('faq-q2').innerText = t.faqQ2;
+            document.getElementById('faq-a2').innerText = t.faqA2;
+            document.getElementById('faq-q3').innerText = t.faqQ3;
+            document.getElementById('faq-a3').innerText = t.faqA3;
+            document.getElementById('footer-text').innerText = t.footerText;
+
+            calculateInjury();
+        }
+
+        // Calculation Engine
+        const basicInput = document.getElementById('basic-salary');
+        const housingInput = document.getElementById('housing-allowance');
+        const otherInput = document.getElementById('other-allowance');
+        const severitySelect = document.getElementById('injury-severity');
+        const daysInput = document.getElementById('disability-days');
+        const percentageInput = document.getElementById('disability-percentage');
+        const negligenceCheck = document.getElementById('employer-negligence');
+        const gosiCheck = document.getElementById('gosi-registered');
+
+        const daysContainer = document.getElementById('days-container');
+        const percentageContainer = document.getElementById('percentage-container');
+
+        const resTotalWage = document.getElementById('res-total-wage');
+        const resTreatment = document.getElementById('res-treatment');
+        const resTempPay = document.getElementById('res-temp-pay');
+        const resFinalComp = document.getElementById('res-final-compensation');
+        const resNotes = document.getElementById('res-notes');
+
+        function calculateInjury() {
+            const basic = parseFloat(basicInput.value) || 0;
+            const housing = parseFloat(housingInput.value) || 0;
+            const other = parseFloat(otherInput.value) || 0;
+            const totalWage = basic + housing + other;
+            const severity = severitySelect.value;
+            const days = parseInt(daysInput.value) || 0;
+            const percentage = parseFloat(percentageInput.value) || 0;
+            const isNegligent = negligenceCheck.checked;
+            const isGosi = gosiCheck.checked;
+
+            // Toggle UI visibility based on severity
+            if (severity === 'temporary') {
+                daysContainer.classList.remove('hidden');
+                percentageContainer.classList.add('hidden');
+            } else if (severity === 'permanent-partial') {
+                daysContainer.classList.add('hidden');
+                percentageContainer.classList.remove('hidden');
+            } else {
+                daysContainer.classList.add('hidden');
+                percentageContainer.classList.add('hidden');
+            }
+
+            // Treatment label
+            let treatmentText = currentLang === 'ar' ? 'مغطى بالكامل (صاحب العمل / التأمينات)' : 'Employer / GOSI Covered';
+            if (isNegligent) {
+                treatmentText = currentLang === 'ar' ? 'مسؤولية كاملة لصاحب العمل (إهمال)' : 'Direct Employer Liability';
+            }
+            resTreatment.innerText = treatmentText;
+
+            // Temporary Disability Calculation (Daily allowance)
+            // First 60 days = 100%, next days = 75%
+            let tempPayAmount = 0;
+            if (severity === 'temporary') {
+                const dailyWage = totalWage / 30;
+                const days100 = Math.min(days, 60);
+                const days75 = Math.max(0, days - 60);
+                tempPayAmount = (days100 * dailyWage) + (days75 * dailyWage * 0.75);
+            } else {
+                // If permanent, standard temporary allowance might precede, but let's show monthly equivalent
+                tempPayAmount = totalWage;
+            }
+
+            // Permanent / Death calculation
+            // Permanent total or death = 36 months of wages under GOSI / Labor law default
+            // Permanent partial = percentage of 36 months
+            let lumpSum = 0;
+            if (severity === 'permanent-total') {
+                lumpSum = totalWage * 36;
+            } else if (severity === 'permanent-partial') {
+                lumpSum = (totalWage * 36) * (percentage / 100);
+            } else {
+                lumpSum = 0;
+            }
+
+            resTotalWage.innerText = `SAR ${totalWage.toLocaleString()}`;
+            resTempPay.innerText = `SAR ${Math.round(tempPayAmount).toLocaleString()}`;
+            resFinalComp.innerText = `SAR ${Math.round(lumpSum).toLocaleString()}`;
+
+            const t = translations[currentLang];
+            if (severity === 'temporary') {
+                resNotes.innerText = t.resNotesTemp;
+            } else if (severity === 'permanent-partial') {
+                resNotes.innerText = t.resNotesPart;
+            } else {
+                resNotes.innerText = t.resNotesTotal;
+            }
+        }
+
+        [basicInput, housingInput, otherInput, severitySelect, daysInput, percentageInput, negligenceCheck, gosiCheck].forEach(element => {
+            element.addEventListener('input', calculateInjury);
+            element.addEventListener('change', calculateInjury);
+        });
+
+        function exportSummary() {
+            const basic = basicInput.value;
+            const housing = housingInput.value;
+            const other = otherInput.value;
+            const severity = severitySelect.value;
+            const total = parseFloat(basic) + parseFloat(housing) + parseFloat(other);
+            
+            let csvContent = "data:text/csv;charset=utf-8,";
+            csvContent += "Parameter,Value\n";
+            csvContent += `Basic Salary,${basic}\n`;
+            csvContent += `Housing Allowance,${housing}\n`;
+            csvContent += `Other Allowances,${other}\n`;
+            csvContent += `Total Monthly Wage,${total}\n`;
+            csvContent += `Injury Severity,${severity}\n`;
+            csvContent += `Temporary Pay,${resTempPay.innerText}\n`;
+            csvContent += `Final Compensation,${resFinalComp.innerText}\n`;
+
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", "work_injury_audit_report.csv");
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // Initial calculation
+        calculateInjury();
+    </script>
+</body>
+</html>
