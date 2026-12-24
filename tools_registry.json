@@ -649,5 +649,12 @@
     "title_ar": "حاسبة تمويل سلاسل الإمداد وخصم الفواتير التجارية في السعودية",
     "description_en": "Calculate invoice factoring fees, reserve retention, SAMA APR, and net liquidity for Saudi SME corporate receivables and supply chain finance.",
     "date": "2026-12-23"
+  },
+  {
+    "slug": "saudi-commercial-lease-ejar-penalty-calculator",
+    "title_en": "Saudi Commercial Lease Ejar Early Termination & Penalty Calculator",
+    "title_ar": "حاسبة غرامات وإنهاء عقود الإيجار التجاري عبر منصة إيجار",
+    "description_en": "Calculate Ejar commercial lease early termination penalties, prepaid rent refunds, VAT adjustments, and security deposit settlements in Saudi Arabia.",
+    "date": "2026-12-24"
   }
 ]

@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>حاسبة غرامات وإنهاء عقود الإيجار التجاري (إيجار) | Saudi Commercial Lease Ejar Penalty Calculator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        cairo: ['Cairo', 'sans-serif'],
+                        inter: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        saudi: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            500: '#16a34a',
+                            700: '#15803d',
+                            800: '#166534',
+                            900: '#14532d',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Cairo', sans-serif; }
+        .font-en { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Sticky Promotional Banner -->
+    <div class="sticky top-0 z-50 bg-slate-900 border-b border-amber-500/30 text-white text-xs sm:text-sm py-2 px-4 shadow-lg">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+                <span class="bg-amber-500 text-slate-950 font-black px-2 py-0.5 rounded text-xs uppercase tracking-wider">Excel Pro</span>
+                <span class="font-medium">احصل على حزمة إكسل المتكاملة لإدارة ونمذجة عقود إيجار التجارية والشركات (Ejar & IFRS 16) بـ 29$ فقط</span>
+            </div>
+            <a href="https://gumroad.com" target="_blank" rel="noopener noreferrer" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold px-3 py-1 rounded text-xs transition duration-150 shadow-sm">
+                تحميل النموذج المعتمد ($29) &rarr;
+            </a>
+        </div>
+    </div>
+
+    <!-- Main Navigation Header -->
+    <header class="bg-white border-b border-slate-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 bg-saudi-800 text-white rounded-xl flex items-center justify-center font-bold text-xl shadow-md">
+                    ع
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-extrabold text-slate-900 leading-tight">حاسبة إنهاء عقود إيجار التجارية</h1>
+                    <p class="text-xs text-slate-500 font-en">Saudi Commercial Ejar Early Termination & Penalty Engine</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-3">
+                <button onclick="toggleLanguage()" id="langToggleBtn" class="border border-slate-300 hover:border-slate-400 text-slate-700 px-3 py-1.5 rounded-lg text-xs font-bold transition">
+                    English / عربي
+                </button>
+                <a href="#legalGuide" class="hidden sm:inline-block text-xs font-semibold text-saudi-700 hover:underline">
+                    الدليل النظامي والأحكام &darr;
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+        
+        <!-- Header Intro Tagline -->
+        <div class="bg-gradient-to-r from-saudi-900 to-slate-900 rounded-2xl p-6 sm:p-8 text-white shadow-xl">
+            <div class="max-w-3xl space-y-3">
+                <div class="inline-block bg-saudi-500/20 text-saudi-100 text-xs font-semibold px-2.5 py-1 rounded-full border border-saudi-500/30">
+                    متوافق مع شبكة إيجار المطورة وقرارات الهيئة العامة للعقار ولائحة ضريبة القيمة المضافة
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-black leading-snug">
+                    حساب المخالصة المالية وغرامات الفسخ المبكر لعقود الإيجار التجارية
+                </h2>
+                <p class="text-slate-300 text-sm leading-relaxed">
+                    أداة احترافية للشركات، مديري العقارات، والمحاسبين لحساب المتبقي من الإيجار، الغرامات التعاقدية (Break Clause)، تعديل ضريبة القيمة المضافة (VAT Adjustment)، واسترداد التأمين وفق الضوابط السارية في المحاكم التجارية السعودية.
+                </p>
+            </div>
+        </div>
+
+        <!-- Interactive Calculator & Output Split -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            
+            <!-- Left Input Form (7 cols on lg) -->
+            <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-6">
+                <div class="border-b border-slate-100 pb-4 flex justify-between items-center">
+                    <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 bg-saudi-600 rounded-full inline-block"></span>
+                        بيانات العقد وشروط الفسخ التعاقدية
+                    </h3>
+                    <span class="text-xs text-slate-400 font-mono">Ejar Commercial v2.4</span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <!-- Annual Base Rent -->
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5" for="annualRent">
+                            قيمة الإيجار السنوي (ريال) <span class="text-red-500">*</span>
+                            <span class="block text-[11px] text-slate-400 font-normal">Annual Base Rent (Excl. VAT)</span>
+                        </label>
+                        <div class="relative rounded-lg shadow-sm">
+                            <input type="number" id="annualRent" value="180000" step="1000" min="0" class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-saudi-500 focus:bg-white transition">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-xs font-bold text-slate-400 font-en">SAR</div>
+                        </div>
+                    </div>
+
+                    <!-- Lease Duration (Months) -->
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5" for="leaseTermMonths">
+                            مدة العقد الإجمالية (بالأشهر)
+                            <span class="block text-[11px] text-slate-400 font-normal">Total Contract Term (Months)</span>
+                        </label>
+                        <input type="number" id="leaseTermMonths" value="12" min="1" max="120" class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-saudi-500 focus:bg-white transition">
+                    </div>
+
+                    <!-- Actual Occupied Duration (Months & Days) -->
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5" for="occupiedMonths">
+                            المدة المستهلكة فعلياً (أشهر كاملة)
+                            <span class="block text-[11px] text-slate-400 font-normal">Completed Occupied Months</span>
+                        </label>
+                        <input type="number" id="occupiedMonths" value="7" min="0" max="120" class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-saudi-500 focus:bg-white transition">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5" for="occupiedExtraDays">
+                            أيام إضافية بعد آخر شهر كامل
+                            <span class="block text-[11px] text-slate-400 font-normal">Additional Pro-rata Days</span>
+                        </label>
+                        <input type="number" id="occupiedExtraDays" value="10" min="0" max="30" class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-saudi-500 focus:bg-white transition">
+                    </div>
+
+                    <!-- Total Rent Paid to Date -->
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5" for="rentPaidToDate">
+                            إجمالي المبالغ المسددة فعلياً (ريال)
+                            <span class="block text-[11px] text-slate-400 font-normal">Total Rent Paid to Date (Excl. VAT)</span>
+                        </label>
+                        <div class="relative rounded-lg shadow-sm">
+                            <input type="number" id="rentPaidToDate" value="180000" step="500" min="0" class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-saudi-500 focus:bg-white transition">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-xs font-bold text-slate-400 font-en">SAR</div>
+                        </div>
+                    </div>
+
+                    <!-- Security Deposit Paid -->
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5" for="securityDeposit">
+                            مبلغ التأمين المسترد المسجل (ريال)
+                            <span class="block text-[11px] text-slate-400 font-normal">Refundable Security Deposit</span>
+                        </label>
+                        <div class="relative rounded-lg shadow-sm">
+                            <input type="number" id="securityDeposit" value="15000" step="500" min="0" class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-saudi-500 focus:bg-white transition">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-xs font-bold text-slate-400 font-en">SAR</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Termination Penalty Basis (Radio/Select) -->
+                <div class="pt-2 border-t border-slate-100">
+                    <label class="block text-xs font-bold text-slate-800 mb-2">
+                        طريقة تحديد الغرامة التعاقدية (الشرط الجزائي بموجب العقد الموحد)
+                        <span class="block text-[11px] text-slate-400 font-normal">Contractual Break Clause / Penalty Terms</span>
+                    </label>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <label class="border border-slate-200 rounded-xl p-3 flex flex-col cursor-pointer hover:border-saudi-500 transition has-[:checked]:border-saudi-600 has-[:checked]:bg-saudi-50/50">
+                            <div class="flex items-center gap-2 mb-1">
+                                <input type="radio" name="penaltyType" value="fixedMonths" checked class="text-saudi-600 focus:ring-saudi-500">
+                                <span class="text-xs font-bold text-slate-800">أشهر تعاقدية محددة</span>
+                            </div>
+                            <span class="text-[11px] text-slate-500">مثال: التزام بسداد شهرين أو 3 أشهر جزائية</span>
+                        </label>
+
+                        <label class="border border-slate-200 rounded-xl p-3 flex flex-col cursor-pointer hover:border-saudi-500 transition has-[:checked]:border-saudi-600 has-[:checked]:bg-saudi-50/50">
+                            <div class="flex items-center gap-2 mb-1">
+                                <input type="radio" name="penaltyType" value="percentageRemaining" class="text-saudi-600 focus:ring-saudi-500">
+                                <span class="text-xs font-bold text-slate-800">نسبة من المتبقي</span>
+                            </div>
+                            <span class="text-[11px] text-slate-500">نسبة مئوية من قيمة المدة الشاغرة المتبقية</span>
+                        </label>
+
+                        <label class="border border-slate-200 rounded-xl p-3 flex flex-col cursor-pointer hover:border-saudi-500 transition has-[:checked]:border-saudi-600 has-[:checked]:bg-saudi-50/50">
+                            <div class="flex items-center gap-2 mb-1">
+                                <input type="radio" name="penaltyType" value="fixedAmount" class="text-saudi-600 focus:ring-saudi-500">
+                                <span class="text-xs font-bold text-slate-800">مبلغ قطعي مقطوع</span>
+                            </div>
+                            <span class="text-[11px] text-slate-500">مبلغ غرامة ثابت متفق عليه في العقد</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Conditional Penalty Parameters -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200">
+                    <div id="penaltyParamContainer">
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5" id="penaltyParamLabel" for="penaltyParamValue">
+                            عدد الأشهر الجزائية المستحقة
+                        </label>
+                        <input type="number" id="penaltyParamValue" value="2" min="0" max="12" step="0.5" class="w-full px-3 py-2.5 text-sm bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-saudi-500 transition">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5" for="noticePeriodDays">
+                            مهلة الإشعار المسبق بالإنهاء (بالأيام)
+                            <span class="block text-[11px] text-slate-400 font-normal">Contractual Notice Period (Days)</span>
+                        </label>
+                        <input type="number" id="noticePeriodDays" value="60" min="0" max="365" class="w-full px-3 py-2.5 text-sm bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-saudi-500 transition">
+                    </div>
+                </div>
+
+                <!-- Utility Arrears & Dilapidations / Restoration Costs -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5" for="utilityArrears">
+                            فواتير الخدمات والمتأخرات المستحقة (كهرباء/مياه)
+                            <span class="block text-[11px] text-slate-400 font-normal">Unpaid Utilities & Municipal Fees (SAR)</span>
+                        </label>
+                        <input type="number" id="utilityArrears" value="3200" min="0" step="100" class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-saudi-500 focus:bg-white transition">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5" for="dilapidationCost">
+                            تكاليف إعادة العين لحالتها الأصلية / أضرار (SAR)
+                            <span class="block text-[11px] text-slate-400 font-normal">Premises Restoration & Handover Repairs</span>
+                        </label>
+                        <input type="number" id="dilapidationCost" value="4500" min="0" step="100" class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-saudi-500 focus:bg-white transition">
+                    </div>
+                </div>
+
+                <!-- VAT Treatment Checkbox -->
+                <div class="flex items-center gap-3 bg-amber-50/70 p-3.5 rounded-xl border border-amber-200">
+                    <input type="checkbox" id="applyVat" checked class="w-4 h-4 text-saudi-600 rounded border-slate-300 focus:ring-saudi-500">
+                    <label for="applyVat" class="text-xs text-slate-700 cursor-pointer">
+                        <span class="font-bold text-slate-900">تطبيق ضريبة القيمة المضافة (15% ZATCA VAT)</span>
+                        <span class="block text-slate-500 text-[11px]">تخضع خدمات الإيجار لـ 15%، بينما الغرامات والتعويضات الصرفة معفاة خارج نطاق الضريبة وفق أنظمة هيئة الزكاة.</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Right Results & Settlement Voucher (5 cols on lg) -->
+            <div class="lg:col-span-5 space-y-6">
+                <div class="bg-white rounded-2xl border-2 border-saudi-800 p-6 shadow-md relative overflow-hidden">
+                    <div class="absolute top-0 right-0 bg-saudi-800 text-white text-[11px] font-bold px-3 py-1 rounded-bl-lg">
+                        ملخص التسوية المالية النهائي
+                    </div>
+
+                    <h3 class="text-base font-extrabold text-slate-900 mb-4 pb-2 border-b border-slate-100 flex items-center gap-2 mt-2">
+                        <span>📄</span> كشف تصفية الحساب التعاقدي
+                    </h3>
+
+                    <!-- Main Settlement Result Banner -->
+                    <div id="netSettlementBanner" class="p-4 rounded-xl mb-5 text-center transition duration-300">
+                        <p class="text-xs font-bold text-slate-600 mb-1" id="settlementDirectionLabel">صافي المبلغ المستحق للمستأجر (استرداد):</p>
+                        <div class="text-3xl font-black font-en text-slate-900" id="netSettlementAmount">0.00 SAR</div>
+                        <p class="text-[11px] text-slate-500 mt-1" id="settlementDirectionSub">بعد احتساب الإيجار المستهلك، الغرامة، التأمين، والخصومات</p>
+                    </div>
+
+                    <!-- Breakdown List -->
+                    <div class="space-y-3 text-xs text-slate-600">
+                        <div class="flex justify-between items-center py-1.5 border-b border-slate-100">
+                            <span class="font-medium">إجمالي الإيجار المستحق عن فترة الإشغال:</span>
+                            <span class="font-bold font-en text-slate-800" id="earnedRentResult">0.00 SAR</span>
+                        </div>
+                        <div class="flex justify-between items-center py-1.5 border-b border-slate-100">
+                            <span class="font-medium">رصيد الإيجار المدفوع مقدماً (غير المستهلك):</span>
+                            <span class="font-bold font-en text-emerald-700" id="unearnedRentResult">0.00 SAR</span>
+                        </div>
+                        <div class="flex justify-between items-center py-1.5 border-b border-slate-100">
+                            <span class="font-medium">قيمة الشرط الجزائي / غرامة الفسخ:</span>
+                            <span class="font-bold font-en text-red-600" id="penaltyAmountResult">0.00 SAR</span>
+                        </div>
+                        <div class="flex justify-between items-center py-1.5 border-b border-slate-100">
+                            <span class="font-medium">تسوية ضريبة القيمة المضافة (15% على المستهلك):</span>
+                            <span class="font-bold font-en text-slate-800" id="vatAdjustmentResult">0.00 SAR</span>
+                        </div>
+                        <div class="flex justify-between items-center py-1.5 border-b border-slate-100">
+                            <span class="font-medium">مبلغ التأمين المسترد المتاح للخصم:</span>
+                            <span class="font-bold font-en text-emerald-700" id="depositResult">0.00 SAR</span>
+                        </div>
+                        <div class="flex justify-between items-center py-1.5 border-b border-slate-100">
+                            <span class="font-medium">خصومات الخدمات وإعادة العين (فواتير وأضرار):</span>
+                            <span class="font-bold font-en text-red-600" id="deductionsResult">0.00 SAR</span>
+                        </div>
+                    </div>
+
+                    <!-- Export / Print Buttons -->
+                    <div class="mt-6 grid grid-cols-2 gap-3">
+                        <button onclick="window.print()" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5 transition">
+                            <span>🖨️</span> طباعة المخالصة
+                        </button>
+                        <button onclick="exportSummaryCSV()" class="w-full bg-slate-800 hover:bg-slate-900 text-white font-bold py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5 transition">
+                            <span>📊</span> تصدير ملف CSV
+                        </button>
+                    </div>
+                </div>
+
+                <!-- CTA Premium Card -->
+                <div class="bg-gradient-to-br from-amber-500/10 via-amber-500/5 to-transparent rounded-2xl border border-amber-300 p-5">
+                    <div class="flex items-center gap-2 mb-2">
+                        <span class="bg-amber-400 text-slate-950 font-extrabold text-[10px] px-2 py-0.5 rounded uppercase">Commercial Kit</span>
+                        <h4 class="text-xs font-bold text-slate-900">حقيبة العقود والإيجارات التجارية الاحترافية</h4>
+                    </div>
+                    <p class="text-xs text-slate-600 mb-4 leading-relaxed">
+                        احصل على ملف الإكسل المتقدم بنماذج احتساب التزامات عقود إيجار وفق المعيار الدولي IFRS 16 ومسودات خطابات الإشعار القانوني للإنهاء المبكر المعتمدة بالمملكة.
+                    </p>
+                    <a href="https://gumroad.com" target="_blank" rel="noopener noreferrer" class="block text-center bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold py-2.5 px-4 rounded-xl text-xs shadow-md transition duration-200">
+                        تحميل حزمة الإكسل الشاملة ($29) &rarr;
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bilingual Disclaimer -->
+        <div class="bg-slate-100 border-r-4 border-amber-500 p-4 rounded-lg text-xs text-slate-600 space-y-1">
+            <p class="font-bold text-slate-800">إخلاء مسؤولية قانوني ومحاسبي / Disclaimer:</p>
+            <p>هذه الأداة مصممة لأغراض المحاكاة والتقدير المالي الاسترشادي طبقاً لممارسات شبكة إيجار الموحدة وأحكام العقود التجارية السعودية. لا تعد هذه المخرجات استشارة قانونية ملزمة أو حكماً قضائياً. ينبغي مراجعة بنود العقد المبرم رسمياً في شبكة إيجار واستشارة محامٍ مرخص أو مستشار عقاري قبل اتخاذ قرارات إنهاء التعاقد.</p>
+            <p class="font-en text-[11px] text-slate-500">This calculator provides estimated figures based on standard Saudi commercial leasing practices (Ejar framework). It does not constitute binding legal or judicial advice. Consult accredited legal counsel and check specific lease terms before final settlement.</p>
+        </div>
+
+        <!-- Comprehensive SEO Content & FAQ Section -->
+        <section id="legalGuide" class="mt-12 bg-white rounded-2xl border border-slate-200 p-8 space-y-8">
+            <div class="border-b border-slate-200 pb-4">
+                <h2 class="text-xl sm:text-2xl font-black text-slate-900">دليل إنهاء وتصفية عقود الإيجار التجارية في منصة إيجار والمحاكم السعودية</h2>
+                <p class="text-sm text-slate-500 mt-1 font-en">Comprehensive Legal & Operational Framework for Early Commercial Lease Termination in Saudi Arabia</p>
+            </div>
+
+            <!-- Core Explanation Blocks -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 text-sm text-slate-700 leading-relaxed">
+                <div class="space-y-4">
+                    <h3 class="text-base font-bold text-saudi-900 flex items-center gap-2">
+                        <span>⚖️</span> طبيعة عقد الإيجار التجاري الموحد كسند تنفيذي
+                    </h3>
+                    <p>
+                        يُعد العقد الموثق عبر شبكة <strong>«إيجار»</strong> التابعة للهيئة العامة للعقار في المملكة العربية السعودية سنداً تنفيذياً ملزماً بموجب نظام التنفيذ وقرارات مجلس الوزراء. وفي العقود التجارية المحددة المدة، لا يجوز لأحد الطرفين فسخ العقد بإرادته المنفردة إلا في حالات استثنائية أو بموجب <em>«الشرط الجزائي» (Break Clause)</em> المنصوص عليه في العقد، أو بوجود عيب جوهري يمنع الانتفاع بالعين المؤجرة. وفي حال قرر المستأجر الخروج المبكر، فإن المالك يستحق استيفاء الإيجار المتفق عليه أو الغرامة التعويضية المشروطة.
+                    </p>
+                    <p>
+                        تراعي المحاكم التجارية ولجان المنازعات الإيجارية مدة الإشعار الخطي المتفق عليها. إذا لم يلتزم الطرف الراغب بالفسخ بمدة الإشعار المحددة في العقد (مثلاً 60 أو 90 يوماً)، فإن مدة الإشعار تُحتسب كفترة إيجارية مستحقة السداد بالكامل حتى لو غادر المستأجر العقار وأخلاه.
+                    </p>
+                </div>
+
+                <div class="space-y-4">
+                    <h3 class="text-base font-bold text-saudi-900 flex items-center gap-2">
+                        <span>🧾</span> المعاملة الضريبية (ZATCA) للغرامات والإيجار المسترد
+                    </h3>
+                    <p>
+                        أوضحت <strong>هيئة الزكاة والضريبة والجمارك (ZATCA)</strong> في لوائح ضريبة القيمة المضافة أن الإيجارات التجارية تخضع للنسبة الأساسية البالغة 15%. وعند إجراء فسخ تعاقدي ومخالصة، يتوجب التمييز الدقيق بين بندين ماليين رئيسيين:
+                    </p>
+                    <ul class="list-disc list-inside space-y-1.5 text-xs text-slate-600 pr-2">
+                        <li><strong>الإيجار الفعلي المستهلك:</strong> يخضع بالكامل لضريبة القيمة المضافة بنسبة 15%.</li>
+                        <li><strong>مبالغ الإيجار غير المستهلكة المستردة:</strong> يُصدر المالك للمستأجر «إشعار دائن ضريبي» (Credit Note) لإلغاء القيمة المضافة عن الفترة المتبقية.</li>
+                        <li><strong>الغرامات والتعويضات التعاقدية الصرفة (Penalties):</strong> لا تعتبر توريداً لخدمة تجارية، وبالتالي تقع <em>خارج نطاق ضريبة القيمة المضافة (Outside the Scope of VAT)</em> طالما أنها غرامة جزائية محضة للتعويض عن الإخلال بالعقد.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Formula Breakdown Card -->
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-6">
+                <h3 class="text-base font-bold text-slate-900 mb-3 flex items-center gap-2">
+                    <span>📐</span> معادلة التسوية والمخالصة المالية الصافية (Net Early Exit Settlement Formula)
+                </h3>
+                <div class="font-mono text-xs bg-white p-4 rounded-lg border border-slate-200 overflow-x-auto text-slate-800 space-y-1.5 dir-ltr text-left">
+                    <div class="text-slate-500 font-sans text-right dir-rtl">تُحسب التسوية وفق الصيغة المحاسبية المعتمدة:</div>
+                    <div class="font-bold text-saudi-800">Earned Rent = (Annual Rent / 365) * Occupied Days</div>
+                    <div>Unearned Rent Prepaid = Max(0, Rent Paid - Earned Rent)</div>
+                    <div>Contractual Penalty = Specified Months Rent OR % of Remaining Term Rent OR Lump Sum</div>
+                    <div>Applicable VAT Adjustment = (Earned Rent * 15%) - VAT Paid</div>
+                    <div class="font-bold text-amber-700">Net Balance = (Unearned Rent + Refundable Deposit) - (Penalty + Arrears + Dilapidations + Net VAT Owed)</div>
+                </div>
+                <p class="text-xs text-slate-500 mt-2">
+                    * إذا كانت النتيجة موجبة، يكون المبلغ مستحقاً للاسترداد لصالح المستأجر. إذا كانت سالبة، يتوجب على المستأجر سداد الفارق لصالح المؤجر.
+                </p>
+            </div>
+
+            <!-- Frequently Asked Questions (FAQ) Accordion style -->
+            <div class="space-y-4">
+                <h3 class="text-lg font-black text-slate-900">الأسئلة الشائعة حول إنهاء عقود إيجار التجارية (FAQs)</h3>
+                
+                <div class="space-y-3">
+                    <div class="border border-slate-200 rounded-xl p-4">
+                        <h4 class="text-sm font-bold text-slate-900 mb-1">هل يحق للمؤجر مصادرة كامل مبلغ التأمين (Security Deposit) عند الخروج المبكر؟</h4>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            لا يحق للمؤجر حجز مبلغ التأمين إلا بمقدار التلفيات المثبتة في محضر التسليم والاستلام، أو فواتير الخدمات غير المسددة، أو في حال نص العقد صراحةً على اعتبار التأمين جزءاً من غرامة الفسخ المبكر. وإذا تمت تغطية الغرامة من الإيجار المتبقي، يُعاد التأمين كاملاً للمستأجر.
+                        </p>
+                    </div>
+
+                    <div class="border border-slate-200 rounded-xl p-4">
+                        <h4 class="text-sm font-bold text-slate-900 mb-1">كيف يتم التعامل مع الديكورات والتحسينات (Fit-out) التي قام بها المستأجر التجاري؟</h4>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            الأصل في العقود التجارية الموحدة هو التزام المستأجر بإعادة العين المؤجرة إلى حالتها الأصلية عند الاستلام، ما لم يتفق الطرفان كتابياً في ملحق العقد على بقاء التحسينات والديكورات لصالح المالك دون مقابل أو بمقابل مقاصة مالية.
+                        </p>
+                    </div>
+
+                    <div class="border border-slate-200 rounded-xl p-4">
+                        <h4 class="text-sm font-bold text-slate-900 mb-1">ما هو الفرق بين عقد الإيجار التجاري السكني في شروط الإنهاء المبكر؟</h4>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            عقود الإيجار السكنية تمنح مرونة أعلى للمستأجر في الإخلاء بإشعار مسبق محدد (غالباً 60 يوماً). أما في العقود التجارية، فإن المنشآت تلتزم بعقود ذات طابع استثماري قد تمتد لسنوات، ولا يُعفى المستأجر من التزامات المدة المتبقية إلا وفق شروط الإنهاء الجزائي المتفق عليها في شبكة إيجار أو بموافقة الطرفين على الإقالة الرضائية.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Page Footer -->
+    <footer class="bg-slate-900 text-slate-400 py-8 text-xs border-t border-slate-800 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <p>&copy; 2025 حاسبة عقود إيجار التجارية السعودية. جميع الحقوق محفوظة.</p>
+            <div class="flex items-center gap-4">
+                <a href="https://gumroad.com" target="_blank" class="text-amber-400 hover:underline font-bold">نموذج إكسل العقود ($29)</a>
+                <span>&bull;</span>
+                <span>منصة الأدوات المحاسبية للمنشآت السعودية</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Interactive Script Logic -->
+    <script>
+        let currentLang = 'ar';
+
+        function updateDynamicLabels() {
+            const penaltyType = document.querySelector('input[name="penaltyType"]:checked').value;
+            const label = document.getElementById('penaltyParamLabel');
+            const input = document.getElementById('penaltyParamValue');
+
+            if (penaltyType === 'fixedMonths') {
+                label.innerText = currentLang === 'ar' ? 'عدد الأشهر الجزائية المستحقة' : 'Contract Penalty Months';
+                input.min = '0';
+                input.max = '24';
+                input.step = '0.5';
+                if (parseFloat(input.value) > 24) input.value = '2';
+            } else if (penaltyType === 'percentageRemaining') {
+                label.innerText = currentLang === 'ar' ? 'نسبة الغرامة من المدة المتبقية (%)' : 'Penalty % of Remaining Term';
+                input.min = '1';
+                input.max = '100';
+                input.step = '1';
+                if (parseFloat(input.value) > 100 || parseFloat(input.value) <= 0) input.value = '50';
+            } else if (penaltyType === 'fixedAmount') {
+                label.innerText = currentLang === 'ar' ? 'مبلغ الغرامة القطعي المتفق عليه (SAR)' : 'Agreed Lump-Sum Penalty (SAR)';
+                input.min = '0';
+                input.max = '10000000';
+                input.step = '1000';
+                if (parseFloat(input.value) <= 12) input.value = '25000';
+            }
+            calculateSettlement();
+        }
+
+        function calculateSettlement() {
+            const annualRent = parseFloat(document.getElementById('annualRent').value) || 0;
+            const leaseTermMonths = parseFloat(document.getElementById('leaseTermMonths').value) || 12;
+            const occupiedMonths = parseFloat(document.getElementById('occupiedMonths').value) || 0;
+            const occupiedExtraDays = parseFloat(document.getElementById('occupiedExtraDays').value) || 0;
+            const rentPaidToDate = parseFloat(document.getElementById('rentPaidToDate').value) || 0;
+            const securityDeposit = parseFloat(document.getElementById('securityDeposit').value) || 0;
+            const utilityArrears = parseFloat(document.getElementById('utilityArrears').value) || 0;
+            const dilapidationCost = parseFloat(document.getElementById('dilapidationCost').value) || 0;
+            const applyVat = document.getElementById('applyVat').checked;
+
+            const penaltyType = document.querySelector('input[name="penaltyType"]:checked').value;
+            const penaltyParam = parseFloat(document.getElementById('penaltyParamValue').value) || 0;
+
+            // Daily rent calculation
+            const monthlyRent = annualRent / 12;
+            const dailyRent = annualRent / 365;
+            const totalOccupiedDays = (occupiedMonths * 30.4167) + occupiedExtraDays;
+            const totalLeaseDays = leaseTermMonths * 30.4167;
+
+            // Earned Rent
+            const earnedRent = Math.min(annualRent * (leaseTermMonths / 12), dailyRent * totalOccupiedDays);
+            
+            // Unearned Prepaid Rent
+            const unearnedPrepaidRent = Math.max(0, rentPaidToDate - earnedRent);
+            const unpaidEarnedRent = Math.max(0, earnedRent - rentPaidToDate);
+
+            // Remaining Contract Duration Value
+            const remainingDays = Math.max(0, totalLeaseDays - totalOccupiedDays);
+            const remainingTermValue = dailyRent * remainingDays;
+
+            // Penalty calculation
+            let penaltyAmount = 0;
+            if (penaltyType === 'fixedMonths') {
+                penaltyAmount = monthlyRent * penaltyParam;
+            } else if (penaltyType === 'percentageRemaining') {
+                penaltyAmount = remainingTermValue * (penaltyParam / 100);
+            } else if (penaltyType === 'fixedAmount') {
+                penaltyAmount = penaltyParam;
+            }
+
+            // Cap penalty to not exceed remaining lease value
+            if (penaltyAmount > remainingTermValue && remainingTermValue > 0) {
+                penaltyAmount = remainingTermValue;
+            }
+
+            // VAT adjustment calculation
+            let earnedVat = 0;
+            if (applyVat) {
+                earnedVat = earnedRent * 0.15;
+            }
+
+            // Deductions total
+            const totalOtherDeductions = utilityArrears + dilapidationCost;
+
+            // Net settlement balance
+            // Credits for tenant = unearnedPrepaidRent + securityDeposit
+            // Debits for tenant = penaltyAmount + unpaidEarnedRent + totalOtherDeductions
+            const tenantCredits = unearnedPrepaidRent + securityDeposit;
+            const tenantDebits = penaltyAmount + unpaidEarnedRent + totalOtherDeductions;
+            const netBalance = tenantCredits - tenantDebits;
+
+            // Update UI elements
+            document.getElementById('earnedRentResult').innerText = formatSAR(earnedRent);
+            document.getElementById('unearnedRentResult').innerText = formatSAR(unearnedPrepaidRent);
+            document.getElementById('penaltyAmountResult').innerText = formatSAR(penaltyAmount);
+            document.getElementById('vatAdjustmentResult').innerText = formatSAR(earnedVat);
+            document.getElementById('depositResult').innerText = formatSAR(securityDeposit);
+            document.getElementById('deductionsResult').innerText = formatSAR(totalOtherDeductions);
+
+            const banner = document.getElementById('netSettlementBanner');
+            const amountElem = document.getElementById('netSettlementAmount');
+            const labelElem = document.getElementById('settlementDirectionLabel');
+            const subElem = document.getElementById('settlementDirectionSub');
+
+            if (netBalance >= 0) {
+                banner.className = 'p-4 rounded-xl mb-5 text-center transition duration-300 bg-emerald-50 border border-emerald-300 text-emerald-950';
+                amountElem.className = 'text-3xl font-black font-en text-emerald-700';
+                amountElem.innerText = `+${formatSAR(netBalance)}`;
+                labelElem.innerText = currentLang === 'ar' ? 'صافي المبلغ المستحق للمستأجر (استرداد):' : 'Net Refund to Tenant:';
+                subElem.innerText = currentLang === 'ar' ? 'المبلغ الواجب إرجاعه للمستأجر بعد خصم الغرامة والمصاريف' : 'Amount payable by Landlord back to Tenant';
+            } else {
+                banner.className = 'p-4 rounded-xl mb-5 text-center transition duration-300 bg-rose-50 border border-rose-300 text-rose-950';
+                amountElem.className = 'text-3xl font-black font-en text-rose-700';
+                amountElem.innerText = `-${formatSAR(Math.abs(netBalance))}`;
+                labelElem.innerText = currentLang === 'ar' ? 'صافي المبلغ المستحق على المستأجر (مطلوب سداده):' : 'Net Amount Owed by Tenant:';
+                subElem.innerText = currentLang === 'ar' ? 'المبلغ الإضافي المطلوب سداده للمؤجر لإتمام المخالصة' : 'Additional settlement payment required from Tenant to Landlord';
+            }
+        }
+
+        function formatSAR(val) {
+            return new Intl.NumberFormat('en-US', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }).format(val) + ' SAR';
+        }
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'ar' ? 'en' : 'ar';
+            document.documentElement.lang = currentLang;
+            document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+            
+            document.getElementById('langToggleBtn').innerText = currentLang === 'ar' ? 'English / عربي' : 'عربي / English';
+            updateDynamicLabels();
+        }
+
+        function exportSummaryCSV() {
+            const earnedRent = document.getElementById('earnedRentResult').innerText;
+            const unearnedRent = document.getElementById('unearnedRentResult').innerText;
+            const penalty = document.getElementById('penaltyAmountResult').innerText;
+            const deposit = document.getElementById('depositResult').innerText;
+            const deductions = document.getElementById('deductionsResult').innerText;
+            const netSettlement = document.getElementById('netSettlementAmount').innerText;
+            const direction = document.getElementById('settlementDirectionLabel').innerText;
+
+            const csvContent = "data:text/csv;charset=utf-8,"
+                + "Item,Value\n"
+                + "Earned Rent," + earnedRent.replace(' SAR', '') + "\n"
+                + "Unearned Prepaid Rent," + unearnedRent.replace(' SAR', '') + "\n"
+                + "Early Termination Penalty," + penalty.replace(' SAR', '') + "\n"
+                + "Security Deposit," + deposit.replace(' SAR', '') + "\n"
+                + "Arrears & Dilapidations," + deductions.replace(' SAR', '') + "\n"
+                + direction.replace(/,/g, '') + "," + netSettlement.replace(' SAR', '') + "\n";
+
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", "saudi_ejar_lease_settlement.csv");
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // Attach Event Listeners
+        document.querySelectorAll('input').forEach(input => {
+            input.addEventListener('input', calculateSettlement);
+        });
+        document.querySelectorAll('input[name="penaltyType"]').forEach(radio => {
+            radio.addEventListener('change', updateDynamicLabels);
+        });
+
+        // Initial Run
+        window.addEventListener('DOMContentLoaded', () => {
+            updateDynamicLabels();
+        });
+    </script>
+</body>
+</html>
