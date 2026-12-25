@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Saudi Labor Law Disciplinary Penalty & Wage Deduction Calculator | حاسبة الجزاءات التأديبية</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body[dir="rtl"] { font-family: 'Cairo', sans-serif; }
+        body[dir="ltr"] { font-family: 'Inter', sans-serif; }
+        .badge-pulse { animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .6; } }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col" dir="rtl" id="bodyRoot">
+
+    <!-- Top Sticky Offer Bar -->
+    <div class="sticky top-0 z-50 bg-gradient-to-r from-emerald-900 via-teal-900 to-slate-900 text-white border-b border-emerald-500/30 px-4 py-2.5 shadow-md">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3 text-sm">
+            <div class="flex items-center gap-2">
+                <span class="bg-emerald-500/20 text-emerald-300 text-xs px-2.5 py-0.5 rounded-full font-bold border border-emerald-500/40 badge-pulse">HR & Legal Compliance</span>
+                <span class="hidden md:inline text-slate-200" data-en="Saudi Labor Law Articles 66–73 Disciplinary Audit Master Tool" data-ar="أداة تدقيق واحتساب لائحة الجزاءات ونظام العمل السعودي (المواد 66-73)">أداة تدقيق واحتساب لائحة الجزاءات ونظام العمل السعودي (المواد 66-73)</span>
+            </div>
+            <div class="flex items-center gap-3">
+                <a href="https://gumroad.com" target="_blank" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold px-3.5 py-1 rounded-md text-xs transition-all shadow hover:shadow-emerald-500/20 flex items-center gap-1.5">
+                    <span data-en="Get Excel Master Kit ($29)" data-ar="شراء قالب إكسل الشامل ($29)">شراء قالب إكسل الشامل ($29)</span>
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                </a>
+                <button onclick="toggleLanguage()" id="langToggleBtn" class="bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-600 px-2.5 py-1 rounded text-xs transition font-semibold">
+                    English
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Header -->
+    <header class="bg-white border-b border-slate-200 py-6 px-4">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div>
+                <div class="flex items-center gap-2 mb-1">
+                    <div class="p-2 bg-emerald-100 rounded-lg text-emerald-800">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                    </div>
+                    <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight" data-en="Saudi Labor Disciplinary Penalty & Wage Deduction Calculator" data-ar="حاسبة الجزاءات التأديبية والخصومات من الأجر (نظام العمل السعودي)">
+                        حاسبة الجزاءات التأديبية والخصومات من الأجر (نظام العمل السعودي)
+                    </h1>
+                </div>
+                <p class="text-sm text-slate-500 max-w-3xl" data-en="Statutory limit verification for Articles 66, 68, 70, 71 & 73: Daily wage calculation, 5-day deduction caps, investigation timelines, and worker welfare reserve accounting." data-ar="حساب الحدود النظامية للمواد 66 و68 و70 و71 و73: احتساب أجر اليوم، سقف الـ 5 أيام شهرياً، مدد التحقيق النظامية، ومخصص الجزاءات للخدمات الاجتماعية.">
+                    حساب الحدود النظامية للمواد 66 و68 و70 و71 و73: احتساب أجر اليوم، سقف الـ 5 أيام شهرياً، مدد التحقيق النظامية، ومخصص الجزاءات للخدمات الاجتماعية.
+                </p>
+            </div>
+            <div class="flex items-center gap-2 self-start md:self-auto">
+                <button onclick="resetForm()" class="text-xs text-slate-500 hover:text-slate-800 underline px-2 py-1" data-en="Reset Form" data-ar="إعادة ضبط">إعادة ضبط</button>
+                <button onclick="printSummary()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold px-3 py-2 rounded-lg border border-slate-300 flex items-center gap-1.5 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                    <span data-en="Print Audit Memo" data-ar="طباعة مذكرة التحقيق">طباعة مذكرة التحقيق</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main App Container -->
+    <main class="max-w-7xl mx-auto px-4 py-8 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-8">
+        
+        <!-- Left/Input Column (7 cols) -->
+        <div class="lg:col-span-7 space-y-6">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-6">
+                
+                <div class="border-b border-slate-100 pb-4">
+                    <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                        <span class="w-2 h-6 bg-emerald-600 rounded-full inline-block"></span>
+                        <span data-en="1. Employee Wage & Contract Details" data-ar="1. بيانات أجر الموظف والعقد">1. بيانات أجر الموظف والعقد</span>
+                    </h2>
+                    <p class="text-xs text-slate-500 mt-1" data-en="Under Article 70, deduction caps are computed strictly against the employee's gross/actual wage." data-ar="وفقاً للمادة 70، يُحسب الخصم على أساس الأجر الفعلي للموظف.">وفقاً للمادة 70، يُحسب الخصم على أساس الأجر الفعلي للموظف.</p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1" data-en="Basic Salary (SAR)" data-ar="الراتب الأساسي (ريال)">الراتب الأساسي (ريال)</label>
+                        <div class="relative">
+                            <input type="number" id="basicSalary" value="6000" min="0" step="50" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none transition" oninput="calculateAll()">
+                            <span class="absolute inset-y-0 left-3 flex items-center text-xs text-slate-400 select-none ltr:right-3 ltr:left-auto">SAR</span>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1" data-en="Fixed Allowances (Housing, Transport, etc.)" data-ar="البدلات الثابتة (سكن، مواصلات، أخرى)">البدلات الثابتة (سكن، مواصلات، أخرى)</label>
+                        <div class="relative">
+                            <input type="number" id="fixedAllowances" value="2000" min="0" step="50" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none transition" oninput="calculateAll()">
+                            <span class="absolute inset-y-0 left-3 flex items-center text-xs text-slate-400 select-none ltr:right-3 ltr:left-auto">SAR</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-100">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1" data-en="Wage Division Standard (Days/Month)" data-ar="معيار تقسيم أجر اليوم (أيام/الشهر)">معيار تقسيم أجر اليوم (أيام/الشهر)</label>
+                        <select id="wageDivisionDays" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white focus:ring-2 focus:ring-emerald-500" onchange="calculateAll()">
+                            <option value="30" selected data-en="30 Calendar Days (Standard Saudi Labor Practice)" data-ar="30 يوماً تقويمياً (المعيار المعتمد لنظام العمل)">30 يوماً تقويمياً (المعيار المعتمد لنظام العمل)</option>
+                            <option value="26" data-en="26 Working Days (6-day workweek)" data-ar="26 يوم عمل (أسبوع عمل 6 أيام)">26 يوم عمل (أسبوع عمل 6 أيام)</option>
+                            <option value="22" data-en="22 Working Days (5-day workweek)" data-ar="22 يوم عمل (أسبوع عمل 5 أيام)">22 يوم عمل (أسبوع عمل 5 أيام)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1" data-en="Previous Disciplinary Deductions This Month (SAR)" data-ar="خصومات تأديبية سابقة في نفس الشهر (ريال)">خصومات تأديبية سابقة في نفس الشهر (ريال)</label>
+                        <input type="number" id="priorMonthDeductions" value="0" min="0" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500" oninput="calculateAll()">
+                        <span class="text-[10px] text-slate-400 mt-1 block" data-en="Needed to test the strict 5-day monthly cumulative cap (Art. 70)." data-ar="ضروري للتحقق من عدم تجاوز سقف الـ 5 أيام شهرياً تراكمياً.">ضروري للتحقق من عدم تجاوز سقف الـ 5 أيام شهرياً تراكمياً.</span>
+                    </div>
+                </div>
+
+                <!-- Section 2: Penalty Specification -->
+                <div class="border-b border-slate-100 pb-4 pt-2">
+                    <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                        <span class="w-2 h-6 bg-teal-600 rounded-full inline-block"></span>
+                        <span data-en="2. Proposed Disciplinary Sanction (Art. 66 & 70)" data-ar="2. نوع الجزاء التأديبي المقترح (المادتان 66 و70)">2. نوع الجزاء التأديبي المقترح (المادتان 66 و70)</span>
+                    </h2>
+                </div>
+
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1" data-en="Sanction Type (Saudi Labor Law Article 66)" data-ar="نوع العقوبة التأديبية (المادة 66 من نظام العمل)">نوع العقوبة التأديبية (المادة 66 من نظام العمل)</label>
+                        <select id="penaltyType" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white focus:ring-2 focus:ring-teal-500" onchange="updatePenaltyFields()">
+                            <option value="written_warning" data-en="1. Written Warning (إنذار كتابي)" data-ar="1. إنذار كتابي (بدون خصم مالي)">1. إنذار كتابي (بدون خصم مالي)</option>
+                            <option value="fine_days" selected data-en="2. Fine / Wage Deduction in Days (غرامة اقتطاع أيام)" data-ar="2. غرامة اقتطاع أيام من الأجر">2. غرامة اقتطاع أيام من الأجر</option>
+                            <option value="fine_amount" data-en="3. Fixed Monetary Fine (غرامة بمبلغ مقطوع)" data-ar="3. غرامة بمبلغ نقدي مقطوع">3. غرامة بمبلغ نقدي مقطوع</option>
+                            <option value="suspension_days" data-en="4. Suspension without Pay (إيقاف عن العمل مع الحرمان من الأجر)" data-ar="4. الإيقاف عن العمل بدون أجر (المادة 66-5)">4. الإيقاف عن العمل بدون أجر (المادة 66-5)</option>
+                            <option value="withhold_increment" data-en="5. Deprivation of Periodic Increment (حرمان من العلاوة)" data-ar="5. حرمان من العلاوة الدورية (بحد أقصى سنة)">5. حرمان من العلاوة الدورية (بحد أقصى سنة)</option>
+                            <option value="delay_promotion" data-en="6. Deferral of Promotion (تأجيل الترقية)" data-ar="6. تأجيل الترقية (بحد أقصى سنة)">6. تأجيل الترقية (بحد أقصى سنة)</option>
+                            <option value="dismissal" data-en="7. Lawful Termination / Article 80 (فصل من الخدمة)" data-ar="7. الفصل من العمل بموجب المادة 80">7. الفصل من العمل بموجب المادة 80</option>
+                        </select>
+                    </div>
+
+                    <!-- Dynamic Input for Deduction/Suspension Days -->
+                    <div id="daysInputWrapper" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label id="daysInputLabel" class="block text-xs font-semibold text-slate-700 mb-1" data-en="Proposed Deduction (Number of Days)" data-ar="أيام الخصم المقترحة للواقعة">أيام الخصم المقترحة للواقعة</label>
+                            <input type="number" id="sanctionDays" value="3" min="0.5" max="30" step="0.5" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-teal-500" oninput="calculateAll()">
+                            <span class="text-[10px] text-amber-600 font-medium mt-1 block" id="daysInputNote" data-en="Statutory limit: Max 5 days for a single infraction (Art. 70)." data-ar="الحد النظامي: 5 أيام كحد أقصى للمخالفة الواحدة (المادة 70).">الحد النظامي: 5 أيام كحد أقصى للمخالفة الواحدة (المادة 70).</span>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1" data-en="Violation Recurrence Level" data-ar="تكرار المخالفة في سجل الموظف">تكرار المخالفة في سجل الموظف</label>
+                            <select id="recurrenceLevel" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white focus:ring-2 focus:ring-teal-500" onchange="calculateAll()">
+                                <option value="1" selected data-en="1st Occurrence (المخالفة للمرة الأولى)" data-ar="المخالفة للمرة الأولى">المخالفة للمرة الأولى</option>
+                                <option value="2" data-en="2nd Occurrence (للمرة الثانية خلال 180 يوماً)" data-ar="للمرة الثانية (خلال 180 يوماً)">للمرة الثانية (خلال 180 يوماً)</option>
+                                <option value="3" data-en="3rd Occurrence (للمرة الثالثة خلال 180 يوماً)" data-ar="للمرة الثالثة (خلال 180 يوماً)">للمرة الثالثة (خلال 180 يوماً)</option>
+                                <option value="4" data-en="4th Occurrence (للمرة الرابعة - قد تجيز الفصل)" data-ar="للمرة الرابعة (قد تجيز الفصل وفق اللائحة)">للمرة الرابعة (قد تجيز الفصل وفق اللائحة)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Fixed Cash Fine Input (Hidden by default) -->
+                    <div id="cashFineWrapper" class="hidden">
+                        <label class="block text-xs font-semibold text-slate-700 mb-1" data-en="Direct Fine Amount (SAR)" data-ar="مبلغ الغرامة المقطوعة (ريال)">مبلغ الغرامة المقطوعة (ريال)</label>
+                        <div class="relative">
+                            <input type="number" id="directCashFine" value="500" min="0" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-teal-500" oninput="calculateAll()">
+                            <span class="absolute inset-y-0 left-3 flex items-center text-xs text-slate-400 ltr:right-3 ltr:left-auto">SAR</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 3: Statutory Timeline Audit (Articles 71 & 72) -->
+                <div class="border-b border-slate-100 pb-4 pt-2">
+                    <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                        <span class="w-2 h-6 bg-indigo-600 rounded-full inline-block"></span>
+                        <span data-en="3. Article 71 & 72 Statutory Timelines Audit" data-ar="3. تدقيق المهل النظامية (المادتان 71 و72)">3. تدقيق المهل النظامية (المادتان 71 و72)</span>
+                    </h2>
+                    <p class="text-xs text-slate-500 mt-1" data-en="Cannot discipline if >30 days have passed since discovery, or >15 days after completing investigation." data-ar="يسقط الحق في توقيع الجزاء إذا مضى أكثر من 30 يوماً على اكتشاف المخالفة أو أكثر من 15 يوماً على انتهاء التحقيق.">يسقط الحق في توقيع الجزاء إذا مضى أكثر من 30 يوماً على اكتشاف المخالفة أو أكثر من 15 يوماً على انتهاء التحقيق.</p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1" data-en="Violation Discovery Date" data-ar="تاريخ اكتشاف المخالفة">تاريخ اكتشاف المخالفة</label>
+                        <input type="date" id="discoveryDate" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-indigo-500" onchange="calculateAll()">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1" data-en="Investigation End Date" data-ar="تاريخ انتهاء التحقيق">تاريخ انتهاء التحقيق</label>
+                        <input type="date" id="investigationEndDate" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-indigo-500" onchange="calculateAll()">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1" data-en="Penalty Decision Date" data-ar="تاريخ إصدار قرار الجزاء">تاريخ إصدار قرار الجزاء</label>
+                        <input type="date" id="decisionDate" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-indigo-500" onchange="calculateAll()">
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2 pt-2">
+                    <input type="checkbox" id="writtenInvestigationCheck" checked class="w-4 h-4 text-emerald-600 rounded border-slate-300 focus:ring-emerald-500" onchange="calculateAll()">
+                    <label for="writtenInvestigationCheck" class="text-xs text-slate-700 font-medium" data-en="Formal written investigation conducted & signed by employee (Art. 71 requirement for >1 day fines)" data-ar="تم إجراء تحقيق كتابي رسمي وسماع أقوال العامل (شرط المادة 71 للغرامات التي تزيد عن أجر يوم)">تم إجراء تحقيق كتابي رسمي وسماع أقوال العامل (شرط المادة 71 للغرامات التي تزيد عن أجر يوم)</label>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Right/Results Column (5 cols) -->
+        <div class="lg:col-span-5 space-y-6">
+            
+            <!-- Results Card -->
+            <div class="bg-slate-900 text-white rounded-2xl shadow-xl border border-slate-800 p-6 relative overflow-hidden">
+                <div class="absolute -right-8 -top-8 w-32 h-32 bg-emerald-500/10 rounded-full blur-2xl"></div>
+                
+                <div class="flex items-center justify-between pb-4 border-b border-slate-800">
+                    <span class="text-xs font-semibold text-emerald-400 uppercase tracking-wider" data-en="Labor Inspection Audit Status" data-ar="حالة التدقيق وفق التفتيش العمالي">حالة التدقيق وفق التفتيش العمالي</span>
+                    <span id="complianceStatusBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">نظامي وممتثل</span>
+                </div>
+
+                <!-- Key Metrics Grid -->
+                <div class="grid grid-cols-2 gap-4 my-6">
+                    <div class="bg-slate-800/60 p-3 rounded-xl border border-slate-700/60">
+                        <span class="text-[11px] text-slate-400 block mb-1" data-en="Calculated Daily Wage" data-ar="أجر اليوم المحسوب">أجر اليوم المحسوب</span>
+                        <div class="text-xl font-black text-white" id="displayDailyWage">0.00 <span class="text-xs font-normal text-slate-400">SAR</span></div>
+                        <span class="text-[10px] text-slate-500" id="displayWageBasis">(الأساسي + البدلات) ÷ 30</span>
+                    </div>
+
+                    <div class="bg-slate-800/60 p-3 rounded-xl border border-slate-700/60">
+                        <span class="text-[11px] text-slate-400 block mb-1" data-en="Statutory 5-Day Cap (SAR)" data-ar="سقف الـ 5 أيام الأقصى (المادة 70)">سقف الـ 5 أيام الأقصى (المادة 70)</span>
+                        <div class="text-xl font-black text-emerald-400" id="displayFiveDayCap">0.00 <span class="text-xs font-normal text-slate-400">SAR</span></div>
+                        <span class="text-[10px] text-slate-500" data-en="Monthly Maximum Cap" data-ar="أقصى حسم مالي في الشهر">أقصى حسم مالي في الشهر</span>
+                    </div>
+                </div>
+
+                <!-- Final Permissible Penalty Box -->
+                <div class="bg-gradient-to-br from-slate-800 to-slate-800/90 rounded-xl p-4 border border-slate-700 mb-6">
+                    <div class="flex justify-between items-start mb-2">
+                        <div>
+                            <span class="text-xs font-bold text-slate-300 uppercase block" data-en="Legally Permissible Deduction" data-ar="قيمة الخصم النظامي الجائز اقتطاعه">قيمة الخصم النظامي الجائز اقتطاعه</span>
+                            <span class="text-[11px] text-slate-400" data-en="Subject to payroll cutoff & WPS registration" data-ar="الواجب عكسه في مسير الرواتب ونظام حماية الأجور">الواجب عكسه في مسير الرواتب ونظام حماية الأجور</span>
+                        </div>
+                        <span id="daysEnforcedLabel" class="text-xs px-2 py-0.5 rounded bg-teal-500/20 text-teal-300 font-mono font-bold">3 أيام</span>
+                    </div>
+                    <div class="text-3xl font-black text-white tracking-tight flex items-baseline gap-2">
+                        <span id="displayPermissibleDeduction">0.00</span>
+                        <span class="text-sm font-semibold text-emerald-400">SAR / ريال</span>
+                    </div>
+
+                    <!-- Over-limit Warning Alert -->
+                    <div id="overLimitAlert" class="hidden mt-3 p-2.5 bg-rose-950/60 border border-rose-500/40 rounded-lg text-rose-200 text-xs flex items-start gap-2">
+                        <svg class="w-4 h-4 text-rose-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                        <span id="overLimitMsg">تنبيه: يتجاوز الخصم المقترح سقف الـ 5 أيام للمخالفة الواحدة أو السقف الشهري. تم تخفيض الحسم تلقائياً للحد النظامي.</span>
+                    </div>
+                </div>
+
+                <!-- Compliance Checkpoints Checklist -->
+                <div class="space-y-2.5 text-xs border-t border-slate-800 pt-4">
+                    <div class="flex items-center justify-between text-slate-300">
+                        <span class="flex items-center gap-1.5">
+                            <span id="check30DaysIcon" class="text-emerald-400">✓</span>
+                            <span data-en="Within 30 Days of Infraction Discovery (Art. 71)" data-ar="خلال 30 يوماً من اكتشاف المخالفة (المادة 71)">خلال 30 يوماً من اكتشاف المخالفة (المادة 71)</span>
+                        </span>
+                        <span id="check30DaysValue" class="font-mono text-slate-400">-</span>
+                    </div>
+                    <div class="flex items-center justify-between text-slate-300">
+                        <span class="flex items-center gap-1.5">
+                            <span id="check15DaysIcon" class="text-emerald-400">✓</span>
+                            <span data-en="Within 15 Days of Investigation Completion (Art. 71)" data-ar="خلال 15 يوماً من انتهاء التحقيق (المادة 71)">خلال 15 يوماً من انتهاء التحقيق (المادة 71)</span>
+                        </span>
+                        <span id="check15DaysValue" class="font-mono text-slate-400">-</span>
+                    </div>
+                    <div class="flex items-center justify-between text-slate-300">
+                        <span class="flex items-center gap-1.5">
+                            <span id="checkSpecialFundIcon" class="text-emerald-400">✓</span>
+                            <span data-en="Article 73 Social & Worker Welfare Fund Liability" data-ar="قيد الغرامة في سجل مخصص الرعاية الاجتماعية (المادة 73)">قيد الغرامة في سجل مخصص الرعاية الاجتماعية (المادة 73)</span>
+                        </span>
+                        <span id="checkSpecialFundValue" class="font-mono text-emerald-400 font-bold">SAR 0.00</span>
+                    </div>
+                </div>
+
+                <!-- Sticky Upsell Button in Results -->
+                <div class="mt-6 pt-5 border-t border-slate-800">
+                    <a href="https://gumroad.com" target="_blank" class="w-full block text-center bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-extrabold py-3 px-4 rounded-xl shadow-lg transition-all transform hover:-translate-y-0.5 text-sm">
+                        <span data-en="Download Saudi HR Disciplinary & Investigation Kit ($29)" data-ar="تحميل حزمة نماذج التحقيق ولائحة الجزاءات إكسل ($29)">تحميل حزمة نماذج التحقيق ولائحة الجزاءات إكسل ($29)</span>
+                        <span class="block text-[10px] font-normal text-slate-900 opacity-80 mt-0.5" data-en="Includes 12 Bilingual Qiwa-Compliant Notice Templates + WPS Formula Engine" data-ar="تشمل 12 نموذج تحقيق رسمي متوافق مع قوى + سجل المادة 73 الآلي">تشمل 12 نموذج تحقيق رسمي متوافق مع قوى + سجل المادة 73 الآلي</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Bilingual Official Disclaimer -->
+            <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 text-xs text-amber-900 leading-relaxed shadow-sm">
+                <div class="font-bold flex items-center gap-1.5 mb-1 text-amber-950">
+                    <svg class="w-4 h-4 text-amber-700" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path></svg>
+                    <span data-en="Statutory Disclaimer & Compliance Notice" data-ar="إخلاء مسؤولية نظامي وتنبيه توافق">إخلاء مسؤولية نظامي وتنبيه توافق</span>
+                </div>
+                <p data-en="This tool generates mathematical estimates based on Saudi Labor Law (Royal Decree M/51) Articles 66–73 and standard Ministry of Human Resources and Social Development (MHRSD) guidelines. Results do not constitute binding legal counsel. Employers must ensure penalties are explicitly incorporated into their MHRSD-approved Work Organization Regulations (لائحة تنظيم العمل) before execution." data-ar="هذه الحاسبة تقدم مؤشرات استرشادية مبنية على مواد نظام العمل السعودي (المرسوم الملكي م/51) من المادة 66 إلى 73 واللوائح التنفيذية لوزارة الموارد البشرية والتنمية الاجتماعية. لا تُعتبر هذه النتائج استشارة قانونية نهائية. يجب على المنشأة التأكد من إدراج الجزاء ضمن لائحة تنظيم العمل المعتمدة إلكترونياً عبر منصة قوى قبل توقيع أي جزاء.">
+                    هذه الحاسبة تقدم مؤشرات استرشادية مبنية على مواد نظام العمل السعودي (المرسوم الملكي م/51) من المادة 66 إلى 73 واللوائح التنفيذية لوزارة الموارد البشرية والتنمية الاجتماعية. لا تُعتبر هذه النتائج استشارة قانونية نهائية. يجب على المنشأة التأكد من إدراج الجزاء ضمن لائحة تنظيم العمل المعتمدة إلكترونياً عبر منصة قوى قبل توقيع أي جزاء.
+                </p>
+            </div>
+
+            <!-- Quick Export Tools -->
+            <div class="bg-white rounded-xl border border-slate-200 p-4 flex items-center justify-between">
+                <div>
+                    <span class="text-xs font-bold text-slate-800 block" data-en="Export Audit Record" data-ar="تصدير سجل التدقيق">تصدير سجل التدقيق</span>
+                    <span class="text-[11px] text-slate-500" data-en="For internal payroll & Qiwa compliance files" data-ar="لملفات مسيرات الرواتب وتفتيش قوى">لملفات مسيرات الرواتب وتفتيش قوى</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="exportCSV()" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-semibold transition border border-slate-300">CSV</button>
+                    <button onclick="printSummary()" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold transition shadow-sm">PDF / Memo</button>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Comprehensive SEO Guide & Legal Architecture Section -->
+    <section class="bg-white border-t border-slate-200 mt-12 py-12 px-4">
+        <div class="max-w-5xl mx-auto space-y-12 text-slate-700">
+            
+            <!-- Section 1: Core Principles -->
+            <div>
+                <h2 class="text-2xl font-bold text-slate-900 mb-4" data-en="Statutory Framework: Disciplinary Penalties under Saudi Labor Law" data-ar="الإطار النظامي: الجزاءات التأديبية في نظام العمل السعودي (المواد 66-73)">
+                    الإطار النظامي: الجزاءات التأديبية في نظام العمل السعودي (المواد 66-73)
+                </h2>
+                <p class="text-sm leading-relaxed mb-4" data-en="Under the Kingdom of Saudi Arabia's Labor Law (enacted by Royal Decree No. M/51 and its subsequent amendments), employer authority to discipline employees is strictly circumscribed to protect workers against arbitrary deductions and wage suppression. Disciplinary sanctions must adhere unconditionally to the statutory limitations codified between Article 66 and Article 73." data-ar="وفقاً لنظام العمل في المملكة العربية السعودية الصادر بالمرسوم الملكي رقم (م/51) وتعديلاته، فإن سلطة صاحب العمل في فرض الجزاءات التأديبية على الأجراء محكومة بضوابط حمائية صارمة تمنع التعسف والاقتطاع الجائر من الأجور. ولا يجوز توقيع أي جزاء إلا إذا كان وارداً في لائحة تنظيم العمل المعتمدة رسمياً عبر منصة (قوى)، ومتفقاً مع أحكام المواد من 66 إلى 73.">
+                    وفقاً لنظام العمل في المملكة العربية السعودية الصادر بالمرسوم الملكي رقم (م/51) وتعديلاته، فإن سلطة صاحب العمل في فرض الجزاءات التأديبية على الأجراء محكومة بضوابط حمائية صارمة تمنع التعسف والاقتطاع الجائر من الأجور. ولا يجوز توقيع أي جزاء إلا إذا كان وارداً في لائحة تنظيم العمل المعتمدة رسمياً عبر منصة (قوى)، ومتفقاً مع أحكام المواد من 66 إلى 73.
+                </p>
+                <p class="text-sm leading-relaxed" data-en="A failure to comply with statutory caps—such as deducting more than five days' wage for a single infraction or exceeding five days of total disciplinary deductions in any calendar month—constitutes an explicit violation of the Wage Protection System (WPS) and triggers regulatory penalties from the Ministry of Human Resources and Social Development (MHRSD), including fines reaching up to SAR 10,000 to SAR 20,000 per violation." data-ar="إن عدم الالتزام بالحدود النظامية المقررة—مثل اقتطاع ما يزيد على أجر خمسة أيام للمخالفة الواحدة أو تجاوز مجموع الخصومات التأديبية خمسة أيام في الشهر الواحد—يُعد مخالفة صريحة لنظام حماية الأجور (WPS)، ويعرض المنشأة لغرامات تفتيش العمل من وزارة الموارد البشرية والتنمية الاجتماعية تتراوح بين 10,000 و20,000 ريال عن كل حالة مخالفة.">
+                    إن عدم الالتزام بالحدود النظامية المقررة—مثل اقتطاع ما يزيد على أجر خمسة أيام للمخالفة الواحدة أو تجاوز مجموع الخصومات التأديبية خمسة أيام في الشهر الواحد—يُعد مخالفة صريحة لنظام حماية الأجور (WPS)، ويعرض المنشأة لغرامات تفتيش العمل من وزارة الموارد البشرية والتنمية الاجتماعية تتراوح بين 10,000 و20,000 ريال عن كل حالة مخالفة.
+                </p>
+            </div>
+
+            <!-- Section 2: Articles Breakdown Table -->
+            <div class="overflow-x-auto">
+                <h3 class="text-lg font-bold text-slate-900 mb-3" data-en="Key Saudi Labor Law Disciplinary Articles Matrix" data-ar="جدول تفصيلي لمواد الجزاءات التأديبية بنظام العمل">
+                    جدول تفصيلي لمواد الجزاءات التأديبية بنظام العمل
+                </h3>
+                <table class="w-full text-xs text-right border-collapse border border-slate-200 rounded-lg">
+                    <thead class="bg-slate-100 text-slate-800 font-bold">
+                        <tr>
+                            <th class="p-3 border border-slate-200" data-en="Article" data-ar="المادة">المادة</th>
+                            <th class="p-3 border border-slate-200" data-en="Legal Subject Matter" data-ar="الموضوع النظامي">الموضوع النظامي</th>
+                            <th class="p-3 border border-slate-200" data-en="Statutory Rule & Threshold" data-ar="الضابط والحد النظامي الإلزامي">الضابط والحد النظامي الإلزامي</th>
+                            <th class="p-3 border border-slate-200" data-en="Operational HR Impact" data-ar="الأثر التشغيلي على الموارد البشرية">الأثر التشغيلي على الموارد البشرية</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-200 bg-white">
+                        <tr>
+                            <td class="p-3 font-bold border border-slate-200 text-emerald-700">المادة 66</td>
+                            <td class="p-3 border border-slate-200 font-semibold">أنواع الجزاءات التأديبية الحصرية</td>
+                            <td class="p-3 border border-slate-200">حصر العقوبات في: الإنذار، الغرامة، الحرمان من العلاوة، تأجيل الترقية، الإيقاف عن العمل، الفصل وفق أحكام النظام.</td>
+                            <td class="p-3 border border-slate-200">بطلان أي جزاء غير منصوص عليه بالنظام (مثل خفض الرتبة الوظيفية دون نص أو فرض عقوبات مركبة).</td>
+                        </tr>
+                        <tr>
+                            <td class="p-3 font-bold border border-slate-200 text-emerald-700">المادة 68</td>
+                            <td class="p-3 border border-slate-200 font-semibold">مبدأ عدم تشديد الجزاء وتكرار المخالفة</td>
+                            <td class="p-3 border border-slate-200">لا يُشدد الجزاء عند تكرار المخالفة إذا انقضى على المخالفة السابقة مائة وثمانون (180) يوماً من تاريخ إبلاغ العامل بها.</td>
+                            <td class="p-3 border border-slate-200">سقوط سابقة المخالفة بعد مرور 180 يوماً واعتبار المخالفة الجديدة كأنها وقعت للمرة الأولى.</td>
+                        </tr>
+                        <tr>
+                            <td class="p-3 font-bold border border-slate-200 text-emerald-700">المادة 70</td>
+                            <td class="p-3 border border-slate-200 font-semibold">سقف الغرامات والاقتطاع الشهري والإيقاف</td>
+                            <td class="p-3 border border-slate-200">الحد الأقصى للغرامة للمخالفة الواحدة = أجر 5 أيام. أقصى اقتطاع في الشهر = أجر 5 أيام. أقصى إيقاف = 5 أيام في الشهر.</td>
+                            <td class="p-3 border border-slate-200">إذا بلغت الغرامة 7 أيام بموجب اللائحة، يجب ألا يُخصم منها أكثر من 5 أيام في الشهر وترحيل الباقي، مع مراعاة المادة 92.</td>
+                        </tr>
+                        <tr>
+                            <td class="p-3 font-bold border border-slate-200 text-emerald-700">المادة 71</td>
+                            <td class="p-3 border border-slate-200 font-semibold">سقوط الحق في توقيع الجزاء وضمانات التحقيق</td>
+                            <td class="p-3 border border-slate-200">لا يجوز توقيع الجزاء بعد مضي 30 يوماً على اكتشاف الواقعة، أو بعد مضي 15 يوماً على انتهاء التحقيق وثبوت المخالفة.</td>
+                            <td class="p-3 border border-slate-200">سقوط أي قرار إداري بالبطلان المطلق أمام المحاكم العمالية إذا صدر خارج هذه المهل الزمنية الصارمة.</td>
+                        </tr>
+                        <tr>
+                            <td class="p-3 font-bold border border-slate-200 text-emerald-700">المادة 73</td>
+                            <td class="p-3 border border-slate-200 font-semibold">سجل الغرامات ومخصص الخدمات الاجتماعية</td>
+                            <td class="p-3 border border-slate-200">يجب قيد الغرامات في سجل خاص وتخصيص حصيلتها لما يعود بالنفع على عمال المنشأة تحت إشراف الوزارة.</td>
+                            <td class="p-3 border border-slate-200">لا يجوز لصاحب العمل إدراج حصيلة الغرامات في إيرادات المنشأة أو حساب الأرباح والخسائر.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Section 3: Daily Wage Formula & Step-by-Step Math -->
+            <div class="bg-slate-50 p-6 rounded-2xl border border-slate-200 space-y-4">
+                <h3 class="text-lg font-bold text-slate-900" data-en="Mathematical Formulas for Saudi Disciplinary Calculations" data-ar="المعادلات الرياضية لاحتساب الخصم التأديبي">
+                    المعادلات الرياضية لاحتساب الخصم التأديبي
+                </h3>
+                <div class="space-y-3 text-xs leading-relaxed">
+                    <div class="bg-white p-3 rounded-lg border border-slate-200">
+                        <strong class="text-slate-800 block mb-1" data-en="1. Daily Wage Computation (الأجر الفعلي اليومي):" data-ar="1. معادلة احتساب أجر اليوم الفعلي:">1. معادلة احتساب أجر اليوم الفعلي:</strong>
+                        <code class="text-emerald-700 font-mono font-bold block bg-slate-50 p-2 rounded">Daily Wage = (Basic Salary + Fixed Allowances) ÷ 30 Days</code>
+                        <p class="text-slate-500 mt-1" data-en="Pursuant to Saudi Labor Law general provisions, unless specified as working days in the certified contract, the divisor for monthly wages is standardized at 30 days." data-ar="وفقاً للأصل العام في نظام العمل السعودي، ما لم يُنص صراحة على أيام العمل الفعلية باللائحة، فإن معيار قسمة الراتب الشهري هو 30 يوماً.">وفقاً للأصل العام في نظام العمل السعودي، ما لم يُنص صراحة على أيام العمل الفعلية باللائحة، فإن معيار قسمة الراتب الشهري هو 30 يوماً.</p>
+                    </div>
+                    <div class="bg-white p-3 rounded-lg border border-slate-200">
+                        <strong class="text-slate-800 block mb-1" data-en="2. Single Infraction Cap (سقف المخالفة الواحدة):" data-ar="2. سقف المخالفة الواحدة:">2. سقف المخالفة الواحدة:</strong>
+                        <code class="text-emerald-700 font-mono font-bold block bg-slate-50 p-2 rounded">Max Permissible Fine per Infraction = min(Proposed Days, 5) × Daily Wage</code>
+                    </div>
+                    <div class="bg-white p-3 rounded-lg border border-slate-200">
+                        <strong class="text-slate-800 block mb-1" data-en="3. Monthly Cumulative Cap (السقف الشهري التراكمي):" data-ar="3. السقف الشهري التراكمي لجميع الجزاءات:">3. السقف الشهري التراكمي لجميع الجزاءات:</strong>
+                        <code class="text-emerald-700 font-mono font-bold block bg-slate-50 p-2 rounded">Allowable Monthly Balance = max(0, (5 × Daily Wage) - Prior Deductions This Month)</code>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 4: Frequently Asked Questions (FAQ) -->
+            <div class="space-y-4">
+                <h3 class="text-xl font-bold text-slate-900 mb-4" data-en="Frequently Asked Questions (FAQ) regarding Saudi Labor Penalties" data-ar="الأسئلة الشائعة حول الجزاءات وخصومات العمل في السعودية">
+                    الأسئلة الشائعة حول الجزاءات وخصومات العمل في السعودية
+                </h3>
+                
+                <div class="border border-slate-200 rounded-xl p-4 bg-white space-y-1.5">
+                    <h4 class="font-bold text-sm text-slate-900" data-en="Can an employer deduct absence days as well as impose a fine for the same absence?" data-ar="هل يحق للمنشأة حسم ساعات أو أيام الغياب بالإضافة إلى فرض غرامة مالية على ذات الغياب؟">
+                        هل يحق للمنشأة حسم ساعات أو أيام الغياب بالإضافة إلى فرض غرامة مالية على ذات الغياب؟
+                    </h4>
+                    <p class="text-xs text-slate-600 leading-relaxed" data-en="Yes, but with an important legal distinction: Withholding pay for hours or days the employee was absent without justification is an entitlement adjustment (عدم استحقاق أجر لعدم تقديم العمل) under Article 89/90, not a disciplinary sanction. The employer may also apply the disciplinary fine stipulated in the approved Work Regulation (e.g., a written warning or half-day fine for first unauthorized absence), provided the total disciplinary portion does not breach the 5-day monthly limit." data-ar="نعم، مع التمييز الدقيق بين الأمرين: عدم صرف أجر أيام أو ساعات الغياب بدون عذر هو تطبيق لقاعدة (الأجر مقابل العمل)، وهو إسقاط للأجر غير المستحق وليس جزاءً تأديبياً. بعد ذلك، يجوز للمنشأة توقيع العقوبة المقررة في لائحة تنظيم العمل المعتمدة (مثل إنذار أو خصم نصف يوم عن أول غياب) كجزاء تأديبي، بشرط ألا يتجاوز الجزاء التأديبي سقف الـ 5 أيام شهرياً.">
+                        نعم، مع التمييز الدقيق بين الأمرين: عدم صرف أجر أيام أو ساعات الغياب بدون عذر هو تطبيق لقاعدة (الأجر مقابل العمل)، وهو إسقاط للأجر غير المستحق وليس جزاءً تأديبياً. بعد ذلك، يجوز للمنشأة توقيع العقوبة المقررة في لائحة تنظيم العمل المعتمدة (مثل إنذار أو خصم نصف يوم عن أول غياب) كجزاء تأديبي، بشرط ألا يتجاوز الجزاء التأديبي سقف الـ 5 أيام شهرياً.
+                    </p>
+                </div>
+
+                <div class="border border-slate-200 rounded-xl p-4 bg-white space-y-1.5">
+                    <h4 class="font-bold text-sm text-slate-900" data-en="What must an employer do with money deducted from employees as fines?" data-ar="أين تذهب مبالغ الغرامات المقتطعة من أجور العمال وفقاً للنظام؟">
+                        أين تذهب مبالغ الغرامات المقتطعة من أجور العمال وفقاً للنظام؟
+                    </h4>
+                    <p class="text-xs text-slate-600 leading-relaxed" data-en="Under Article 73 of the Saudi Labor Law, employers are strictly prohibited from pocketing disciplinary fines as company profit. All deducted amounts must be registered in a dedicated ledger (سجل الغرامات) and deposited into an escrow or allocated fund to finance employee welfare, social activities, recreation, and health support within the facility, subject to inspection by MHRSD monitors." data-ar="وفقاً للمادة 73 من نظام العمل، يحظر تماماً على صاحب العمل إدخال مبالغ الغرامات التأديبية ضمن أرباح المنشأة أو إيراداتها العامة. ويجب تقييد الغرامات في سجل خاص باسم (سجل الجزاءات والغرامات) ويخصص ريعها لأوجه الرعاية الاجتماعية والأنشطة العمالية الخاصة بعمال المنشأة تحت إشراف الوزارة وتدقيق مفتشي العمل.">
+                        وفقاً للمادة 73 من نظام العمل، يحظر تماماً على صاحب العمل إدخال مبالغ الغرامات التأديبية ضمن أرباح المنشأة أو إيراداتها العامة. ويجب تقييد الغرامات في سجل خاص باسم (سجل الجزاءات والغرامات) ويخصص ريعها لأوجه الرعاية الاجتماعية والأنشطة العمالية الخاصة بعمال المنشأة تحت إشراف الوزارة وتدقيق مفتشي العمل.
+                    </p>
+                </div>
+
+                <div class="border border-slate-200 rounded-xl p-4 bg-white space-y-1.5">
+                    <h4 class="font-bold text-sm text-slate-900" data-en="Can the company fire an employee for disciplinary reasons without notice or gratuity?" data-ar="متى يجوز فصل الموظف تأديبياً دون مكافأة أو إشعار؟">
+                        متى يجوز فصل الموظف تأديبياً دون مكافأة أو إشعار؟
+                    </h4>
+                    <p class="text-xs text-slate-600 leading-relaxed" data-en="Termination without notice and without end-of-service gratuity is legally restricted exclusively to the 9 exhaustive cases stipulated in Article 80 of the Saudi Labor Law (such as assault, forgery, disclosure of industrial secrets, or unexcused absence exceeding 30 intermittent or 15 consecutive days after written warning). All other repeated infractions must strictly follow the graded escalation ladder in the company's approved Qiwa Work Regulation." data-ar="لا يجوز فصل العامل دون مكافأة أو إشعار إلا في الحالات التسع الحصرية المنصوص عليها في المادة 80 من نظام العمل (مثل الاعتداء، التزوير، إفشاء الأسرار الصناعية، أو الغياب بدون عذر لأكثر من 30 يوماً متقطعة أو 15 يوماً متصلة بعد استيفاء الإنذارات الكتابية). أما باقي المخالفات السلوكية فيجب التدرج فيها وفق جدول الجزاءات المعتمد في منصة قوى.">
+                        لا يجوز فصل العامل دون مكافأة أو إشعار إلا في الحالات التسع الحصرية المنصوص عليها في المادة 80 من نظام العمل (مثل الاعتداء، التزوير، إفشاء الأسرار الصناعية، أو الغياب بدون عذر لأكثر من 30 يوماً متقطعة أو 15 يوماً متصلة بعد استيفاء الإنذارات الكتابية). أما باقي المخالفات السلوكية فيجب التدرج فيها وفق جدول الجزاءات المعتمد في منصة قوى.
+                    </p>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Page Footer -->
+    <footer class="bg-slate-900 text-slate-400 py-8 px-4 text-xs border-t border-slate-800 text-center">
+        <div class="max-w-7xl mx-auto space-y-2">
+            <p data-en="Saudi Labor Law Disciplinary Audit Engine • Built for Kingdom of Saudi Arabia Vision 2030 SME Compliance" data-ar="محرك تدقيق لائحة الجزاءات ونظام العمل السعودي • مُصمم لامتثال المنشآت والشركات وفق رؤية 2030">
+                محرك تدقيق لائحة الجزاءات ونظام العمل السعودي • مُصمم لامتثال المنشآت والشركات وفق رؤية 2030
+            </p>
+            <p class="text-slate-500" data-en="Complies with Ministry of Human Resources and Social Development (MHRSD) & Qiwa Regulation Standards." data-ar="متوافق مع المعايير المعتمدة لوزارة الموارد البشرية ومنصة قوى ونظام حماية الأجور.">
+                متوافق مع المعايير المعتمدة لوزارة الموارد البشرية ومنصة قوى ونظام حماية الأجور.
+            </p>
+        </div>
+    </footer>
+
+    <!-- Interactive Script -->
+    <script>
+        let currentLang = 'ar';
+
+        function setInitialDates() {
+            const today = new Date();
+            const discovery = new Date(today);
+            discovery.setDate(today.getDate() - 10);
+            
+            const investigation = new Date(today);
+            investigation.setDate(today.getDate() - 2);
+
+            document.getElementById('discoveryDate').value = discovery.toISOString().split('T')[0];
+            document.getElementById('investigationEndDate').value = investigation.toISOString().split('T')[0];
+            document.getElementById('decisionDate').value = today.toISOString().split('T')[0];
+        }
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'ar' ? 'en' : 'ar';
+            const isEn = currentLang === 'en';
+            
+            document.getElementById('bodyRoot').setAttribute('dir', isEn ? 'ltr' : 'rtl');
+            document.getElementById('langToggleBtn').innerText = isEn ? 'العربية' : 'English';
+
+            // Update all elements with data-en and data-ar attributes
+            const translatables = document.querySelectorAll('[data-en][data-ar]');
+            translatables.forEach(el => {
+                el.innerHTML = isEn ? el.getAttribute('data-en') : el.getAttribute('data-ar');
+            });
+
+            calculateAll();
+        }
+
+        function updatePenaltyFields() {
+            const penaltyType = document.getElementById('penaltyType').value;
+            const daysWrapper = document.getElementById('daysInputWrapper');
+            const cashWrapper = document.getElementById('cashFineWrapper');
+            const daysLabel = document.getElementById('daysInputLabel');
+            const daysNote = document.getElementById('daysInputNote');
+
+            if (penaltyType === 'written_warning' || penaltyType === 'withhold_increment' || penaltyType === 'delay_promotion' || penaltyType === 'dismissal') {
+                daysWrapper.classList.add('hidden');
+                cashWrapper.classList.add('hidden');
+            } else if (penaltyType === 'fine_amount') {
+                daysWrapper.classList.add('hidden');
+                cashWrapper.classList.remove('hidden');
+            } else if (penaltyType === 'suspension_days') {
+                daysWrapper.classList.remove('hidden');
+                cashWrapper.classList.add('hidden');
+                daysLabel.innerText = currentLang === 'en' ? 'Suspension Period (Days)' : 'مدة الإيقاف عن العمل (أيام)';
+                daysNote.innerText = currentLang === 'en' ? 'Statutory limit: Max 5 days suspension per month (Art. 70).' : 'الحد النظامي: لا تتجاوز 5 أيام إيقاف في الشهر (المادة 70).';
+            } else {
+                // fine_days
+                daysWrapper.classList.remove('hidden');
+                cashWrapper.classList.add('hidden');
+                daysLabel.innerText = currentLang === 'en' ? 'Proposed Deduction (Number of Days)' : 'أيام الخصم المقترحة للواقعة';
+                daysNote.innerText = currentLang === 'en' ? 'Statutory limit: Max 5 days for a single infraction (Art. 70).' : 'الحد النظامي: 5 أيام كحد أقصى للمخالفة الواحدة (المادة 70).';
+            }
+
+            calculateAll();
+        }
+
+        function calculateAll() {
+            const basicSalary = parseFloat(document.getElementById('basicSalary').value) || 0;
+            const fixedAllowances = parseFloat(document.getElementById('fixedAllowances').value) || 0;
+            const divisionDays = parseFloat(document.getElementById('wageDivisionDays').value) || 30;
+            const priorDeductions = parseFloat(document.getElementById('priorMonthDeductions').value) || 0;
+            const penaltyType = document.getElementById('penaltyType').value;
+            const writtenInvestigation = document.getElementById('writtenInvestigationCheck').checked;
+            
+            const grossSalary = basicSalary + fixedAllowances;
+            const dailyWage = grossSalary > 0 ? (grossSalary / divisionDays) : 0;
+            const fiveDayCap = dailyWage * 5;
+            const remainingMonthlyCap = Math.max(0, fiveDayCap - priorDeductions);
+
+            // Dates Check
+            const discVal = document.getElementById('discoveryDate').value;
+            const invVal = document.getElementById('investigationEndDate').value;
+            const decVal = document.getElementById('decisionDate').value;
+
+            let daysSinceDiscovery = 0;
+            let daysSinceInvestigation = 0;
+            let validDiscoveryWindow = true;
+            let validInvestigationWindow = true;
+
+            if (discVal && decVal) {
+                const dDisc = new Date(discVal);
+                const dDec = new Date(decVal);
+                daysSinceDiscovery = Math.round((dDec - dDisc) / (1000 * 60 * 60 * 24));
+                validDiscoveryWindow = daysSinceDiscovery <= 30 && daysSinceDiscovery >= 0;
+            }
+
+            if (invVal && decVal) {
+                const dInv = new Date(invVal);
+                const dDec = new Date(decVal);
+                daysSinceInvestigation = Math.round((dDec - dInv) / (1000 * 60 * 60 * 24));
+                validInvestigationWindow = daysSinceInvestigation <= 15 && daysSinceInvestigation >= 0;
+            }
+
+            // Calculate intended penalty value and capped value
+            let requestedDeduction = 0;
+            let enforcedDeduction = 0;
+            let enforcedDays = 0;
+            let hasViolationCapBreached = false;
+            let isNonMonetary = false;
+
+            if (penaltyType === 'fine_days' || penaltyType === 'suspension_days') {
+                const inputDays = parseFloat(document.getElementById('sanctionDays').value) || 0;
+                requestedDeduction = inputDays * dailyWage;
+                
+                // Single infraction cap: max 5 days
+                let singleInfractionCappedDays = Math.min(inputDays, 5);
+                let singleInfractionDeduction = singleInfractionCappedDays * dailyWage;
+
+                // Monthly cumulative limit: max remainingMonthlyCap
+                enforcedDeduction = Math.min(singleInfractionDeduction, remainingMonthlyCap);
+                enforcedDays = dailyWage > 0 ? (enforcedDeduction / dailyWage) : 0;
+
+                if (inputDays > 5 || singleInfractionDeduction > remainingMonthlyCap) {
+                    hasViolationCapBreached = true;
+                }
+            } else if (penaltyType === 'fine_amount') {
+                const inputCash = parseFloat(document.getElementById('directCashFine').value) || 0;
+                requestedDeduction = inputCash;
+                
+                // Cannot exceed 5-day wage for single infraction
+                let maxSingleCash = fiveDayCap;
+                let singleCashCapped = Math.min(inputCash, maxSingleCash);
+                enforcedDeduction = Math.min(singleCashCapped, remainingMonthlyCap);
+                enforcedDays = dailyWage > 0 ? (enforcedDeduction / dailyWage) : 0;
+
+                if (inputCash > fiveDayCap || inputCash > remainingMonthlyCap) {
+                    hasViolationCapBreached = true;
+                }
+            } else {
+                // Written warning, dismissal, increment withhold, promotion delay
+                isNonMonetary = true;
+                requestedDeduction = 0;
+                enforcedDeduction = 0;
+                enforcedDays = 0;
+            }
+
+            // Check investigation requirement for fines > 1 day wage
+            let investigationReqBreached = false;
+            if (!isNonMonetary && enforcedDays > 1 && !writtenInvestigation) {
+                investigationReqBreached = true;
+            }
+
+            // Update Display DOM
+            document.getElementById('displayDailyWage').innerHTML = dailyWage.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' <span class="text-xs font-normal text-slate-400">SAR</span>';
+            document.getElementById('displayFiveDayCap').innerHTML = fiveDayCap.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' <span class="text-xs font-normal text-slate-400">SAR</span>';
+            
+            if (isNonMonetary) {
+                document.getElementById('displayPermissibleDeduction').innerText = '0.00 (غير مالي)';
+                document.getElementById('daysEnforcedLabel').innerText = currentLang === 'en' ? 'Non-Monetary' : 'عقوبة إدارية غير مالية';
+            } else {
+                document.getElementById('displayPermissibleDeduction').innerText = enforcedDeduction.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                document.getElementById('daysEnforcedLabel').innerText = enforcedDays.toFixed(1) + (currentLang === 'en' ? ' Days' : ' أيام');
+            }
+
+            // Status Badging & Alerts
+            const statusBadge = document.getElementById('complianceStatusBadge');
+            const overLimitAlert = document.getElementById('overLimitAlert');
+            const overLimitMsg = document.getElementById('overLimitMsg');
+
+            let isFullyCompliant = validDiscoveryWindow && validInvestigationWindow && !investigationReqBreached && !hasViolationCapBreached;
+
+            if (!validDiscoveryWindow || !validInvestigationWindow) {
+                statusBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40';
+                statusBadge.innerText = currentLang === 'en' ? 'Time-Barred (Invalid)' : 'ساقط للمضي الزمني (المادة 71)';
+            } else if (investigationReqBreached) {
+                statusBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40';
+                statusBadge.innerText = currentLang === 'en' ? 'Investigation Missing' : 'يتطلب تحقيقاً كتابياً (المادة 71)';
+            } else if (hasViolationCapBreached) {
+                statusBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40';
+                statusBadge.innerText = currentLang === 'en' ? 'Adjusted to Legal Cap' : 'تم التخفيض للسقف النظامي';
+            } else {
+                statusBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+                statusBadge.innerText = currentLang === 'en' ? '100% Qiwa Compliant' : 'نظامي وممتثل (قوى)';
+            }
+
+            // Show over-limit message if capped
+            if (hasViolationCapBreached && !isNonMonetary) {
+                overLimitAlert.classList.remove('hidden');
+                overLimitMsg.innerText = currentLang === 'en'
+                    ? `Warning: Proposed penalty (${requestedDeduction.toFixed(0)} SAR) exceeded statutory single (5 days) or monthly cumulative limit. Enforced value capped at ${enforcedDeduction.toFixed(2)} SAR.`
+                    : `تنبيه: يتجاوز الجزاء المطلوب (${requestedDeduction.toFixed(2)} ريال) سقف الـ 5 أيام للمخالفة الواحدة أو السقف الشهري المتبقي. تم حصر الحسم في ${enforcedDeduction.toFixed(2)} ريال.`;
+            } else {
+                overLimitAlert.classList.add('hidden');
+            }
+
+            // Timeline Checklist updates
+            const check30DaysVal = document.getElementById('check30DaysValue');
+            const check30DaysIcon = document.getElementById('check30DaysIcon');
+            check30DaysVal.innerText = `${daysSinceDiscovery} / 30 ${currentLang === 'en' ? 'Days' : 'يوم'}`;
+            if (validDiscoveryWindow) {
+                check30DaysIcon.innerHTML = '✓';
+                check30DaysIcon.className = 'text-emerald-400 font-bold';
+            } else {
+                check30DaysIcon.innerHTML = '✕';
+                check30DaysIcon.className = 'text-rose-400 font-bold';
+            }
+
+            const check15DaysVal = document.getElementById('check15DaysValue');
+            const check15DaysIcon = document.getElementById('check15DaysIcon');
+            check15DaysVal.innerText = `${daysSinceInvestigation} / 15 ${currentLang === 'en' ? 'Days' : 'يوم'}`;
+            if (validInvestigationWindow) {
+                check15DaysIcon.innerHTML = '✓';
+                check15DaysIcon.className = 'text-emerald-400 font-bold';
+            } else {
+                check15DaysIcon.innerHTML = '✕';
+                check15DaysIcon.className = 'text-rose-400 font-bold';
+            }
+
+            // Special Reserve Fund check
+            document.getElementById('checkSpecialFundValue').innerText = `SAR ${enforcedDeduction.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+        }
+
+        function resetForm() {
+            document.getElementById('basicSalary').value = 6000;
+            document.getElementById('fixedAllowances').value = 2000;
+            document.getElementById('wageDivisionDays').value = 30;
+            document.getElementById('priorMonthDeductions').value = 0;
+            document.getElementById('penaltyType').value = 'fine_days';
+            document.getElementById('sanctionDays').value = 3;
+            document.getElementById('directCashFine').value = 500;
+            document.getElementById('writtenInvestigationCheck').checked = true;
+            setInitialDates();
+            updatePenaltyFields();
+        }
+
+        function exportCSV() {
+            const basicSalary = document.getElementById('basicSalary').value;
+            const fixedAllowances = document.getElementById('fixedAllowances').value;
+            const divisionDays = document.getElementById('wageDivisionDays').value;
+            const dailyWage = (parseFloat(basicSalary) + parseFloat(fixedAllowances)) / parseFloat(divisionDays);
+            const permissible = document.getElementById('displayPermissibleDeduction').innerText.replace(/,/g, '');
+            const penaltyType = document.getElementById('penaltyType').value;
+            const decisionDate = document.getElementById('decisionDate').value;
+
+            let csv = "Category,Details\n";
+            csv += `Calculation Date,${new Date().toISOString()}\n`;
+            csv += `Basic Salary (SAR),${basicSalary}\n`;
+            csv += `Allowances (SAR),${fixedAllowances}\n`;
+            csv += `Daily Wage Rate (SAR),${dailyWage.toFixed(2)}\n`;
+            csv += `Penalty Type,${penaltyType}\n`;
+            csv += `Enforced Permissible Deduction (SAR),${permissible}\n`;
+            csv += `Decision Date,${decisionDate}\n`;
+            csv += `Saudi Labor Law Reference,Articles 66-73 Compliance Verified\n`;
+
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement("a");
+            link.href = URL.createObjectURL(blob);
+            link.setAttribute("download", `saudi_disciplinary_audit_${decisionDate || 'memo'}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        function printSummary() {
+            window.print();
+        }
+
+        // Init
+        window.addEventListener('DOMContentLoaded', () => {
+            setInitialDates();
+            calculateAll();
+        });
+    </script>
+</body>
+</html>

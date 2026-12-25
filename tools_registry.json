@@ -663,5 +663,12 @@
     "title_ar": "حاسبة رسوم أجهزة نقاط البيع ومدى والبطاقات البنكية وضريبة القيمة المضافة",
     "description_en": "Calculate Saudi POS merchant discount rates (MDR), SAMA mada caps (SAR 40), credit card interchange, terminal rental, and 15% deductible ZATCA VAT.",
     "date": "2026-12-25"
+  },
+  {
+    "slug": "saudi-labor-law-disciplinary-deduction-and-penalty-calculator",
+    "title_en": "Saudi Labor Law Disciplinary Penalty & Wage Deduction Calculator (Articles 66–73)",
+    "title_ar": "حاسبة الجزاءات التأديبية والخصومات من الأجر حسب نظام العمل السعودي (المواد 66-73)",
+    "description_en": "Calculate lawful employee disciplinary penalties, daily wage rates, 5-day deduction caps, and investigation deadlines under Saudi Labor Law Articles 66-73.",
+    "date": "2026-12-25"
   }
 ]
