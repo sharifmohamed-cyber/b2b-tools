@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>حاسبة رسوم نقاط البيع ومدى والبطاقات البنكية | Saudi POS & Mada Fee Calculator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46',
+              900: '#064e3b',
+            },
+            gold: {
+              400: '#fbbf24',
+              500: '#f59e0b',
+              600: '#d97706',
+            }
+          },
+          fontFamily: {
+            cairo: ['Cairo', 'sans-serif'],
+            inter: ['Inter', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Cairo', 'Inter', sans-serif; }
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type=number] { -moz-appearance: textfield; }
+    .tab-active { border-color: #059669; color: #059669; font-weight: 700; }
+    @media print {
+      .no-print { display: none !important; }
+      .print-shadow-none { box-shadow: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- Top Notification Sticky Bar -->
+  <div class="no-print sticky top-0 z-50 bg-slate-900 border-b border-slate-700 text-white px-4 py-2.5 shadow-md">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3 text-xs md:text-sm">
+      <div class="flex items-center gap-2">
+        <span class="inline-flex items-center justify-center bg-brand-500/20 text-brand-400 font-bold px-2 py-0.5 rounded text-xs border border-brand-500/30">SAMA 2025</span>
+        <span id="bar-title-text">محدث وفق سقف عمولات مدى (0.8% كحد أقصى 40 ريال) ولائحة هيئة الزكاة والضريبة والجمارك</span>
+      </div>
+      <div class="flex items-center gap-3">
+        <a href="https://gumroad.com" target="_blank" class="bg-gold-500 hover:bg-gold-600 text-slate-950 font-bold px-3 py-1 rounded transition flex items-center gap-1 shadow">
+          <span>⚡ حقيبة إكسل ونقاط البيع المحاسبية المتقدمة ($29)</span>
+        </a>
+        <button id="lang-toggle-btn" onclick="toggleLanguage()" class="border border-slate-600 bg-slate-800 hover:bg-slate-700 text-slate-200 px-2.5 py-1 rounded transition text-xs font-semibold">
+          English
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Container -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-grow w-full">
+
+    <!-- Header -->
+    <div class="text-center mb-8">
+      <div class="inline-flex items-center gap-2 bg-brand-50 border border-brand-200 text-brand-800 px-3 py-1 rounded-full text-xs font-bold mb-3">
+        <svg class="w-4 h-4 text-brand-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M4 4a2 2 0 00-2 2v1h16V6a2 2 0 00-2-2H4zm14 5H2v5a2 2 0 002 2h12a2 2 0 002-2V9zm-5 4a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd"></path></svg>
+        <span data-i18n="badge">حاسبة التسوية البنكية وعمولات أجهزة الدفع (POS)</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl md:text-4xl font-black text-slate-900 tracking-tight mb-2" data-i18n="main_title">
+        حاسبة رسوم نقاط البيع ومدى والبطاقات الائتمانية والضريبة
+      </h1>
+      <p class="text-sm sm:text-base text-slate-600 max-w-3xl mx-auto leading-relaxed" data-i18n="sub_title">
+        احسب صافي مبيعات متجرك بعد خصم عمولة البنك التجاري (MDR)، وسقف مدى النظامي، ورسوم استئجار أجهزة الشبكة، وضريبة القيمة المضافة 15% المستردة دفترياً لدى زاتكا.
+      </p>
+    </div>
+
+    <!-- Quick Sector Presets -->
+    <div class="no-print bg-white border border-slate-200 rounded-xl p-3.5 mb-6 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <span class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+          <svg class="w-4 h-4 text-brand-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+          <span data-i18n="presets_label">نماذج قطاعية جاهزة للتعبئة السريعة:</span>
+        </span>
+        <div class="flex flex-wrap gap-2 text-xs">
+          <button onclick="applyPreset('grocery')" class="px-2.5 py-1 bg-slate-100 hover:bg-brand-50 hover:text-brand-700 rounded-md font-medium border border-slate-200 transition" data-i18n="preset_grocery">بقالة / تموينات (سلة صغيرة 45 ر.س)</button>
+          <button onclick="applyPreset('restaurant')" class="px-2.5 py-1 bg-slate-100 hover:bg-brand-50 hover:text-brand-700 rounded-md font-medium border border-slate-200 transition" data-i18n="preset_cafe">مطاعم وكافيهات (متوسط 95 ر.س)</button>
+          <button onclick="applyPreset('retail')" class="px-2.5 py-1 bg-slate-100 hover:bg-brand-50 hover:text-brand-700 rounded-md font-medium border border-slate-200 transition" data-i18n="preset_retail">أزياء وتجزئة (متوسط 350 ر.س)</button>
+          <button onclick="applyPreset('electronics')" class="px-2.5 py-1 bg-slate-100 hover:bg-brand-50 hover:text-brand-700 rounded-md font-medium border border-slate-200 transition" data-i18n="preset_high">إلكترونيات / مجوهرات (سلة 3,200 ر.س - سقف مدى)</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Calculator Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+      <!-- Left Column: Inputs Form -->
+      <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 sm:p-7 shadow-sm space-y-6">
+        
+        <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+          <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+            <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-brand-100 text-brand-700 text-sm font-black">1</span>
+            <span data-i18n="sales_params">بيانات المبيعات وحركة نقاط البيع</span>
+          </h2>
+          <button onclick="resetForm()" class="no-print text-xs text-slate-400 hover:text-rose-600 transition underline" data-i18n="reset_btn">إعادة التعيين</button>
+        </div>
+
+        <!-- Row 1: Volume & Basket Size -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5" data-i18n="lbl_monthly_sales">
+              إجمالي مبيعات الشبكة الشهرية (ريال)
+            </label>
+            <div class="relative">
+              <input type="number" id="monthly_sales" value="150000" min="0" step="500" oninput="calculateFees()"
+                class="w-full rounded-lg border border-slate-300 py-2 px-3 text-slate-900 font-bold focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition text-sm">
+              <span class="absolute inset-y-0 left-0 pr-3 pl-3 flex items-center text-xs text-slate-400 font-semibold pointer-events-none">SAR</span>
+            </div>
+            <p class="text-[11px] text-slate-500 mt-1" data-i18n="hint_sales">إجمالي المبالغ الممررة على أجهزة الدفع (شاملة الضريبة)</p>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5" data-i18n="lbl_avg_ticket">
+              متوسط قيمة العملية الواحدة (ريال)
+            </label>
+            <div class="relative">
+              <input type="number" id="avg_ticket" value="120" min="1" step="5" oninput="calculateFees()"
+                class="w-full rounded-lg border border-slate-300 py-2 px-3 text-slate-900 font-bold focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition text-sm">
+              <span class="absolute inset-y-0 left-0 pr-3 pl-3 flex items-center text-xs text-slate-400 font-semibold pointer-events-none">SAR</span>
+            </div>
+            <p class="text-[11px] text-slate-500 mt-1" data-i18n="hint_ticket">هام جداً لتطبيق سقف عمولة مدى (الحد الأقصى 40 ريال)</p>
+          </div>
+        </div>
+
+        <!-- Row 2: Payment Distribution -->
+        <div class="pt-2 border-t border-slate-100">
+          <div class="flex justify-between items-center mb-3">
+            <label class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+              <span class="flex h-5 w-5 items-center justify-center rounded-full bg-slate-100 text-slate-600 text-xs font-bold">2</span>
+              <span data-i18n="lbl_distribution">توزيع وسائل الدفع المقبولة (% من الإجمالي)</span>
+            </label>
+            <span id="split_total_badge" class="text-xs font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">100%</span>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200/80">
+            <!-- Mada -->
+            <div>
+              <span class="text-[11px] font-bold text-slate-600 block mb-1" data-i18n="lbl_mada_pct">مدى (Mada)</span>
+              <div class="relative">
+                <input type="number" id="mada_pct" value="80" min="0" max="100" oninput="syncSplits('mada'); calculateFees();"
+                  class="w-full text-center rounded-lg border border-slate-300 py-1.5 px-2 font-bold text-sm focus:border-brand-500 focus:ring-1 focus:ring-brand-500">
+                <span class="absolute right-2 top-2 text-xs text-slate-400">%</span>
+              </div>
+            </div>
+
+            <!-- Domestic Visa / MC -->
+            <div>
+              <span class="text-[11px] font-bold text-slate-600 block mb-1" data-i18n="lbl_dom_cc">فيزا/ماستركارد محلية</span>
+              <div class="relative">
+                <input type="number" id="dom_pct" value="15" min="0" max="100" oninput="syncSplits('dom'); calculateFees();"
+                  class="w-full text-center rounded-lg border border-slate-300 py-1.5 px-2 font-bold text-sm focus:border-brand-500 focus:ring-1 focus:ring-brand-500">
+                <span class="absolute right-2 top-2 text-xs text-slate-400">%</span>
+              </div>
+            </div>
+
+            <!-- International CC -->
+            <div>
+              <span class="text-[11px] font-bold text-slate-600 block mb-1" data-i18n="lbl_intl_cc">بطاقات دولية / أجنبية</span>
+              <div class="relative">
+                <input type="number" id="intl_pct" value="3" min="0" max="100" oninput="syncSplits('intl'); calculateFees();"
+                  class="w-full text-center rounded-lg border border-slate-300 py-1.5 px-2 font-bold text-sm focus:border-brand-500 focus:ring-1 focus:ring-brand-500">
+                <span class="absolute right-2 top-2 text-xs text-slate-400">%</span>
+              </div>
+            </div>
+
+            <!-- GCC Net -->
+            <div>
+              <span class="text-[11px] font-bold text-slate-600 block mb-1" data-i18n="lbl_gcc_pct">الشبكة الخليجية (GCC)</span>
+              <div class="relative">
+                <input type="number" id="gcc_pct" value="2" min="0" max="100" oninput="syncSplits('gcc'); calculateFees();"
+                  class="w-full text-center rounded-lg border border-slate-300 py-1.5 px-2 font-bold text-sm focus:border-brand-500 focus:ring-1 focus:ring-brand-500">
+                <span class="absolute right-2 top-2 text-xs text-slate-400">%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Row 3: Commission Rates & Caps (MDR) -->
+        <div class="pt-2 border-t border-slate-100">
+          <label class="text-xs font-bold text-slate-700 flex items-center gap-1.5 mb-3">
+            <span class="flex h-5 w-5 items-center justify-center rounded-full bg-slate-100 text-slate-600 text-xs font-bold">3</span>
+            <span data-i18n="lbl_rates_config">نسب العمولات المتفق عليها مع البنك المحصل (MDR)</span>
+          </label>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+            <div class="bg-emerald-50/50 border border-emerald-100 p-3 rounded-xl">
+              <div class="flex justify-between items-center mb-1">
+                <span class="font-bold text-emerald-900" data-i18n="mada_commission_rule">عمولة مدى وسقف ساما:</span>
+                <span class="text-[11px] font-semibold text-emerald-700">سقف ساما 0.80% (أقصى 40 ر.س)</span>
+              </div>
+              <div class="grid grid-cols-2 gap-2 mt-2">
+                <div>
+                  <label class="text-[10px] text-slate-500 block mb-1" data-i18n="mada_rate_lbl">نسبة عمولة مدى %</label>
+                  <input type="number" id="mada_rate" value="0.80" min="0" max="5" step="0.05" oninput="calculateFees()"
+                    class="w-full rounded border border-emerald-300 py-1 px-2 font-bold text-slate-800 text-sm">
+                </div>
+                <div>
+                  <label class="text-[10px] text-slate-500 block mb-1" data-i18n="mada_cap_lbl">الحد الأقصى للعملية (ريال)</label>
+                  <input type="number" id="mada_cap" value="40" min="0" step="5" oninput="calculateFees()"
+                    class="w-full rounded border border-emerald-300 py-1 px-2 font-bold text-slate-800 text-sm">
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-slate-50 border border-slate-200 p-3 rounded-xl">
+              <span class="font-bold text-slate-800 block mb-2" data-i18n="cc_commission_rule">نسب البطاقات الائتمانية والخليجية:</span>
+              <div class="grid grid-cols-3 gap-2">
+                <div>
+                  <label class="text-[10px] text-slate-500 block mb-1" data-i18n="visa_mc_lbl">فيزا/ماستر</label>
+                  <input type="number" id="dom_rate" value="1.80" min="0" max="10" step="0.05" oninput="calculateFees()"
+                    class="w-full rounded border border-slate-300 py-1 px-1.5 font-bold text-slate-800 text-sm text-center">
+                </div>
+                <div>
+                  <label class="text-[10px] text-slate-500 block mb-1" data-i18n="intl_rate_lbl">الدولية</label>
+                  <input type="number" id="intl_rate" value="2.75" min="0" max="10" step="0.05" oninput="calculateFees()"
+                    class="w-full rounded border border-slate-300 py-1 px-1.5 font-bold text-slate-800 text-sm text-center">
+                </div>
+                <div>
+                  <label class="text-[10px] text-slate-500 block mb-1" data-i18n="gcc_rate_lbl">الخليجية</label>
+                  <input type="number" id="gcc_rate" value="1.15" min="0" max="10" step="0.05" oninput="calculateFees()"
+                    class="w-full rounded border border-slate-300 py-1 px-1.5 font-bold text-slate-800 text-sm text-center">
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Row 4: Terminals & Fixed Fees -->
+        <div class="pt-2 border-t border-slate-100">
+          <label class="text-xs font-bold text-slate-700 flex items-center gap-1.5 mb-3">
+            <span class="flex h-5 w-5 items-center justify-center rounded-full bg-slate-100 text-slate-600 text-xs font-bold">4</span>
+            <span data-i18n="lbl_terminal_fees">رسوم أجهزة نقاط البيع والاشتراكات الشهرية</span>
+          </label>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs text-slate-600 font-semibold mb-1" data-i18n="lbl_device_count">عدد الأجهزة المشغلة</label>
+              <input type="number" id="device_count" value="2" min="0" step="1" oninput="calculateFees()"
+                class="w-full rounded-lg border border-slate-300 py-1.5 px-3 text-slate-900 font-bold text-sm">
+            </div>
+            <div>
+              <label class="block text-xs text-slate-600 font-semibold mb-1" data-i18n="lbl_device_rent">إيجار الجهاز شهرياً (ريال)</label>
+              <input type="number" id="device_rent" value="120" min="0" step="10" oninput="calculateFees()"
+                class="w-full rounded-lg border border-slate-300 py-1.5 px-3 text-slate-900 font-bold text-sm">
+              <p class="text-[10px] text-slate-400 mt-0.5" data-i18n="hint_zero_rent">ضع 0 إذا كانت معفاة بتحقيق التارجت</p>
+            </div>
+            <div>
+              <label class="block text-xs text-slate-600 font-semibold mb-1" data-i18n="lbl_sim_cost">شريحة البيانات / صيانة (لكل جهاز)</label>
+              <input type="number" id="sim_cost" value="30" min="0" step="5" oninput="calculateFees()"
+                class="w-full rounded-lg border border-slate-300 py-1.5 px-3 text-slate-900 font-bold text-sm">
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Right Column: Live Output & Reconciliation -->
+      <div class="lg:col-span-5 space-y-6">
+        
+        <div class="bg-slate-900 text-white rounded-2xl p-6 shadow-xl border border-slate-800 relative overflow-hidden">
+          <!-- Decoration accent -->
+          <div class="absolute -top-12 -left-12 w-32 h-32 bg-brand-500/10 rounded-full blur-2xl pointer-events-none"></div>
+          
+          <div class="flex justify-between items-start mb-4 border-b border-slate-800 pb-3">
+            <div>
+              <span class="text-xs font-semibold text-brand-400 uppercase tracking-wider block" data-i18n="box_header">ملخص التسوية البنكية الشهرية</span>
+              <h3 class="text-xl font-black text-white mt-0.5" data-i18n="box_net_payout">صافي التحويل البنكي للمتجر</h3>
+            </div>
+            <span class="bg-brand-500/20 text-brand-400 border border-brand-500/30 text-xs font-bold px-2 py-1 rounded">
+              KSA Settlement
+            </span>
+          </div>
+
+          <!-- Big Highlight: Net Payout -->
+          <div class="my-4 text-center sm:text-right">
+            <div class="text-3xl sm:text-4xl font-extrabold text-brand-400 font-mono tracking-tight" id="res_net_payout">147,725.20 <span class="text-lg font-bold text-slate-300">SAR</span></div>
+            <p class="text-xs text-slate-400 mt-1 flex items-center justify-center sm:justify-start gap-1">
+              <span data-i18n="box_gross_lbl">من أصل مبيعات إجمالية:</span>
+              <span class="font-bold text-white" id="res_gross_echo">150,000.00 SAR</span>
+            </p>
+          </div>
+
+          <!-- Key Metrics Grid -->
+          <div class="grid grid-cols-2 gap-3 pt-3 border-t border-slate-800 text-xs">
+            <div class="bg-slate-800/60 p-2.5 rounded-lg border border-slate-700/50">
+              <span class="text-slate-400 block" data-i18n="box_effective_rate">النسبة المقتطعة الفعلية:</span>
+              <span class="text-base font-black text-amber-400 mt-0.5 font-mono" id="res_effective_rate">1.52%</span>
+            </div>
+            <div class="bg-slate-800/60 p-2.5 rounded-lg border border-slate-700/50">
+              <span class="text-slate-400 block" data-i18n="box_total_txns">إجمالي عدد الحركات:</span>
+              <span class="text-base font-black text-white mt-0.5 font-mono" id="res_total_txns">1,250 عملية</span>
+            </div>
+          </div>
+
+          <!-- Deductions Itemized -->
+          <div class="mt-4 space-y-2 text-xs border-t border-slate-800 pt-3">
+            <div class="flex justify-between items-center text-slate-300">
+              <span data-i18n="item_mada_fee">عمولة مبيعات مدى (Mada MDR):</span>
+              <span class="font-bold font-mono text-white" id="res_mada_fee">960.00 SAR</span>
+            </div>
+            <div class="flex justify-between items-center text-slate-300">
+              <span data-i18n="item_cc_fee">عمولة البطاقات الائتمانية والخليجية:</span>
+              <span class="font-bold font-mono text-white" id="res_cc_fee">718.50 SAR</span>
+            </div>
+            <div class="flex justify-between items-center text-slate-300">
+              <span data-i18n="item_terminal_fee">رسوم الأجهزة والشرائح الشهرية:</span>
+              <span class="font-bold font-mono text-white" id="res_terminal_fee">300.00 SAR</span>
+            </div>
+            <div class="flex justify-between items-center text-brand-300 font-semibold pt-1 border-t border-slate-800/60">
+              <span data-i18n="item_subtotal_bank">إجمالي رسوم البنك (قبل الضريبة):</span>
+              <span class="font-mono font-bold" id="res_subtotal_bank">1,978.50 SAR</span>
+            </div>
+            <div class="flex justify-between items-center text-rose-300">
+              <span data-i18n="item_vat_15">ضريبة القيمة المضافة 15% على الرسوم:</span>
+              <span class="font-bold font-mono" id="res_vat_15">296.78 SAR</span>
+            </div>
+            <div class="flex justify-between items-center text-amber-300 font-bold border-t border-slate-700 pt-1.5">
+              <span data-i18n="item_total_deductions">إجمالي المقتطع من حساب التاجر:</span>
+              <span class="font-mono text-sm" id="res_total_deductions">2,275.28 SAR</span>
+            </div>
+          </div>
+
+          <!-- Input VAT Tax Deduction Tip -->
+          <div class="mt-4 p-3 bg-brand-950/70 border border-brand-500/30 rounded-xl text-[11px] text-emerald-300 flex items-start gap-2">
+            <svg class="w-4 h-4 text-brand-400 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            <span data-i18n="vat_deduction_note">
+              ملاحظة محاسبية: مبلغ ضريبة القيمة المضافة (<strong class="font-mono text-white" id="res_vat_echo">296.78</strong> ر.س) يعتبر ضريبة مدخلات قابلة للخصم في إقرارك الزكوي الفصلي/الشهري بشرط الحصول على الفاتورة الضريبية الشهرية من البنك.
+            </span>
+          </div>
+
+          <!-- SAMA Cap Savings Badge -->
+          <div id="cap_savings_box" class="mt-2.5 p-2.5 bg-amber-950/60 border border-amber-500/30 rounded-lg text-[11px] text-amber-200 hidden">
+            <span class="font-bold" data-i18n="cap_applied_alert">💡 استفاد متجرك من سقف ساما لمدى!</span>
+            <span data-i18n="cap_savings_text">تم توفير ما يقارب </span>
+            <span class="font-bold font-mono text-white" id="res_cap_savings">0.00 SAR</span>
+            <span data-i18n="cap_savings_sub"> بفضل شرط الحد الأقصى 40 ريال لكل عملية.</span>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="no-print mt-5 grid grid-cols-2 gap-2 text-xs font-bold">
+            <button onclick="window.print()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 py-2 rounded-lg border border-slate-700 transition flex items-center justify-center gap-1.5">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+              <span data-i18n="btn_print">طباعة التقرير (PDF)</span>
+            </button>
+            <button onclick="exportCSV()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 py-2 rounded-lg border border-slate-700 transition flex items-center justify-center gap-1.5">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+              <span data-i18n="btn_csv">تصدير CSV مالي</span>
+            </button>
+          </div>
+
+        </div>
+
+        <!-- High-Converting Excel Upsell Card -->
+        <div class="no-print bg-gradient-to-br from-amber-50 to-orange-50 border-2 border-amber-300 rounded-2xl p-5 shadow-sm text-slate-900">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="bg-gold-500 text-slate-950 text-[10px] font-black px-2 py-0.5 rounded uppercase">Best Seller</span>
+            <span class="text-xs font-bold text-amber-900" data-i18n="upsell_badge">للإدارات المالية والمحاسبين</span>
+          </div>
+          <h4 class="font-black text-base text-slate-900 mb-1" data-i18n="upsell_title">
+            قالب إكسل الآلي لمطابقة تسويات نقاط البيع والبنوك (VBA)
+          </h4>
+          <p class="text-xs text-slate-700 leading-relaxed mb-3" data-i18n="upsell_desc">
+            حساب تلقائي لآلاف العمليات المصدرة من أجهزة Geidea و Nearpay وبنوك الراجحي والأهلي والإنماء، مع كشف الفروقات المحاسبية وعمولات مدى وتوليد قيود اليومية آلياً.
+          </p>
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <span class="text-xs line-through text-slate-400">$79</span>
+              <span class="text-xl font-black text-slate-900 mr-1 font-mono">$29</span>
+              <span class="text-[10px] text-emerald-700 font-bold block" data-i18n="upsell_license">ترخيص تجاري دائم</span>
+            </div>
+            <a href="https://gumroad.com" target="_blank" class="bg-slate-900 hover:bg-slate-800 text-gold-400 hover:text-gold-300 font-bold px-4 py-2.5 rounded-xl text-xs transition shadow-md flex items-center gap-1.5">
+              <span data-i18n="upsell_btn">تحميل القالب الفوري</span>
+              <svg class="w-3.5 h-3.5 rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- Mandatory Bilingual Regulatory Disclaimer -->
+        <div class="bg-white rounded-xl border border-slate-200 p-4 text-[11px] text-slate-500 leading-relaxed shadow-sm">
+          <div class="font-bold text-slate-700 mb-1 flex items-center gap-1">
+            <svg class="w-3.5 h-3.5 text-amber-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path></svg>
+            <span data-i18n="disclaimer_title">إخلاء مسؤولية تنظيمي وقانوني (Regulatory Disclaimer)</span>
+          </div>
+          <p data-i18n="disclaimer_text">
+            النتائج المحتسبة هي تقديرات استرشادية مبنية على لوائح البنك المركزي السعودي (ساما) لسقوف مدى وأنظمة هيئة الزكاة والضريبة والجمارك (ZATCA). قد تختلف الرسوم الفعلية حسب شروط عقد التاجر البنكي الفردي، ورسوم منصات الدفع الوسيطة، والتسويات متعددة الحسابات. يرجى مطابقة كشوف الحسابات البنكية الرسمية قبل اعتماد القيود المحاسبية.
+          </p>
+          <p class="mt-1 font-mono text-[10px] text-slate-400" dir="ltr">
+            Outputs are estimates based on SAMA mada MDR caps and ZATCA regulations. Actual bank settlements may vary based on merchant acquiring contracts and gateway fees. Verify against official bank statements.
+          </p>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- Comprehensive 800+ Words SEO Guide, Math Breakdown & FAQ -->
+    <section class="mt-14 bg-white rounded-2xl border border-slate-200 p-6 sm:p-10 shadow-sm">
+      
+      <div class="max-w-4xl mx-auto space-y-10 text-slate-800">
+        
+        <!-- Section 1: Overview -->
+        <div>
+          <h2 class="text-2xl font-black text-slate-900 mb-4 border-b border-slate-100 pb-3 flex items-center gap-2">
+            <svg class="w-6 h-6 text-brand-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+            <span data-i18n="guide_sec1_title">دليل عمولات نقاط البيع (POS) والتسويات البنكية في المملكة العربية السعودية</span>
+          </h2>
+          <p class="text-sm leading-relaxed text-slate-600 mb-4" data-i18n="guide_sec1_p1">
+            تعتبر أجهزة نقاط البيع (POS) وعمليات الدفع الإلكتروني الشريان الأساسي للقطاع التجاري في المملكة العربية السعودية، خصوصاً مع تبني مبادرات رؤية 2030 لتقليل التعاملات النقدية إلى أقل من 30%. يواجه أصحاب الأعمال والمدراء الماليون شهرياً تحدي مطابقة المبيعات الإجمالية المسجلة في برامج الكاشير ونقاط البيع مع المبالغ الفعلية المودعة في الحساب الجاري للمنشأة.
+          </p>
+          <p class="text-sm leading-relaxed text-slate-600" data-i18n="guide_sec1_p2">
+            الفارق بين المبيعات الإجمالية والمحصل الفعلي يعود إلى ثلاثة عناصر رئيسية: عمولة التاجر المحصلة من البنك (Merchant Discount Rate - MDR)، ورسوم استئجار وصيانة الأجهزة والشرائح، وضريبة القيمة المضافة بنسبة 15% المفروضة نظاماً على الخدمات المالية والمصرفية.
+          </p>
+        </div>
+
+        <!-- Section 2: Mathematical Formulas -->
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-5 sm:p-6">
+          <h3 class="text-lg font-bold text-slate-900 mb-3 flex items-center gap-2">
+            <svg class="w-5 h-5 text-brand-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
+            <span data-i18n="guide_sec2_title">المعادلات الرياضية لحساب عمولة نقاط البيع والتسوية</span>
+          </h3>
+          
+          <div class="space-y-4 text-xs font-mono text-slate-700">
+            <div class="bg-white p-3 rounded-lg border border-slate-200">
+              <strong class="text-brand-700 block text-xs font-sans mb-1">1. عمولة حركة مدى (Mada MDR with SAMA Cap):</strong>
+              Fee_per_txn = Min ( Avg_Ticket × 0.008 , 40.00 SAR )<br>
+              Total_Mada_Fees = (Total_Mada_Volume / Avg_Ticket) × Fee_per_txn
+            </div>
+
+            <div class="bg-white p-3 rounded-lg border border-slate-200">
+              <strong class="text-brand-700 block text-xs font-sans mb-1">2. عمولة البطاقات الائتمانية والخليجية (Visa / MC / GCC):</strong>
+              Total_Credit_Fees = (Sales_Volume × Dom_CC_% × Rate_Dom) + (Sales_Volume × Intl_% × Rate_Intl) + (Sales_Volume × GCC_% × Rate_GCC)
+            </div>
+
+            <div class="bg-white p-3 rounded-lg border border-slate-200">
+              <strong class="text-brand-700 block text-xs font-sans mb-1">3. رسوم التشغيل والأجهزة الثابتة (Monthly Terminal Costs):</strong>
+              Terminal_Fixed_Costs = (Terminal_Count × Monthly_Rental) + (Terminal_Count × SIM_Fee)
+            </div>
+
+            <div class="bg-white p-3 rounded-lg border border-slate-200">
+              <strong class="text-brand-700 block text-xs font-sans mb-1">4. ضريبة القيمة المضافة والاستحقاق الصافي (Net Bank Settlement):</strong>
+              Total_Service_Charges = Total_Mada_Fees + Total_Credit_Fees + Terminal_Fixed_Costs<br>
+              VAT_15% = Total_Service_Charges × 0.15<br>
+              Net_Bank_Deposit = Gross_Sales - (Total_Service_Charges + VAT_15%)
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 3: SAMA Regulations & Caps -->
+        <div>
+          <h3 class="text-lg font-bold text-slate-900 mb-3" data-i18n="guide_sec3_title">
+            تنظيمات البنك المركزي السعودي (ساما) لسقف عمولات مدى (0.80% / 40 ريال)
+          </h3>
+          <p class="text-sm text-slate-600 leading-relaxed mb-3" data-i18n="guide_sec3_p1">
+            يضع البنك المركزي السعودي (SAMA) حماية صارمة لقطاع التجزئة والتجارة من خلال تحديد سقف أقصى لعمولة عمليات بطاقات «مدى». لا يجوز للبنوك السعودية أو شركات التقنية المالية (FinTech) المرخصة تقاضي أكثر من <strong>0.80%</strong> من قيمة العملية الواحدة، مع وضع حد أقصى مطلق قدره <strong>40 ريال سعودي</strong> مهما بلغت قيمة الفاتورة.
+          </p>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs text-slate-600 mt-2">
+            <div class="border border-slate-200 rounded-lg p-3 bg-slate-50">
+              <strong class="text-slate-900 block mb-1 font-semibold">مثال عملية شراء بقيمة 200 ريال:</strong>
+              العمولة المحتسبة = 200 × 0.8% = 1.60 ريال (أقل من السقف 40 ريال). يخصم البنك 1.60 ريال + 0.24 ريال ضريبة = 1.84 ريال.
+            </div>
+            <div class="border border-emerald-200 rounded-lg p-3 bg-emerald-50/60">
+              <strong class="text-emerald-900 block mb-1 font-semibold">مثال عملية شراء بقيمة 15,000 ريال (أثاث أو ذهب):</strong>
+              النسبة المجردة = 15,000 × 0.8% = 120 ريال. لكن بفضل سقف ساما، تنخفض العمولة تلقائياً إلى <strong>40.00 ريال فقط</strong> (+ 6 ريال ضريبة). يوفر التاجر 80 ريال في هذه العملية الواحدة!
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 4: Accounting & ZATCA Tax Compliance -->
+        <div>
+          <h3 class="text-lg font-bold text-slate-900 mb-3" data-i18n="guide_sec4_title">
+            المعالجة المحاسبية وضريبة القيمة المضافة لدى هيئة الزكاة (ZATCA)
+          </h3>
+          <p class="text-sm text-slate-600 leading-relaxed mb-3" data-i18n="guide_sec4_p1">
+            وفقاً لنظام ضريبة القيمة المضافة في المملكة، تخضع الخدمات المصرفية القائمة على رسوم صريحة (Fee-based financial services) للضريبة بالنسبة الأساسية 15%. ويشمل ذلك عمولات أجهزة نقاط البيع ورسوم بوابات الدفع الإلكتروني. بينما تُعفى هوامش الفوائد والمرابحات المصرفية البحتة من الضريبة.
+          </p>
+          <div class="bg-slate-900 text-slate-200 p-4 rounded-xl font-mono text-xs overflow-x-auto">
+            <div class="text-brand-400 font-bold mb-2 font-sans">نموذج القيد المحاسبي الموصى به لإثبات تسوية مبيعات نقاط البيع:</div>
+            <div>من مذكورين:</div>
+            <div class="mr-4">حـ/ البنك (الحساب الجاري) ........... [صافي المبلغ المودع]</div>
+            <div class="mr-4">حـ/ مصاريف عمولات بنكية ونقاط بيع ... [إجمالي العمولات قبل الضريبة]</div>
+            <div class="mr-4">حـ/ ضريبة القيمة المضافة - مدخلات .... [15% ضريبة مستردة]</div>
+            <div>إلى حـ/ المبيعات (أو إيرادات النشاط) ... [إجمالي مبيعات الفاتورة/الكاشير]</div>
+          </div>
+        </div>
+
+        <!-- Section 5: FAQs -->
+        <div>
+          <h3 class="text-xl font-black text-slate-900 mb-4" data-i18n="faq_title">الأسئلة الشائعة حول أجهزة نقاط البيع والرسوم المصرفية (FAQ)</h3>
+          
+          <div class="space-y-4">
+            <div class="border border-slate-200 rounded-xl p-4">
+              <h4 class="font-bold text-sm text-slate-900 mb-1" data-i18n="faq1_q">هل تشمل عمولة مدى وضريبة أجهزة نقاط البيع إعفاءً عند مبيعات التجزئة الصغيرة؟</h4>
+              <p class="text-xs text-slate-600 leading-relaxed" data-i18n="faq1_a">لا توجد إعفاءات للعمليات متناهية الصغر من حيث النسبة، بل تطبق نسبة 0.8% على المبالغ حتى لو كانت ريالين. إلا أن بعض المصارف توفر برامج تحفيزية بإلغاء رسوم إيجار أجهزة نقاط البيع الشهرية (SAR 100-250) في حال تجاوزت المبيعات الشهرية حداً معيناً (مثلاً 15,000 إلى 25,000 ريال شهرياً لكل جهاز).</p>
+            </div>
+
+            <div class="border border-slate-200 rounded-xl p-4">
+              <h4 class="font-bold text-sm text-slate-900 mb-1" data-i18n="faq2_q">متى يحق للتاجر استرداد ضريبة الـ 15% المخصومة على عمولة الشبكة؟</h4>
+              <p class="text-xs text-slate-600 leading-relaxed" data-i18n="faq2_a">يحق للمنشأة المسجلة في ضريبة القيمة المضافة خصم هذه الضريبة بالكامل في خانة «ضريبة المدخلات القابلة للخصم» في إقرار الزكاة والضريبة والجمارك (ZATCA) لنفس الفترة الضريبية، بشرط قيام البنك أو شركة المدفوعات (مثل Geidea أو Nearpay أو البنك الأهلي أو الراجحي) بإصدار فاتورة ضريبية شهرية تحمل الرقم الضريبي للمنشأة.</p>
+            </div>
+
+            <div class="border border-slate-200 rounded-xl p-4">
+              <h4 class="font-bold text-sm text-slate-900 mb-1" data-i18n="faq3_q">ما الفرق بين عمولة بطاقات مدى وعمولة بطاقات الائتمان (Visa / MasterCard)؟</h4>
+              <p class="text-xs text-slate-600 leading-relaxed" data-i18n="faq3_a">بطاقات مدى تخضع للسقف الإلزامي من البنك المركزي (0.80% بحد أقصى 40 ريال)، بينما البطاقات الائتمانية المحلية والدولية تخضع لرسوم الشبكات الدولية ومعدل التبادل المصرفي (Interchange Fee) الذي لا يخضع لسقف الـ 40 ريال، ويتراوح متوسط عمولتها عادة بين 1.5% إلى 2.8% حسب نوع البطاقة (عادية، بلاتينية، أميال، دولية).</p>
+            </div>
+
+            <div class="border border-slate-200 rounded-xl p-4">
+              <h4 class="font-bold text-sm text-slate-900 mb-1" data-i18n="faq4_q">كيف يتم التعامل مع مدفوعات Apple Pay و mada Pay على نقاط البيع؟</h4>
+              <p class="text-xs text-slate-600 leading-relaxed" data-i18n="faq4_a">تُعامل مدفوعات أبل باي في أجهزة نقاط البيع المادية بنفس معاملة البطاقة المخزنة في المحفظة تماماً. فإذا كانت البطاقة المفعلة في محفظة العميل بطاقة «مدى»، تطبق عليها رسوم مدى (0.8% حد أقصى 40 ريال) دون أي رسوم إضافية على التاجر من قبل شركة أبل داخل المملكة.</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="no-print bg-slate-950 text-slate-400 border-t border-slate-800 py-8 px-4 sm:px-6 lg:px-8 text-center text-xs mt-12">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+      <p>© 2025 حاسبة نقاط البيع ومدى السعودية - متوافقة مع لوائح البنك المركزي وهيئة الزكاة والضريبة والجمارك</p>
+      <div class="flex items-center gap-4 text-slate-400">
+        <a href="#" onclick="window.scrollTo({top: 0, behavior: 'smooth'}); return false;" class="hover:text-white transition">أعلى الصفحة ↑</a>
+        <span>•</span>
+        <a href="https://gumroad.com" target="_blank" class="text-gold-400 hover:text-gold-300 font-bold transition">متجر نماذج الإكسل المالية</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Calculation & Interaction Engine -->
+  <script>
+    // Bilingual Dictionaries
+    const i18nData = {
+      ar: {
+        badge: "حاسبة التسوية البنكية وعمولات أجهزة الدفع (POS)",
+        main_title: "حاسبة رسوم نقاط البيع ومدى والبطاقات الائتمانية والضريبة",
+        sub_title: "احسب صافي مبيعات متجرك بعد خصم عمولة البنك التجاري (MDR)، وسقف مدى النظامي، ورسوم استئجار أجهزة الشبكة، وضريبة القيمة المضافة 15% المستردة دفترياً لدى زاتكا.",
+        presets_label: "نماذج قطاعية جاهزة للتعبئة السريعة:",
+        preset_grocery: "بقالة / تموينات (سلة صغيرة 45 ر.س)",
+        preset_cafe: "مطاعم وكافيهات (متوسط 95 ر.س)",
+        preset_retail: "أزياء وتجزئة (متوسط 350 ر.س)",
+        preset_high: "إلكترونيات / مجوهرات (سلة 3,200 ر.س - سقف مدى)",
+        sales_params: "بيانات المبيعات وحركة نقاط البيع",
+        reset_btn: "إعادة التعيين",
+        lbl_monthly_sales: "إجمالي مبيعات الشبكة الشهرية (ريال)",
+        hint_sales: "إجمالي المبالغ الممررة على أجهزة الدفع (شاملة الضريبة)",
+        lbl_avg_ticket: "متوسط قيمة العملية الواحدة (ريال)",
+        hint_ticket: "هام جداً لتطبيق سقف عمولة مدى (الحد الأقصى 40 ريال)",
+        lbl_distribution: "توزيع وسائل الدفع المقبولة (% من الإجمالي)",
+        lbl_mada_pct: "مدى (Mada)",
+        lbl_dom_cc: "فيزا/ماستركارد محلية",
+        lbl_intl_cc: "بطاقات دولية / أجنبية",
+        lbl_gcc_pct: "الشبكة الخليجية (GCC)",
+        lbl_rates_config: "نسب العمولات المتفق عليها مع البنك المحصل (MDR)",
+        mada_commission_rule: "عمولة مدى وسقف ساما:",
+        mada_rate_lbl: "نسبة عمولة مدى %",
+        mada_cap_lbl: "الحد الأقصى للعملية (ريال)",
+        cc_commission_rule: "نسب البطاقات الائتمانية والخليجية:",
+        visa_mc_lbl: "فيزا/ماستر",
+        intl_rate_lbl: "الدولية",
+        gcc_rate_lbl: "الخليجية",
+        lbl_terminal_fees: "رسوم أجهزة نقاط البيع والاشتراكات الشهرية",
+        lbl_device_count: "عدد الأجهزة المشغلة",
+        lbl_device_rent: "إيجار الجهاز شهرياً (ريال)",
+        hint_zero_rent: "ضع 0 إذا كانت معفاة بتحقيق التارجت",
+        lbl_sim_cost: "شريحة البيانات / صيانة (لكل جهاز)",
+        box_header: "ملخص التسوية البنكية الشهرية",
+        box_net_payout: "صافي التحويل البنكي للمتجر",
+        box_gross_lbl: "من أصل مبيعات إجمالية:",
+        box_effective_rate: "النسبة المقتطعة الفعلية:",
+        box_total_txns: "إجمالي عدد الحركات:",
+        item_mada_fee: "عمولة مبيعات مدى (Mada MDR):",
+        item_cc_fee: "عمولة البطاقات الائتمانية والخليجية:",
+        item_terminal_fee: "رسوم الأجهزة والشرائح الشهرية:",
+        item_subtotal_bank: "إجمالي رسوم البنك (قبل الضريبة):",
+        item_vat_15: "ضريبة القيمة المضافة 15% على الرسوم:",
+        item_total_deductions: "إجمالي المقتطع من حساب التاجر:",
+        cap_applied_alert: "💡 استفاد متجرك من سقف ساما لمدى!",
+        cap_savings_text: "تم توفير ما يقارب ",
+        cap_savings_sub: " بفضل شرط الحد الأقصى 40 ريال لكل عملية.",
+        btn_print: "طباعة التقرير (PDF)",
+        btn_csv: "تصدير CSV مالي",
+        upsell_badge: "للإدارات المالية والمحاسبين",
+        upsell_title: "قالب إكسل الآلي لمطابقة تسويات نقاط البيع والبنوك (VBA)",
+        upsell_desc: "حساب تلقائي لآلاف العمليات المصدرة من أجهزة Geidea و Nearpay وبنوك الراجحي والأهلي والإنماء، مع كشف الفروقات المحاسبية وعمولات مدى وتوليد قيود اليومية آلياً.",
+        upsell_license: "ترخيص تجاري دائم",
+        upsell_btn: "تحميل القالب الفوري ($29)",
+        disclaimer_title: "إخلاء مسؤولية تنظيمي وقانوني (Regulatory Disclaimer)",
+        disclaimer_text: "النتائج المحتسبة هي تقديرات استرشادية مبنية على لوائح البنك المركزي السعودي (ساما) لسقوف مدى وأنظمة هيئة الزكاة والضريبة والجمارك (ZATCA). قد تختلف الرسوم الفعلية حسب شروط عقد التاجر البنكي الفردي، ورسوم منصات الدفع الوسيطة، والتسويات متعددة الحسابات. يرجى مطابقة كشوف الحسابات البنكية الرسمية قبل اعتماد القيود المحاسبية.",
+        top_bar_text: "محدث وفق سقف عمولات مدى (0.8% كحد أقصى 40 ريال) ولائحة هيئة الزكاة والضريبة والجمارك"
+      },
+      en: {
+        badge: "POS & Mada Merchant Acquiring Settlement Calculator",
+        main_title: "Saudi POS, Mada & Credit Card Merchant Fee Calculator",
+        sub_title: "Calculate your exact net bank settlement after deducting acquirer MDR fees, SAMA mada caps, POS terminal rentals, and deductible 15% ZATCA VAT.",
+        presets_label: "Quick Industry Presets:",
+        preset_grocery: "Supermarket (Basket SAR 45)",
+        preset_cafe: "Cafe & Restaurant (Avg SAR 95)",
+        preset_retail: "Apparel & Retail (Avg SAR 350)",
+        preset_high: "Electronics & Luxury (SAR 3,200 - Cap Hit)",
+        sales_params: "POS Sales Volume & Transaction Data",
+        reset_btn: "Reset Defaults",
+        lbl_monthly_sales: "Gross Monthly POS Volume (SAR)",
+        hint_sales: "Total transactions processed on physical terminals (incl. VAT)",
+        lbl_avg_ticket: "Average Basket / Ticket Size (SAR)",
+        hint_ticket: "Crucial for calculating SAMA's SAR 40 mada cap rule",
+        lbl_distribution: "Payment Scheme Mix (% of total volume)",
+        lbl_mada_pct: "mada Debit",
+        lbl_dom_cc: "Domestic Visa/MC",
+        lbl_intl_cc: "International Cards",
+        lbl_gcc_pct: "GCC Net Debit",
+        lbl_rates_config: "Contracted Acquirer MDR Commission Rates (%)",
+        mada_commission_rule: "mada Commission & SAMA Cap:",
+        mada_rate_lbl: "mada Rate %",
+        mada_cap_lbl: "Max Cap per Txn (SAR)",
+        cc_commission_rule: "Credit & Cross-Border Rates:",
+        visa_mc_lbl: "Visa / MC",
+        intl_rate_lbl: "Intl Cards",
+        gcc_rate_lbl: "GCC Net",
+        lbl_terminal_fees: "POS Hardware & Recurring Monthly Costs",
+        lbl_device_count: "Number of Terminals",
+        lbl_device_rent: "Monthly Rental Fee / Device (SAR)",
+        hint_zero_rent: "Enter 0 if waived under volume tier",
+        lbl_sim_cost: "4G Data SIM / Maintenance per Unit",
+        box_header: "Monthly Settlement Summary",
+        box_net_payout: "Net Bank Payout to Merchant",
+        box_gross_lbl: "From Gross Processed Volume:",
+        box_effective_rate: "Effective Merchant Fee Rate:",
+        box_total_txns: "Total Monthly Transactions:",
+        item_mada_fee: "mada MDR Commission:",
+        item_cc_fee: "Credit & GCC Interchange Fees:",
+        item_terminal_fee: "POS Hardware & SIM Rentals:",
+        item_subtotal_bank: "Total Acquirer Fees (Excl. VAT):",
+        item_vat_15: "15% VAT on Banking Fees:",
+        item_total_deductions: "Total Deducted from Merchant:",
+        cap_applied_alert: "💡 SAMA Cap Rule Triggered!",
+        cap_savings_text: "Your business saved approx ",
+        cap_savings_sub: " due to the statutory SAR 40 limit on mada txns.",
+        btn_print: "Print PDF Report",
+        btn_csv: "Export Accounting CSV",
+        upsell_badge: "For Financial Teams & CFOs",
+        upsell_title: "Automated POS & Bank Reconciliation Excel Master (VBA)",
+        upsell_desc: "Automatically match thousands of terminal settlements from Geidea, Nearpay, Al Rajhi, SNB, and Riyad Bank. Auto-detect variances, MDR charges, and generate ZATCA entries.",
+        upsell_license: "Lifetime Commercial License",
+        upsell_btn: "Download Template ($29)",
+        disclaimer_title: "Regulatory & Legal Disclaimer",
+        disclaimer_text: "Calculations are advisory estimates based on SAMA mada ceiling regulations and ZATCA 15% VAT statutes. Actual bank settlements may differ based on bilateral merchant agreements, multi-currency fees, and batch settlement schedules. Verify against official bank statements before posting final ledger entries.",
+        top_bar_text: "Compliant with SAMA mada commission cap (0.8% max SAR 40) and ZATCA VAT regulations"
+      }
+    };
+
+    let currentLang = 'ar';
+
+    function toggleLanguage() {
+      currentLang = currentLang === 'ar' ? 'en' : 'ar';
+      document.documentElement.lang = currentLang;
+      document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+      document.getElementById('lang-toggle-btn').textContent = currentLang === 'ar' ? 'English' : 'عربي';
+      document.getElementById('bar-title-text').textContent = i18nData[currentLang].top_bar_text;
+
+      // Translate text nodes with data-i18n
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (i18nData[currentLang][key]) {
+          el.textContent = i18nData[currentLang][key];
+        }
+      });
+
+      calculateFees();
+    }
+
+    function syncSplits(changedKey) {
+      let mada = parseFloat(document.getElementById('mada_pct').value) || 0;
+      let dom = parseFloat(document.getElementById('dom_pct').value) || 0;
+      let intl = parseFloat(document.getElementById('intl_pct').value) || 0;
+      let gcc = parseFloat(document.getElementById('gcc_pct').value) || 0;
+      let total = mada + dom + intl + gcc;
+      
+      const badge = document.getElementById('split_total_badge');
+      badge.textContent = total.toFixed(0) + '%';
+      if (Math.abs(total - 100) > 0.1) {
+        badge.className = "text-xs font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-800";
+      } else {
+        badge.className = "text-xs font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800";
+      }
+    }
+
+    function applyPreset(preset) {
+      if (preset === 'grocery') {
+        document.getElementById('monthly_sales').value = 95000;
+        document.getElementById('avg_ticket').value = 45;
+        document.getElementById('mada_pct').value = 90;
+        document.getElementById('dom_pct').value = 8;
+        document.getElementById('intl_pct').value = 1;
+        document.getElementById('gcc_pct').value = 1;
+        document.getElementById('device_count').value = 2;
+        document.getElementById('device_rent').value = 100;
+      } else if (preset === 'restaurant') {
+        document.getElementById('monthly_sales').value = 160000;
+        document.getElementById('avg_ticket').value = 95;
+        document.getElementById('mada_pct').value = 80;
+        document.getElementById('dom_pct').value = 15;
+        document.getElementById('intl_pct').value = 3;
+        document.getElementById('gcc_pct').value = 2;
+        document.getElementById('device_count').value = 3;
+        document.getElementById('device_rent').value = 120;
+      } else if (preset === 'retail') {
+        document.getElementById('monthly_sales').value = 220000;
+        document.getElementById('avg_ticket').value = 350;
+        document.getElementById('mada_pct').value = 65;
+        document.getElementById('dom_pct').value = 25;
+        document.getElementById('intl_pct').value = 7;
+        document.getElementById('gcc_pct').value = 3;
+        document.getElementById('device_count').value = 2;
+        document.getElementById('device_rent').value = 150;
+      } else if (preset === 'electronics') {
+        document.getElementById('monthly_sales').value = 450000;
+        document.getElementById('avg_ticket').value = 3200;
+        document.getElementById('mada_pct').value = 50;
+        document.getElementById('dom_pct').value = 40;
+        document.getElementById('intl_pct').value = 8;
+        document.getElementById('gcc_pct').value = 2;
+        document.getElementById('device_count').value = 2;
+        document.getElementById('device_rent').value = 0;
+      }
+      syncSplits('all');
+      calculateFees();
+    }
+
+    function resetForm() {
+      document.getElementById('monthly_sales').value = 150000;
+      document.getElementById('avg_ticket').value = 120;
+      document.getElementById('mada_pct').value = 80;
+      document.getElementById('dom_pct').value = 15;
+      document.getElementById('intl_pct').value = 3;
+      document.getElementById('gcc_pct').value = 2;
+      document.getElementById('mada_rate').value = 0.80;
+      document.getElementById('mada_cap').value = 40;
+      document.getElementById('dom_rate').value = 1.80;
+      document.getElementById('intl_rate').value = 2.75;
+      document.getElementById('gcc_rate').value = 1.15;
+      document.getElementById('device_count').value = 2;
+      document.getElementById('device_rent').value = 120;
+      document.getElementById('sim_cost').value = 30;
+      syncSplits('all');
+      calculateFees();
+    }
+
+    let calcData = {};
+
+    function calculateFees() {
+      const grossSales = Math.max(0, parseFloat(document.getElementById('monthly_sales').value) || 0);
+      const avgTicket = Math.max(1, parseFloat(document.getElementById('avg_ticket').value) || 1);
+      
+      let madaPct = (parseFloat(document.getElementById('mada_pct').value) || 0) / 100;
+      let domPct = (parseFloat(document.getElementById('dom_pct').value) || 0) / 100;
+      let intlPct = (parseFloat(document.getElementById('intl_pct').value) || 0) / 100;
+      let gccPct = (parseFloat(document.getElementById('gcc_pct').value) || 0) / 100;
+
+      const madaRate = (parseFloat(document.getElementById('mada_rate').value) || 0) / 100;
+      const madaCap = parseFloat(document.getElementById('mada_cap').value) || 40;
+      
+      const domRate = (parseFloat(document.getElementById('dom_rate').value) || 0) / 100;
+      const intlRate = (parseFloat(document.getElementById('intl_rate').value) || 0) / 100;
+      const gccRate = (parseFloat(document.getElementById('gcc_rate').value) || 0) / 100;
+
+      const deviceCount = Math.max(0, parseInt(document.getElementById('device_count').value) || 0);
+      const deviceRent = Math.max(0, parseFloat(document.getElementById('device_rent').value) || 0);
+      const simCost = Math.max(0, parseFloat(document.getElementById('sim_cost').value) || 0);
+
+      // Total Transactions count
+      const totalTxns = Math.round(grossSales / avgTicket);
+
+      // 1. Mada Calculation with Cap Rule
+      const madaVolume = grossSales * madaPct;
+      const madaTxnCount = Math.round(madaVolume / avgTicket);
+      const uncappedMadaFeePerTxn = avgTicket * madaRate;
+      const effectiveMadaFeePerTxn = Math.min(uncappedMadaFeePerTxn, madaCap);
+      const totalMadaFee = madaTxnCount * effectiveMadaFeePerTxn;
+
+      // Calculate SAMA Cap Savings
+      const uncappedTotalMadaFee = madaTxnCount * uncappedMadaFeePerTxn;
+      const capSavings = Math.max(0, uncappedTotalMadaFee - totalMadaFee);
+
+      // 2. Credit Cards & GCC (uncapped percentage)
+      const domVolume = grossSales * domPct;
+      const domFee = domVolume * domRate;
+
+      const intlVolume = grossSales * intlPct;
+      const intlFee = intlVolume * intlRate;
+
+      const gccVolume = grossSales * gccPct;
+      const gccFee = gccVolume * gccRate;
+
+      const totalCCFee = domFee + intlFee + gccFee;
+
+      // 3. Terminal & Hardware Fixed Fees
+      const terminalFixedFee = deviceCount * (deviceRent + simCost);
+
+      // 4. Subtotal & VAT (15% on banking services)
+      const subtotalBankFees = totalMadaFee + totalCCFee + terminalFixedFee;
+      const vatAmount = subtotalBankFees * 0.15;
+      const totalDeductions = subtotalBankFees + vatAmount;
+      const netPayout = Math.max(0, grossSales - totalDeductions);
+      
+      const effectiveRate = grossSales > 0 ? (totalDeductions / grossSales) * 100 : 0;
+
+      // Update DOM values
+      const numFormat = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      
+      document.getElementById('res_net_payout').innerHTML = `${numFormat.format(netPayout)} <span class="text-lg font-bold text-slate-300">SAR</span>`;
+      document.getElementById('res_gross_echo').textContent = `${numFormat.format(grossSales)} SAR`;
+      document.getElementById('res_effective_rate').textContent = `${effectiveRate.toFixed(2)}%`;
+      document.getElementById('res_total_txns').textContent = currentLang === 'ar' ? `${totalTxns.toLocaleString()} عملية` : `${totalTxns.toLocaleString()} txns`;
+      
+      document.getElementById('res_mada_fee').textContent = `${numFormat.format(totalMadaFee)} SAR`;
+      document.getElementById('res_cc_fee').textContent = `${numFormat.format(totalCCFee)} SAR`;
+      document.getElementById('res_terminal_fee').textContent = `${numFormat.format(terminalFixedFee)} SAR`;
+      document.getElementById('res_subtotal_bank').textContent = `${numFormat.format(subtotalBankFees)} SAR`;
+      document.getElementById('res_vat_15').textContent = `${numFormat.format(vatAmount)} SAR`;
+      document.getElementById('res_total_deductions').textContent = `${numFormat.format(totalDeductions)} SAR`;
+      document.getElementById('res_vat_echo').textContent = `${numFormat.format(vatAmount)}`;
+
+      // Cap alert visibility
+      const capBox = document.getElementById('cap_savings_box');
+      if (capSavings > 1) {
+        capBox.classList.remove('hidden');
+        document.getElementById('res_cap_savings').textContent = `${numFormat.format(capSavings)} SAR`;
+      } else {
+        capBox.classList.add('hidden');
+      }
+
+      // Save for CSV Export
+      calcData = {
+        grossSales,
+        avgTicket,
+        totalTxns,
+        madaVolume,
+        totalMadaFee,
+        totalCCFee,
+        terminalFixedFee,
+        subtotalBankFees,
+        vatAmount,
+        totalDeductions,
+        netPayout,
+        effectiveRate,
+        capSavings
+      };
+    }
+
+    function exportCSV() {
+      const lines = [
+        ['Metric / البيان', 'Amount (SAR) / القيمة'],
+        ['Gross Monthly POS Sales / إجمالي المبيعات', calcData.grossSales.toFixed(2)],
+        ['Average Ticket Size / متوسط الفاتورة', calcData.avgTicket.toFixed(2)],
+        ['Estimated Transactions Count / عدد الحركات', calcData.totalTxns],
+        ['Mada Sales Volume / مبيعات مدى', calcData.madaVolume.toFixed(2)],
+        ['Mada MDR Fee (Excl. VAT) / عمولة مدى', calcData.totalMadaFee.toFixed(2)],
+        ['Credit Cards Fee (Excl. VAT) / عمولة الائتمان', calcData.totalCCFee.toFixed(2)],
+        ['Hardware & SIM Fees (Excl. VAT) / رسوم الأجهزة', calcData.terminalFixedFee.toFixed(2)],
+        ['Bank Subtotal Fees / إجمالي أتعاب البنك', calcData.subtotalBankFees.toFixed(2)],
+        ['VAT 15% on Bank Fees / الضريبة المستردة 15%', calcData.vatAmount.toFixed(2)],
+        ['Total Merchant Deductions / إجمالي الخصم', calcData.totalDeductions.toFixed(2)],
+        ['Net Merchant Bank Settlement / صافي التسوية للمتجر', calcData.netPayout.toFixed(2)],
+        ['Effective Fee Percentage / النسبة الفعلية المقتطعة', calcData.effectiveRate.toFixed(2) + '%'],
+        ['SAMA Cap Savings / وفر سقف ساما', calcData.capSavings.toFixed(2)]
+      ];
+
+      let csvContent = "data:text/csv;charset=utf-8,\uFEFF" + lines.map(e => e.join(",")).join("\n");
+      const encodedUri = encodeURI(csvContent);
+      const link = document.createElement("a");
+      link.setAttribute("href", encodedUri);
+      link.setAttribute("download", `saudi_pos_settlement_audit_${new Date().toISOString().slice(0, 10)}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    // Initial run on page load
+    document.addEventListener('DOMContentLoaded', () => {
+      calculateFees();
+    });
+  </script>
+</body>
+</html>

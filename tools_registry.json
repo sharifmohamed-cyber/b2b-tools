@@ -656,5 +656,12 @@
     "title_ar": "حاسبة غرامات وإنهاء عقود الإيجار التجاري عبر منصة إيجار",
     "description_en": "Calculate Ejar commercial lease early termination penalties, prepaid rent refunds, VAT adjustments, and security deposit settlements in Saudi Arabia.",
     "date": "2026-12-24"
+  },
+  {
+    "slug": "saudi-mada-pos-merchant-fee-and-vat-calculator",
+    "title_en": "Saudi Mada & Credit Card POS Merchant Fee & VAT Calculator",
+    "title_ar": "حاسبة رسوم أجهزة نقاط البيع ومدى والبطاقات البنكية وضريبة القيمة المضافة",
+    "description_en": "Calculate Saudi POS merchant discount rates (MDR), SAMA mada caps (SAR 40), credit card interchange, terminal rental, and 15% deductible ZATCA VAT.",
+    "date": "2026-12-25"
   }
 ]
