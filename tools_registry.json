@@ -670,5 +670,12 @@
     "title_ar": "حاسبة الجزاءات التأديبية والخصومات من الأجر حسب نظام العمل السعودي (المواد 66-73)",
     "description_en": "Calculate lawful employee disciplinary penalties, daily wage rates, 5-day deduction caps, and investigation deadlines under Saudi Labor Law Articles 66-73.",
     "date": "2026-12-25"
+  },
+  {
+    "slug": "saudi-import-vat-deferment-and-customs-cash-flow-calculator",
+    "title_en": "Saudi ZATCA Import VAT Deferment & Working Capital Savings Calculator",
+    "title_ar": "حاسبة تأجيل ضريبة القيمة المضافة عند الاستيراد والوفر المالي للشركات - زاتكا",
+    "description_en": "Calculate working capital savings, cost of capital reduction, and bank guarantee ROI under ZATCA Saudi Import VAT Deferment Scheme for importers.",
+    "date": "2026-12-26"
   }
 ]

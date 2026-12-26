@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Saudi ZATCA Import VAT Deferment & Working Capital Calculator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            arabic: ['Cairo', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#f0fdf4',
+              100: '#dcfce7',
+              500: '#22c55e',
+              600: '#16a34a',
+              700: '#15803d',
+              800: '#166534',
+              900: '#14532d',
+            },
+            navy: {
+              800: '#1e293b',
+              900: '#0f172a',
+              950: '#020617',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    .font-cairo { font-family: 'Cairo', sans-serif; }
+    .font-inter { font-family: 'Inter', sans-serif; }
+    input[type=number]::-webkit-inner-spin-button, 
+    input[type=number]::-webkit-outer-spin-button { 
+      -webkit-appearance: none; 
+      margin: 0; 
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased font-inter min-h-screen flex flex-col">
+
+  <!-- Top Promo Sticky Banner -->
+  <div class="sticky top-0 z-50 bg-gradient-to-r from-navy-950 via-navy-900 to-brand-900 text-white shadow-md border-b border-brand-500/30 px-4 py-2.5">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3 text-sm">
+      <div class="flex items-center space-x-2 rtl:space-x-reverse">
+        <span class="bg-brand-500 text-slate-950 text-xs font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider">ZATCA Compliant</span>
+        <p class="font-medium">
+          <span class="lang-en">Automate Saudi Customs Import VAT, Zakat Base & Working Capital in Excel</span>
+          <span class="lang-ar hidden font-cairo">نموذج الإكسل المتقدم لإدارة تأجيل ضريبة الاستيراد الزكوية ورأس المال العامل</span>
+        </p>
+      </div>
+      <div class="flex items-center space-x-3 rtl:space-x-reverse">
+        <a href="https://gumroad.com" target="_blank" class="inline-flex items-center px-3.5 py-1.5 bg-brand-500 hover:bg-brand-600 text-slate-950 font-bold rounded-lg text-xs transition-all shadow-sm hover:scale-105">
+          <span class="lang-en">Get Master Template ($29)</span>
+          <span class="lang-ar hidden font-cairo">تحميل النموذج الشامل ($29)</span>
+        </a>
+        <button id="langToggle" class="bg-slate-800/80 hover:bg-slate-700 text-slate-200 px-3 py-1 rounded-md text-xs font-semibold border border-slate-600 transition">
+          العربية
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="bg-white border-b border-slate-200 py-6">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-2 text-xs font-semibold text-brand-700 bg-brand-50 px-2.5 py-1 rounded-md mb-2">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M4 4a2 2 0 00-2 2v4a2 2 0 002 2V6h10a2 2 0 00-2-2H4zm2 6a2 2 0 012-2h8a2 2 0 012 2v4a2 2 0 01-2 2H8a2 2 0 01-2-2v-4zm6 4a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd"></path></svg>
+            <span class="lang-en">ZATCA Customs VAT Deferment Scheme (Article 43 / Form Box 9)</span>
+            <span class="lang-ar hidden font-cairo">آلية هيئة الزكاة والضريبة والجمارك لتأجيل ضريبة الاستيراد (البند 9)</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+            <span class="lang-en">Saudi Import VAT Deferment & Working Capital Calculator</span>
+            <span class="lang-ar hidden font-cairo">حاسبة تأجيل ضريبة الاستيراد والوفر المالي لرأس المال العامل</span>
+          </h1>
+          <p class="mt-1 text-sm text-slate-600 max-w-3xl">
+            <span class="lang-en">Model cash flow liquidity release, avoided overdraft / financing interest costs (SAIBOR+Margin), and bank guarantee viability under KSA VAT regulations.</span>
+            <span class="lang-ar hidden font-cairo">احسب السيولة النقدية المحررة، والفوائض التمويلية المتجنبة وتكلفة الضمان البنكي للاستفادة من مبادرة تأجيل سداد ضريبة القيمة المضافة عند الاستيراد.</span>
+          </p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-grow w-full">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- Form Inputs Column -->
+      <div class="lg:col-span-5 bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+        <div class="flex items-center justify-between pb-4 mb-4 border-b border-slate-100">
+          <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+            <svg class="w-5 h-5 text-brand-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
+            <span class="lang-en">Import & Finance Parameters</span>
+            <span class="lang-ar hidden font-cairo">بيانات الاستيراد والتمويل التجاري</span>
+          </h2>
+          <button id="resetBtn" class="text-xs text-slate-400 hover:text-slate-600 font-medium">
+            <span class="lang-en">Reset Defaults</span>
+            <span class="lang-ar hidden font-cairo">استعادة الافتراضي</span>
+          </button>
+        </div>
+
+        <form id="calcForm" class="space-y-4">
+          <!-- Monthly CIF Import Volume -->
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">
+              <span class="lang-en">Annual Import Value (CIF) in SAR</span>
+              <span class="lang-ar hidden font-cairo">إجمالي قيمة الواردات السنوية (سيف - SAR)</span>
+            </label>
+            <div class="relative rounded-lg shadow-sm">
+              <input type="number" id="cifValue" value="24000000" min="100000" step="50000" class="w-full px-3 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 text-sm font-semibold text-slate-900 pr-14 rtl:pr-3 rtl:pl-14">
+              <div class="absolute inset-y-0 right-0 rtl:right-auto rtl:left-0 flex items-center px-3 pointer-events-none text-xs text-slate-400 font-bold">
+                SAR
+              </div>
+            </div>
+            <p class="text-[11px] text-slate-500 mt-1">
+              <span class="lang-en">Average monthly: <strong id="monthlyCifDisplay" class="text-slate-700">2,000,000 SAR</strong></span>
+              <span class="lang-ar hidden font-cairo">المتوسط الشهري: <strong id="monthlyCifDisplayAr" class="text-slate-700">2,000,000 ر.س</strong></span>
+            </p>
+          </div>
+
+          <!-- Average Customs Duty Rate -->
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">
+                <span class="lang-en">Avg Customs Duty %</span>
+                <span class="lang-ar hidden font-cairo">متوسط الرسوم الجمركية %</span>
+              </label>
+              <div class="relative">
+                <input type="number" id="dutyRate" value="5.0" min="0" max="50" step="0.5" class="w-full px-3 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 text-sm font-semibold text-slate-900 pr-8 rtl:pr-3 rtl:pl-8">
+                <div class="absolute inset-y-0 right-0 rtl:right-auto rtl:left-0 flex items-center px-2 pointer-events-none text-xs text-slate-400 font-bold">%</div>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">
+                <span class="lang-en">VAT Rate (ZATCA)</span>
+                <span class="lang-ar hidden font-cairo">نسبة ضريبة القيمة المضافة</span>
+              </label>
+              <input type="text" value="15%" disabled class="w-full px-3 py-2.5 rounded-lg border border-slate-200 bg-slate-100 text-sm font-semibold text-slate-600 cursor-not-allowed">
+            </div>
+          </div>
+
+          <!-- Working Capital Turnaround / Deferment Cycle -->
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">
+              <span class="lang-en">Days Liquidity Locked without Deferment</span>
+              <span class="lang-ar hidden font-cairo">مدة حجز السيولة بدون تأجيل (أيام)</span>
+            </label>
+            <select id="cycleDays" class="w-full px-3 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 text-sm font-semibold text-slate-900 bg-white">
+              <option value="45">45 Days (Monthly filer quick collection)</option>
+              <option value="60" selected>60 Days (Standard monthly filing + recovery)</option>
+              <option value="90">90 Days (Quarterly VAT filer cycle)</option>
+              <option value="120">120 Days (Extended B2B collection / long supply chain)</option>
+            </select>
+            <p class="text-[11px] text-slate-500 mt-1">
+              <span class="lang-en">Period between paying VAT at port and recovering/offsetting on return.</span>
+              <span class="lang-ar hidden font-cairo">الفترة بين دفع الضريبة بالجمرك واستردادها أو تسويتها بالإقرار.</span>
+            </p>
+          </div>
+
+          <!-- Short-Term Borrowing / Cost of Capital Rate -->
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">
+              <span class="lang-en">Cost of Working Capital (SAIBOR + Spread %)</span>
+              <span class="lang-ar hidden font-cairo">تكلفة تمويل رأس المال العامل (سايبور + الهامش %)</span>
+            </label>
+            <div class="relative">
+              <input type="number" id="costOfCapital" value="8.5" min="1" max="25" step="0.25" class="w-full px-3 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 text-sm font-semibold text-slate-900 pr-8 rtl:pr-3 rtl:pl-8">
+              <div class="absolute inset-y-0 right-0 rtl:right-auto rtl:left-0 flex items-center px-2 pointer-events-none text-xs text-slate-400 font-bold">%</div>
+            </div>
+            <p class="text-[11px] text-slate-500 mt-1">
+              <span class="lang-en">E.g., 3M SAIBOR (approx. 5.75%) + 2.75% bank facility margin.</span>
+              <span class="lang-ar hidden font-cairo">مثال: سايبور 3 أشهر (~5.75%) + هامش البنك 2.75%.</span>
+            </p>
+          </div>
+
+          <!-- Bank Guarantee Requirement -->
+          <div class="pt-2 border-t border-slate-100">
+            <div class="flex items-center justify-between mb-2">
+              <label class="text-xs font-semibold text-slate-700">
+                <span class="lang-en">Bank Guarantee / Financial Collateral Required?</span>
+                <span class="lang-ar hidden font-cairo">هل يلزم تقديم ضمان بنكي لزاتكا؟</span>
+              </label>
+              <input type="checkbox" id="requireBg" checked class="w-4 h-4 text-brand-600 rounded border-slate-300 focus:ring-brand-500">
+            </div>
+            
+            <div id="bgInputsDiv" class="grid grid-cols-2 gap-3 mt-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
+              <div>
+                <label class="block text-[11px] font-medium text-slate-600 mb-1">
+                  <span class="lang-en">BG Facility Fee (%/yr)</span>
+                  <span class="lang-ar hidden font-cairo">عمولة إصدار الضمان سنوياً %</span>
+                </label>
+                <input type="number" id="bgFeeRate" value="1.25" min="0.1" max="10" step="0.05" class="w-full px-2.5 py-1.5 rounded border border-slate-300 text-xs font-semibold text-slate-900">
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-slate-600 mb-1">
+                  <span class="lang-en">BG Value Basis</span>
+                  <span class="lang-ar hidden font-cairo">تغطية الضمان</span>
+                </label>
+                <select id="bgCoverageMonths" class="w-full px-2 py-1.5 rounded border border-slate-300 text-xs font-semibold text-slate-900 bg-white">
+                  <option value="1">1 Month Estimated VAT</option>
+                  <option value="2" selected>2 Months Estimated VAT</option>
+                  <option value="3">3 Months Estimated VAT</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Port Clearing Speed Factor -->
+          <div class="pt-2 border-t border-slate-100">
+            <label class="block text-xs font-semibold text-slate-700 mb-1">
+              <span class="lang-en">Demurrage & Broker Clearing Optimization (Annual Estimate)</span>
+              <span class="lang-ar hidden font-cairo">وفورات تجنب غرامات التأخير وتسهيل التخليص سنوياً</span>
+            </label>
+            <div class="relative">
+              <input type="number" id="demurrageSavings" value="18000" min="0" step="1000" class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-brand-500 text-sm font-semibold text-slate-900 pr-14 rtl:pr-3 rtl:pl-14">
+              <div class="absolute inset-y-0 right-0 rtl:right-auto rtl:left-0 flex items-center px-3 pointer-events-none text-xs text-slate-400 font-bold">SAR</div>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <!-- Live Output & Intelligence Cards -->
+      <div class="lg:col-span-7 space-y-6">
+        
+        <!-- Main Results Hero Card -->
+        <div class="bg-gradient-to-br from-navy-900 via-navy-800 to-slate-900 text-white rounded-2xl p-6 sm:p-7 shadow-xl border border-slate-700 relative overflow-hidden">
+          <div class="absolute -right-16 -top-16 w-60 h-60 bg-brand-500/10 rounded-full blur-3xl pointer-events-none"></div>
+          
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-700 pb-4 mb-5">
+            <div>
+              <span class="text-xs uppercase tracking-wider text-brand-400 font-bold">
+                <span class="lang-en">ZATCA Deferment Scheme Impact</span>
+                <span class="lang-ar hidden font-cairo">أثر تطبيق مبادرة تأجيل ضريبة الاستيراد</span>
+              </span>
+              <h3 class="text-xl font-extrabold text-white">
+                <span class="lang-en">Net Annual Financial Benefit</span>
+                <span class="lang-ar hidden font-cairo">صافي الوفر المالي السنوي</span>
+              </h3>
+            </div>
+            <div class="text-right rtl:text-left">
+              <div class="text-3xl sm:text-4xl font-black text-brand-400 tracking-tight" id="netAnnualBenefitDisplay">0 SAR</div>
+              <span class="text-xs text-slate-300" id="roiPercentDisplay">0% Net Return on Facility</span>
+            </div>
+          </div>
+
+          <!-- Metric Badges Grid -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="bg-white/5 rounded-xl p-3.5 border border-white/10">
+              <div class="text-slate-400 text-xs font-medium">
+                <span class="lang-en">Total Annual Import VAT</span>
+                <span class="lang-ar hidden font-cairo">إجمالي ضريبة الاستيراد السنوية</span>
+              </div>
+              <div class="text-lg font-bold text-slate-100 mt-1" id="annualVatDisplay">0 SAR</div>
+              <div class="text-[11px] text-slate-400 mt-0.5" id="monthlyVatDisplay">0 SAR / mo</div>
+            </div>
+
+            <div class="bg-white/5 rounded-xl p-3.5 border border-white/10">
+              <div class="text-slate-400 text-xs font-medium">
+                <span class="lang-en">Peak Cash Liquidity Preserved</span>
+                <span class="lang-ar hidden font-cairo">السيولة النقدية المحررة باستمرار</span>
+              </div>
+              <div class="text-lg font-bold text-emerald-400 mt-1" id="avgWorkingCapitalFreedDisplay">0 SAR</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">
+                <span class="lang-en">Zero customs upfront cash</span>
+                <span class="lang-ar hidden font-cairo">صفر كاش مسبق بالميناء</span>
+              </div>
+            </div>
+
+            <div class="bg-white/5 rounded-xl p-3.5 border border-white/10">
+              <div class="text-slate-400 text-xs font-medium">
+                <span class="lang-en">Financing Interest Saved</span>
+                <span class="lang-ar hidden font-cairo">تكلفة الفوائد البنكية الموفرة</span>
+              </div>
+              <div class="text-lg font-bold text-amber-300 mt-1" id="interestSavedDisplay">0 SAR</div>
+              <div class="text-[11px] text-slate-400 mt-0.5" id="capitalCostRateDisplay">at 8.5% p.a.</div>
+            </div>
+          </div>
+
+          <!-- Cash Flow Breakdown Comparison Table -->
+          <div class="mt-5 pt-5 border-t border-slate-700/80">
+            <div class="text-xs font-semibold text-slate-300 mb-2">
+              <span class="lang-en">Standard Customs Clearance vs Deferment Scheme Breakdown:</span>
+              <span class="lang-ar hidden font-cairo">مقارنة التخليص المعتاد مقابل نظام تأجيل الضريبة:</span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+              <div class="bg-slate-800/80 p-2.5 rounded-lg border border-slate-700">
+                <span class="text-slate-400 block text-[10px]">Bank Guarantee Needed</span>
+                <span class="font-bold text-slate-200" id="bgAmountDisplay">0 SAR</span>
+              </div>
+              <div class="bg-slate-800/80 p-2.5 rounded-lg border border-slate-700">
+                <span class="text-slate-400 block text-[10px]">Bank BG Fee Cost (Exp.)</span>
+                <span class="font-bold text-rose-300" id="bgCostDisplay">-0 SAR</span>
+              </div>
+              <div class="bg-slate-800/80 p-2.5 rounded-lg border border-slate-700">
+                <span class="text-slate-400 block text-[10px]">Demurrage Savings</span>
+                <span class="font-bold text-brand-300" id="demurrageDisplay">+0 SAR</span>
+              </div>
+              <div class="bg-slate-800/80 p-2.5 rounded-lg border border-slate-700">
+                <span class="text-slate-400 block text-[10px]">Immediate Port Cash Need</span>
+                <span class="font-bold text-emerald-400">0 SAR (Box 9)</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="mt-6 flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-700">
+            <div class="flex items-center gap-2">
+              <button id="downloadCsvBtn" class="inline-flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold px-3 py-2 rounded-lg border border-slate-600 transition shadow-sm">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                <span class="lang-en">Export CSV Summary</span>
+                <span class="lang-ar hidden font-cairo">تصدير الملخص CSV</span>
+              </button>
+              <button onclick="window.print()" class="inline-flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold px-3 py-2 rounded-lg border border-slate-600 transition shadow-sm">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                <span class="lang-en">Print Analysis</span>
+                <span class="lang-ar hidden font-cairo">طباعة التحليل</span>
+              </button>
+            </div>
+
+            <a href="https://gumroad.com" target="_blank" class="inline-flex items-center gap-2 bg-brand-500 hover:bg-brand-400 text-slate-950 font-extrabold text-xs px-4 py-2 rounded-lg transition transform hover:-translate-y-0.5 shadow-lg shadow-brand-500/20">
+              <span class="lang-en">Download ZATCA CFO Audit Excel ($29)</span>
+              <span class="lang-ar hidden font-cairo">تحميل إكسل تدقيق زاتكا المالي ($29)</span>
+              <svg class="w-3.5 h-3.5 rtl:rotate-180" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"></path></svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- Mandatory Legal & Compliance Disclaimer -->
+        <div class="bg-amber-50 border-l-4 rtl:border-l-0 rtl:border-r-4 border-amber-500 p-4 rounded-xl text-xs text-amber-900 leading-relaxed">
+          <div class="flex items-start gap-2.5">
+            <svg class="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+            <div>
+              <strong class="font-bold block mb-1">
+                <span class="lang-en">Official Regulatory Notice & Verification Disclaimer:</span>
+                <span class="lang-ar hidden font-cairo">إخلاء مسؤولية تنظيمي وتأكيد التحقق النظامي:</span>
+              </strong>
+              <span class="lang-en">
+                Calculated financial figures are simulations for working capital forecasting. Participation in the ZATCA Import VAT Deferment Scheme requires formal approval through the ZATCA Gazt portal, satisfying criteria including audited financial records, clean tax compliance, customs registration, and potential financial collateral. Always confirm exact tariff codes and bank terms before commercial commitments.
+              </span>
+              <span class="lang-ar hidden font-cairo">
+                هذه النتائج المالية تعتبر نماذج تقديرية لمحاكاة السيولة النقدية للشركات. يتطلب الانضمام إلى مبادرة تأجيل سداد ضريبة القيمة المضافة عند الاستيراد تقديم طلب رسمي عبر بوابة زاتكا واستيفاء الشروط النظامية (القوائم المالية المدققة، الالتزام الضريبي التام، وجود حساب جمركي نشط، وتوفير ضمان مالي إن طُلب). يجب الرجوع دائماً للمستشار المالي والأنظمة المعتمدة قبل التعاقد.
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Eligibility Checklist Interactive Widget -->
+        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+          <h4 class="text-sm font-bold text-slate-900 mb-3 flex items-center justify-between">
+            <span class="lang-en">ZATCA Deferment Scheme Eligibility Self-Assessment</span>
+            <span class="lang-ar hidden font-cairo">التحقق الذاتي من شروط أهلية مبادرة زاتكا لتأجيل الضريبة</span>
+            <span id="eligibilityBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Qualified</span>
+          </h4>
+          <div class="space-y-2.5 text-xs text-slate-700">
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" class="chk-eligibility rounded text-brand-600 focus:ring-brand-500 w-4 h-4" checked>
+              <span class="lang-en">Active VAT registration with clean filing and payment record for past 12 months.</span>
+              <span class="lang-ar hidden font-cairo">التسجيل الفعال في ضريبة القيمة المضافة وسجل إقرارات وسداد نظيف لمدة 12 شهراً.</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" class="chk-eligibility rounded text-brand-600 focus:ring-brand-500 w-4 h-4" checked>
+              <span class="lang-en">Audited financial statements submitted to Ministry of Commerce (Qawaem).</span>
+              <span class="lang-ar hidden font-cairo">إيداع القوائم المالية المدققة المعتمدة عبر منصة قوائم بوزارة التجارة.</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" class="chk-eligibility rounded text-brand-600 focus:ring-brand-500 w-4 h-4" checked>
+              <span class="lang-en">Active Saudi Commercial Register (CR) and valid Customs Importer Code.</span>
+              <span class="lang-ar hidden font-cairo">سجل تجاري ساري المفعول مع رمز جمركي نشط للاستيراد لدى الجمارك السعودية.</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" class="chk-eligibility rounded text-brand-600 focus:ring-brand-500 w-4 h-4" checked>
+              <span class="lang-en">No unresolved customs smuggling infractions or serious tax evasion proceedings.</span>
+              <span class="lang-ar hidden font-cairo">خلو السجل من أي مخالفات تهرب جمركي أو قضايا تهرب ضريبي معلقة لدى الهيئة.</span>
+            </label>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Comprehensive 800+ Words SEO Architecture, Technical Guide & FAQ -->
+    <section class="mt-12 bg-white rounded-2xl p-6 sm:p-10 border border-slate-200 shadow-sm text-slate-700 leading-relaxed text-sm space-y-8">
+      
+      <!-- Section 1: Overview -->
+      <div>
+        <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight mb-4">
+          <span class="lang-en">Understanding the Saudi ZATCA Import VAT Deferment Mechanism</span>
+          <span class="lang-ar hidden font-cairo">الدليل الشامل لآلية تأجيل سداد ضريبة القيمة المضافة عند الاستيراد (زاتكا)</span>
+        </h2>
+        <p class="mb-3">
+          <span class="lang-en">
+            In the Kingdom of Saudi Arabia, cross-border commercial trade is governed rigorously by the <strong>Zakat, Tax and Customs Authority (ZATCA)</strong>. Traditionally, when a Saudi enterprise imports raw materials, industrial machinery, or retail inventory from international suppliers, the company is obligated to settle customs duties alongside the <strong>15% standard Value Added Tax (VAT)</strong> upfront at sea, air, or land ports of entry (Jeddah Islamic Port, King Abdulaziz Port Dammam, Dry Port Riyadh, or King Khalid International Airport) before customs declaration releases (Bayan) are granted.
+          </span>
+          <span class="lang-ar hidden font-cairo">
+            في المملكة العربية السعودية، تخضع حركة الاستيراد التجاري والجمارك لرقابة <strong>هيئة الزكاة والضريبة والجمارك (زاتكا)</strong>. وفقاً للنظام التقليدي، تُلزم الشركات المستوردة بسداد الرسوم الجمركية بالإضافة إلى <strong>ضريبة القيمة المضافة بنسبة 15%</strong> نقداً وبشكل فوري عند المنافذ الجمركية (مثل ميناء جدة الإسلامي، ميناء الملك عبدالعزيز بالدمام، والميناء الجاف بالرياض) قبل إصدار بيان الفسح الجمركي للبضائع.
+          </span>
+        </p>
+        <p>
+          <span class="lang-en">
+            To stimulate macroeconomic competitiveness and accelerate supply chain velocity under the Saudi Vision 2030 National Logistics Strategy, ZATCA introduced the <strong>Import VAT Deferment Scheme</strong>. Under this system, approved taxable entities are exempt from paying 15% VAT at the border. Instead, the import VAT liability is deferred directly to the taxpayer's periodic VAT Return, documented under <strong>Box 9 ("Imports subject to VAT accounted for through reverse charge or deferment")</strong>. This mechanism decouples port clearance from immediate cash payments, generating substantial working capital relief.
+          </span>
+          <span class="lang-ar hidden font-cairo">
+            وتحقيقاً لمستهدفات رؤية المملكة 2030 في تعزيز السيولة واللوجستيات، أطلقت زاتكا مبادرة <strong>"تأجيل سداد ضريبة القيمة المضافة عند الاستيراد"</strong>. بموجب هذا التنظيم، يُعفى المستوردون المؤهلون من سداد 15% كاش في الميناء، وتُرحل القيمة المستحقة مباشرة لتُدرج ضمن الإقرار الضريبي الدوري للشركة في <strong>الحقل رقم (9) "الواردات الخاضعة لضريبة القيمة المضافة التي تسوى عبر الإقرار الضريبي"</strong>، مما يحرر ملايين الريالات المحتجزة لدى المخلصين الجمركيين.
+          </span>
+        </p>
+      </div>
+
+      <!-- Section 2: Mathematical Formulations -->
+      <div class="bg-slate-50 p-6 rounded-xl border border-slate-200">
+        <h3 class="text-lg font-bold text-slate-900 mb-3">
+          <span class="lang-en">Financial Formulas & Cost Optimization Modeling</span>
+          <span class="lang-ar hidden font-cairo">المعادلات المالية ونموذج قياس الأثر والوفر الاقتصادي</span>
+        </h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+          <div class="bg-white p-4 rounded-lg border border-slate-200">
+            <strong class="text-slate-900 block font-bold mb-1">1. Customs Dutiable Value & Import VAT Basis</strong>
+            <code class="bg-slate-100 px-2 py-1 rounded text-brand-800 block mb-2 font-mono">Dutiable_Base = CIF_Value + Customs_Duties</code>
+            <code class="bg-slate-100 px-2 py-1 rounded text-brand-800 block font-mono">Annual_Import_VAT = Dutiable_Base × 15%</code>
+            <p class="text-slate-500 mt-2">Under GCC Unified Customs Law, VAT is assessed on CIF value plus applicable customs duty charges.</p>
+          </div>
+          <div class="bg-white p-4 rounded-lg border border-slate-200">
+            <strong class="text-slate-900 block font-bold mb-1">2. Preserved Working Capital & Financing Cost Savings</strong>
+            <code class="bg-slate-100 px-2 py-1 rounded text-brand-800 block mb-2 font-mono">Avg_WC_Freed = Annual_Import_VAT × (Days_Cycle / 365)</code>
+            <code class="bg-slate-100 px-2 py-1 rounded text-brand-800 block font-mono">Financing_Savings = Avg_WC_Freed × (SAIBOR + Spread)</code>
+            <p class="text-slate-500 mt-2">Reflects eliminated overdraft charges, commercial facility markups, and preserved liquidity.</p>
+          </div>
+          <div class="bg-white p-4 rounded-lg border border-slate-200">
+            <strong class="text-slate-900 block font-bold mb-1">3. Net Commercial Annual Benefit</strong>
+            <code class="bg-slate-100 px-2 py-1 rounded text-brand-800 block mb-2 font-mono">Net_Benefit = Financing_Savings + Demurrage_Saved - BG_Annual_Fee</code>
+            <p class="text-slate-500 mt-2">Calculates net bottom-line profit impact after bank facility charges and guarantee issuance fees.</p>
+          </div>
+          <div class="bg-white p-4 rounded-lg border border-slate-200">
+            <strong class="text-slate-900 block font-bold mb-1">4. Cash Conversion Cycle (CCC) Compression</strong>
+            <code class="bg-slate-100 px-2 py-1 rounded text-brand-800 block font-mono">Port_Release_Velocity = Direct Clearance - 0 Payment Wait</code>
+            <p class="text-slate-500 mt-2">Prevents shipments from being detained pending corporate bank treasury transfers to customs accounts.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 3: Strategic Corporate Insights -->
+      <div>
+        <h3 class="text-lg font-bold text-slate-900 mb-3">
+          <span class="lang-en">Strategic Benefits for Saudi SMEs and Corporate CFOs</span>
+          <span class="lang-ar hidden font-cairo">المزايا الاستراتيجية للرؤساء الماليين والشركات في السعودية</span>
+        </h3>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+          <div class="border border-slate-200 p-4 rounded-xl">
+            <div class="font-bold text-slate-900 text-sm mb-1.5 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-brand-500"></span>
+              Eliminate VAT Refund Drag
+            </div>
+            <p class="text-slate-600">
+              Without deferment, companies must seek tax credit carry-forwards or endure lengthy field audits during VAT refund claims under ZATCA guidelines.
+            </p>
+          </div>
+          <div class="border border-slate-200 p-4 rounded-xl">
+            <div class="font-bold text-slate-900 text-sm mb-1.5 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-brand-500"></span>
+              Demurrage & Detention Avoidance
+            </div>
+            <p class="text-slate-600">
+              Shipments clear Fasah (منصة فسح) instantaneously without waiting for manual SADAD customs tax bill settlements or broker advance funding.
+            </p>
+          </div>
+          <div class="border border-slate-200 p-4 rounded-xl">
+            <div class="font-bold text-slate-900 text-sm mb-1.5 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-brand-500"></span>
+              Optimize SAIBOR Exposure
+            </div>
+            <p class="text-slate-600">
+              With Saudi Interbank Offered Rates (SAIBOR) hovering near historical benchmarks, removing unnecessary debt leverage protects corporate profitability.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 4: Frequently Asked Questions -->
+      <div>
+        <h3 class="text-lg font-bold text-slate-900 mb-4">
+          <span class="lang-en">Frequently Asked Questions (ZATCA Import VAT Regulations)</span>
+          <span class="lang-ar hidden font-cairo">الأسئلة الشائعة حول لائحة تأجيل ضريبة الاستيراد</span>
+        </h3>
+        <div class="space-y-3">
+          <details class="group bg-slate-50 border border-slate-200 rounded-xl p-4 cursor-pointer">
+            <summary class="font-bold text-slate-900 flex justify-between items-center text-xs sm:text-sm">
+              <span class="lang-en">Does the deferment scheme eliminate or cancel the 15% VAT on imports?</span>
+              <span class="lang-ar hidden font-cairo">هل تعفي هذه المبادرة المستورد من سداد نسبة 15% لضريبة القيمة المضافة نهائياً؟</span>
+              <span class="text-slate-400 group-open:rotate-180 transition-transform">▼</span>
+            </summary>
+            <p class="text-xs text-slate-600 mt-2 leading-relaxed">
+              <span class="lang-en">No. The scheme is a payment timing deferral, not a tax exemption. The 15% import VAT is shifted from the port border gate to your monthly or quarterly VAT return (Box 9). On that return, if your business uses the goods for fully taxable supplies, you also declare the equivalent input tax deduction simultaneously in Box 9, generating a cashless self-accounting offset.</span>
+              <span class="lang-ar hidden font-cairo">لا، المبادرة تؤجل توقيت السداد ولا تسقط الضريبة. يتم ترحيل الـ 15% من المنفذ الجمركي إلى الإقرار الضريبي الدوري (الحقل 9). وإذا كانت مبيعات المنشأة خاضعة للضريبة بالكامل، يُخصم نفس المبلغ كمدخلات ضريبية بنفس الإقرار بالتسوية الذاتية دون الحاجة لخروج أي سيولة نقدية من حساب الشركة البنكي.</span>
+            </p>
+          </details>
+
+          <details class="group bg-slate-50 border border-slate-200 rounded-xl p-4 cursor-pointer">
+            <summary class="font-bold text-slate-900 flex justify-between items-center text-xs sm:text-sm">
+              <span class="lang-en">Are customs duties and port handling fees also deferred?</span>
+              <span class="lang-ar hidden font-cairo">هل يتم تأجيل الرسوم الجمركية ومصاريف المناولة وأرضيات الموانئ أيضاً؟</span>
+              <span class="text-slate-400 group-open:rotate-180 transition-transform">▼</span>
+            </summary>
+            <p class="text-xs text-slate-600 mt-2 leading-relaxed">
+              <span class="lang-en">No. Customs tariffs (e.g. 5%, 12%, or 20%), handling charges, and Mawani terminal fees must still be settled upon clearance unless the company has an established general customs credit account or bonded warehouse agreement. Only Value Added Tax is subject to this specific ZATCA deferment framework.</span>
+              <span class="lang-ar hidden font-cairo">كلا، الرسوم الجمركية المقررة وتكاليف التفريغ ومناولة الموانئ (موانئ) تسدد عبر سداد الجمركي الاعتيادي ما لم تكن المنشأة حاصلة على حساب تسهيلات جمركية مستقل أو مستودع إيداع معلق للرسوم (Bonded Zone). المبادرة مخصصة لضريبة القيمة المضافة 15% فقط.</span>
+            </p>
+          </details>
+
+          <details class="group bg-slate-50 border border-slate-200 rounded-xl p-4 cursor-pointer">
+            <summary class="font-bold text-slate-900 flex justify-between items-center text-xs sm:text-sm">
+              <span class="lang-en">What bank guarantee is required by ZATCA for approval?</span>
+              <span class="lang-ar hidden font-cairo">ما هو الضمان البنكي المطلوب لضمان الموافقة من هيئة الزكاة والضريبة والجمارك؟</span>
+              <span class="text-slate-400 group-open:rotate-180 transition-transform">▼</span>
+            </summary>
+            <p class="text-xs text-slate-600 mt-2 leading-relaxed">
+              <span class="lang-en">Depending on the applicant's credit rating, annual import volume, and historical tax compliance score, ZATCA may grant deferment unconditionally without collateral, or require an unconditional bank guarantee covering typically between 1 to 3 months of estimated import VAT liability.</span>
+              <span class="lang-ar hidden font-cairo">بناءً على التصنيف الائتماني وحجم الاستيراد السنوي وتاريخ الالتزام الضريبي للمنشأة، قد توافق زاتكا دون طلب أي ضمانات بنكية (إعفاء تام)، أو قد تشترط تقديم ضمان بنكي غير مشروط يغطي متوسط التزام الضريبة لفترة تتراوح بين شهر إلى ثلاثة أشهر.</span>
+            </p>
+          </details>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 mt-12 py-6 text-center text-xs text-slate-500">
+    <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <p>© 2025 Saudi B2B Operations Suite. Built for Financial Controllers, CFOs & Trade Compliance Officers.</p>
+      <p>Independent professional engineering tool. Not directly affiliated with ZATCA or Saudi Customs.</p>
+    </div>
+  </footer>
+
+  <!-- Calculation Engine Script -->
+  <script>
+    // State & Cache
+    const state = {
+      cifValue: 24000000,
+      dutyRate: 5.0,
+      cycleDays: 60,
+      costOfCapital: 8.5,
+      requireBg: true,
+      bgFeeRate: 1.25,
+      bgCoverageMonths: 2,
+      demurrageSavings: 18000,
+      lang: 'en'
+    };
+
+    // Currency Formatter
+    const formatSAR = (num) => {
+      return Math.round(num).toLocaleString('en-US') + ' SAR';
+    };
+    const formatSARAr = (num) => {
+      return Math.round(num).toLocaleString('ar-SA') + ' ر.س';
+    };
+
+    // Main Calculation Function
+    function recalculate() {
+      const cif = parseFloat(document.getElementById('cifValue').value) || 0;
+      const dutyRate = (parseFloat(document.getElementById('dutyRate').value) || 0) / 100;
+      const cycleDays = parseInt(document.getElementById('cycleDays').value, 10) || 60;
+      const costOfCap = (parseFloat(document.getElementById('costOfCapital').value) || 0) / 100;
+      const requireBg = document.getElementById('requireBg').checked;
+      const bgFeeRate = (parseFloat(document.getElementById('bgFeeRate').value) || 0) / 100;
+      const bgMonths = parseInt(document.getElementById('bgCoverageMonths').value, 10) || 2;
+      const demurrage = parseFloat(document.getElementById('demurrageSavings').value) || 0;
+
+      // 1. Monthly CIF
+      const monthlyCif = cif / 12;
+      
+      // 2. Customs Duty & Dutiable Base
+      const annualDuty = cif * dutyRate;
+      const totalDutiableBase = cif + annualDuty;
+      
+      // 3. Annual & Monthly Import VAT (15%)
+      const annualVat = totalDutiableBase * 0.15;
+      const monthlyVat = annualVat / 12;
+
+      // 4. Working Capital Liquidity Freed
+      // Average cash locked at any moment under traditional upfront payment:
+      const avgWorkingCapitalFreed = annualVat * (cycleDays / 365);
+
+      // 5. Cost of Capital / Financing Interest Saved
+      const interestSaved = avgWorkingCapitalFreed * costOfCap;
+
+      // 6. Bank Guarantee Cost
+      let bgAmount = 0;
+      let bgAnnualCost = 0;
+      if (requireBg) {
+        bgAmount = monthlyVat * bgMonths;
+        bgAnnualCost = bgAmount * bgFeeRate;
+      }
+
+      // 7. Net Annual Financial Benefit
+      const netBenefit = interestSaved + demurrage - bgAnnualCost;
+      
+      // ROI on Bank Guarantee Facility
+      let roi = 0;
+      if (bgAnnualCost > 0) {
+        roi = (netBenefit / bgAnnualCost) * 100;
+      }
+
+      // UI Updates
+      const isAr = state.lang === 'ar';
+      const fmt = isAr ? formatSARAr : formatSAR;
+
+      document.getElementById('monthlyCifDisplay').textContent = formatSAR(monthlyCif);
+      document.getElementById('monthlyCifDisplayAr').textContent = formatSARAr(monthlyCif);
+      
+      document.getElementById('annualVatDisplay').textContent = fmt(annualVat);
+      document.getElementById('monthlyVatDisplay').textContent = (isAr ? (Math.round(monthlyVat).toLocaleString('ar-SA') + ' ر.س شهرياً') : (Math.round(monthlyVat).toLocaleString('en-US') + ' SAR / mo'));
+      
+      document.getElementById('avgWorkingCapitalFreedDisplay').textContent = fmt(avgWorkingCapitalFreed);
+      document.getElementById('interestSavedDisplay').textContent = fmt(interestSaved);
+      document.getElementById('capitalCostRateDisplay').textContent = isAr ? ('بمعدل ' + (costOfCap * 100).toFixed(2) + '% سنوياً') : ('at ' + (costOfCap * 100).toFixed(2) + '% p.a.');
+      
+      document.getElementById('bgAmountDisplay').textContent = fmt(bgAmount);
+      document.getElementById('bgCostDisplay').textContent = '-' + fmt(bgAnnualCost);
+      document.getElementById('demurrageDisplay').textContent = '+' + fmt(demurrage);
+      
+      const netElem = document.getElementById('netAnnualBenefitDisplay');
+      netElem.textContent = fmt(netBenefit);
+      if (netBenefit >= 0) {
+        netElem.className = 'text-3xl sm:text-4xl font-black text-brand-400 tracking-tight';
+      } else {
+        netElem.className = 'text-3xl sm:text-4xl font-black text-rose-400 tracking-tight';
+      }
+
+      const roiElem = document.getElementById('roiPercentDisplay');
+      if (requireBg && bgAnnualCost > 0) {
+        roiElem.textContent = isAr ? (Math.round(roi) + '% عائد على تكلفة الضمان') : (Math.round(roi) + '% Net Return on BG Facility');
+      } else {
+        roiElem.textContent = isAr ? 'إعفاء تام من الضمان البنكي' : '100% Uncollateralized Relief';
+      }
+
+      // Save to state for CSV export
+      state.calculated = {
+        cif,
+        annualDuty,
+        annualVat,
+        monthlyVat,
+        cycleDays,
+        avgWorkingCapitalFreed,
+        interestSaved,
+        bgAmount,
+        bgAnnualCost,
+        demurrage,
+        netBenefit
+      };
+    }
+
+    // Toggle Bank Guarantee div
+    document.getElementById('requireBg').addEventListener('change', function() {
+      const bgDiv = document.getElementById('bgInputsDiv');
+      if (this.checked) {
+        bgDiv.classList.remove('opacity-40', 'pointer-events-none');
+      } else {
+        bgDiv.classList.add('opacity-40', 'pointer-events-none');
+      }
+      recalculate();
+    });
+
+    // Input Event Listeners for live recalculation
+    const inputs = ['cifValue', 'dutyRate', 'cycleDays', 'costOfCapital', 'bgFeeRate', 'bgCoverageMonths', 'demurrageSavings'];
+    inputs.forEach(id => {
+      const el = document.getElementById(id);
+      el.addEventListener('input', recalculate);
+      el.addEventListener('change', recalculate);
+    });
+
+    // Reset Button
+    document.getElementById('resetBtn').addEventListener('click', (e) => {
+      e.preventDefault();
+      document.getElementById('cifValue').value = 24000000;
+      document.getElementById('dutyRate').value = 5.0;
+      document.getElementById('cycleDays').value = 60;
+      document.getElementById('costOfCapital').value = 8.5;
+      document.getElementById('requireBg').checked = true;
+      document.getElementById('bgInputsDiv').classList.remove('opacity-40', 'pointer-events-none');
+      document.getElementById('bgFeeRate').value = 1.25;
+      document.getElementById('bgCoverageMonths').value = 2;
+      document.getElementById('demurrageSavings').value = 18000;
+      recalculate();
+    });
+
+    // CSV Export Handler
+    document.getElementById('downloadCsvBtn').addEventListener('click', () => {
+      const c = state.calculated;
+      if (!c) return;
+      
+      const rows = [
+        ['ZATCA Import VAT Deferment Model', 'Financial Evaluation Summary'],
+        ['Date Generated', new Date().toISOString().split('T')[0]],
+        ['Annual CIF Value (SAR)', c.cif],
+        ['Calculated Annual Customs Duty (SAR)', c.annualDuty],
+        ['Annual Import VAT Liability (15%) (SAR)', c.annualVat],
+        ['Monthly Import VAT (SAR)', c.monthlyVat],
+        ['Working Capital Liquidity Locked Cycle (Days)', c.cycleDays],
+        ['Permanent Working Capital Freed (SAR)', c.avgWorkingCapitalFreed],
+        ['Avoided Overdraft/Financing Interest (SAR)', c.interestSaved],
+        ['Bank Guarantee Coverage Amount (SAR)', c.bgAmount],
+        ['Annual Bank Guarantee Issuance Cost (SAR)', c.bgAnnualCost],
+        ['Demurrage & Broker Savings (SAR)', c.demurrage],
+        ['Net Annual Cash Benefit (SAR)', c.netBenefit]
+      ];
+
+      let csvContent = 'data:text/csv;charset=utf-8,' + rows.map(e => e.join(',')).join('\n');
+      const encodedUri = encodeURI(csvContent);
+      const link = document.createElement('a');
+      link.setAttribute('href', encodedUri);
+      link.setAttribute('download', 'ZATCA_Import_VAT_Deferment_Analysis.csv');
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    });
+
+    // Language Toggle (English <-> Arabic RTL)
+    const langToggleBtn = document.getElementById('langToggle');
+    langToggleBtn.addEventListener('click', () => {
+      const html = document.documentElement;
+      const isCurrentlyEn = state.lang === 'en';
+      
+      if (isCurrentlyEn) {
+        // Switch to Arabic
+        state.lang = 'ar';
+        html.setAttribute('dir', 'rtl');
+        html.setAttribute('lang', 'ar');
+        document.body.classList.remove('font-inter');
+        document.body.classList.add('font-cairo');
+        langToggleBtn.textContent = 'English';
+        
+        document.querySelectorAll('.lang-en').forEach(el => el.classList.add('hidden'));
+        document.querySelectorAll('.lang-ar').forEach(el => el.classList.remove('hidden'));
+      } else {
+        // Switch to English
+        state.lang = 'en';
+        html.setAttribute('dir', 'ltr');
+        html.setAttribute('lang', 'en');
+        document.body.classList.remove('font-cairo');
+        document.body.classList.add('font-inter');
+        langToggleBtn.textContent = 'العربية';
+        
+        document.querySelectorAll('.lang-ar').forEach(el => el.classList.add('hidden'));
+        document.querySelectorAll('.lang-en').forEach(el => el.classList.remove('hidden'));
+      }
+      recalculate();
+    });
+
+    // Eligibility Checkbox Logic
+    const checkboxes = document.querySelectorAll('.chk-eligibility');
+    checkboxes.forEach(cb => {
+      cb.addEventListener('change', () => {
+        const allChecked = Array.from(checkboxes).every(c => c.checked);
+        const badge = document.getElementById('eligibilityBadge');
+        if (allChecked) {
+          badge.textContent = state.lang === 'ar' ? 'مستوفٍ للشروط' : 'Qualified';
+          badge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+        } else {
+          badge.textContent = state.lang === 'ar' ? 'متطلبات ناقصة' : 'Deficient';
+          badge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800';
+        }
+      });
+    });
+
+    // Initial run
+    recalculate();
+  </script>
+</body>
+</html>
