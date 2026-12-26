@@ -677,5 +677,12 @@
     "title_ar": "حاسبة تأجيل ضريبة القيمة المضافة عند الاستيراد والوفر المالي للشركات - زاتكا",
     "description_en": "Calculate working capital savings, cost of capital reduction, and bank guarantee ROI under ZATCA Saudi Import VAT Deferment Scheme for importers.",
     "date": "2026-12-26"
+  },
+  {
+    "slug": "saudi-vat-bad-debt-relief-claim-calculator",
+    "title_en": "Saudi ZATCA VAT Bad Debt Relief Claim Calculator",
+    "title_ar": "حاسبة استرداد ضريبة القيمة المضافة للديون المعدومة - زاتكا",
+    "description_en": "Calculate ZATCA VAT bad debt relief claims under Article 40 of Saudi VAT regulations. Determine recoverable input tax, overdue months, and tax adjustments.",
+    "date": "2026-12-26"
   }
 ]

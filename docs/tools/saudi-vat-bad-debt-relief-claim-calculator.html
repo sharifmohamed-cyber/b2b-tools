@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>حاسبة استرداد ضريبة القيمة المضافة للديون المعدومة | Saudi VAT Bad Debt Relief Calculator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            arabic: ['Cairo', 'sans-serif'],
+            english: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#f0fdf4',
+              100: '#dcfce7',
+              500: '#16a34a',
+              600: '#15803d',
+              700: '#166534',
+              800: '#14532d',
+              900: '#0f3a21',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    .font-cairo { font-family: 'Cairo', sans-serif; }
+    .font-inter { font-family: 'Inter', sans-serif; }
+    [dir="ltr"] .ltr-only { display: block; }
+    [dir="ltr"] .rtl-only { display: none; }
+    [dir="rtl"] .ltr-only { display: none; }
+    [dir="rtl"] .rtl-only { display: block; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-cairo antialiased selection:bg-brand-500 selection:text-white">
+
+  <!-- Top Banner for Excel Template -->
+  <div class="bg-gradient-to-r from-slate-900 via-brand-900 to-slate-900 text-white py-2.5 px-4 sticky top-0 z-50 shadow-md border-b border-emerald-500/20">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3 text-sm">
+      <div class="flex items-center gap-2">
+        <span class="bg-emerald-500/20 text-emerald-300 text-xs px-2.5 py-0.5 rounded-full font-bold border border-emerald-500/30">NEW / جديد</span>
+        <span class="rtl-only font-medium">نموذج الإكسيل الاحترافي المعتمد لأتمتة تسويات ديون ضريبة القيمة المضافة (ZATCA Article 40)</span>
+        <span class="ltr-only font-medium">Automated ZATCA Article 40 Bad Debt VAT Adjustment Excel &amp; Audit Template ($29)</span>
+      </div>
+      <div class="flex items-center gap-4">
+        <a href="https://gumroad.com" target="_blank" class="bg-brand-500 hover:bg-brand-600 text-white font-bold px-4 py-1.5 rounded-lg text-xs transition duration-200 shadow-sm">
+          <span class="rtl-only">تحميل النموذج (29 دولار) &larr;</span>
+          <span class="ltr-only">Get Template ($29) &rarr;</span>
+        </a>
+        <button onclick="toggleLanguage()" class="text-xs text-slate-300 hover:text-white underline font-semibold focus:outline-none">
+          <span class="rtl-only">English</span>
+          <span class="ltr-only">العربية</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <header class="bg-white border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 py-8 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900">
+            <span class="rtl-only">حاسبة استرداد ضريبة القيمة المضافة للديون المعدومة (المادة 40)</span>
+            <span class="ltr-only">ZATCA Bad Debt VAT Relief Recovery Calculator (Article 40)</span>
+          </h1>
+          <p class="mt-1 text-slate-600 text-sm">
+            <span class="rtl-only">حساب استحقاق خصم وتعديل ضريبة المخرجات للديون غير المحصلة وفق لائحة هيئة الزكاة والضريبة والجمارك</span>
+            <span class="ltr-only">Calculate refundable output VAT adjustment on uncollected bad debts per Saudi ZATCA VAT Bylaws</span>
+          </p>
+        </div>
+        <div class="flex items-center gap-2 self-start md:self-auto">
+          <span class="inline-flex items-center px-3 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">
+            ZATCA Compliant • متوافق مع هيئة الزكاة
+          </span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 py-8 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- Form Inputs -->
+      <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 space-y-6">
+        <h2 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3 flex items-center gap-2">
+          <svg class="w-5 h-5 text-brand-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
+          <span class="rtl-only">بيانات الفاتورة والدين المعدوم</span>
+          <span class="ltr-only">Invoice &amp; Bad Debt Inputs</span>
+        </h2>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">
+              <span class="rtl-only">إجمالي قيمة الفاتورة شاملة الضريبة (ر.س)</span>
+              <span class="ltr-only">Total Invoice Amount Incl. VAT (SAR)</span>
+            </label>
+            <input type="number" id="invoiceTotal" value="115000" min="0" step="any" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 font-medium text-slate-900 text-sm">
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">
+              <span class="rtl-only">المبلغ المحصّل جزئياً شامل الضريبة (ر.س)</span>
+              <span class="ltr-only">Partially Collected Amount Incl. VAT (SAR)</span>
+            </label>
+            <input type="number" id="collectedAmount" value="15000" min="0" step="any" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 font-medium text-slate-900 text-sm">
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">
+              <span class="rtl-only">نسبة ضريبة القيمة المضافة المطبقة</span>
+              <span class="ltr-only">Applicable VAT Rate</span>
+            </label>
+            <select id="vatRate" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 font-medium text-slate-900 text-sm">
+              <option value="0.15" selected>15% (السارية حالياً / Current Standard)</option>
+              <option value="0.05">5% (العقود القديمة قبل يوليو 2020 / Historic 5%)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">
+              <span class="rtl-only">تاريخ استحقاق السداد (Due Date)</span>
+              <span class="ltr-only">Payment Due Date</span>
+            </label>
+            <input type="date" id="dueDate" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 font-medium text-slate-900 text-sm">
+          </div>
+        </div>
+
+        <!-- Checklist of ZATCA Article 40 Conditions -->
+        <div class="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-3">
+          <p class="text-xs font-bold text-slate-800 uppercase tracking-wide">
+            <span class="rtl-only">شروط المادة (40) من اللائحة التنفيذية لضريبة القيمة المضافة:</span>
+            <span class="ltr-only">Mandatory ZATCA Article 40 Legal Conditions:</span>
+          </p>
+          
+          <label class="flex items-start gap-2.5 cursor-pointer">
+            <input type="checkbox" id="cond1" checked class="mt-1 h-4 w-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500">
+            <span class="text-xs text-slate-600">
+              <span class="rtl-only">تم توريد السلع/الخدمات والإقرار عن الضريبة وسدادها مسبقاً للهيئة في إقرار ضريبي سابق.</span>
+              <span class="ltr-only">Goods/services supplied and output VAT was already declared and paid to ZATCA.</span>
+            </span>
+          </label>
+
+          <label class="flex items-start gap-2.5 cursor-pointer">
+            <input type="checkbox" id="cond2" checked class="mt-1 h-4 w-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500">
+            <span class="text-xs text-slate-600">
+              <span class="rtl-only">مضى أكثر من 12 شهراً كاملاً على تاريخ استحقاق سداد الفاتورة دون تحصيل.</span>
+              <span class="ltr-only">Over 12 consecutive months have elapsed from the invoice due date without collection.</span>
+            </span>
+          </label>
+
+          <label class="flex items-start gap-2.5 cursor-pointer">
+            <input type="checkbox" id="cond3" checked class="mt-1 h-4 w-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500">
+            <span class="text-xs text-slate-600">
+              <span class="rtl-only">تم إشعار العميل كتابياً (إنذار رسمي/مطالبة قانونية) بإلغاء أو شطب الدين في الدفاتر.</span>
+              <span class="ltr-only">Customer has been formally notified in writing of debt cancellation/write-off.</span>
+            </span>
+          </label>
+
+          <label class="flex items-start gap-2.5 cursor-pointer">
+            <input type="checkbox" id="cond4" checked class="mt-1 h-4 w-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500">
+            <span class="text-xs text-slate-600">
+              <span class="rtl-only">تم شطب الدين فعلياً في السجلات المحاسبية والبيانات المالية للمنشأة.</span>
+              <span class="ltr-only">The debt is formally written off in accounting records and audited financial statements.</span>
+            </span>
+          </label>
+        </div>
+
+        <div class="flex flex-wrap gap-3 pt-2">
+          <button type="button" onclick="calculateBadDebt()" class="flex-1 bg-brand-600 hover:bg-brand-700 text-white font-bold py-3 px-6 rounded-xl transition duration-150 shadow text-center">
+            <span class="rtl-only">احتساب استرداد الضريبة الآن</span>
+            <span class="ltr-only">Calculate Relief Claim Now</span>
+          </button>
+          <button type="button" onclick="exportCSV()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold py-3 px-4 rounded-xl transition duration-150 border border-slate-300 text-xs flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+            <span class="rtl-only">تصدير CSV</span>
+            <span class="ltr-only">Export CSV</span>
+          </button>
+          <button type="button" onclick="window.print()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold py-3 px-4 rounded-xl transition duration-150 border border-slate-300 text-xs flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+            <span class="rtl-only">طباعة</span>
+            <span class="ltr-only">Print</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Output / Results Summary Card -->
+      <div class="lg:col-span-5 space-y-6">
+        <div class="bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-2xl p-6 sm:p-7 shadow-lg border border-slate-700 relative overflow-hidden">
+          <div class="absolute -right-10 -bottom-10 w-44 h-44 bg-brand-500/10 rounded-full blur-2xl pointer-events-none"></div>
+          
+          <div class="flex justify-between items-start mb-4">
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">
+              <span class="rtl-only">ملخص الاستحقاق والخصم</span>
+              <span class="ltr-only">Relief Summary</span>
+            </span>
+            <span id="statusBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+              مؤهل للاسترداد / Eligible
+            </span>
+          </div>
+
+          <div class="mb-6">
+            <div class="text-xs text-slate-400 font-medium">
+              <span class="rtl-only">مبلغ ضريبة القيمة المضافة القابل للاسترداد (تعديل ضريبة المخرجات)</span>
+              <span class="ltr-only">Recoverable Bad Debt VAT (Output Adjustment)</span>
+            </div>
+            <div class="text-3xl sm:text-4xl font-black text-emerald-400 mt-1" id="vatReliefAmount">SAR 13,043.48</div>
+          </div>
+
+          <div class="space-y-3 border-t border-slate-700/80 pt-4 text-xs">
+            <div class="flex justify-between">
+              <span class="text-slate-400 rtl-only">صافي الدين المعدوم (غير شامل الضريبة):</span>
+              <span class="text-slate-400 ltr-only">Net Bad Debt (Excl. VAT):</span>
+              <span class="font-bold font-mono text-slate-100" id="netBadDebt">SAR 86,956.52</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-400 rtl-only">إجمالي الدين غير المحصل (شامل الضريبة):</span>
+              <span class="text-slate-400 ltr-only">Total Outstanding (Incl. VAT):</span>
+              <span class="font-bold font-mono text-slate-100" id="totalUncollected">SAR 100,000.00</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-400 rtl-only">خانة الإقرار الضريبي بهيئة الزكاة:</span>
+              <span class="text-slate-400 ltr-only">ZATCA VAT Return Field:</span>
+              <span class="font-bold text-amber-300 rtl-only">عمود التعديلات (Adjustment) - البند 1</span>
+              <span class="font-bold text-amber-300 ltr-only">Adjustment Column - Box 1</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-400 rtl-only">المدة المنقضية منذ الاستحقاق:</span>
+              <span class="text-slate-400 ltr-only">Elapsed Time Since Due Date:</span>
+              <span class="font-bold font-mono text-slate-100" id="elapsedMonths">14.2 شهراً / Months</span>
+            </div>
+          </div>
+
+          <div class="mt-6 pt-4 border-t border-slate-700/80">
+            <a href="https://gumroad.com" target="_blank" class="w-full block text-center bg-brand-500 hover:bg-brand-600 text-white font-bold py-3 px-4 rounded-xl text-sm transition duration-200 shadow">
+              <span class="rtl-only">حمّل نموذج التسوية والمطالبة الجاهز (Excel) - $29</span>
+              <span class="ltr-only">Download ZATCA Bad Debt Excel Template - $29</span>
+            </a>
+            <p class="text-[11px] text-center text-slate-400 mt-2">
+              <span class="rtl-only">يشمل نماذج الإشعارات الدائنة، وخطابات التبليغ الرسمية، وسجل التدقيق المحاسبي.</span>
+              <span class="ltr-only">Includes credit note templates, debtor notifications, and ZATCA audit trail sheets.</span>
+            </p>
+          </div>
+        </div>
+
+        <!-- Bilingual Mandatory Legal Disclaimer -->
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 text-xs text-amber-900 leading-relaxed">
+          <div class="font-bold mb-1 flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-amber-700 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path></svg>
+            <span class="rtl-only">إخلاء مسؤولية نظامي هام:</span>
+            <span class="ltr-only">Important Regulatory Disclaimer:</span>
+          </div>
+          <p class="rtl-only">
+            هذه الحاسبة أداة تقديرية مبنية على المادة (40) من اللائحة التنفيذية لضريبة القيمة المضافة الصادرة عن هيئة الزكاة والضريبة والجمارك (ZATCA). نتائج هذا الحساب لا تعتبر استشارة ضريبية ملزمة أو موافقة نهائية من الهيئة. يجب التحقق من كافة المستندات الثبوتية والشطب المحاسبي بواسطة محاسب قانوني مرخص قبل إدراج التعديل في إقرارك الضريبي.
+          </p>
+          <p class="ltr-only mt-1">
+            This tool provides computational estimates based on Article 40 of Saudi VAT Implementing Regulations issued by ZATCA. Outputs do not constitute binding tax or legal advice. Claims must be reviewed and substantiated with official documentation, written notices, and auditor certification before adjusting your VAT return.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 800+ Words SEO Comprehensive Guide & FAQ Section -->
+    <div class="mt-16 bg-white rounded-2xl border border-slate-200 p-8 sm:p-12 shadow-sm">
+      <div class="max-w-4xl mx-auto space-y-10 text-slate-700 leading-relaxed">
+        
+        <div>
+          <h2 class="text-2xl font-black text-slate-900 mb-4">
+            <span class="rtl-only">الدليل الشامل لاسترداد ضريبة القيمة المضافة للديون المعدومة في المملكة العربية السعودية (المادة 40)</span>
+            <span class="ltr-only">Complete Guide to Saudi ZATCA VAT Bad Debt Relief Claims (Article 40)</span>
+          </h2>
+          <p class="text-sm text-slate-600 mb-3">
+            <span class="rtl-only">في بيئة الأعمال والتجارة بين المنشآت (B2B)، تواجه الشركات في كثير من الأحيان حالات تعثر العملاء وتأخر السداد الذي قد ينتهي بعدم القدرة على تحصيل المستحقات. عند إصدار الفاتورة الضريبية، يلتزم المورد قانوناً بتوريد ضريبة القيمة المضافة (15%) إلى هيئة الزكاة والضريبة والجمارك (ZATCA) في الإقرار الخاص بالفترة ذاتها، حتى لو لم يتم سداد الفاتورة نقداً من قبل المشتري.</span>
+            <span class="ltr-only">In business-to-business (B2B) commerce across Saudi Arabia, suppliers often face customer insolvency or prolonged payment defaults. Upon issuing a compliant tax invoice, taxpayers are legally bound to declare and remit the 15% VAT on the accrual basis during that tax period—even if cash settlement has not occurred.</span>
+          </p>
+          <p class="text-sm text-slate-600">
+            <span class="rtl-only">ولحماية التدفقات النقدية للشركات وعدم إثقال كاهلها بدفع ضريبة على مبيعات معدومة، أقرت الهيئة المادة (40) من اللائحة التنفيذية لنظام ضريبة القيمة المضافة، والتي تمنح المنشآت الحق القانوني في استرداد وتعديل ضريبة المخرجات المسددة على الديون المعدومة.</span>
+            <span class="ltr-only">To protect corporate liquidity and avoid penalizing businesses for uncollected revenues, ZATCA introduced Article 40 of the VAT Implementing Regulations, establishing a statutory mechanism to recover output tax remitted on bona fide bad debts.</span>
+          </p>
+        </div>
+
+        <!-- Step-by-Step Conditions -->
+        <div class="border-t border-slate-200 pt-6">
+          <h3 class="text-xl font-bold text-slate-900 mb-4">
+            <span class="rtl-only">الشروط النظامية الخمسة لاستحقاق استرداد ضريبة الدين المعدوم</span>
+            <span class="ltr-only">Five Mandatory Legal Conditions for VAT Bad Debt Relief</span>
+          </h3>
+          <ul class="list-decimal list-inside space-y-2 text-sm text-slate-600">
+            <li>
+              <strong class="text-slate-800 rtl-only">التوريد الفعلي والإقرار المسبق:</strong>
+              <strong class="text-slate-800 ltr-only">Prior Supply &amp; VAT Declaration:</strong>
+              <span class="rtl-only"> يجب أن تكون السلع أو الخدمات قد تم توريدها وصدرت بها فاتورة ضريبية نظامية، وتم احتساب الضريبة في إقرار ضريبي سابق وسدادها بالفعل للهيئة.</span>
+              <span class="ltr-only"> Goods/services were supplied under a valid tax invoice and output tax was declared and settled in a prior return.</span>
+            </li>
+            <li>
+              <strong class="text-slate-800 rtl-only">مرور 12 شهراً على الاستحقاق:</strong>
+              <strong class="text-slate-800 ltr-only">12 Consecutive Months Elapsed:</strong>
+              <span class="rtl-only"> يجب أن يمضي 12 شهراً تقويمياً على الأقل من تاريخ استحقاق سداد الفاتورة المتفق عليه تعاقدياً، دون أن يتم التحصيل.</span>
+              <span class="ltr-only"> A full 12 calendar months must have elapsed from the invoice due date without payment.</span>
+            </li>
+            <li>
+              <strong class="text-slate-800 rtl-only">إثبات اتخاذ الإجراءات القانونية والمطالبة:</strong>
+              <strong class="text-slate-800 ltr-only">Formal Debt Recovery Steps:</strong>
+              <span class="rtl-only"> بذل العناية المهنية المعقولة لتحصيل الدين عبر خطابات إنذار، أو رفع دعوى أمام المحكمة التجارية، أو تقديم مطالبة في قضايا الإفلاس.</span>
+              <span class="ltr-only"> Active collection efforts must be documented, including legal warnings, Commercial Court claims, or bankruptcy filings.</span>
+            </li>
+            <li>
+              <strong class="text-slate-800 rtl-only">إشعار العميل كتابياً بالشطب:</strong>
+              <strong class="text-slate-800 ltr-only">Written Notification to Debtor:</strong>
+              <span class="rtl-only"> إرسال إشعار كتابي رسمي للعميل يفيد بإلغاء أو شطب الدين وإلغاء حقه في خصم ضريبة المدخلات ذات الصلة.</span>
+              <span class="ltr-only"> The supplier must formally notify the debtor in writing that the debt is written off, prompting input VAT reversal by the customer.</span>
+            </li>
+            <li>
+              <strong class="text-slate-800 rtl-only">الشطب الدفتري المحاسبي:</strong>
+              <strong class="text-slate-800 ltr-only">Accounting Write-Off in Financials:</strong>
+              <span class="rtl-only"> شطب قيمة الدين محاسبياً في القوائم المالية المدققة ومطابقتها وفقاً لمعايير المحاسبة الدولية (IFRS 9).</span>
+              <span class="ltr-only"> The debt must be formally written off as uncollectible in audited accounting books per IFRS 9 guidelines.</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Formulas & Calculation Engine -->
+        <div class="border-t border-slate-200 pt-6">
+          <h3 class="text-xl font-bold text-slate-900 mb-3">
+            <span class="rtl-only">المعادلة المحاسبية لحساب استرداد الضريبة الجزئي والكامل</span>
+            <span class="ltr-only">Mathematical Formula for Bad Debt VAT Recovery</span>
+          </h3>
+          <div class="bg-slate-900 text-emerald-400 p-4 rounded-xl font-mono text-sm leading-relaxed overflow-x-auto">
+            <p class="text-slate-400 text-xs mb-1">// Basic Computation Formula (15% VAT):</p>
+            <p>Outstanding Debt = Invoice Total (Incl. VAT) - Partially Collected Amounts</p>
+            <p>Recoverable VAT = Outstanding Debt &times; (Tax Rate &divide; (1 + Tax Rate))</p>
+            <p class="text-slate-400 text-xs mt-2">// Example at 15%:</p>
+            <p>Recoverable VAT = Outstanding Debt &times; (0.15 &divide; 1.15) = Outstanding &times; 0.1304348</p>
+          </div>
+          <p class="text-xs text-slate-600 mt-3">
+            <span class="rtl-only">في حال قيام العميل بسداد جزء من الفاتورة، يتم تقسيم المبالغ المحصلة بالتناسب بين أصل المبيعات وضريبة القيمة المضافة، بحيث لا يطالب المورد إلا بالضريبة المتطابقة مع الجزء غير المحصل فعلياً.</span>
+            <span class="ltr-only">When partial payments exist, cash receipts are allocated proportionately between net revenue and VAT. Taxpayers can only claim tax relief strictly corresponding to the uncollected remaining fraction.</span>
+          </p>
+        </div>
+
+        <!-- FAQ Section -->
+        <div class="border-t border-slate-200 pt-6">
+          <h3 class="text-xl font-bold text-slate-900 mb-4">
+            <span class="rtl-only">الأسئلة الشائعة حول تسوية الديون المعدومة بهيئة الزكاة</span>
+            <span class="ltr-only">Frequently Asked Questions (FAQ)</span>
+          </h3>
+          <div class="space-y-4 text-sm">
+            <div class="border border-slate-200 rounded-xl p-4">
+              <h4 class="font-bold text-slate-900 mb-1">
+                <span class="rtl-only">أين يتم إدراج مبلغ الاسترداد في نموذج الإقرار الضريبي لزاتكا؟</span>
+                <span class="ltr-only">Where is the bad debt adjustment reported on the ZATCA VAT Return?</span>
+              </h4>
+              <p class="text-slate-600">
+                <span class="rtl-only">يتم إدراج الضريبة المستردة كقيمة سالبة في «عمود التعديلات (Adjustment Column)» في السطر رقم (1) الخاص بالمبيعات الخاضعة للنسبة الأساسية في نموذج إقرار ضريبة القيمة المضافة.</span>
+                <span class="ltr-only">The recovered VAT is entered as a negative adjustment under the &ldquo;Adjustment Column&rdquo; for Line 1 (Standard Rated Sales) in the official ZATCA VAT return portal.</span>
+              </p>
+            </div>
+
+            <div class="border border-slate-200 rounded-xl p-4">
+              <h4 class="font-bold text-slate-900 mb-1">
+                <span class="rtl-only">ماذا يحدث إذا قام العميل بسداد الدين لاحقاً بعد خصم الضريبة؟</span>
+                <span class="ltr-only">What happens if the customer pays later after claiming bad debt relief?</span>
+              </h4>
+              <p class="text-slate-600">
+                <span class="rtl-only">إذا سدد العميل أي جزء من الدين بعد شطبه، يلزم النظام المورد بإعادة إدراج ضريبة القيمة المضافة المحصلة في عمود التعديلات كضريبة مخرجات مستحقة للهيئة في الفترة الضريبية التي تم فيها التحصيل.</span>
+                <span class="ltr-only">Under Article 40(4), if the debtor subsequently settles any part of the debt, the supplier must re-account for and remit the recovered VAT as an upward output adjustment in the return period when funds are received.</span>
+              </p>
+            </div>
+
+            <div class="border border-slate-200 rounded-xl p-4">
+              <h4 class="font-bold text-slate-900 mb-1">
+                <span class="rtl-only">هل يشترط صدور حكم قضائي نهائي بالتعثر لشطب الدين ضريبياً؟</span>
+                <span class="ltr-only">Is a court judgment strictly mandatory for VAT bad debt write-off?</span>
+              </h4>
+              <p class="text-slate-600">
+                <span class="rtl-only">لا تشترط المادة 40 حكماً قضائياً نهائياً، بل تكتفي بإثبات إجراءات التحصيل النظامية ومضي 12 شهراً مع إشعار المدين كتابياً والشطب الفعلي في السجلات المحاسبية والبيانات المالية المدققة.</span>
+                <span class="ltr-only">While an enforceable court judgment is definitive evidence, ZATCA permits relief if 12 months have elapsed, formal collection letters exist, audited financials reflect write-off, and debtor was formally notified.</span>
+              </p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <footer class="bg-slate-900 text-slate-400 py-8 mt-12 border-t border-slate-800 text-center text-xs">
+    <div class="max-w-7xl mx-auto px-4 space-y-2">
+      <p>© 2025 Saudi B2B Regulatory Tax Tools. All calculations follow Saudi Tax &amp; Zakat Authority (ZATCA) Regulations.</p>
+      <p>Not affiliated with ZATCA. For professional accounting advisory and legal compliance inquiries, consult certified SOCPA auditors.</p>
+    </div>
+  </footer>
+
+  <!-- Client-side Calculation & UI Script -->
+  <script>
+    // Initialize default due date to 14 months ago
+    window.addEventListener('DOMContentLoaded', () => {
+      const pastDate = new Date();
+      pastDate.setMonth(pastDate.getMonth() - 14);
+      document.getElementById('dueDate').value = pastDate.toISOString().split('T')[0];
+      calculateBadDebt();
+    });
+
+    function formatSAR(val) {
+      return 'SAR ' + Number(val).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function calculateBadDebt() {
+      const invoiceTotal = parseFloat(document.getElementById('invoiceTotal').value) || 0;
+      const collectedAmount = parseFloat(document.getElementById('collectedAmount').value) || 0;
+      const vatRate = parseFloat(document.getElementById('vatRate').value) || 0.15;
+      const dueDateVal = document.getElementById('dueDate').value;
+      
+      const cond1 = document.getElementById('cond1').checked;
+      const cond2 = document.getElementById('cond2').checked;
+      const cond3 = document.getElementById('cond3').checked;
+      const cond4 = document.getElementById('cond4').checked;
+
+      const uncollectedTotal = Math.max(0, invoiceTotal - collectedAmount);
+      
+      // Calculate elapsed months
+      let elapsedMonths = 0;
+      if (dueDateVal) {
+        const dueDate = new Date(dueDateVal);
+        const today = new Date();
+        const diffTime = today - dueDate;
+        elapsedMonths = (diffTime / (1000 * 60 * 60 * 24 * 30.4375)).toFixed(1);
+      }
+      document.getElementById('elapsedMonths').innerText = `${elapsedMonths} شهراً / Months`;
+
+      // Recoverable VAT Formula: Uncollected * (Rate / (1 + Rate))
+      const recoverableVAT = uncollectedTotal * (vatRate / (1 + vatRate));
+      const netBadDebt = uncollectedTotal - recoverableVAT;
+
+      // Verify eligibility
+      const isOver12Months = elapsedMonths >= 12;
+      const allCheckboxes = cond1 && cond2 && cond3 && cond4;
+      const isEligible = allCheckboxes && isOver12Months && uncollectedTotal > 0;
+
+      // Update DOM
+      document.getElementById('vatReliefAmount').innerText = formatSAR(recoverableVAT);
+      document.getElementById('netBadDebt').innerText = formatSAR(netBadDebt);
+      document.getElementById('totalUncollected').innerText = formatSAR(uncollectedTotal);
+
+      const badge = document.getElementById('statusBadge');
+      if (isEligible) {
+        badge.className = "px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30";
+        badge.innerText = "مؤهل للاسترداد / Eligible";
+      } else {
+        badge.className = "px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30";
+        badge.innerText = "شروط غير مكتملة / Conditions Pending";
+      }
+    }
+
+    // Auto recalculate on changes
+    ['invoiceTotal', 'collectedAmount', 'vatRate', 'dueDate', 'cond1', 'cond2', 'cond3', 'cond4'].forEach(id => {
+      document.getElementById(id).addEventListener('input', calculateBadDebt);
+      document.getElementById(id).addEventListener('change', calculateBadDebt);
+    });
+
+    function toggleLanguage() {
+      const html = document.documentElement;
+      if (html.getAttribute('dir') === 'rtl') {
+        html.setAttribute('dir', 'ltr');
+        html.setAttribute('lang', 'en');
+      } else {
+        html.setAttribute('dir', 'rtl');
+        html.setAttribute('lang', 'ar');
+      }
+    }
+
+    function exportCSV() {
+      const inv = document.getElementById('invoiceTotal').value;
+      const coll = document.getElementById('collectedAmount').value;
+      const uncoll = document.getElementById('totalUncollected').innerText.replace('SAR ', '');
+      const vatRelief = document.getElementById('vatReliefAmount').innerText.replace('SAR ', '');
+      const net = document.getElementById('netBadDebt').innerText.replace('SAR ', '');
+      const rate = document.getElementById('vatRate').value;
+      const months = document.getElementById('elapsedMonths').innerText;
+
+      const csvContent = "data:text/csv;charset=utf-8," 
+        + "Item,Value\n"
+        + `Invoice Total (SAR),${inv}\n`
+        + `Collected Amount (SAR),${coll}\n`
+        + `Net Uncollected Debt (SAR),${uncoll}\n`
+        + `Applicable VAT Rate,${rate}\n`
+        + `Net Revenue Written Off (Excl VAT),${net}\n`
+        + `Recoverable Bad Debt VAT Claim (SAR),${vatRelief}\n`
+        + `Elapsed Time Since Due Date,${months}\n`
+        + `ZATCA Regulatory Basis,Article 40 VAT Implementing Regulations\n`;
+
+      const encodedUri = encodeURI(csvContent);
+      const link = document.createElement("a");
+      link.setAttribute("href", encodedUri);
+      link.setAttribute("download", `ZATCA_Bad_Debt_VAT_Relief_${new Date().toISOString().slice(0,10)}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+  </script>
+</body>
+</html>
