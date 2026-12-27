@@ -691,5 +691,12 @@
     "title_ar": "حاسبة بدل الإيجار المتغير وإيجار المبيعات التجاري في السعودية",
     "description_en": "Calculate Saudi retail lease turnover rent, breakpoint analysis, CAM fees, ZATCA VAT 15%, and occupancy cost ratio (OCR) for mall and commercial units.",
     "date": "2026-12-27"
+  },
+  {
+    "slug": "saudi-freight-forwarding-customs-brokerage-fee-calculator",
+    "title_en": "Saudi Freight Forwarding & Customs Brokerage Fee Calculator",
+    "title_ar": "حاسبة تكاليف الشحن الدولي ورسوم التخليص الجمركي في السعودية",
+    "description_en": "Calculate ocean, air, and land freight forwarding landed costs, Zakat, Tax and Customs Authority clearance fees, port handling, and brokerage commissions.",
+    "date": "2026-12-27"
   }
 ]

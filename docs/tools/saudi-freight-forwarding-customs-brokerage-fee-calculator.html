@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Saudi Freight Forwarding & Customs Brokerage Fee Calculator | حاسبة تكاليف الشحن والتخليص الجمركي</title>
+    <meta name="description" content="Calculate Saudi customs clearance charges, port handling, inspection fees, brokerage commission, and landed logistics costs under ZATCA and Zakat regulations.">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            500: '#16a34a',
+                            600: '#059669',
+                            700: '#047857',
+                            800: '#065f46',
+                            900: '#064e3b',
+                        },
+                        saudi: {
+                            gold: '#C5A059',
+                            navy: '#0F2537',
+                            slate: '#1E293B'
+                        }
+                    },
+                    fontFamily: {
+                        arabic: ['Cairo', 'sans-serif'],
+                        english: ['Inter', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Cairo', sans-serif; }
+        .en-font { font-family: 'Inter', sans-serif; }
+        input::-webkit-outer-spin-button,
+        input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-emerald-500 selection:text-white">
+
+    <!-- Sticky Upsell Banner -->
+    <aside aria-label="Promotional banner" class="sticky top-0 z-50 bg-gradient-to-r from-saudi-navy via-slate-900 to-saudi-navy border-b border-amber-500/30 text-white shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 py-2.5 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs sm:text-sm">
+            <div class="flex items-center gap-2 text-center sm:text-right">
+                <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-bold bg-amber-400 text-slate-950 uppercase tracking-wide">Pro Template</span>
+                <span id="bannerText">نموذج إكسيل المتقدم لحساب تكاليف الشحن البحري، الجوي، وتخليص سابر وفسوحات الجمارك ($29)</span>
+            </div>
+            <div class="flex items-center gap-3 w-full sm:w-auto justify-end">
+                <a href="https://gumroad.com" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto text-center bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold px-4 py-1.5 rounded-lg shadow-sm transition-all duration-200 hover:scale-105 flex items-center justify-center gap-1.5">
+                    <span id="bannerCta">تحميل ملف Excel المالي</span>
+                    <svg class="w-4 h-4 rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                </a>
+                <button id="langToggle" onclick="toggleLanguage()" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs font-semibold tracking-wider transition">
+                    English
+                </button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Header Section -->
+    <header class="bg-white border-b border-slate-200 pt-8 pb-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="max-w-3xl">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 text-xs font-bold mb-4 border border-emerald-200">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span id="headerBadge">متوافق مع هيئة الزكاة والضريبة والجمارك (ZATCA) وموانئ</span>
+                </div>
+                <h1 id="headerTitle" class="text-2xl sm:text-4xl font-black text-slate-900 tracking-tight leading-tight">
+                    حاسبة تكاليف الشحن الدولي ورسوم التخليص الجمركي السعودي
+                </h1>
+                <p id="headerSubtitle" class="mt-3 text-slate-600 text-base sm:text-lg leading-relaxed">
+                    أداة تشغيلية احترافية للموردين وشركات الخدمات اللوجستية لحساب التكلفة الفعلية الواصلة (Landed Cost)، رسوم التفريغ والمناولة المينائية، أتعاب المخلص الجمركي، وضريبة القيمة المضافة وفق الأنظمة السعودية المعمول بها.
+                </p>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Interactive Calculator -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            
+            <!-- Input Form Card -->
+            <div class="lg:col-span-7 bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-6">
+                    <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                        <span class="p-2 bg-emerald-100 text-emerald-700 rounded-lg">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
+                        </span>
+                        <span id="formTitle">بيانات الشحنة والرسوم الجمركية</span>
+                    </h2>
+                    <button type="button" onclick="resetDefaults()" class="text-xs text-slate-500 hover:text-emerald-700 font-medium underline">
+                        <span id="btnReset">استعادة القيم الافتراضية</span>
+                    </button>
+                </div>
+
+                <form id="calculatorForm" class="space-y-6" onsubmit="return false;">
+                    <!-- Row 1: Shipping Mode & Cargo Value -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="shippingMode" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2" id="lblMode">نمط الشحن وميناء الوصول</label>
+                            <select id="shippingMode" onchange="calculateFees()" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-sm font-semibold text-slate-800 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition">
+                                <option value="ocean_fcl">بحري - حاويات كاملة (FCL)</option>
+                                <option value="ocean_lcl">بحري - حمولة مجزأة (LCL)</option>
+                                <option value="air">شحن جوي سريع (Air Cargo)</option>
+                                <option value="land">شحن بري دولي (Land Freight)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="fobValue" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2" id="lblFob">قيمة البضاعة في الفاتورة (FOB - SAR)</label>
+                            <input type="number" id="fobValue" value="85000" min="0" step="100" oninput="calculateFees()" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-sm font-bold text-slate-900 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition">
+                        </div>
+                    </div>
+
+                    <!-- Row 2: Freight & Insurance -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="freightCost" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2" id="lblFreight">أجور الشحن الدولي الرئيسي (Freight - SAR)</label>
+                            <input type="number" id="freightCost" value="12000" min="0" step="50" oninput="calculateFees()" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-sm font-medium text-slate-900 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition">
+                        </div>
+                        <div>
+                            <label for="insuranceCost" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2" id="lblInsurance">التأمين البحري / الجوي (Insurance - SAR)</label>
+                            <input type="number" id="insuranceCost" value="650" min="0" step="10" oninput="calculateFees()" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-sm font-medium text-slate-900 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition">
+                        </div>
+                    </div>
+
+                    <!-- Row 3: Containers / Units & Tariff Rate -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="unitCount" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2" id="lblUnits">عدد الحاويات / الطرود الإجمالية</label>
+                            <input type="number" id="unitCount" value="2" min="1" step="1" oninput="calculateFees()" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-sm font-medium text-slate-900 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition">
+                        </div>
+                        <div>
+                            <label for="tariffRate" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2" id="lblTariff">نسبة الرسوم الجمركية للتعريفة (Customs Duty %)</label>
+                            <div class="relative">
+                                <input type="number" id="tariffRate" value="5.0" min="0" max="100" step="0.5" oninput="calculateFees()" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-sm font-medium text-slate-900 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition">
+                                <div class="absolute inset-y-0 left-0 rtl:right-auto rtl:left-3 ltr:left-auto ltr:right-3 flex items-center pointer-events-none text-slate-400 font-bold">%</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Row 4: Port Handling, Brokerage & Local Clearance Costs -->
+                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-4">
+                        <h3 class="text-xs font-extrabold uppercase text-slate-600 tracking-wider" id="lblPortSection">مصاريف الميناء والتخليص بالمملكة</h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div>
+                                <label for="portHandling" class="block text-xs text-slate-600 font-semibold mb-1" id="lblPort">أجور المناولة والأرصفة (موانئ)</label>
+                                <input type="number" id="portHandling" value="1800" min="0" step="50" oninput="calculateFees()" class="w-full bg-white border border-slate-300 rounded-md p-2 text-xs font-medium text-slate-900 focus:ring-1 focus:ring-emerald-500 outline-none">
+                            </div>
+                            <div>
+                                <label for="brokerageFee" class="block text-xs text-slate-600 font-semibold mb-1" id="lblBrokerage">أتعاب المخلص الجمركي</label>
+                                <input type="number" id="brokerageFee" value="1200" min="0" step="50" oninput="calculateFees()" class="w-full bg-white border border-slate-300 rounded-md p-2 text-xs font-medium text-slate-900 focus:ring-1 focus:ring-emerald-500 outline-none">
+                            </div>
+                            <div>
+                                <label for="inspectionBayan" class="block text-xs text-slate-600 font-semibold mb-1" id="lblBayan">إذن التسليم والبيان والفحص</label>
+                                <input type="number" id="inspectionBayan" value="950" min="0" step="25" oninput="calculateFees()" class="w-full bg-white border border-slate-300 rounded-md p-2 text-xs font-medium text-slate-900 focus:ring-1 focus:ring-emerald-500 outline-none">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Row 5: Domestic Inland Transport & Miscellaneous -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="inlandTransport" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2" id="lblInland">النقل البري الداخلي للمستودع (Inland Trucking)</label>
+                            <input type="number" id="inlandTransport" value="2400" min="0" step="50" oninput="calculateFees()" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-sm font-medium text-slate-900 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition">
+                        </div>
+                        <div>
+                            <label for="saberOtherFees" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2" id="lblSaber">رسوم منصة سابر والشهادات والمختبرات</label>
+                            <input type="number" id="saberOtherFees" value="1150" min="0" step="50" oninput="calculateFees()" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-sm font-medium text-slate-900 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition">
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Results & Breakdown Card -->
+            <div class="lg:col-span-5 space-y-6">
+                <div class="bg-slate-900 rounded-2xl p-6 sm:p-7 text-white shadow-xl border border-slate-800 relative overflow-hidden">
+                    <div class="absolute -top-12 -left-12 w-40 h-40 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
+                    
+                    <div class="flex justify-between items-center border-b border-slate-800 pb-3 mb-5">
+                        <span class="text-xs uppercase tracking-wider font-bold text-slate-400" id="summaryCardTitle">ملخص التكلفة النهائية الواصلة (Landed Cost)</span>
+                        <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">SAR / ر.س</span>
+                    </div>
+
+                    <!-- Primary Highlight KPI -->
+                    <div class="mb-6 text-center bg-slate-800/60 p-4 rounded-xl border border-slate-700/60">
+                        <p class="text-xs text-slate-400 uppercase tracking-wider font-semibold mb-1" id="lblGrandTotal">التكلفة الإجمالية الواصلة للمستودع</p>
+                        <div class="text-3xl sm:text-4xl font-extrabold text-amber-400 tracking-tight" id="resGrandTotal">0.00 ر.س</div>
+                        <p class="text-xs text-slate-400 mt-1" id="lblPerUnit">متوسط تكلفة الوحدة/الحاوية: <span id="resPerUnitCost" class="text-white font-bold">0.00 ر.س</span></p>
+                    </div>
+
+                    <!-- Financial Details Breakdown Table -->
+                    <div class="space-y-3 text-xs sm:text-sm">
+                        <div class="flex justify-between items-center py-1 border-b border-slate-800 text-slate-300">
+                            <span id="lblCifBasis">وعاء القيمة الجمركية (CIF Basis):</span>
+                            <span class="font-mono font-bold text-white" id="resCifValue">0.00 ر.س</span>
+                        </div>
+                        <div class="flex justify-between items-center py-1 border-b border-slate-800 text-slate-300">
+                            <span id="lblCustomsDuty">الرسوم الجمركية المقدرة (ZATCA):</span>
+                            <span class="font-mono font-bold text-amber-300" id="resCustomsDuty">0.00 ر.س</span>
+                        </div>
+                        <div class="flex justify-between items-center py-1 border-b border-slate-800 text-slate-300">
+                            <span id="lblImportVat">ضريبة القيمة المضافة للاستيراد (15%):</span>
+                            <span class="font-mono font-bold text-emerald-300" id="resImportVat">0.00 ر.س</span>
+                        </div>
+                        <div class="flex justify-between items-center py-1 border-b border-slate-800 text-slate-300">
+                            <span id="lblLocalLogistics">أجور المناولة والموانئ والبيان الجمركي:</span>
+                            <span class="font-mono font-bold text-white" id="resPortHandlingTotal">0.00 ر.س</span>
+                        </div>
+                        <div class="flex justify-between items-center py-1 border-b border-slate-800 text-slate-300">
+                            <span id="lblBrokerageVat">أتعاب التخليص + سابر + النقل الداخلي:</span>
+                            <span class="font-mono font-bold text-white" id="resLocalServices">0.00 ر.س</span>
+                        </div>
+                        <div class="flex justify-between items-center py-1 border-b border-slate-800 text-slate-300">
+                            <span id="lblLocalServicesVat">ضريبة 15% على الخدمات المحلية (تخليص/نقل):</span>
+                            <span class="font-mono font-bold text-emerald-300" id="resServicesVat">0.00 ر.س</span>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="mt-6 grid grid-cols-2 gap-3">
+                        <button type="button" onclick="exportToCsv()" class="w-full bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-bold py-2.5 px-3 rounded-lg flex items-center justify-center gap-1.5 transition">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                            <span id="btnCsv">تصدير ملف CSV</span>
+                        </button>
+                        <button type="button" onclick="window.print()" class="w-full bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-bold py-2.5 px-3 rounded-lg flex items-center justify-center gap-1.5 transition">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                            <span id="btnPrint">طباعة التقرير</span>
+                        </button>
+                    </div>
+
+                    <!-- Gumroad Masterfile CTA -->
+                    <div class="mt-6 p-4 rounded-xl bg-gradient-to-r from-amber-500/20 to-emerald-500/10 border border-amber-500/40 text-center">
+                        <p class="text-xs text-amber-200 font-bold mb-1" id="ctaCardHeading">هل تدير استيراداً متعدد الشحنات وتكاليف تجارية مركبة؟</p>
+                        <p class="text-[11px] text-slate-300 mb-3" id="ctaCardBody">احصل على ملف الإكسيل الشامل لحساب تكلفة الصنف بالباركود وإعادة احتساب التعرفة تلقائياً.</p>
+                        <a href="https://gumroad.com" target="_blank" rel="noopener noreferrer" class="block w-full py-2 px-4 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs transition duration-150 uppercase tracking-wider">
+                            <span id="ctaCardButton">شراء القالب الآلي المتكامل ($29)</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Statutory Disclaimer -->
+                <div class="bg-amber-50 rounded-xl p-4 border border-amber-200 text-amber-900 text-xs leading-relaxed">
+                    <div class="flex items-start gap-2">
+                        <svg class="w-4 h-4 text-amber-600 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path></svg>
+                        <div>
+                            <strong class="font-bold" id="disclaimerTitle">إخلاء مسؤولية تنظيمي:</strong>
+                            <p id="disclaimerBody" class="mt-1 text-amber-800 text-[11px]">
+                                المبالغ والحسابات الصادرة عن هذه الأداة هي تقديرات إرشادية تعتمد على المدخلات، ولا تغني عن البيانات الجمركية الرسمية الصادرة من هيئة الزكاة والضريبة والجمارك (ZATCA)، أو فواتير الهيئة العامة للموانئ (موانئ). قد تختلف الرسوم الفعلية حسب البند الجمركي الدقيق (HS Code) ورسوم التفتيش الإشعاعي والغرامات التخزينية (Demurrage).
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Comprehensive SEO Guide & Documentation -->
+        <article class="mt-16 bg-white rounded-2xl p-6 sm:p-10 border border-slate-200 shadow-sm text-slate-700 leading-relaxed">
+            <header class="border-b border-slate-200 pb-6 mb-8">
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-3" id="guideTitle">
+                    دليل احتساب تكاليف الشحن الدولي ورسوم التخليص الجمركي في المملكة العربية السعودية
+                </h2>
+                <p class="text-slate-600 text-sm" id="guideSub">
+                    مرجع مالي ولوجستي شامل للمدراء الماليين، مسؤولي سلاسل الإمداد، والمخلصين الجمركيين العاملين في الموانئ والمطارات السعودية.
+                </p>
+            </header>
+
+            <div class="space-y-8 text-sm sm:text-base leading-relaxed">
+                <!-- Section 1 -->
+                <section>
+                    <h3 class="text-lg font-bold text-slate-900 mb-3 flex items-center gap-2">
+                        <span class="w-1.5 h-5 bg-emerald-600 rounded"></span>
+                        <span id="sec1Heading">1. آليات احتساب القيمة الجمركية الخاضعة للضريبة (CIF Valuation Basis)</span>
+                    </h3>
+                    <p id="sec1Text" class="text-slate-600">
+                        تعتمد هيئة الزكاة والضريبة والجمارك بالمملكة العربية السعودية على معيار تكلفة البضاعة مع الشحن والتأمين (CIF: Cost, Insurance, and Freight) كأساس لاحتساب الرسوم الجمركية وضريبة القيمة المضافة. إذا اشترى المستورد بضائع بشرط تسليم المصنع (EXW) أو ظهر السفينة (FOB)، يتم إضافة كافة أجور الشحن الدولي والتأمين الفعلي، أو التقديري المعتمد من الجمارك، للوصول إلى وعاء القيمة المقبولة جمركياً قبل فرض نسبة التعريفة الجمركية المنصوص عليها في التعرفة الجمركية الموحدة لدول مجلس التعاون الخليجي.
+                    </p>
+                </section>
+
+                <!-- Section 2: Mathematical Formula -->
+                <section class="bg-slate-50 p-5 rounded-xl border border-slate-200">
+                    <h3 class="text-lg font-bold text-slate-900 mb-3 flex items-center gap-2">
+                        <span class="w-1.5 h-5 bg-emerald-600 rounded"></span>
+                        <span id="sec2Heading">2. المعادلات الرياضية الدقيقة لتكلفة الاستيراد الواصلة (Landed Cost Formula)</span>
+                    </h3>
+                    <div class="font-mono text-xs sm:text-sm bg-white p-4 rounded-lg border border-slate-300 space-y-2 overflow-x-auto text-slate-800">
+                        <p><strong>CIF Value (SAR)</strong> = FOB Invoice Value + International Freight + Marine Insurance</p>
+                        <p><strong>Customs Duty</strong> = CIF Value × Customs Tariff Rate (%)</p>
+                        <p><strong>Import VAT (15%)</strong> = [CIF Value + Customs Duty] × 15%</p>
+                        <p><strong>Local Operational Costs</strong> = Port Handling + Broker Fee + Inspection + Inland Transport + Saber + Services VAT (15%)</p>
+                        <p class="text-emerald-700 font-bold"><strong>Total Landed Cost</strong> = CIF Value + Customs Duty + Import VAT + Local Operational Costs</p>
+                    </div>
+                </section>
+
+                <!-- Section 3 -->
+                <section>
+                    <h3 class="text-lg font-bold text-slate-900 mb-3 flex items-center gap-2">
+                        <span class="w-1.5 h-5 bg-emerald-600 rounded"></span>
+                        <span id="sec3Heading">3. رسوم المناولة المينائية (Mawani) وأذونات التسليم الإلكترونية</span>
+                    </h3>
+                    <p id="sec3Text" class="text-slate-600 mb-3">
+                        تختلف تكلفة المناولة المينائية ومصاريف الأرصفة بحسب الميناء المستخدم (مثل ميناء جدة الإسلامي، ميناء الملك عبدالعزيز بالدمام، أو ميناء الملك عبدالله برابغ). تشمل رسوم المناولة تفريغ الحاويات، نقلها إلى ساحات التفتيش، والتأكد من مطابقة السيل الجمركي. بالإضافة إلى ذلك، تفرض خطوط الملاحة ووكلاؤهم التجاريون رسوم إصدار إذن التسليم الإلكتروني (Delivery Order Fee) عبر منصة "فسح" الرقمية (Fasah).
+                    </p>
+                </section>
+
+                <!-- Section 4: FAQs -->
+                <section class="space-y-4">
+                    <h3 class="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
+                        <span class="w-1.5 h-5 bg-emerald-600 rounded"></span>
+                        <span id="secFaqHeading">4. الأسئلة الشائعة حول التخليص الجمركي والشحن في السعودية (FAQ)</span>
+                    </h3>
+                    
+                    <div class="border border-slate-200 rounded-lg p-4 bg-slate-50">
+                        <h4 class="font-bold text-slate-900 text-sm mb-1" id="faq1Q">هل يمكن استرداد ضريبة القيمة المضافة المدفوعة عند الجمارك (15%)؟</h4>
+                        <p class="text-slate-600 text-xs sm:text-sm" id="faq1A">نعم، بالنسبة للمنشآت المسجلة في ضريبة القيمة المضافة بالمملكة ولديها رقم ضريبي ساري، تعتبر ضريبة الاستيراد بمثابة ضريبة مدخلات (Input Tax) قابلة للخصم والاسترداد بالكامل من خلال إقرار ضريبة القيمة المضافة الدوري لدى ZATCA.</p>
+                    </div>
+
+                    <div class="border border-slate-200 rounded-lg p-4 bg-slate-50">
+                        <h4 class="font-bold text-slate-900 text-sm mb-1" id="faq2Q">ما هي أهمية منصة سابر (SABER) في احتساب التكاليف الإجمالية؟</h4>
+                        <p class="text-slate-600 text-xs sm:text-sm" id="faq2A">منصة سابر التابعة للهيئة السعودية للمواصفات والمقاييس والجودة (SASO) تتطلب استخراج شهادات المطابقة للمنتجات (PCoC) وشهادات الإرسالية (SCoC). تترتب على هذه الإجراءات رسوم تسجيل وفحص مخبري دوري يجب إضافتها إلى التكلفة الإجمالية للوحدة الواحدة.</p>
+                    </div>
+
+                    <div class="border border-slate-200 rounded-lg p-4 bg-slate-50">
+                        <h4 class="font-bold text-slate-900 text-sm mb-1" id="faq3Q">كيف يتم تجنب رسوم الأرضيات وتأخير الحاويات (Demurrage & Detention)؟</h4>
+                        <p class="text-slate-600 text-xs sm:text-sm" id="faq3A">يتم ذلك من خلال الشروع الفوري في تقديم المعاملة الجمركية عبر الفسح المسبق (Pre-Clearance) قبل وصول السفينة بـ 48 ساعة، والتأكد من تطابق الوثائق (الفاتورة الموثقة، شهادة المنشأ، بوليصة الشحن، وشهادة سابر) لتفريغ وسحب الحاوية ضمن فترة السماح المجانية المحددة من الخط الملاحي وموانئ.</p>
+                    </div>
+                </section>
+            </div>
+        </article>
+    </main>
+
+    <!-- Page Footer -->
+    <footer class="bg-slate-900 border-t border-slate-800 text-slate-400 py-8 text-xs text-center">
+        <div class="max-w-7xl mx-auto px-4">
+            <p id="footerCopyright">جميع الحقوق محفوظة © 2025 - أدوات العمليات اللوجستية والمالية السعودية المتقدمة.</p>
+            <p class="mt-2 text-slate-500" id="footerDisclaimerText">هذه الأداة مخصصة للحسابات التقديرية والتخطيط المالي وتخضع لشروط وأحكام هيئة الزكاة والضريبة والجمارك وموانئ.</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript Computation & Localization Script -->
+    <script>
+        let currentLang = 'ar';
+
+        const i18n = {
+            ar: {
+                bannerText: 'نموذج إكسيل المتقدم لحساب تكاليف الشحن البحري، الجوي، وتخليص سابر وفسوحات الجمارك ($29)',
+                bannerCta: 'تحميل ملف Excel المالي',
+                headerBadge: 'متوافق مع هيئة الزكاة والضريبة والجمارك (ZATCA) وموانئ',
+                headerTitle: 'حاسبة تكاليف الشحن الدولي ورسوم التخليص الجمركي السعودي',
+                headerSubtitle: 'أداة تشغيلية احترافية للموردين وشركات الخدمات اللوجستية لحساب التكلفة الفعلية الواصلة (Landed Cost)، رسوم التفريغ والمناولة المينائية، أتعاب المخلص الجمركي، وضريبة القيمة المضافة وفق الأنظمة السعودية المعمول بها.',
+                formTitle: 'بيانات الشحنة والرسوم الجمركية',
+                btnReset: 'استعادة القيم الافتراضية',
+                lblMode: 'نمط الشحن وميناء الوصول',
+                lblFob: 'قيمة البضاعة في الفاتورة (FOB - SAR)',
+                lblFreight: 'أجور الشحن الدولي الرئيسي (Freight - SAR)',
+                lblInsurance: 'التأمين البحري / الجوي (Insurance - SAR)',
+                lblUnits: 'عدد الحاويات / الطرود الإجمالية',
+                lblTariff: 'نسبة الرسوم الجمركية للتعريفة (Customs Duty %)',
+                lblPortSection: 'مصاريف الميناء والتخليص بالمملكة',
+                lblPort: 'أجور المناولة والأرصفة (موانئ)',
+                lblBrokerage: 'أتعاب المخلص الجمركي',
+                lblBayan: 'إذن التسليم والبيان والفحص',
+                lblInland: 'النقل البري الداخلي للمستودع (Inland Trucking)',
+                lblSaber: 'رسوم منصة سابر والشهادات والمختبرات',
+                summaryCardTitle: 'ملخص التكلفة النهائية الواصلة (Landed Cost)',
+                lblGrandTotal: 'التكلفة الإجمالية الواصلة للمستودع',
+                lblPerUnit: 'متوسط تكلفة الوحدة/الحاوية:',
+                lblCifBasis: 'وعاء القيمة الجمركية (CIF Basis):',
+                lblCustomsDuty: 'الرسوم الجمركية المقدرة (ZATCA):',
+                lblImportVat: 'ضريبة القيمة المضافة للاستيراد (15%):',
+                lblLocalLogistics: 'أجور المناولة والموانئ والبيان الجمركي:',
+                lblBrokerageVat: 'أتعاب التخليص + سابر + النقل الداخلي:',
+                lblLocalServicesVat: 'ضريبة 15% على الخدمات المحلية (تخليص/نقل):',
+                btnCsv: 'تصدير ملف CSV',
+                btnPrint: 'طباعة التقرير',
+                ctaCardHeading: 'هل تدير استيراداً متعدد الشحنات وتكاليف تجارية مركبة؟',
+                ctaCardBody: 'احصل على ملف الإكسيل الشامل لحساب تكلفة الصنف بالباركود وإعادة احتساب التعرفة تلقائياً.',
+                ctaCardButton: 'شراء القالب الآلي المتكامل ($29)',
+                disclaimerTitle: 'إخلاء مسؤولية تنظيمي:',
+                disclaimerBody: 'المبالغ والحسابات الصادرة عن هذه الأداة هي تقديرات إرشادية تعتمد على المدخلات، ولا تغني عن البيانات الجمركية الرسمية الصادرة من هيئة الزكاة والضريبة والجمارك (ZATCA)، أو فواتير الهيئة العامة للموانئ (موانئ). قد تختلف الرسوم الفعلية حسب البند الجمركي الدقيق (HS Code) ورسوم التفتيش الإشعاعي والغرامات التخزينية (Demurrage).',
+                guideTitle: 'دليل احتساب تكاليف الشحن الدولي ورسوم التخليص الجمركي في المملكة العربية السعودية',
+                guideSub: 'مرجع مالي ولوجستي شامل للمدراء الماليين، مسؤولي سلاسل الإمداد، والمخلصين الجمركيين العاملين في الموانئ والمطارات السعودية.',
+                sec1Heading: '1. آليات احتساب القيمة الجمركية الخاضعة للضريبة (CIF Valuation Basis)',
+                sec1Text: 'تعتمد هيئة الزكاة والضريبة والجمارك بالمملكة العربية السعودية على معيار تكلفة البضاعة مع الشحن والتأمين (CIF: Cost, Insurance, and Freight) كأساس لاحتساب الرسوم الجمركية وضريبة القيمة المضافة. إذا اشترى المستورد بضائع بشرط تسليم المصنع (EXW) أو ظهر السفينة (FOB)، يتم إضافة كافة أجور الشحن الدولي والتأمين الفعلي، أو التقديري المعتمد من الجمارك، للوصول إلى وعاء القيمة المقبولة جمركياً قبل فرض نسبة التعريفة الجمركية المنصوص عليها في التعرفة الجمركية الموحدة لدول مجلس التعاون الخليجي.',
+                sec2Heading: '2. المعادلات الرياضية الدقيقة لتكلفة الاستيراد الواصلة (Landed Cost Formula)',
+                sec3Heading: '3. رسوم المناولة المينائية (Mawani) وأذونات التسليم الإلكترونية',
+                sec3Text: 'تختلف تكلفة المناولة المينائية ومصاريف الأرصفة بحسب الميناء المستخدم (مثل ميناء جدة الإسلامي، ميناء الملك عبدالعزيز بالدمام، أو ميناء الملك عبدالله برابغ). تشمل رسوم المناولة تفريغ الحاويات، نقلها إلى ساحات التفتيش، والتأكد من مطابقة السيل الجمركي. بالإضافة إلى ذلك، تفرض خطوط الملاحة ووكلاؤهم التجاريون رسوم إصدار إذن التسليم الإلكتروني (Delivery Order Fee) عبر منصة "فسح" الرقمية (Fasah).',
+                secFaqHeading: '4. الأسئلة الشائعة حول التخليص الجمركي والشحن في السعودية (FAQ)',
+                faq1Q: 'هل يمكن استرداد ضريبة القيمة المضافة المدفوعة عند الجمارك (15%)؟',
+                faq1A: 'نعم، بالنسبة للمنشآت المسجلة في ضريبة القيمة المضافة بالمملكة ولديها رقم ضريبي ساري، تعتبر ضريبة الاستيراد بمثابة ضريبة مدخلات (Input Tax) قابلة للخصم والاسترداد بالكامل من خلال إقرار ضريبة القيمة المضافة الدوري لدى ZATCA.',
+                faq2Q: 'ما هي أهمية منصة سابر (SABER) في احتساب التكاليف الإجمالية؟',
+                faq2A: 'منصة سابر التابعة للهيئة السعودية للمواصفات والمقاييس والجودة (SASO) تتطلب استخراج شهادات المطابقة للمنتجات (PCoC) وشهادات الإرسالية (SCoC). تترتب على هذه الإجراءات رسوم تسجيل وفحص مخبري دوري يجب إضافتها إلى التكلفة الإجمالية للوحدة الواحدة.',
+                faq3Q: 'كيف يتم تجنب رسوم الأرضيات وتأخير الحاويات (Demurrage & Detention)؟',
+                faq3A: 'يتم ذلك من خلال الشروع الفوري في تقديم المعاملة الجمركية عبر الفسح المسبق (Pre-Clearance) قبل وصول السفينة بـ 48 ساعة، والتأكد من تطابق الوثائق (الفاتورة الموثقة، شهادة المنشأ، بوليصة الشحن، وشهادة سابر) لتفريغ وسحب الحاوية ضمن فترة السماح المجانية المحددة من الخط الملاحي وموانئ.',
+                footerCopyright: 'جميع الحقوق محفوظة © 2025 - أدوات العمليات اللوجستية والمالية السعودية المتقدمة.',
+                footerDisclaimerText: 'هذه الأداة مخصصة للحسابات التقديرية والتخطيط المالي وتخضع لشروط وأحكام هيئة الزكاة والضريبة والجمارك وموانئ.'
+            },
+            en: {
+                bannerText: 'Automated Excel Master Template: Freight, Port Handling, SABER & ZATCA Landed Cost ($29)',
+                bannerCta: 'Get Excel Template',
+                headerBadge: 'Compliant with ZATCA Customs Tariff & MAWANI Regulations',
+                headerTitle: 'Saudi Freight Forwarding & Customs Brokerage Fee Calculator',
+                headerSubtitle: 'A high-precision operational tool for importers, logistics managers, and supply chain accountants to calculate total landed cost, customs duties, import VAT, port tariffs, and clearance fees in Saudi Arabia.',
+                formTitle: 'Consignment & Customs Tariff Details',
+                btnReset: 'Reset to Defaults',
+                lblMode: 'Shipping Method & Port of Entry',
+                lblFob: 'Commercial Invoice Value (FOB - SAR)',
+                lblFreight: 'Main International Freight (Freight - SAR)',
+                lblInsurance: 'Marine / Cargo Insurance (SAR)',
+                lblUnits: 'Total Containers / Cargo Units',
+                lblTariff: 'Customs Duty Rate (HS Tariff %)',
+                lblPortSection: 'Port Handling & Local Port Operations',
+                lblPort: 'Port Handling & Wharfage (MAWANI)',
+                lblBrokerage: 'Customs Brokerage Agency Fee',
+                lblBayan: 'Delivery Order, Inspection & Bayan Fee',
+                lblInland: 'Inland Trucking to Warehouse (SAR)',
+                lblSaber: 'SABER Platform, Lab & Inspection Fees',
+                summaryCardTitle: 'Total Landed Cost Summary',
+                lblGrandTotal: 'Total Landed Cost to Saudi Warehouse',
+                lblPerUnit: 'Average Cost per Unit/Container:',
+                lblCifBasis: 'Customs Valuation Base (CIF Value):',
+                lblCustomsDuty: 'Estimated Customs Duty (ZATCA):',
+                lblImportVat: 'Import VAT at Port (15%):',
+                lblLocalLogistics: 'Port Handling & Inspection Fees:',
+                lblBrokerageVat: 'Brokerage + SABER + Inland Trucking:',
+                lblLocalServicesVat: '15% VAT on Local Logistics Services:',
+                btnCsv: 'Export CSV File',
+                btnPrint: 'Print Summary',
+                ctaCardHeading: 'Handling high-volume shipments with complex multi-line tariffs?',
+                ctaCardBody: 'Download the comprehensive automated Excel model with multi-SKU landed cost apportionment and automated formula auditing.',
+                ctaCardButton: 'Download Full Excel Model ($29)',
+                disclaimerTitle: 'Statutory Disclaimer:',
+                disclaimerBody: 'Outputs generated by this software are estimates intended for financial forecasting and supply chain planning. Official costs remain subject to final ZATCA customs assessments, verified HS codes, and invoices from terminal operators and port authorities (Mawani). Demurrage and storage charges may apply.',
+                guideTitle: 'Comprehensive Guide to Saudi Customs Clearance & Freight Forwarding Costs',
+                guideSub: 'A complete practical handbook for CFOs, procurement executives, and customs brokers operating across Saudi ports and airports.',
+                sec1Heading: '1. Customs Valuation Principles (CIF Valuation Standard)',
+                sec1Text: 'The Zakat, Tax and Customs Authority (ZATCA) calculates duties on imported goods using the CIF (Cost, Insurance, and Freight) valuation rule. Under this standard, any foreign factory price (EXW or FOB) must be supplemented with actual ocean/air freight and transit insurance to determine the true taxable base prior to applying Gulf Cooperation Council (GCC) unified customs tariff rates.',
+                sec2Heading: '2. Exact Mathematical Landed Cost Formulation',
+                sec3Heading: '3. Mawani Handling Fees and Electronic Delivery Orders',
+                sec3Text: 'Terminal handling charges vary between gateways such as Jeddah Islamic Port, King Abdulaziz Port in Dammam, and King Abdullah Port. Terminal tariffs cover container discharge, scanning, and transfer to customs inspection plazas. Commercial shipping agencies further assess Electronic Delivery Order (DO) issuance charges via the national Fasah platform.',
+                secFaqHeading: '4. Frequently Asked Questions (Customs & Freight in KSA)',
+                faq1Q: 'Can Saudi companies recover the 15% Import VAT paid at customs?',
+                faq1A: 'Yes. For entities registered for VAT in Saudi Arabia, import VAT paid to ZATCA on commercial shipments constitutes recoverable input tax, provided accurate customs declarations (Bayan) are recorded in the standard monthly or quarterly VAT return.',
+                faq2Q: 'Why is SABER compliance integrated into landed cost calculations?',
+                faq2A: 'SASO mandates that regulated products clear through the SABER digital portal with valid Product Certificates of Conformity (PCoC) and Shipment Certificates (SCoC). Certification charges directly impact cost-per-unit metrics.',
+                faq3Q: 'How can importers minimize demurrage and detention fees?',
+                faq3A: 'Importers should leverage FASAH pre-clearance 48 hours prior to vessel arrival, ensuring that commercial invoices, certificates of origin, bills of lading, and conformity documents are verified to clear and de-van containers within free time windows.',
+                footerCopyright: 'All Rights Reserved © 2025 - Advanced Saudi Financial & Logistics Engines.',
+                footerDisclaimerText: 'This tool is developed for planning and operational estimation under ZATCA & Mawani statutory frameworks.'
+            }
+        };
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'ar' ? 'en' : 'ar';
+            const html = document.documentElement;
+            
+            if (currentLang === 'en') {
+                html.setAttribute('dir', 'ltr');
+                html.setAttribute('lang', 'en');
+                document.body.classList.remove('font-arabic');
+                document.body.classList.add('en-font');
+                document.getElementById('langToggle').innerText = 'العربية';
+            } else {
+                html.setAttribute('dir', 'rtl');
+                html.setAttribute('lang', 'ar');
+                document.body.classList.add('font-arabic');
+                document.body.classList.remove('en-font');
+                document.getElementById('langToggle').innerText = 'English';
+            }
+
+            const keys = Object.keys(i18n[currentLang]);
+            keys.forEach(k => {
+                const el = document.getElementById(k);
+                if (el) {
+                    el.innerText = i18n[currentLang][k];
+                }
+            });
+
+            calculateFees();
+        }
+
+        function formatSAR(val) {
+            return new Intl.NumberFormat(currentLang === 'ar' ? 'ar-SA' : 'en-US', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }).format(val) + (currentLang === 'ar' ? ' ر.س' : ' SAR');
+        }
+
+        let calculationState = {};
+
+        function calculateFees() {
+            const fob = parseFloat(document.getElementById('fobValue').value) || 0;
+            const freight = parseFloat(document.getElementById('freightCost').value) || 0;
+            const insurance = parseFloat(document.getElementById('insuranceCost').value) || 0;
+            const units = Math.max(1, parseInt(document.getElementById('unitCount').value) || 1);
+            const tariffPercent = (parseFloat(document.getElementById('tariffRate').value) || 0) / 100;
+            
+            const portHandling = parseFloat(document.getElementById('portHandling').value) || 0;
+            const brokerage = parseFloat(document.getElementById('brokerageFee').value) || 0;
+            const inspectionBayan = parseFloat(document.getElementById('inspectionBayan').value) || 0;
+            const inland = parseFloat(document.getElementById('inlandTransport').value) || 0;
+            const saber = parseFloat(document.getElementById('saberOtherFees').value) || 0;
+
+            // 1. CIF Base
+            const cifValue = fob + freight + insurance;
+
+            // 2. Customs Duty
+            const customsDuty = cifValue * tariffPercent;
+
+            // 3. Import VAT: 15% on (CIF + Customs Duty)
+            const importVat = (cifValue + customsDuty) * 0.15;
+
+            // 4. Port and documentation costs (handling + bayan)
+            const portAndInspectionTotal = portHandling + inspectionBayan;
+
+            // 5. Commercial Services (Brokerage, Inland, Saber)
+            const localServicesWithoutVat = brokerage + inland + saber;
+
+            // 6. VAT on taxable domestic logistics services (15% on Brokerage, Port handling, Inland)
+            // Note: In KSA, local logistics services are subject to 15% standard VAT
+            const taxableLocalServices = portHandling + brokerage + inspectionBayan + inland;
+            const servicesVat = taxableLocalServices * 0.15;
+
+            // 7. Grand Landed Cost
+            const grandTotal = cifValue + customsDuty + importVat + portAndInspectionTotal + localServicesWithoutVat + servicesVat;
+            const perUnitCost = grandTotal / units;
+
+            calculationState = {
+                fob, freight, insurance, units, tariffPercent,
+                cifValue, customsDuty, importVat,
+                portAndInspectionTotal, localServicesWithoutVat, servicesVat,
+                grandTotal, perUnitCost
+            };
+
+            // Update UI
+            document.getElementById('resCifValue').innerText = formatSAR(cifValue);
+            document.getElementById('resCustomsDuty').innerText = formatSAR(customsDuty);
+            document.getElementById('resImportVat').innerText = formatSAR(importVat);
+            document.getElementById('resPortHandlingTotal').innerText = formatSAR(portAndInspectionTotal);
+            document.getElementById('resLocalServices').innerText = formatSAR(localServicesWithoutVat);
+            document.getElementById('resServicesVat').innerText = formatSAR(servicesVat);
+            document.getElementById('resGrandTotal').innerText = formatSAR(grandTotal);
+            document.getElementById('resPerUnitCost').innerText = formatSAR(perUnitCost);
+        }
+
+        function resetDefaults() {
+            document.getElementById('shippingMode').value = 'ocean_fcl';
+            document.getElementById('fobValue').value = 85000;
+            document.getElementById('freightCost').value = 12000;
+            document.getElementById('insuranceCost').value = 650;
+            document.getElementById('unitCount').value = 2;
+            document.getElementById('tariffRate').value = 5.0;
+            document.getElementById('portHandling').value = 1800;
+            document.getElementById('brokerageFee').value = 1200;
+            document.getElementById('inspectionBayan').value = 950;
+            document.getElementById('inlandTransport').value = 2400;
+            document.getElementById('saberOtherFees').value = 1150;
+            calculateFees();
+        }
+
+        function exportToCsv() {
+            const s = calculationState;
+            const rows = [
+                ["Metric / Item", "Amount (SAR)"],
+                ["Commercial FOB Value", s.fob.toFixed(2)],
+                ["International Freight", s.freight.toFixed(2)],
+                ["Marine Insurance", s.insurance.toFixed(2)],
+                ["Customs Valuation Base (CIF)", s.cifValue.toFixed(2)],
+                ["Customs Duty (ZATCA)", s.customsDuty.toFixed(2)],
+                ["Import VAT (15%)", s.importVat.toFixed(2)],
+                ["Port Handling & Bayan Inspection", s.portAndInspectionTotal.toFixed(2)],
+                ["Brokerage, Inland & Saber Fees", s.localServicesWithoutVat.toFixed(2)],
+                ["VAT on Local Logistics Services (15%)", s.servicesVat.toFixed(2)],
+                ["Total Landed Cost", s.grandTotal.toFixed(2)],
+                ["Total Units / Containers", s.units],
+                ["Landed Cost Per Unit", s.perUnitCost.toFixed(2)]
+            ];
+
+            let csvContent = "data:text/csv;charset=utf-8,";
+            rows.forEach(row => {
+                csvContent += row.map(e => `"${e}"`).join(",") + "\r\n";
+            });
+
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", `saudi_landed_cost_calc_${Date.now()}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // Initialize on load
+        window.addEventListener('DOMContentLoaded', () => {
+            calculateFees();
+        });
+    </script>
+</body>
+</html>
