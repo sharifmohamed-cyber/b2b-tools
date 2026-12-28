@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Saudi Employee Relocation & Housing Allowance Calculator | حاسبة بدل السكن ونقل الموظف</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            arabic: ['Cairo', 'sans-serif'],
+          },
+          colors: {
+            emerald: {
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    .font-ar { font-family: 'Cairo', sans-serif; }
+    .font-en { font-family: 'Inter', sans-serif; }
+    [dir="rtl"] .ltr-only { direction: ltr; text-align: left; }
+    [dir="ltr"] .rtl-only { direction: rtl; text-align: right; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased font-en transition-colors duration-200">
+
+  <!-- Top Banner CTA -->
+  <div class="bg-slate-900 text-white text-xs sm:text-sm py-2 px-4 sticky top-0 z-50 shadow-md border-b border-slate-700">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span class="bg-emerald-500 text-slate-950 font-bold px-2 py-0.5 rounded text-[11px] uppercase tracking-wide">Pro Template</span>
+        <span id="banner-text">Automate Corporate Relocation &amp; Housing Allowances across all KSA branches.</span>
+      </div>
+      <a href="https://gumroad.com" target="_blank" rel="noopener" class="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-3 py-1 rounded transition text-xs flex items-center gap-1 shadow-sm">
+        <span>Get KSA HR Master Spreadsheet ($29)</span>
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+      </a>
+    </div>
+  </div>
+
+  <!-- Header Navigation -->
+  <header class="bg-white border-b border-slate-200 sticky top-9 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-emerald-700 flex items-center justify-center text-white font-bold text-xl shadow">
+          🇸🇦
+        </div>
+        <div>
+          <h1 class="font-bold text-lg text-slate-900 leading-tight" id="header-title">Saudi Relocation &amp; Housing Allowance Calculator</h1>
+          <p class="text-xs text-slate-500" id="header-sub">Compliant with Saudi Labor Law Art. 27 &amp; GOSI Contributory Rules</p>
+        </div>
+      </div>
+      <button id="langToggleBtn" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-100 text-xs font-semibold text-slate-700 transition">
+        <span id="langLabel">العربية</span>
+        <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- Form Inputs Column (7 Cols) -->
+      <div class="lg:col-span-7 space-y-6">
+        <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200">
+          <div class="flex items-center justify-between pb-4 mb-6 border-b border-slate-100">
+            <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2" id="section-params">
+              <span class="p-1.5 bg-emerald-100 text-emerald-800 rounded-lg">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+              </span>
+              Employee Compensation &amp; Relocation Parameters
+            </h2>
+            <span class="text-xs text-slate-400 font-medium">KSA SAR</span>
+          </div>
+
+          <form id="calcForm" class="space-y-5">
+            <!-- Basic Salary -->
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5" id="lbl-basic-salary">
+                Monthly Basic Salary (SAR) *
+              </label>
+              <div class="relative rounded-lg shadow-sm">
+                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400 text-sm font-semibold">SAR</div>
+                <input type="number" id="basicSalary" min="0" step="100" value="12000" class="block w-full pl-14 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-lg text-slate-900 font-semibold focus:ring-2 focus:ring-emerald-500 focus:bg-white text-sm transition" required />
+              </div>
+              <p class="mt-1 text-[11px] text-slate-500" id="hint-basic">Fundamental base for GOSI &amp; statutory percentages.</p>
+            </div>
+
+            <!-- Housing Policy Type -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5" id="lbl-housing-type">
+                  Housing Provision Structure
+                </label>
+                <select id="housingType" class="block w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-lg text-slate-900 text-sm font-medium focus:ring-2 focus:ring-emerald-500 focus:bg-white transition">
+                  <option value="fixed_pct">Percentage of Basic Salary (Standard 25%)</option>
+                  <option value="fixed_months">Multiples of Monthly Salary (e.g., 3 Months)</option>
+                  <option value="flat_rate">Fixed Monthly Lump-Sum</option>
+                  <option value="company_provided">Company-Provided Residence (In-Kind)</option>
+                </select>
+              </div>
+
+              <div id="housingValueWrapper">
+                <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5" id="lbl-housing-val">
+                  Housing Factor / Rate
+                </label>
+                <div class="relative">
+                  <input type="number" id="housingValue" min="0" step="0.5" value="25" class="block w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-lg text-slate-900 font-semibold focus:ring-2 focus:ring-emerald-500 focus:bg-white text-sm transition" />
+                  <span id="housingUnit" class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 text-xs font-bold">%</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Relocation Scope & Moving Package -->
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-4">
+              <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5" id="lbl-relocation-subhead">
+                <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
+                One-Off Relocation &amp; Mobilization Allowances
+              </h3>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1" id="lbl-reloc-distance">
+                    Relocation Type / Scope
+                  </label>
+                  <select id="relocType" class="block w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-slate-900 text-xs font-medium focus:ring-2 focus:ring-emerald-500 transition">
+                    <option value="domestic">Inter-City Domestic (e.g., Jeddah to Riyadh)</option>
+                    <option value="international">International Hire (Expat Inbound to KSA)</option>
+                    <option value="local_none">Local Hire (No Intercity Transfer)</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1" id="lbl-dependents">
+                    Accompanying Family Members
+                  </label>
+                  <input type="number" id="dependents" min="0" max="10" value="3" class="block w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-slate-900 text-xs font-semibold focus:ring-2 focus:ring-emerald-500 transition" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1" id="lbl-settling-allowance">
+                    Settling-in Allowance (SAR)
+                  </label>
+                  <input type="number" id="settlingAllowance" min="0" step="500" value="6000" class="block w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-slate-900 text-xs font-semibold" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1" id="lbl-freight-cost">
+                    Baggage / Freight Freight (SAR)
+                  </label>
+                  <input type="number" id="freightCost" min="0" step="500" value="5000" class="block w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-slate-900 text-xs font-semibold" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1" id="lbl-temp-hotel">
+                    Temp Stay/Per Diem (SAR)
+                  </label>
+                  <input type="number" id="tempStayCost" min="0" step="200" value="4500" class="block w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-slate-900 text-xs font-semibold" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1" id="lbl-flight-rate">
+                    Flight Ticket Cost per Person (SAR)
+                  </label>
+                  <input type="number" id="ticketCost" min="0" step="100" value="1200" class="block w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-slate-900 text-xs font-semibold" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1" id="lbl-visa-medical">
+                    Visa, Attestation &amp; Medical (SAR)
+                  </label>
+                  <input type="number" id="visaCost" min="0" step="250" value="3500" class="block w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-slate-900 text-xs font-semibold" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Nationality & GOSI Setting -->
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                <div>
+                  <span class="text-xs font-bold text-slate-800" id="lbl-nationality-title">Employee Nationality for GOSI</span>
+                  <p class="text-[11px] text-slate-500" id="lbl-nationality-hint">GOSI wage is Basic + Housing (Capped at SAR 45,000).</p>
+                </div>
+                <div class="inline-flex p-1 bg-slate-200 rounded-lg">
+                  <label class="cursor-pointer px-3 py-1 rounded-md text-xs font-semibold text-slate-700 has-[:checked]:bg-emerald-700 has-[:checked]:text-white transition">
+                    <input type="radio" name="nationality" value="saudi" checked class="sr-only" />
+                    <span id="opt-saudi">Saudi National (21.5% Combined)</span>
+                  </label>
+                  <label class="cursor-pointer px-3 py-1 rounded-md text-xs font-semibold text-slate-700 border-l border-slate-300 sm:border-l-0 has-[:checked]:bg-emerald-700 has-[:checked]:text-white transition">
+                    <input type="radio" name="nationality" value="expat" class="sr-only" />
+                    <span id="opt-expat">Expat (2% Hazards Only)</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-wrap items-center gap-3 pt-2">
+              <button type="button" id="btnReset" class="px-4 py-2 border border-slate-300 text-slate-700 font-semibold rounded-lg text-xs hover:bg-slate-100 transition">
+                Reset Defaults
+              </button>
+              <button type="button" id="btnExportCsv" class="px-4 py-2 bg-slate-800 text-white font-semibold rounded-lg text-xs hover:bg-slate-700 transition flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                Export CSV Breakdown
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Summary / Results Column (5 Cols) -->
+      <div class="lg:col-span-5 space-y-6">
+        <!-- Primary Sticky Results Card -->
+        <div class="bg-white rounded-2xl p-6 sm:p-7 shadow-lg border-2 border-emerald-600/30 sticky top-28 space-y-6">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+            <div>
+              <span class="text-xs uppercase tracking-wider font-extrabold text-emerald-800" id="res-header-tag">Budget Allocation Breakdown</span>
+              <h3 class="text-xl font-bold text-slate-900 mt-0.5" id="res-header-title">Compensation &amp; Transfer Costs</h3>
+            </div>
+            <span class="text-2xl">🏢</span>
+          </div>
+
+          <!-- Main High-Level Metric -->
+          <div class="bg-emerald-50 rounded-xl p-4 border border-emerald-200">
+            <p class="text-xs text-emerald-900 font-semibold uppercase tracking-wider" id="lbl-total-y1">Total Year 1 Company Outlay</p>
+            <div class="flex items-baseline gap-2 mt-1">
+              <span class="text-3xl sm:text-4xl font-extrabold text-emerald-900 tracking-tight" id="dispTotalY1">SAR 0</span>
+              <span class="text-xs font-semibold text-emerald-700">(Salary + House + Relocation + GOSI)</span>
+            </div>
+          </div>
+
+          <!-- Granular Rows -->
+          <div class="space-y-3 text-sm">
+            <div class="flex justify-between items-center py-1.5 border-b border-slate-100">
+              <span class="text-slate-600 text-xs font-medium" id="disp-lbl-monthly-house">Monthly Housing Allowance:</span>
+              <span class="font-bold text-slate-900" id="dispMonthlyHousing">SAR 0</span>
+            </div>
+            <div class="flex justify-between items-center py-1.5 border-b border-slate-100">
+              <span class="text-slate-600 text-xs font-medium" id="disp-lbl-annual-house">Annual Housing Total:</span>
+              <span class="font-bold text-slate-900" id="dispAnnualHousing">SAR 0</span>
+            </div>
+            <div class="flex justify-between items-center py-1.5 border-b border-slate-100">
+              <span class="text-slate-600 text-xs font-medium" id="disp-lbl-relocation-subtotal">One-Time Relocation Package:</span>
+              <span class="font-bold text-indigo-700" id="dispOneOffRelocation">SAR 0</span>
+            </div>
+            <div class="flex justify-between items-center py-1.5 border-b border-slate-100">
+              <div class="flex flex-col">
+                <span class="text-slate-600 text-xs font-medium" id="disp-lbl-gosi-wage">GOSI Contributory Base Salary:</span>
+                <span class="text-[10px] text-slate-400" id="disp-gosi-cap-note">(Capped at SAR 45,000)</span>
+              </div>
+              <span class="font-bold text-slate-900" id="dispGosiBase">SAR 0</span>
+            </div>
+            <div class="flex justify-between items-center py-1.5 border-b border-slate-100">
+              <span class="text-slate-600 text-xs font-medium" id="disp-lbl-gosi-employer">Monthly Employer GOSI Cost:</span>
+              <span class="font-bold text-amber-700" id="dispEmployerGosi">SAR 0</span>
+            </div>
+            <div class="flex justify-between items-center py-1.5 bg-slate-50 px-2 rounded-lg">
+              <span class="text-slate-700 text-xs font-bold" id="disp-lbl-recur-cost">Total Recurring Monthly Cost:</span>
+              <span class="font-extrabold text-slate-900" id="dispRecurringMonthly">SAR 0</span>
+            </div>
+          </div>
+
+          <!-- Interactive Visual Bar Indicator -->
+          <div class="space-y-1.5 pt-1">
+            <div class="text-[11px] font-semibold text-slate-500 flex justify-between">
+              <span>Year 1 Expense Mix</span>
+              <span id="mixSummaryLabel">Annual Wages vs Relocation</span>
+            </div>
+            <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden flex">
+              <div id="barSalary" class="bg-emerald-600 h-full transition-all duration-300" title="Basic Salary"></div>
+              <div id="barHousing" class="bg-teal-500 h-full transition-all duration-300" title="Housing Allowance"></div>
+              <div id="barReloc" class="bg-indigo-500 h-full transition-all duration-300" title="One-Time Relocation"></div>
+              <div id="barGosi" class="bg-amber-500 h-full transition-all duration-300" title="Employer GOSI"></div>
+            </div>
+            <div class="flex items-center justify-between text-[10px] text-slate-500 pt-1">
+              <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-600"></span> Basic</span>
+              <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-teal-500"></span> House</span>
+              <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-indigo-500"></span> Reloc</span>
+              <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-500"></span> GOSI</span>
+            </div>
+          </div>
+
+          <!-- Bilingual Statutory Disclaimer -->
+          <div class="p-3.5 bg-amber-50 rounded-xl border border-amber-200 text-amber-900 text-[11px] leading-relaxed">
+            <div class="font-bold flex items-center gap-1 mb-1">
+              <svg class="w-3.5 h-3.5 text-amber-700" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>
+              <span id="disclaimer-title">Statutory Notice &amp; Disclaimer / تنبيه نظامي وإخلاء مسؤولية</span>
+            </div>
+            <p id="disclaimer-text">
+              Calculations are estimates for budgeting purposes. GOSI wage regulations stipulate that contributory wage includes Basic Salary + Housing (or 2 months basic value for in-kind housing), capped at SAR 45,000. Relocation rights under Article 27 of Saudi Labor Law require returning the worker to contract origination upon completion. Verify with HR and official Ministry of Human Resources (MHRSD) guidelines before binding offers.
+            </p>
+          </div>
+
+          <!-- Gumroad Product Promo Box -->
+          <div class="bg-slate-900 text-white rounded-xl p-4 shadow-sm space-y-3">
+            <div class="flex items-start justify-between">
+              <div>
+                <h4 class="font-bold text-sm text-white">Need a Full Corporate HR Model?</h4>
+                <p class="text-xs text-slate-300 mt-0.5">Automated Excel sheet with Multi-branch Saudi Payroll, Qiwa contracts, and WPS reconciliation.</p>
+              </div>
+              <span class="text-emerald-400 font-extrabold text-lg">$29</span>
+            </div>
+            <a href="https://gumroad.com" target="_blank" rel="noopener" class="w-full block text-center bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold py-2 px-3 rounded-lg text-xs transition duration-150">
+              Download Master Excel &amp; VBA Model Now &rarr;
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SEO & Legal Knowledge Base Section (800+ Words Guide) -->
+    <section class="mt-16 border-t border-slate-200 pt-12 space-y-12 text-slate-700 leading-relaxed max-w-5xl mx-auto">
+      <div class="space-y-4">
+        <h2 class="text-2xl font-bold text-slate-900" id="seo-guide-title">Comprehensive Guide to Housing Allowances and Employee Relocation in the Kingdom of Saudi Arabia</h2>
+        <p class="text-sm leading-relaxed">
+          Structuring employee relocation and accommodation packages under the Saudi Labor Law and General Organization for Social Insurance (GOSI) directives requires balancing competitive benefits with corporate compliance. Whether moving key talent into regional headquarters in Riyadh, transferring operational teams across domestic hubs like Dammam and Jeddah, or onboarding international specialists, human resource leaders must accurately forecast both one-off transition expenses and recurring payroll liabilities.
+        </p>
+      </div>
+
+      <!-- Article Sections -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8 text-sm">
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 space-y-3">
+          <h3 class="font-bold text-base text-slate-900 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
+            1. The Legal Framework: Saudi Labor Law Article 27 &amp; 40
+          </h3>
+          <p>
+            Under Article 40, Paragraph 1 of the Saudi Labor Law, an employer is explicitly responsible for the fees pertaining to bringing the non-Saudi worker into the Kingdom, residency permit (Iqama) issuance, work permits, and their subsequent renewal, as well as the return travel ticket to the worker’s home country upon end of contract. Furthermore, Article 27 establishes the worker's entitlement to repatriation costs. When an employer relocates an employee from their initial contract location to another city within Saudi Arabia, the company customarily bears transfer costs, furniture freight, and provisional hospitality arrangements.
+          </p>
+        </div>
+
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 space-y-3">
+          <h3 class="font-bold text-base text-slate-900 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
+            2. GOSI Contributory Wage Mechanics (Basic vs Housing)
+          </h3>
+          <p>
+            In Saudi Arabia, social insurance contributions are assessed specifically against the <strong>Contributory Wage</strong>, defined strictly as <em>Basic Salary + Housing Allowance</em>. Other allowances (such as mobile phone, transport, fuel, or hardship stipends) are excluded from GOSI subject wages. According to GOSI operational rules, when housing is provided in-kind (company apartment or compound villa) rather than a cash stipend, the imputed housing allowance is statutorily assessed at the value of <strong>two months' basic salary per year</strong> (or roughly 16.67% of basic monthly pay) for GOSI calculation purposes, up to the overall cap of SAR 45,000 per month.
+          </p>
+        </div>
+      </div>
+
+      <!-- Housing Allowance Structures in Saudi Enterprises -->
+      <div class="bg-white p-6 rounded-2xl border border-slate-200 space-y-4 text-sm">
+        <h3 class="font-bold text-lg text-slate-900">Market Standards: Housing Allowance Methodologies in Saudi Arabia</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+            <h4 class="font-bold text-slate-900 mb-1">Percentage-Based (25%)</h4>
+            <p class="text-xs text-slate-600">Most prevalent private sector model. Represents 25% of the monthly basic salary (equivalent to three full basic salaries distributed across the 12 calendar months).</p>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+            <h4 class="font-bold text-slate-900 mb-1">Fixed Monthly Lump-Sum</h4>
+            <p class="text-xs text-slate-600">Common for senior executives or entry-level field workers where local rental markets demand standard market flat sums irrespective of wage scales.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+            <h4 class="font-bold text-slate-900 mb-1">In-Kind Accommodation</h4>
+            <p class="text-xs text-slate-600">Common in industrial zones, hospitals, and remote megaprojects (NEOM, Red Sea). Calculated at 2/12ths of basic pay on GOSI returns.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Relocation Expense Breakdown Structure -->
+      <div class="space-y-4 text-sm">
+        <h3 class="font-bold text-lg text-slate-900">Standard Relocation Budgeting Matrix</h3>
+        <div class="overflow-x-auto border border-slate-200 rounded-xl bg-white shadow-sm">
+          <table class="min-w-full divide-y divide-slate-200 text-left text-xs">
+            <thead class="bg-slate-50 text-slate-600 uppercase font-bold tracking-wider">
+              <tr>
+                <th class="px-4 py-3">Relocation Line Item</th>
+                <th class="px-4 py-3">Domestic Transfer Range (SAR)</th>
+                <th class="px-4 py-3">International Inbound (SAR)</th>
+                <th class="px-4 py-3">Labor Law / Tax Treatment</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200 text-slate-700">
+              <tr>
+                <td class="px-4 py-3 font-semibold text-slate-900">Flight &amp; Travel Tickets</td>
+                <td class="px-4 py-3">SAR 500 – 1,500 / seat</td>
+                <td class="px-4 py-3">SAR 2,000 – 6,500 / seat</td>
+                <td class="px-4 py-3">Mandatory for expat hire under Art. 40; exempt from GOSI contributory wage.</td>
+              </tr>
+              <tr>
+                <td class="px-4 py-3 font-semibold text-slate-900">Cargo / Baggage Freight</td>
+                <td class="px-4 py-3">SAR 2,000 – 6,000</td>
+                <td class="px-4 py-3">SAR 6,000 – 22,000</td>
+                <td class="px-4 py-3">One-time direct business disbursement; zero GOSI liability.</td>
+              </tr>
+              <tr>
+                <td class="px-4 py-3 font-semibold text-slate-900">Settling-in Allowance</td>
+                <td class="px-4 py-3">SAR 3,000 – 10,000</td>
+                <td class="px-4 py-3">1 Month Basic Salary</td>
+                <td class="px-4 py-3">Lump-sum relocation aid. Excluded from WPS basic wage caps.</td>
+              </tr>
+              <tr>
+                <td class="px-4 py-3 font-semibold text-slate-900">Temporary Hotel Stay (14-30 days)</td>
+                <td class="px-4 py-3">SAR 3,000 – 8,000</td>
+                <td class="px-4 py-3">SAR 6,000 – 15,000</td>
+                <td class="px-4 py-3">Direct enterprise vendor invoice, non-taxable to employee.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Detailed FAQ Section -->
+      <div class="space-y-6 pt-4">
+        <h3 class="text-xl font-bold text-slate-900">Frequently Asked Questions (FAQ)</h3>
+        <div class="space-y-4">
+          <div class="bg-white p-5 rounded-xl border border-slate-200">
+            <h4 class="font-bold text-slate-900 text-sm mb-1">Is housing allowance mandatory under the Saudi Labor Law?</h4>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              The Saudi Labor Law does not mandate a minimum percentage specifically for housing allowance; rather, it allows contractual freedom between employer and employee. However, prevailing corporate governance and market practice in KSA designate between 20% to 25% of the total monthly compensation as housing allowance. If the company provides quarters directly, cash allowances are replaced by actual shelter.
+            </p>
+          </div>
+
+          <div class="bg-white p-5 rounded-xl border border-slate-200">
+            <h4 class="font-bold text-slate-900 text-sm mb-1">How is housing allowance treated in End of Service Gratuity (Article 84)?</h4>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              Under Saudi Labor Law Article 84, the End of Service Award (EOSB) is computed based on the employee's <strong>Last Actual Wage</strong>. The statutory definition of "wage" under Article 2 includes basic salary plus all regular increments and allowances, notably including the housing allowance. Excluding housing from EOSB settlements is an explicit non-compliance violation.
+            </p>
+          </div>
+
+          <div class="bg-white p-5 rounded-xl border border-slate-200">
+            <h4 class="font-bold text-slate-900 text-sm mb-1">What is the GOSI contribution rate for Housing Allowance in 2024–2025?</h4>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              For Saudi nationals, total GOSI annuity + unemployment (SANED) + occupational hazards stands at 21.5% (typically 11.75% paid by employer and 9.75% deducted from worker). For expatriates, the employer pays a flat 2.0% for Occupational Hazards only. Both percentages apply uniformly to the combined Basic + Housing wage, up to the statutory ceiling of SAR 45,000 per month.
+            </p>
+          </div>
+
+          <div class="bg-white p-5 rounded-xl border border-slate-200">
+            <h4 class="font-bold text-slate-900 text-sm mb-1">What occurs if an employee resigns shortly after receiving relocation stipends?</h4>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              Companies can enforce clawback repayment provisions inside relocation agreements or employment contracts, provided the clawback period is clearly amortized (e.g., 100% repayment if departing within 6 months, pro-rata reduction up to 12 or 24 months). However, the company cannot withhold the final repatriation exit flight unless permitted under specific contractual grounds.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 mt-20 py-8 text-center text-xs text-slate-500">
+    <div class="max-w-7xl mx-auto px-4 space-y-2">
+      <p>© 2025 Saudi Enterprise HR Tools &amp; Calculator Suite. Designed for Kingdom of Saudi Arabia Vision 2030 SME &amp; Corporate Compliance.</p>
+      <p class="text-slate-400">Disclaimer: This calculator is provided for operational estimations and budgeting reference only. Consult certified Saudi labor lawyers or MHRSD / GOSI officials for definitive legal filings.</p>
+    </div>
+  </footer>
+
+  <!-- JavaScript Calculation Engine & Language Toggle -->
+  <script>
+    // Bilingual Data Dictionary
+    const i18n = {
+      en: {
+        langLabel: 'العربية',
+        bannerText: 'Automate Corporate Relocation & Housing Allowances across all KSA branches.',
+        headerTitle: 'Saudi Relocation & Housing Allowance Calculator',
+        headerSub: 'Compliant with Saudi Labor Law Art. 27 & GOSI Contributory Rules',
+        sectionParams: 'Employee Compensation & Relocation Parameters',
+        lblBasicSalary: 'Monthly Basic Salary (SAR) *',
+        hintBasic: 'Fundamental base for GOSI & statutory percentages.',
+        lblHousingType: 'Housing Provision Structure',
+        lblHousingVal: 'Housing Factor / Rate',
+        lblRelocSubhead: 'One-Off Relocation & Mobilization Allowances',
+        lblRelocDistance: 'Relocation Type / Scope',
+        lblDependents: 'Accompanying Family Members',
+        lblSettling: 'Settling-in Allowance (SAR)',
+        lblFreight: 'Baggage / Freight Cost (SAR)',
+        lblTempHotel: 'Temp Stay/Per Diem (SAR)',
+        lblFlightRate: 'Flight Ticket Cost per Person (SAR)',
+        lblVisa: 'Visa, Attestation & Medical (SAR)',
+        lblNatTitle: 'Employee Nationality for GOSI',
+        lblNatHint: 'GOSI wage is Basic + Housing (Capped at SAR 45,000).',
+        optSaudi: 'Saudi National (21.5% Combined)',
+        optExpat: 'Expat (2% Hazards Only)',
+        resHeaderTag: 'Budget Allocation Breakdown',
+        resHeaderTitle: 'Compensation & Transfer Costs',
+        lblTotalY1: 'Total Year 1 Company Outlay',
+        dispLblMonthlyHouse: 'Monthly Housing Allowance:',
+        dispLblAnnualHouse: 'Annual Housing Total:',
+        dispLblRelocSub: 'One-Time Relocation Package:',
+        dispLblGosiWage: 'GOSI Contributory Base Salary:',
+        dispLblGosiEmployer: 'Monthly Employer GOSI Cost:',
+        dispLblRecurCost: 'Total Recurring Monthly Cost:',
+        disclaimerTitle: 'Statutory Notice & Disclaimer / تنبيه نظامي وإخلاء مسؤولية',
+        disclaimerText: 'Calculations are estimates for budgeting purposes. GOSI wage regulations stipulate that contributory wage includes Basic Salary + Housing (or 2 months basic value for in-kind housing), capped at SAR 45,000. Relocation rights under Article 27 of Saudi Labor Law require returning the worker to contract origination upon completion. Verify with HR and official Ministry of Human Resources (MHRSD) guidelines before binding offers.',
+        optPct: 'Percentage of Basic Salary (Standard 25%)',
+        optMonths: 'Multiples of Monthly Salary (e.g., 3 Months)',
+        optFlat: 'Fixed Monthly Lump-Sum',
+        optKind: 'Company-Provided Residence (In-Kind)',
+        scopeDomestic: 'Inter-City Domestic (e.g., Jeddah to Riyadh)',
+        scopeIntl: 'International Hire (Expat Inbound to KSA)',
+        scopeNone: 'Local Hire (No Intercity Transfer)'
+      },
+      ar: {
+        langLabel: 'English',
+        bannerText: 'أتمتة ميزانيات نقل الموظفين وبدلات السكن لجميع فروع المملكة العربية السعودية.',
+        headerTitle: 'حاسبة بدل السكن ومصاريف نقل الموظف في السعودية',
+        headerSub: 'متوافقة مع المادتين 27 و40 من نظام العمل السعودي ولوائح التأمينات الاجتماعية',
+        sectionParams: 'بيانات الأجر وباقة الانتقال وبدل السكن',
+        lblBasicSalary: 'الراتب الأساسي الشهري (ريال) *',
+        hintBasic: 'الأساس المعتمد لحساب اشتراكات التأمينات ومكافأة نهاية الخدمة.',
+        lblHousingType: 'آلية تقديم بدل السكن',
+        lblHousingVal: 'معامل / قيمة بدل السكن',
+        lblRelocSubhead: 'مصاريف الانتقال والترحيل لمرة واحدة',
+        lblRelocDistance: 'نطاق / نوع الانتقال',
+        lblDependents: 'عدد المرافقين التابعين للموظف',
+        lblSettling: 'بدل الاستقرار والتهيئة (ريال)',
+        lblFreight: 'شحن العفش والأمتعة (ريال)',
+        lblTempHotel: 'الإقامة المؤقتة / الإعاشة (ريال)',
+        lblFlightRate: 'تكلفة تذكرة السفر للشخص الواحد (ريال)',
+        lblVisa: 'التأشيرات، التوثيق والكشف الطبي (ريال)',
+        lblNatTitle: 'جنسية الموظف (لاشتراك التأمينات الاجتماعية)',
+        lblNatHint: 'الأجر الخاضع للاشتراك = الأساسي + بدل السكن (بحد أقصى 45,000 ريال).',
+        optSaudi: 'مواطن سعودي (21.5% إجمالي)',
+        optExpat: 'وافد / أجنبي (2% أخطار مهنية فقط)',
+        resHeaderTag: 'تفصيل ميزانية التكلفة الإجمالية',
+        resHeaderTitle: 'إجمالي التعويض ومصاريف الاستقطاب',
+        lblTotalY1: 'التكلفة الإجمالية للسنة الأولى على الشركة',
+        dispLblMonthlyHouse: 'بدل السكن الشهري المستحق:',
+        dispLblAnnualHouse: 'إجمالي بدل السكن السنوي:',
+        dispLblRelocSub: 'إجمالي حزمة الانتقال (تدفع مرة واحدة):',
+        dispLblGosiWage: 'الأجر الخاضع لاشتراك التأمينات:',
+        dispLblGosiEmployer: 'حصة صاحب العمل الشهرية في التأمينات:',
+        dispLblRecurCost: 'التكلفة الشهرية المتكررة للمنشأة:',
+        disclaimerTitle: 'تنبيه نظامي وإخلاء مسؤولية / Statutory Disclaimer',
+        disclaimerText: 'هذه النتائج تقديرية للأغراض التخطيطية والميزانيات التقديرية. تنص لوائح التأمينات الاجتماعية على أن الأجر الخاضع للاشتراك يشمل الراتب الأساسي مع بدل السكن النقدي (أو ما يعادل أجر شهرين للبدل العيني سنوياً)، بحد أعلى 45,000 ريال شهرياً. يلزم التحقق من اللوائح الداخلية ودليل وزارة الموارد البشرية والتنمية الاجتماعية قبل إبرام العقود الملزمة.',
+        optPct: 'نسبة مئوية من الراتب الأساسي (المعيار 25%)',
+        optMonths: 'مضاعفات الراتب الأساسي (مثال: 3 أشهر سنوياً)',
+        optFlat: 'مبلغ مقطوع شهرياً',
+        optKind: 'سكن عيني مؤمن من المنشأة',
+        scopeDomestic: 'انتقال داخلي بين المدن (مثل: من جدة إلى الرياض)',
+        scopeIntl: 'استقطاب دولي (وافد قادم إلى المملكة)',
+        scopeNone: 'تعيين محلي داخل نفس المدينة (بدون ترحيل)'
+      }
+    };
+
+    let currentLang = 'en';
+
+    function updateLanguage() {
+      const dict = i18n[currentLang];
+      document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+      document.documentElement.lang = currentLang;
+      document.body.className = currentLang === 'ar' ? 'bg-slate-50 text-slate-800 antialiased font-ar' : 'bg-slate-50 text-slate-800 antialiased font-en';
+      
+      document.getElementById('langLabel').innerText = dict.langLabel;
+      document.getElementById('banner-text').innerText = dict.bannerText;
+      document.getElementById('header-title').innerText = dict.headerTitle;
+      document.getElementById('header-sub').innerText = dict.headerSub;
+      document.getElementById('section-params').childNodes[2].nodeValue = ' ' + dict.sectionParams;
+      document.getElementById('lbl-basic-salary').innerText = dict.lblBasicSalary;
+      document.getElementById('hint-basic').innerText = dict.hintBasic;
+      document.getElementById('lbl-housing-type').innerText = dict.lblHousingType;
+      document.getElementById('lbl-housing-val').innerText = dict.lblHousingVal;
+      document.getElementById('lbl-relocation-subhead').childNodes[2].nodeValue = ' ' + dict.lblRelocSubhead;
+      document.getElementById('lbl-reloc-distance').innerText = dict.lblRelocDistance;
+      document.getElementById('lbl-dependents').innerText = dict.lblDependents;
+      document.getElementById('lbl-settling-allowance').innerText = dict.lblSettling;
+      document.getElementById('lbl-freight-cost').innerText = dict.lblFreight;
+      document.getElementById('lbl-temp-hotel').innerText = dict.lblTempHotel;
+      document.getElementById('lbl-flight-rate').innerText = dict.lblFlightRate;
+      document.getElementById('lbl-visa-medical').innerText = dict.lblVisa;
+      document.getElementById('lbl-nationality-title').innerText = dict.lblNatTitle;
+      document.getElementById('lbl-nationality-hint').innerText = dict.lblNatHint;
+      document.getElementById('opt-saudi').innerText = dict.optSaudi;
+      document.getElementById('opt-expat').innerText = dict.optExpat;
+      document.getElementById('res-header-tag').innerText = dict.resHeaderTag;
+      document.getElementById('res-header-title').innerText = dict.resHeaderTitle;
+      document.getElementById('lbl-total-y1').innerText = dict.lblTotalY1;
+      document.getElementById('disp-lbl-monthly-house').innerText = dict.dispLblMonthlyHouse;
+      document.getElementById('disp-lbl-annual-house').innerText = dict.dispLblAnnualHouse;
+      document.getElementById('disp-lbl-relocation-subtotal').innerText = dict.dispLblRelocSub;
+      document.getElementById('disp-lbl-gosi-wage').innerText = dict.dispLblGosiWage;
+      document.getElementById('disp-lbl-gosi-employer').innerText = dict.dispLblGosiEmployer;
+      document.getElementById('disp-lbl-recur-cost').innerText = dict.dispLblRecurCost;
+      document.getElementById('disclaimer-title').innerText = dict.disclaimerTitle;
+      document.getElementById('disclaimer-text').innerText = dict.disclaimerText;
+
+      // Housing Options
+      const hSelect = document.getElementById('housingType');
+      hSelect.options[0].text = dict.optPct;
+      hSelect.options[1].text = dict.optMonths;
+      hSelect.options[2].text = dict.optFlat;
+      hSelect.options[3].text = dict.optKind;
+
+      // Scope options
+      const sSelect = document.getElementById('relocType');
+      sSelect.options[0].text = dict.scopeDomestic;
+      sSelect.options[1].text = dict.scopeIntl;
+      sSelect.options[2].text = dict.scopeNone;
+    }
+
+    document.getElementById('langToggleBtn').addEventListener('click', () => {
+      currentLang = currentLang === 'en' ? 'ar' : 'en';
+      updateLanguage();
+      calculateAll();
+    });
+
+    // Input Adjustments when Housing Type changes
+    const housingTypeSelect = document.getElementById('housingType');
+    const housingValueInput = document.getElementById('housingValue');
+    const housingUnit = document.getElementById('housingUnit');
+
+    housingTypeSelect.addEventListener('change', () => {
+      const val = housingTypeSelect.value;
+      if (val === 'fixed_pct') {
+        housingValueInput.value = '25';
+        housingValueInput.disabled = false;
+        housingUnit.innerText = '%';
+      } else if (val === 'fixed_months') {
+        housingValueInput.value = '3';
+        housingValueInput.disabled = false;
+        housingUnit.innerText = currentLang === 'ar' ? 'أشهر' : 'Months';
+      } else if (val === 'flat_rate') {
+        housingValueInput.value = '3000';
+        housingValueInput.disabled = false;
+        housingUnit.innerText = 'SAR';
+      } else if (val === 'company_provided') {
+        housingValueInput.value = '0';
+        housingValueInput.disabled = true;
+        housingUnit.innerText = currentLang === 'ar' ? 'سكن عيني' : 'In-Kind';
+      }
+      calculateAll();
+    });
+
+    function formatSAR(num) {
+      return 'SAR ' + Math.round(num).toLocaleString('en-US');
+    }
+
+    function calculateAll() {
+      const basic = parseFloat(document.getElementById('basicSalary').value) || 0;
+      const hType = housingTypeSelect.value;
+      const hVal = parseFloat(housingValueInput.value) || 0;
+      const relocScope = document.getElementById('relocType').value;
+      const dependents = parseInt(document.getElementById('dependents').value) || 0;
+      const settling = parseFloat(document.getElementById('settlingAllowance').value) || 0;
+      const freight = parseFloat(document.getElementById('freightCost').value) || 0;
+      const tempStay = parseFloat(document.getElementById('tempStayCost').value) || 0;
+      const ticketPerPerson = parseFloat(document.getElementById('ticketCost').value) || 0;
+      const visaCost = parseFloat(document.getElementById('visaCost').value) || 0;
+      const isSaudi = document.querySelector('input[name="nationality"]:checked').value === 'saudi';
+
+      // 1. Calculate Monthly & Annual Housing
+      let monthlyHousing = 0;
+      let gosiHousingComponent = 0;
+
+      if (hType === 'fixed_pct') {
+        monthlyHousing = basic * (hVal / 100);
+        gosiHousingComponent = monthlyHousing;
+      } else if (hType === 'fixed_months') {
+        monthlyHousing = (basic * hVal) / 12;
+        gosiHousingComponent = monthlyHousing;
+      } else if (hType === 'flat_rate') {
+        monthlyHousing = hVal;
+        gosiHousingComponent = monthlyHousing;
+      } else if (hType === 'company_provided') {
+        monthlyHousing = 0; // paid via asset/rent
+        // Under GOSI: In-kind housing is statutorily imputed at 2 months' basic wage per year
+        gosiHousingComponent = (basic * 2) / 12;
+      }
+
+      const annualHousing = monthlyHousing * 12;
+
+      // 2. Relocation One-off Package
+      let totalTickets = 0;
+      let oneOffReloc = 0;
+
+      if (relocScope !== 'local_none') {
+        const travelers = 1 + dependents; // employee + family
+        totalTickets = travelers * ticketPerPerson;
+        oneOffReloc = settling + freight + tempStay + totalTickets + (relocScope === 'international' ? visaCost : 0);
+      } else {
+        oneOffReloc = 0;
+      }
+
+      // 3. GOSI Contributory Wage & Employer Share
+      // Contributory base = Basic + Housing (Capped at 45,000 SAR)
+      const rawGosiWage = basic + gosiHousingComponent;
+      const gosiCappedWage = Math.min(rawGosiWage, 45000);
+
+      // Saudi: Employer pays 9% Annuity + 2% Hazards + 0.75% SANED = 11.75%
+      // Expat: Employer pays 2% Hazards only
+      const employerGosiRate = isSaudi ? 0.1175 : 0.02;
+      const monthlyEmployerGosi = gosiCappedWage * employerGosiRate;
+      const annualEmployerGosi = monthlyEmployerGosi * 12;
+
+      // 4. Totals
+      const recurringMonthly = basic + monthlyHousing + monthlyEmployerGosi;
+      const annualBasic = basic * 12;
+      const totalY1Outlay = annualBasic + annualHousing + annualEmployerGosi + oneOffReloc;
+
+      // Render to DOM
+      document.getElementById('dispMonthlyHousing').innerText = formatSAR(monthlyHousing);
+      document.getElementById('dispAnnualHousing').innerText = formatSAR(annualHousing);
+      document.getElementById('dispOneOffRelocation').innerText = formatSAR(oneOffReloc);
+      document.getElementById('dispGosiBase').innerText = formatSAR(gosiCappedWage);
+      document.getElementById('dispEmployerGosi').innerText = formatSAR(monthlyEmployerGosi);
+      document.getElementById('dispRecurringMonthly').innerText = formatSAR(recurringMonthly);
+      document.getElementById('dispTotalY1').innerText = formatSAR(totalY1Outlay);
+
+      // Progress / Mix bar calculations
+      if (totalY1Outlay > 0) {
+        const pctSalary = (annualBasic / totalY1Outlay) * 100;
+        const pctHouse = (annualHousing / totalY1Outlay) * 100;
+        const pctReloc = (oneOffReloc / totalY1Outlay) * 100;
+        const pctGosi = (annualEmployerGosi / totalY1Outlay) * 100;
+
+        document.getElementById('barSalary').style.width = pctSalary + '%';
+        document.getElementById('barHousing').style.width = pctHouse + '%';
+        document.getElementById('barReloc').style.width = pctReloc + '%';
+        document.getElementById('barGosi').style.width = pctGosi + '%';
+      }
+    }
+
+    // Event Listeners for Dynamic Calculation
+    document.querySelectorAll('#calcForm input, #calcForm select').forEach(element => {
+      element.addEventListener('input', calculateAll);
+      element.addEventListener('change', calculateAll);
+    });
+
+    // Reset Button
+    document.getElementById('btnReset').addEventListener('click', () => {
+      document.getElementById('basicSalary').value = '12000';
+      housingTypeSelect.value = 'fixed_pct';
+      housingValueInput.value = '25';
+      housingValueInput.disabled = false;
+      housingUnit.innerText = '%';
+      document.getElementById('relocType').value = 'domestic';
+      document.getElementById('dependents').value = '3';
+      document.getElementById('settlingAllowance').value = '6000';
+      document.getElementById('freightCost').value = '5000';
+      document.getElementById('tempStayCost').value = '4500';
+      document.getElementById('ticketCost').value = '1200';
+      document.getElementById('visaCost').value = '3500';
+      document.querySelector('input[name="nationality"][value="saudi"]').checked = true;
+      calculateAll();
+    });
+
+    // CSV Export Handler
+    document.getElementById('btnExportCsv').addEventListener('click', () => {
+      const basic = document.getElementById('basicSalary').value;
+      const monthlyH = document.getElementById('dispMonthlyHousing').innerText.replace(/[^0-9.]/g, '');
+      const annualH = document.getElementById('dispAnnualHousing').innerText.replace(/[^0-9.]/g, '');
+      const relocTotal = document.getElementById('dispOneOffRelocation').innerText.replace(/[^0-9.]/g, '');
+      const gosiWage = document.getElementById('dispGosiBase').innerText.replace(/[^0-9.]/g, '');
+      const employerGosi = document.getElementById('dispEmployerGosi').innerText.replace(/[^0-9.]/g, '');
+      const totalY1 = document.getElementById('dispTotalY1').innerText.replace(/[^0-9.]/g, '');
+
+      let csvContent = 'data:text/csv;charset=utf-8,';
+      csvContent += 'Metric,Amount (SAR)\r\n';
+      csvContent += `Monthly Basic Salary,${basic}\r\n`;
+      csvContent += `Monthly Housing Allowance,${monthlyH}\r\n`;
+      csvContent += `Annual Housing Total,${annualH}\r\n`;
+      csvContent += `One-Time Relocation Cost,${relocTotal}\r\n`;
+      csvContent += `GOSI Contributory Base,${gosiWage}\r\n`;
+      csvContent += `Monthly Employer GOSI,${employerGosi}\r\n`;
+      csvContent += `Total Year 1 Outlay,${totalY1}\r\n`;
+
+      const encodedUri = encodeURI(csvContent);
+      const link = document.createElement('a');
+      link.setAttribute('href', encodedUri);
+      link.setAttribute('download', 'saudi_employee_relocation_budget.csv');
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    });
+
+    // Initial Execution
+    calculateAll();
+  </script>
+</body>
+</html>
