@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>حاسبة تمهير ومكافآت التدريب على رأس العمل | Tamheer Stipend & Cost Calculator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        cairo: ['Cairo', 'sans-serif'],
+                        inter: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                            800: '#065f46',
+                            900: '#064e3b',
+                        },
+                        gold: {
+                            500: '#f59e0b',
+                            600: '#d97706',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Cairo', 'Inter', sans-serif;
+        }
+        .ltr-mode {
+            direction: ltr;
+            text-align: left;
+            font-family: 'Inter', 'Cairo', sans-serif;
+        }
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Sticky Commercial Header / CTA Top Banner -->
+    <div class="bg-slate-900 text-white text-xs md:text-sm py-2 px-4 shadow-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-2">
+            <div class="flex items-center gap-2">
+                <span class="bg-emerald-500 text-slate-950 font-bold px-2 py-0.5 rounded text-[11px] uppercase tracking-wider">HRDF / هدف</span>
+                <span id="banner-text">هل تخطط لتوظيف خريجي تمهير؟ احصل على نموذج إكسل الشامل لمتابعة ميزانية المتدربين وتقييم الأداء</span>
+            </div>
+            <div class="flex items-center gap-3">
+                <a href="https://gumroad.com" target="_blank" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold px-3 py-1 rounded text-xs transition duration-200 shadow">
+                    <span id="banner-btn-text">شراء قالب الإكسل الشامل ($29)</span>
+                </a>
+                <button id="langToggle" onclick="toggleLanguage()" class="text-xs bg-slate-800 hover:bg-slate-700 border border-slate-700 px-2.5 py-1 rounded transition text-slate-200 font-semibold">
+                    English
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation / Header -->
+    <header class="bg-white border-b border-slate-200 py-6 px-4">
+        <div class="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+            <div>
+                <h1 class="text-2xl md:text-3xl font-extrabold text-slate-900 flex items-center gap-2">
+                    <span class="text-emerald-600">🇸🇦</span>
+                    <span id="app-title">حاسبة مكافآت وبدلات برنامج تمهير (هدف) وتكلفة المنشأة</span>
+                </h1>
+                <p class="text-slate-500 text-sm mt-1" id="app-subtitle">حساب مساهمة صندوق الموارد البشرية، البدلات الإضافية للشركة، وتحليل الوفر المالي لمؤسسات وشركات القطاع الخاص</p>
+            </div>
+            <div class="flex gap-2 self-stretch md:self-auto">
+                <button onclick="exportCSV()" class="flex-1 md:flex-none inline-flex items-center justify-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold px-3 py-2 rounded-lg border border-slate-300 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                    <span id="btn-csv">تصدير ملخص CSV</span>
+                </button>
+                <button onclick="window.print()" class="flex-1 md:flex-none inline-flex items-center justify-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold px-3 py-2 rounded-lg border border-slate-300 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                    <span id="btn-print">طباعة التقرير</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Interactive Tool -->
+    <main class="max-w-6xl mx-auto px-4 py-8 flex-grow w-full">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            
+            <!-- Input Parameters Form (Left in RTL, Right in LTR) -->
+            <div class="lg:col-span-7 bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                <h2 class="text-lg font-bold text-slate-900 border-b pb-3 mb-5 flex items-center justify-between">
+                    <span id="lbl-section-inputs">معطيات برنامج التدريب على رأس العمل</span>
+                    <span class="text-xs font-normal text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">تحديث لوائح هدف 2024</span>
+                </h2>
+
+                <div class="space-y-5">
+                    <!-- Qualification Level -->
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5" id="lbl-degree">المؤهل الأكاديمي للمتدرب (معيار مكافأة هدف الحكومية)</label>
+                        <div class="grid grid-cols-2 gap-3">
+                            <label class="relative flex flex-col p-3 border-2 rounded-xl cursor-pointer transition has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50/40 border-slate-200 hover:border-slate-300">
+                                <input type="radio" name="degree_level" value="bachelor" checked onchange="recalc()" class="sr-only">
+                                <span class="text-sm font-bold text-slate-800" id="lbl-opt-bach">بكالوريوس فما فوق</span>
+                                <span class="text-xs text-slate-500 mt-1" id="lbl-opt-bach-desc">مكافأة هدف: 3,000 ر.س شهرياً</span>
+                            </label>
+                            <label class="relative flex flex-col p-3 border-2 rounded-xl cursor-pointer transition has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50/40 border-slate-200 hover:border-slate-300">
+                                <input type="radio" name="degree_level" value="diploma" onchange="recalc()" class="sr-only">
+                                <span class="text-sm font-bold text-slate-800" id="lbl-opt-dip">دبلوم (سنتين فما فوق)</span>
+                                <span class="text-xs text-slate-500 mt-1" id="lbl-opt-dip-desc">مكافأة هدف: 2,000 ر.س شهرياً</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Number of Trainees & Duration -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1" for="traineeCount" id="lbl-trainees-num">عدد المتدربين</label>
+                            <div class="relative">
+                                <input type="number" id="traineeCount" value="3" min="1" max="100" oninput="recalc()" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-sm font-semibold text-slate-800 focus:ring-2 focus:ring-emerald-500 focus:bg-white outline-none">
+                                <span class="absolute end-3 top-2.5 text-xs text-slate-400 font-medium" id="unit-persons">متدربين</span>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1" for="trainingDuration" id="lbl-duration">مدة برنامج التدريب (أشهر)</label>
+                            <select id="trainingDuration" onchange="recalc()" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-sm font-semibold text-slate-800 focus:ring-2 focus:ring-emerald-500 focus:bg-white outline-none">
+                                <option value="3">3 أشهر (الحد الأدنى)</option>
+                                <option value="4">4 أشهر</option>
+                                <option value="5">5 أشهر</option>
+                                <option value="6" selected>6 أشهر (الحد الأقصى القياسي)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Employer Top-up Allowance -->
+                    <div class="p-4 bg-slate-50 rounded-xl border border-slate-200/80 space-y-4">
+                        <div class="flex items-center justify-between">
+                            <label class="text-xs font-bold text-slate-800" id="lbl-allowance-title">مكافأة أو بدل إضافي شهري اختياري من المنشأة</label>
+                            <span class="text-[11px] bg-slate-200 text-slate-700 px-2 py-0.5 rounded" id="lbl-topup-tag">تحفيز اختياري</span>
+                        </div>
+                        <p class="text-xs text-slate-500 leading-relaxed" id="lbl-allowance-sub">تمنح بعض الشركات بدلات مواصلات أو مكافأة أداء لتحفيز المتدرب واستقطابه مستقبلاً.</p>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-medium text-slate-600 mb-1" for="employerStipend" id="lbl-employer-stipend">بدل نقدي إضافي من الشركة / شهرياً</label>
+                                <div class="relative">
+                                    <input type="number" id="employerStipend" value="1000" min="0" step="100" oninput="recalc()" class="w-full bg-white border border-slate-300 rounded-lg p-2 text-sm font-semibold text-slate-800 focus:ring-2 focus:ring-emerald-500 outline-none">
+                                    <span class="absolute end-3 top-2 text-xs text-slate-400">ر.س</span>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-600 mb-1" for="medicalInsuranceCost" id="lbl-insurance-cost">تأمين طبي اختياري للمتدرب / إجمالي المدة</label>
+                                <div class="relative">
+                                    <input type="number" id="medicalInsuranceCost" value="450" min="0" step="50" oninput="recalc()" class="w-full bg-white border border-slate-300 rounded-lg p-2 text-sm font-semibold text-slate-800 focus:ring-2 focus:ring-emerald-500 outline-none">
+                                    <span class="absolute end-3 top-2 text-xs text-slate-400">ر.س</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Equivalent Entry-Level Full Salary Benchmark -->
+                    <div class="border-t pt-4">
+                        <label class="block text-xs font-bold text-slate-700 mb-1" for="benchmarkSalary" id="lbl-benchmark">الراتب السوقي البديل في حال التوظيف المباشر بدلاً من التدريب</label>
+                        <p class="text-xs text-slate-500 mb-2" id="lbl-benchmark-desc">يقيس الوفر المالي المحقق لمنشأتك مقارنة بتعيين موظف نظامي مع حصة التأمينات (GOSI 11.75% للسعودي).</p>
+                        <div class="relative max-w-xs">
+                            <input type="number" id="benchmarkSalary" value="6000" min="4000" step="500" oninput="recalc()" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-sm font-semibold text-slate-800 focus:ring-2 focus:ring-emerald-500 focus:bg-white outline-none">
+                            <span class="absolute end-3 top-2.5 text-xs text-slate-400">ر.س / شهرياً</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Results & Financial Impact Panel (Right in RTL, Left in LTR) -->
+            <div class="lg:col-span-5 flex flex-col gap-6">
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 flex flex-col justify-between">
+                    <div>
+                        <div class="flex justify-between items-center border-b pb-3 mb-4">
+                            <h3 class="text-base font-bold text-slate-900" id="lbl-results-title">المحصلة المالية لحساب المنشأة</h3>
+                            <span class="bg-emerald-100 text-emerald-800 text-[11px] font-bold px-2 py-0.5 rounded">نتائج فورية</span>
+                        </div>
+
+                        <!-- Primary Highlights -->
+                        <div class="space-y-3 mb-5">
+                            <div class="bg-emerald-50/70 p-3.5 rounded-xl border border-emerald-200/60">
+                                <span class="text-xs text-emerald-800 font-semibold block" id="lbl-res-hrdf-support">إجمالي الدعم الممول من هدف (HRDF)</span>
+                                <span class="text-2xl font-extrabold text-emerald-700 tracking-tight" id="res-hrdf-total">54,000 ر.س</span>
+                                <span class="text-[11px] text-emerald-600 block mt-0.5" id="res-hrdf-sub">مكافآت تدفع مباشرة في حسابات المتدربين</span>
+                            </div>
+
+                            <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                                <span class="text-xs text-slate-600 font-semibold block" id="lbl-res-company-cost">إجمالي تكلفة المنشأة الفعلية (البدلات والتأمين)</span>
+                                <span class="text-2xl font-extrabold text-slate-900 tracking-tight" id="res-company-cost">19,350 ر.س</span>
+                                <span class="text-[11px] text-slate-500 block mt-0.5" id="res-company-monthly-avg">متوسط شهري: 3,225 ر.س لكافة المتدربين</span>
+                            </div>
+                        </div>
+
+                        <!-- Breakdown Table -->
+                        <div class="space-y-2 text-xs border-t border-b py-3 text-slate-600">
+                            <div class="flex justify-between py-1">
+                                <span id="lbl-res-stipend-per-trainee">مكافأة المتدرب الإجمالية شهرياً:</span>
+                                <span class="font-bold text-slate-900" id="res-stipend-per-trainee">4,000 ر.س</span>
+                            </div>
+                            <div class="flex justify-between py-1">
+                                <span class="ps-2 text-slate-500" id="lbl-res-sub-hrdf">- مساهمة هدف (مجاناً للمنشأة):</span>
+                                <span class="font-medium text-emerald-700" id="res-breakdown-hrdf">3,000 ر.س</span>
+                            </div>
+                            <div class="flex justify-between py-1">
+                                <span class="ps-2 text-slate-500" id="lbl-res-sub-company">- مساهمة المنشأة الاختيارية:</span>
+                                <span class="font-medium text-slate-800" id="res-breakdown-company">1,000 ر.س</span>
+                            </div>
+                            <div class="flex justify-between py-1 border-t border-dashed pt-2">
+                                <span id="lbl-res-equiv-hiring">تكلفة التوظيف النظامي المقابل (رواتب + تأمينات):</span>
+                                <span class="font-bold text-slate-900" id="res-equiv-hiring">120,690 ر.س</span>
+                            </div>
+                            <div class="flex justify-between py-1 text-emerald-700 font-bold bg-emerald-50 px-2 rounded">
+                                <span id="lbl-res-corporate-savings">صافي التوفير المالي للمنشأة:</span>
+                                <span id="res-net-savings">101,340 ر.س</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Disclaimer -->
+                    <div class="mt-4 p-3 bg-amber-50 border border-amber-200 rounded-lg text-[11px] text-amber-900 leading-relaxed">
+                        <strong id="lbl-disclaimer-title">تنبيه نظامي:</strong>
+                        <span id="lbl-disclaimer-body">هذه الأرقام للأغراض التقديرية والتخطيط المالي للمنشآت. يخضع قبول المتدربين وصرف المكافآت لشروط صندوق هدف (مثل عدم تسجيل المتدرب في التأمينات الاجتماعية خلال الـ 6 أشهر السابقة وحدود التحويل لتوظيف مستدام). المنشأة غير ملزمة بنظام العمل أو مكافأة نهاية الخدمة تجاه متدرب تمهير أثناء فترة التدريب.</span>
+                    </div>
+                </div>
+
+                <!-- Upsell Product Card -->
+                <div class="bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-2xl p-5 shadow-lg border border-slate-700 relative overflow-hidden">
+                    <div class="relative z-10">
+                        <span class="text-[10px] uppercase font-bold tracking-wider text-emerald-400 bg-emerald-950/80 px-2 py-0.5 rounded border border-emerald-800" id="lbl-excel-tag">حزمة إكسل المعتمدة للشركات</span>
+                        <h4 class="text-base font-bold mt-2 text-white" id="lbl-excel-title">حقيبة إدارة تدريب تمهير ومصفوفة تقييم الكفاءات (Excel Master)</h4>
+                        <p class="text-xs text-slate-300 mt-1.5 leading-relaxed" id="lbl-excel-desc">قالب متكامل يشتمل على خطط التدريب الأسبوعية المعتمدة لهدف، كشوف صرف البدلات، تقييم الأداء الشهري، ونموذج احتساب نسبة الاستبقاء الوظيفي بعد الـ 6 أشهر.</p>
+                        <div class="mt-4 flex items-center justify-between">
+                            <div>
+                                <span class="text-xs text-slate-400 block line-through">$79 USD</span>
+                                <span class="text-xl font-extrabold text-emerald-400">$29 <span class="text-xs font-normal text-slate-300">/ مرة واحدة</span></span>
+                            </div>
+                            <a href="https://gumroad.com" target="_blank" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold px-4 py-2 rounded-xl text-xs transition duration-200 shadow-md inline-flex items-center gap-1.5">
+                                <span id="lbl-excel-cta">تحميل القالب الآلي الآن</span>
+                                <span>&rarr;</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Comprehensive SEO, Educational Guide & FAQ Section (800+ Words) -->
+        <article class="mt-12 bg-white p-6 md:p-10 rounded-2xl border border-slate-200 shadow-sm space-y-8 text-slate-700 leading-relaxed text-sm">
+            <div>
+                <h2 class="text-2xl font-bold text-slate-900 mb-3" id="seo-head-1">دليل منشآت الأعمال الشامل لبرنامج التدريب على رأس العمل (تمهير)</h2>
+                <p class="text-slate-600 text-sm leading-relaxed mb-4" id="seo-p-1">
+                    يُعد برنامج «تمهير» التابع لصندوق تنمية الموارد البشرية (هدف) إحدى أهم المبادرات الوطنية الداعمة لتوطين الوظائف في المملكة العربية السعودية ضمن مستهدفات رؤية 2030. يُتيح البرنامج للمنشآت في القطاعين الخاص والحكومي استقطاب الكفاءات الوطنية الشابة وتدريبهم على رأس العمل لاكتساب المهارات والخبرات العملية اللازمة، دون تحمل أعباء الرواتب الأساسية أو التأمينات الاجتماعية (GOSI) خلال فترة التدريب الممتدة من 3 إلى 6 أشهر.
+                </p>
+                <p class="text-slate-600 text-sm leading-relaxed" id="seo-p-2">
+                    صُممت هذه الحاسبة خصيصاً لمسؤولي الموارد البشرية (HR Managers)، المدراء الماليين (CFOs)، ورواد الأعمال لمساعدتهم في التخطيط الدقيق لميزانية التدريب، احتساب الوفورات المالية المباشرة، وحساب البدلات التحفيزية والتأمينية التي قد تختار المنشأة تقديمها لدعم المتدرب وتأهيله ليكون موظفاً دائماً عالي الإنتاجية.
+                </p>
+            </div>
+
+            <!-- Formulas and Regulatory Breakdown -->
+            <div class="border-t pt-6">
+                <h3 class="text-lg font-bold text-slate-900 mb-3" id="seo-head-2">هيكلية المكافآت ومعادلات الاحتساب المعتمدة في هدف</h3>
+                <p class="mb-4" id="seo-p-3">
+                    يتحمل صندوق الموارد البشرية (هدف) صرف مكافأة شهرية منتظمة تُودع مباشرة في الحساب البنكي للمتدرب دون المرور بالحسابات البنكية للمنشأة، وتتحدد القيمة وفق المستوى التعليمي:
+                </p>
+                <ul class="list-disc list-inside space-y-2 text-slate-700 bg-slate-50 p-4 rounded-xl border border-slate-200">
+                    <li id="seo-li-1"><strong>حملة البكالوريوس فما فوق (الماجستير والدكتوراه):</strong> يخصص لهم صندوق هدف مكافأة شهرية ثابتة قدرها <strong>3,000 ريال سعودي</strong>.</li>
+                    <li id="seo-li-2"><strong>حملة الدبلومات الفنية والصحية والإدارية (سنتين فما فوق):</strong> يخصص لهم صندوق هدف مكافأة شهرية ثابتة قدرها <strong>2,000 ريال سعودي</strong>.</li>
+                    <li id="seo-li-3"><strong>تأمين أخطار العمل:</strong> يتكفل صندوق (هدف) بالتأمين ضد مخاطر العمل للمتدربين طوال فترة التدريب دون تحميل الشركة تكاليف التأمينات الاجتماعية للمخاطر المهنية.</li>
+                </ul>
+
+                <div class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="p-4 bg-emerald-50/60 rounded-xl border border-emerald-200">
+                        <h4 class="font-bold text-emerald-950 text-xs mb-1" id="f-title-1">معادلة إجمالي تكلفة المتدرب على المنشأة:</h4>
+                        <code class="text-xs text-emerald-800 block font-mono mt-1">
+                            تكلفة المنشأة = (البدل الإضافي الشهري × عدد الأشهر) + تكلفة التأمين الصحي الاختياري
+                        </code>
+                    </div>
+                    <div class="p-4 bg-slate-100 rounded-xl border border-slate-200">
+                        <h4 class="font-bold text-slate-900 text-xs mb-1" id="f-title-2">معادلة صافي الوفر المالي مقابل التوظيف المباشر:</h4>
+                        <code class="text-xs text-slate-700 block font-mono mt-1">
+                            الوفر = [الراتب التقديري × (1 + 0.1175 GOSI) × الأشهر] - تكلفة المنشأة الكلية
+                        </code>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Key Differences between Tamheer and Standard Employment -->
+            <div class="border-t pt-6">
+                <h3 class="text-lg font-bold text-slate-900 mb-3" id="seo-head-3">مقارنة نظامية: متدرب تمهير مقابل الموظف النظامي المشمول بنظام العمل</h3>
+                <div class="overflow-x-auto">
+                    <table class="min-w-full text-xs text-right border border-slate-200 rounded-lg overflow-hidden">
+                        <thead class="bg-slate-100 text-slate-800 font-bold">
+                            <tr>
+                                <th class="p-3 border-b">المحور / البند</th>
+                                <th class="p-3 border-b">متدرب برنامج تمهير</th>
+                                <th class="p-3 border-b">الموظف الخاضع لنظام العمل السعودي</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200">
+                            <tr>
+                                <td class="p-3 font-semibold bg-slate-50">الصفة القانونية</td>
+                                <td class="p-3">متدرب خاضع لاتفاقية تدريب عبر منصة طاقات / هدف</td>
+                                <td class="p-3">عامل خاضع لعقد عمل موثق عبر منصة قوى (Qiwa)</td>
+                            </tr>
+                            <tr>
+                                <td class="p-3 font-semibold bg-slate-50">المكافأة / الأجر</td>
+                                <td class="p-3">تدفعها الدولة عبر هدف (2,000 أو 3,000 ريال) + بدل اختياري</td>
+                                <td class="p-3">تلتزم المنشأة بدفع كامل الأجر الشهري عبر نظام حماية الأجور (WPS)</td>
+                            </tr>
+                            <tr>
+                                <td class="p-3 font-semibold bg-slate-50">التأمينات الاجتماعية (GOSI)</td>
+                                <td class="p-3">غير مسجل في فرع المعاشات، التأمين ضد المخاطر مغطى من هدف</td>
+                                <td class="p-3">إلزامي بنسبة 21.5% (11.75% على صاحب العمل و9.75% على الموظف)</td>
+                            </tr>
+                            <tr>
+                                <td class="p-3 font-semibold bg-slate-50">التأثير في نطاقات (Nitaqat)</td>
+                                <td class="p-3">لا يُحسب المتدرب في نسبة التوطين خلال فترة التدريب</td>
+                                <td class="p-3">يُحسب فوراً كمعامل توطين كامل وفق نطاقات الأجور (4,000+ ريال)</td>
+                            </tr>
+                            <tr>
+                                <td class="p-3 font-semibold bg-slate-50">مكافأة نهاية الخدمة (EOSB)</td>
+                                <td class="p-3">لا يستحق مكافأة نهاية خدمة عند انتهاء فترة التدريب</td>
+                                <td class="p-3">تستحق وفق المادة 84 أو 85 من نظام العمل السعودي</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Best Practices for Saudi Employers -->
+            <div class="border-t pt-6">
+                <h3 class="text-lg font-bold text-slate-900 mb-3" id="seo-head-4">أفضل الممارسات للمنشآت للاستفادة القصوى من تمهير</h3>
+                <ol class="list-decimal list-inside space-y-2 text-slate-700 text-xs md:text-sm">
+                    <li><strong>صياغة خطة تدريب عملية واضحة (Training Matrix):</strong> يجب إعداد جدول مهارات أسبوعي واضح في المنصة لتفادي رفض التقارير الشهرية من هدف.</li>
+                    <li><strong>منح بدل مواصلات أو تحفيز (500 إلى 1500 ر.س):</strong> يزيد من التزام المتدرب، ويقلل نسبة الانسحاب، ويدعم ثقافة العمل الجادة.</li>
+                    <li><strong>التحضير للتوظيف المباشر في الشهر الخامس:</strong> المنشآت التي تحقق نسبة توظيف تتجاوز 50% من متدربي تمهير تحصل على أولوية في برامج دعم الأجور الأخرى المقدمة من هدف (برنامج توطين ودعم التوظيف بنسبة تصل إلى 30-50%).</li>
+                </ol>
+            </div>
+
+            <!-- FAQ Section -->
+            <div class="border-t pt-6">
+                <h3 class="text-xl font-bold text-slate-900 mb-4" id="faq-title">الأسئلة الشائعة حول برنامج تمهير وحساب المكافآت</h3>
+                <div class="space-y-4">
+                    <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+                        <h4 class="font-bold text-slate-900 text-sm mb-1" id="faq-q1">هل يحق للمنشأة إنهاء تدريب المتدرب قبل إكمال الـ 6 أشهر؟</h4>
+                        <p class="text-xs text-slate-600" id="faq-a1">نعم، يحق للمنشأة أو المتدرب إنهاء التدريب عبر منصة طاقات في حال عدم الالتزام أو لعدم ملاءمة بيئة التدريب، مع تقديم المبررات للصندوق دون أن يترتب على المنشأة أي تعويضات عمالية.</p>
+                    </div>
+                    <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+                        <h4 class="font-bold text-slate-900 text-sm mb-1" id="faq-q2">هل يجوز للمنشأة دفع مبالغ إضافية للمتدرب عبر الحساب البنكي؟</h4>
+                        <p class="text-xs text-slate-600" id="faq-a2">نعم، تشجع اللوائح المنشآت على تقديم مكافآت وبدلات إضافية للمتدرب كحافز أداء أو بدل مواصلات، وتُصرف كحوالة بنكية مباشرة من الشركة ولا تؤثر إطلاقاً على استحقاق مكافأة هدف.</p>
+                    </div>
+                    <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+                        <h4 class="font-bold text-slate-900 text-sm mb-1" id="faq-q3">متى يتم تحويل متدرب تمهير إلى موظف رسمي في قوى والتأمينات؟</h4>
+                        <p class="text-xs text-slate-600" id="faq-a3">يمكن للمنشأة تقديم عرض عمل للمتدرب في أي وقت أثناء فترة التدريب أو فور انتهائها، وبمجرد تسجيله في التأمينات الاجتماعية يُلغى ارتباطه بتمهير ويبدأ احتسابه في نسب التوطين (نطاقات).</p>
+                    </div>
+                </div>
+            </div>
+        </article>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-950 text-slate-400 py-8 px-4 text-xs mt-12 border-t border-slate-800">
+        <div class="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4 text-center md:text-start">
+            <div>
+                <p class="text-slate-200 font-bold mb-1" id="footer-title">حاسبة تمهير ومكافآت التدريب على رأس العمل © 2024</p>
+                <p class="text-slate-400 max-w-xl" id="footer-desc">أداة إدارية ومالية مخصصة لأقسام الموارد البشرية والمالية في الشركات السعودية. تم تحديث القواعد وفق لوائح صندوق تنمية الموارد البشرية (هدف) الأخيرة.</p>
+            </div>
+            <div class="flex flex-col sm:flex-row items-center gap-3">
+                <a href="https://gumroad.com" target="_blank" class="text-emerald-400 hover:text-emerald-300 font-semibold" id="footer-excel-link">تحميل نماذج التوظيف والإكسل ($29)</a>
+                <span class="text-slate-700 hidden sm:inline">|</span>
+                <span class="text-slate-500" id="footer-loc">المملكة العربية السعودية</span>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Internationalization dictionary
+        const i18n = {
+            ar: {
+                bannerText: "هل تخطط لتوظيف خريجي تمهير؟ احصل على نموذج إكسل الشامل لمتابعة ميزانية المتدربين وتقييم الأداء",
+                bannerBtn: "شراء قالب الإكسل الشامل ($29)",
+                langBtn: "English",
+                appTitle: "حاسبة مكافآت وبدلات برنامج تمهير (هدف) وتكلفة المنشأة",
+                appSubtitle: "حساب مساهمة صندوق الموارد البشرية، البدلات الإضافية للشركة، وتحليل الوفر المالي لمؤسسات وشركات القطاع الخاص",
+                btnCsv: "تصدير ملخص CSV",
+                btnPrint: "طباعة التقرير",
+                lblInputs: "معطيات برنامج التدريب على رأس العمل",
+                lblDegree: "المؤهل الأكاديمي للمتدرب (معيار مكافأة هدف الحكومية)",
+                lblOptBach: "بكالوريوس فما فوق",
+                lblOptBachDesc: "مكافأة هدف: 3,000 ر.س شهرياً",
+                lblOptDip: "دبلوم (سنتين فما فوق)",
+                lblOptDipDesc: "مكافأة هدف: 2,000 ر.س شهرياً",
+                lblTraineesNum: "عدد المتدربين",
+                unitPersons: "متدربين",
+                lblDuration: "مدة برنامج التدريب (أشهر)",
+                lblAllowanceTitle: "مكافأة أو بدل إضافي شهري اختياري من المنشأة",
+                lblTopupTag: "تحفيز اختياري",
+                lblAllowanceSub: "تمنح بعض الشركات بدلات مواصلات أو مكافأة أداء لتحفيز المتدرب واستقطابه مستقبلاً.",
+                lblEmployerStipend: "بدل نقدي إضافي من الشركة / شهرياً",
+                lblInsuranceCost: "تأمين طبي اختياري للمتدرب / إجمالي المدة",
+                lblBenchmark: "الراتب السوقي البديل في حال التوظيف المباشر بدلاً من التدريب",
+                lblBenchmarkDesc: "يقيس الوفر المالي المحقق لمنشأتك مقارنة بتعيين موظف نظامي مع حصة التأمينات (GOSI 11.75% للسعودي).",
+                lblResultsTitle: "المحصلة المالية لحساب المنشأة",
+                lblResHrdfSupport: "إجمالي الدعم الممول من هدف (HRDF)",
+                lblResCompanyCost: "إجمالي تكلفة المنشأة الفعلية (البدلات والتأمين)",
+                resHrdfSub: "مكافآت تدفع مباشرة في حسابات المتدربين",
+                lblResStipendPerTrainee: "مكافأة المتدرب الإجمالية شهرياً:",
+                lblResSubHrdf: "- مساهمة هدف (مجاناً للمنشأة):",
+                lblResSubCompany: "- مساهمة المنشأة الاختيارية:",
+                lblResEquivHiring: "تكلفة التوظيف النظامي المقابل (رواتب + تأمينات):",
+                lblResCorporateSavings: "صافي التوفير المالي للمنشأة:",
+                lblDisclaimerTitle: "تنبيه نظامي:",
+                lblDisclaimerBody: "هذه الأرقام للأغراض التقديرية والتخطيط المالي للمنشآت. يخضع قبول المتدربين وصرف المكافآت لشروط صندوق هدف (مثل عدم تسجيل المتدرب في التأمينات الاجتماعية خلال الـ 6 أشهر السابقة وحدود التحويل لتوظيف مستدام). المنشأة غير ملزمة بنظام العمل أو مكافأة نهاية الخدمة تجاه متدرب تمهير أثناء فترة التدريب.",
+                lblExcelTag: "حزمة إكسل المعتمدة للشركات",
+                lblExcelTitle: "حقيبة إدارة تدريب تمهير ومصفوفة تقييم الكفاءات (Excel Master)",
+                lblExcelDesc: "قالب متكامل يشتمل على خطط التدريب الأسبوعية المعتمدة لهدف، كشوف صرف البدلات، تقييم الأداء الشهري، ونموذج احتساب نسبة الاستبقاء الوظيفي بعد الـ 6 أشهر.",
+                lblExcelCta: "تحميل القالب الآلي الآن",
+                durOpt3: "3 أشهر (الحد الأدنى)",
+                durOpt4: "4 أشهر",
+                durOpt5: "5 أشهر",
+                durOpt6: "6 أشهر (الحد الأقصى القياسي)",
+                currency: "ر.س",
+                monthlyAvgPrefix: "متوسط شهري: ",
+                forAllTrainees: " لكافة المتدربين"
+            },
+            en: {
+                bannerText: "Hiring Tamheer interns? Get our comprehensive Excel master template for trainee budgeting and performance tracking",
+                bannerBtn: "Get Master Excel Template ($29)",
+                langBtn: "العربية",
+                appTitle: "Saudi HRDF Tamheer On-the-Job Training & Stipend Calculator",
+                appSubtitle: "Calculate HRDF government grants, optional corporate top-ups, trainee stipends, and company cost savings",
+                btnCsv: "Export CSV Summary",
+                btnPrint: "Print Report",
+                lblInputs: "On-the-Job Training Parameters",
+                lblDegree: "Trainee Academic Qualification (HRDF Stipend Criterion)",
+                lblOptBach: "Bachelor's Degree or Higher",
+                lblOptBachDesc: "HRDF Support: SAR 3,000 / month",
+                lblOptDip: "Diploma (2 Years or More)",
+                lblOptDipDesc: "HRDF Support: SAR 2,000 / month",
+                lblTraineesNum: "Number of Trainees",
+                unitPersons: "trainees",
+                lblDuration: "Training Duration (Months)",
+                lblAllowanceTitle: "Optional Monthly Top-up / Allowance by Company",
+                lblTopupTag: "Optional Incentive",
+                lblAllowanceSub: "Many companies provide transportation or performance top-ups to attract and retain top talent.",
+                lblEmployerStipend: "Monthly Company Stipend / per trainee",
+                lblInsuranceCost: "Optional Health Insurance / total period",
+                lblBenchmark: "Benchmark Entry-Level Salary (If Direct Hired)",
+                lblBenchmarkDesc: "Measures financial savings against standard direct hire including employer GOSI (11.75% for Saudis).",
+                lblResultsTitle: "Corporate Financial Summary",
+                lblResHrdfSupport: "Total HRDF Grant Contribution",
+                lblResCompanyCost: "Total Actual Company Outlay (Top-up + Ins)",
+                resHrdfSub: "Disbursed directly into trainee accounts by HRDF",
+                lblResStipendPerTrainee: "Total Monthly Trainee Stipend:",
+                lblResSubHrdf: "- HRDF Contribution (Free to Employer):",
+                lblResSubCompany: "- Employer Optional Top-up:",
+                lblResEquivHiring: "Equivalent Regular Employment Cost (Salary + GOSI):",
+                lblResCorporateSavings: "Net Company Financial Savings:",
+                lblDisclaimerTitle: "Regulatory Notice:",
+                lblDisclaimerBody: "These computations serve estimation and budgeting purposes only. Program approvals and stipend disbursements are subject to HRDF requirements (e.g. candidate not registered in GOSI in preceding 6 months). Tamheer participants are trainees under an HRDF agreement and are not subject to Labor Law or End of Service Indemnity during training.",
+                lblExcelTag: "Corporate Excel Package",
+                lblExcelTitle: "Tamheer Trainee Management & Competency Matrix (Excel Master)",
+                lblExcelDesc: "Complete corporate workbook including HRDF weekly training log templates, stipend reconciliation, monthly KPI appraisals, and post-training hiring retention ratios.",
+                lblExcelCta: "Download Master Template Now",
+                durOpt3: "3 Months (Minimum)",
+                durOpt4: "4 Months",
+                durOpt5: "5 Months",
+                durOpt6: "6 Months (Standard Max)",
+                currency: "SAR",
+                monthlyAvgPrefix: "Monthly average: ",
+                forAllTrainees: " for all trainees"
+            }
+        };
+
+        let currentLang = 'ar';
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'ar' ? 'en' : 'ar';
+            document.documentElement.lang = currentLang;
+            document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+
+            if (currentLang === 'en') {
+                document.body.classList.add('ltr-mode');
+            } else {
+                document.body.classList.remove('ltr-mode');
+            }
+
+            applyLanguageStrings();
+            recalc();
+        }
+
+        function applyLanguageStrings() {
+            const t = i18n[currentLang];
+            document.getElementById('banner-text').textContent = t.bannerText;
+            document.getElementById('banner-btn-text').textContent = t.bannerBtn;
+            document.getElementById('langToggle').textContent = t.langBtn;
+            document.getElementById('app-title').textContent = t.appTitle;
+            document.getElementById('app-subtitle').textContent = t.appSubtitle;
+            document.getElementById('btn-csv').textContent = t.btnCsv;
+            document.getElementById('btn-print').textContent = t.btnPrint;
+            document.getElementById('lbl-section-inputs').textContent = t.lblInputs;
+            document.getElementById('lbl-degree').textContent = t.lblDegree;
+            document.getElementById('lbl-opt-bach').textContent = t.lblOptBach;
+            document.getElementById('lbl-opt-bach-desc').textContent = t.lblOptBachDesc;
+            document.getElementById('lbl-opt-dip').textContent = t.lblOptDip;
+            document.getElementById('lbl-opt-dip-desc').textContent = t.lblOptDipDesc;
+            document.getElementById('lbl-trainees-num').textContent = t.lblTraineesNum;
+            document.getElementById('unit-persons').textContent = t.unitPersons;
+            document.getElementById('lbl-duration').textContent = t.lblDuration;
+            document.getElementById('lbl-allowance-title').textContent = t.lblAllowanceTitle;
+            document.getElementById('lbl-topup-tag').textContent = t.lblTopupTag;
+            document.getElementById('lbl-allowance-sub').textContent = t.lblAllowanceSub;
+            document.getElementById('lbl-employer-stipend').textContent = t.lblEmployerStipend;
+            document.getElementById('lbl-insurance-cost').textContent = t.lblInsuranceCost;
+            document.getElementById('lbl-benchmark').textContent = t.lblBenchmark;
+            document.getElementById('lbl-benchmark-desc').textContent = t.lblBenchmarkDesc;
+            document.getElementById('lbl-results-title').textContent = t.lblResultsTitle;
+            document.getElementById('lbl-res-hrdf-support').textContent = t.lblResHrdfSupport;
+            document.getElementById('lbl-res-company-cost').textContent = t.lblResCompanyCost;
+            document.getElementById('res-hrdf-sub').textContent = t.resHrdfSub;
+            document.getElementById('lbl-res-stipend-per-trainee').textContent = t.lblResStipendPerTrainee;
+            document.getElementById('lbl-res-sub-hrdf').textContent = t.lblResSubHrdf;
+            document.getElementById('lbl-res-sub-company').textContent = t.lblResSubCompany;
+            document.getElementById('lbl-res-equiv-hiring').textContent = t.lblResEquivHiring;
+            document.getElementById('lbl-res-corporate-savings').textContent = t.lblResCorporateSavings;
+            document.getElementById('lbl-disclaimer-title').textContent = t.lblDisclaimerTitle;
+            document.getElementById('lbl-disclaimer-body').textContent = t.lblDisclaimerBody;
+            document.getElementById('lbl-excel-tag').textContent = t.lblExcelTag;
+            document.getElementById('lbl-excel-title').textContent = t.lblExcelTitle;
+            document.getElementById('lbl-excel-desc').textContent = t.lblExcelDesc;
+            document.getElementById('lbl-excel-cta').textContent = t.lblExcelCta;
+
+            // Update duration dropdown options
+            const durSelect = document.getElementById('trainingDuration');
+            durSelect.options[0].text = t.durOpt3;
+            durSelect.options[1].text = t.durOpt4;
+            durSelect.options[2].text = t.durOpt5;
+            durSelect.options[3].text = t.durOpt6;
+        }
+
+        function formatNumber(num) {
+            return new Intl.NumberFormat('en-US').format(Math.round(num));
+        }
+
+        let currentResults = {};
+
+        function recalc() {
+            const degreeRadios = document.getElementsByName('degree_level');
+            let degree = 'bachelor';
+            for (const r of degreeRadios) {
+                if (r.checked) degree = r.value;
+            }
+
+            const hrdfMonthlyPerTrainee = degree === 'bachelor' ? 3000 : 2000;
+            const traineeCount = Math.max(1, parseInt(document.getElementById('traineeCount').value) || 1);
+            const months = parseInt(document.getElementById('trainingDuration').value) || 6;
+            const employerStipend = Math.max(0, parseFloat(document.getElementById('employerStipend').value) || 0);
+            const insurancePerTrainee = Math.max(0, parseFloat(document.getElementById('medicalInsuranceCost').value) || 0);
+            const benchmarkSalary = Math.max(0, parseFloat(document.getElementById('benchmarkSalary').value) || 0);
+
+            // Calculations
+            const totalHrdfSupport = hrdfMonthlyPerTrainee * traineeCount * months;
+            const totalCompanyStipends = employerStipend * traineeCount * months;
+            const totalInsurance = insurancePerTrainee * traineeCount;
+            const totalCompanyCost = totalCompanyStipends + totalInsurance;
+            const monthlyAvgCompany = months > 0 ? (totalCompanyCost / months) : 0;
+
+            const traineeTotalMonthly = hrdfMonthlyPerTrainee + employerStipend;
+
+            // Equivalent direct hire with GOSI (11.75% employer contribution: 9% pension + 2% saned + 0.75% hazard)
+            const employerGosiRate = 0.1175;
+            const monthlyTotalDirectSalaryPerPerson = benchmarkSalary * (1 + employerGosiRate);
+            const totalEquivalentDirectCost = monthlyTotalDirectSalaryPerPerson * traineeCount * months;
+            const netSavings = Math.max(0, totalEquivalentDirectCost - totalCompanyCost);
+
+            const curr = i18n[currentLang].currency;
+
+            // Update DOM
+            document.getElementById('res-hrdf-total').textContent = `${formatNumber(totalHrdfSupport)} ${curr}`;
+            document.getElementById('res-company-cost').textContent = `${formatNumber(totalCompanyCost)} ${curr}`;
+            document.getElementById('res-company-monthly-avg').textContent = `${i18n[currentLang].monthlyAvgPrefix}${formatNumber(monthlyAvgCompany)} ${curr}${i18n[currentLang].forAllTrainees}`;
+            document.getElementById('res-stipend-per-trainee').textContent = `${formatNumber(traineeTotalMonthly)} ${curr}`;
+            document.getElementById('res-breakdown-hrdf').textContent = `${formatNumber(hrdfMonthlyPerTrainee)} ${curr}`;
+            document.getElementById('res-breakdown-company').textContent = `${formatNumber(employerStipend)} ${curr}`;
+            document.getElementById('res-equiv-hiring').textContent = `${formatNumber(totalEquivalentDirectCost)} ${curr}`;
+            document.getElementById('res-net-savings').textContent = `${formatNumber(netSavings)} ${curr}`;
+
+            // Save for export
+            currentResults = {
+                degree,
+                traineeCount,
+                months,
+                hrdfMonthlyPerTrainee,
+                employerStipend,
+                insurancePerTrainee,
+                benchmarkSalary,
+                totalHrdfSupport,
+                totalCompanyCost,
+                totalEquivalentDirectCost,
+                netSavings
+            };
+        }
+
+        function exportCSV() {
+            const curr = currentLang === 'ar' ? 'SAR' : 'SAR';
+            const rows = [
+                ["Parameter / البند", "Value / القيمة"],
+                ["Degree Level / المؤهل", currentResults.degree === 'bachelor' ? 'Bachelor or higher' : 'Diploma'],
+                ["Trainee Count / عدد المتدربين", currentResults.traineeCount],
+                ["Training Months / مدة التدريب بالأشهر", currentResults.months],
+                ["HRDF Monthly Grant Per Trainee / دعم هدف للمتدرب", `${currentResults.hrdfMonthlyPerTrainee} ${curr}`],
+                ["Employer Optional Monthly Stipend / بدل الشركة الاختياري", `${currentResults.employerStipend} ${curr}`],
+                ["Optional Medical Insurance Per Trainee / تأمين طبي للمتدرب", `${currentResults.insurancePerTrainee} ${curr}`],
+                ["Total Government HRDF Grant / إجمالي دعم هدف", `${currentResults.totalHrdfSupport} ${curr}`],
+                ["Total Corporate Cost / إجمالي تكلفة الشركة", `${currentResults.totalCompanyCost} ${curr}`],
+                ["Equivalent Regular Direct Hiring Cost / تكلفة التوظيف البديل", `${currentResults.totalEquivalentDirectCost} ${curr}`],
+                ["Net Corporate Financial Savings / صافي التوفير المالي", `${currentResults.netSavings} ${curr}`]
+            ];
+
+            let csvContent = "data:text/csv;charset=utf-8,";
+            rows.forEach(row => {
+                csvContent += row.map(e => `"${e}"`).join(",") + "\n";
+            });
+
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", `tamheer_cost_calculation_${Date.now()}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // Initialize on page load
+        window.addEventListener('DOMContentLoaded', () => {
+            recalc();
+        });
+    </script>
+</body>
+</html>

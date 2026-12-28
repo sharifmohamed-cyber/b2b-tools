@@ -698,5 +698,12 @@
     "title_ar": "حاسبة تكاليف الشحن الدولي ورسوم التخليص الجمركي في السعودية",
     "description_en": "Calculate ocean, air, and land freight forwarding landed costs, Zakat, Tax and Customs Authority clearance fees, port handling, and brokerage commissions.",
     "date": "2026-12-27"
+  },
+  {
+    "slug": "saudi-hrdf-hadaf-tamheer-stipend-and-on-the-job-training-calculator",
+    "title_en": "Saudi HRDF Tamheer On-the-Job Training & Stipend Calculator",
+    "title_ar": "حاسبة مكافآت وتكاليف برنامج تمهير التدريب على رأس العمل (هدف)",
+    "description_en": "Calculate HRDF Tamheer monthly trainee stipends, employer GOSI/insurance top-ups, net corporate cost savings, and 6-month budget impact for Saudi SMEs.",
+    "date": "2026-12-28"
   }
 ]
