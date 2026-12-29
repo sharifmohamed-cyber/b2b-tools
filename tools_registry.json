@@ -719,5 +719,12 @@
     "title_ar": "حاسبة الإيرادات المؤجلة والتزامات العقود وفق معيار IFRS 15 في السعودية",
     "description_en": "Calculate IFRS 15 unearned revenue, monthly recognition schedules, performance obligation allocation, and ZATCA VAT timing differences for Saudi businesses.",
     "date": "2026-12-29"
+  },
+  {
+    "slug": "saudi-vat-bad-debt-write-off-and-recovery-reversal-calculator",
+    "title_en": "Saudi ZATCA VAT Bad Debt Relief & Recovery Reversal Calculator",
+    "title_ar": "حاسبة استرداد وعكس ضريبة القيمة المضافة للديون المعدومة - هيئة الزكاة والضريبة",
+    "description_en": "Calculate ZATCA VAT bad debt relief deduction and subsequent cash recovery VAT reversal adjustments under Saudi VAT Law Article 40 regulations.",
+    "date": "2026-12-29"
   }
 ]
