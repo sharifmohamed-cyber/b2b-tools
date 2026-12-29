@@ -712,5 +712,12 @@
     "title_ar": "حاسبة بدل السكن ومصاريف نقل الموظف في السعودية",
     "description_en": "Calculate employee relocation stipends, GOSI wage caps, annual vs monthly housing allowance, and family repatriation budgets under Saudi Labor Law.",
     "date": "2026-12-28"
+  },
+  {
+    "slug": "saudi-ifrs15-deferred-revenue-and-contract-liability-calculator",
+    "title_en": "Saudi IFRS 15 Deferred Revenue & Contract Liability Calculator",
+    "title_ar": "حاسبة الإيرادات المؤجلة والتزامات العقود وفق معيار IFRS 15 في السعودية",
+    "description_en": "Calculate IFRS 15 unearned revenue, monthly recognition schedules, performance obligation allocation, and ZATCA VAT timing differences for Saudi businesses.",
+    "date": "2026-12-29"
   }
 ]

@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Saudi IFRS 15 Deferred Revenue & Contract Liability Calculator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            cairo: ['Cairo', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#f0fdf4',
+              100: '#dcfce7',
+              500: '#22c55e',
+              600: '#16a34a',
+              700: '#15803d',
+              800: '#166534',
+              900: '#14532d',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body[dir="rtl"] { font-family: 'Cairo', sans-serif; }
+    body[dir="ltr"] { font-family: 'Inter', sans-serif; }
+    input[type=number]::-webkit-inner-spin-button, 
+    input[type=number]::-webkit-outer-spin-button { 
+      -webkit-appearance: none; 
+      margin: 0; 
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+
+  <!-- Top Banner CTA -->
+  <div class="bg-slate-900 text-slate-100 px-4 py-2.5 text-xs sm:text-sm font-medium border-b border-slate-800 shadow-sm">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2">
+        <span class="bg-brand-500 text-slate-950 text-[10px] sm:text-xs font-bold px-2 py-0.5 rounded uppercase tracking-wider">New Release</span>
+        <span id="topPromoText">Complete Saudi SOCPA/IFRS 15 Automated Revenue Model & Journal Entries Template (Excel + VBA)</span>
+      </div>
+      <a href="https://gumroad.com" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold px-3 py-1 rounded transition text-xs shadow-sm">
+        <span id="topCtaText">Get Template ($29)</span>
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+      </a>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-700 to-emerald-500 flex items-center justify-center text-white font-bold text-xl shadow-md">
+          15
+        </div>
+        <div>
+          <h1 id="brandTitle" class="text-lg sm:text-xl font-extrabold text-slate-900 leading-tight">IFRS 15 Deferred Revenue & Contract Liability Tool</h1>
+          <p id="brandSubtitle" class="text-xs text-slate-500">SOCPA & ZATCA Aligned Corporate Amortization Engine</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button id="langToggleBtn" onclick="toggleLanguage()" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition flex items-center gap-1.5">
+          <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"></path></svg>
+          <span id="langLabel">العربية</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-8 flex-1 w-full">
+    
+    <!-- Intro Intro Card -->
+    <div class="bg-white border border-slate-200 rounded-2xl p-5 mb-8 shadow-sm">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h2 id="introHeading" class="text-base sm:text-lg font-bold text-slate-900">SOCPA-Endorsed IFRS 15 Contract Liability & Advance Payment Schedule</h2>
+          <p id="introDesc" class="text-xs sm:text-sm text-slate-600 mt-1 max-w-4xl">Easily apportion multi-element transaction prices (SaaS, service maintenance, hardware + SLA, professional retainers) over time or point-in-time, calculate monthly unearned revenue balance sheets, and reconcile timing differences against ZATCA standard 15% VAT tax invoices.</p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">
+            KSA VAT 15% Ready
+          </span>
+          <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800">
+            IFRS 15 / SOCPA
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Grid: Calculator Inputs & Dashboard -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      
+      <!-- Form Controls (5 cols) -->
+      <div class="lg:col-span-5 bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-6">
+        <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
+          <h3 id="formHeader" class="font-bold text-slate-900 text-base">Contract & Recognition Parameters</h3>
+          <span class="text-xs text-slate-400 font-mono">SAR (ر.س)</span>
+        </div>
+
+        <!-- Contract Value (Net of VAT) -->
+        <div>
+          <label id="lblContractValue" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+            Total Contract Value (Exclusive of VAT)
+          </label>
+          <div class="relative rounded-lg shadow-sm">
+            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400 font-semibold text-sm">SAR</div>
+            <input type="number" id="contractValue" value="120000" min="0" step="100" oninput="calculateRevenue()" class="block w-full pl-14 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-lg text-sm text-slate-900 focus:bg-white focus:ring-2 focus:ring-brand-500 focus:border-brand-500 font-semibold transition">
+          </div>
+          <p id="subContractValue" class="text-[11px] text-slate-500 mt-1">Fixed transaction price allocated across obligations.</p>
+        </div>
+
+        <!-- Contract Term / Duration -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label id="lblStartDate" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+              Service Start Date
+            </label>
+            <input type="date" id="startDate" value="2025-01-01" onchange="calculateRevenue()" class="block w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-lg text-sm text-slate-900 focus:bg-white focus:ring-2 focus:ring-brand-500 focus:border-brand-500 font-medium transition">
+          </div>
+          <div>
+            <label id="lblDuration" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+              Contract Term (Months)
+            </label>
+            <input type="number" id="durationMonths" value="12" min="1" max="60" step="1" oninput="calculateRevenue()" class="block w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-lg text-sm text-slate-900 focus:bg-white focus:ring-2 focus:ring-brand-500 focus:border-brand-500 font-semibold transition">
+          </div>
+        </div>
+
+        <!-- Performance Obligation (PPO) Split -->
+        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+          <div class="flex items-center justify-between">
+            <label id="lblPobTitle" class="text-xs font-bold text-slate-800 uppercase tracking-wider">Performance Obligations Split</label>
+            <span id="upfrontPercentBadge" class="text-xs font-bold text-brand-700 bg-brand-100 px-2 py-0.5 rounded">Upfront: 15%</span>
+          </div>
+          <div>
+            <div class="flex justify-between text-xs text-slate-600 mb-1">
+              <span id="lblUpfrontPoint">Point-in-Time / Setup (Initial Delivery)</span>
+              <span id="upfrontAmountDisplay" class="font-mono font-semibold text-slate-800">SAR 18,000</span>
+            </div>
+            <input type="range" id="upfrontRatio" min="0" max="100" value="15" step="5" oninput="updateSlider(); calculateRevenue();" class="w-full accent-brand-600 cursor-pointer">
+          </div>
+          <p id="subPobSplit" class="text-[11px] text-slate-500">IFRS 15 requires allocating transaction prices between separate deliverables (e.g., initial onboarding vs. monthly continuous subscription).</p>
+        </div>
+
+        <!-- Billing / Invoicing Timing vs Performance -->
+        <div>
+          <label id="lblBillingMode" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+            ZATCA Tax Invoicing / Billing Cycle
+          </label>
+          <select id="billingMode" onchange="calculateRevenue()" class="block w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-lg text-sm text-slate-900 focus:bg-white focus:ring-2 focus:ring-brand-500 focus:border-brand-500 font-medium transition">
+            <option value="upfront_full">100% Upfront Annual Advance Invoicing (Day 1)</option>
+            <option value="semi_annual">Semi-Annual Billing (50% Month 1, 50% Month 7)</option>
+            <option value="quarterly">Quarterly In-Advance Billing (4 equal installments)</option>
+            <option value="monthly">Monthly In-Advance Billing</option>
+          </select>
+          <p id="subBillingMode" class="text-[11px] text-slate-500 mt-1">Determines VAT collection date under ZATCA rules vs accounting revenue recognition timing.</p>
+        </div>
+
+        <!-- Audit Period Filter -->
+        <div>
+          <label id="lblReportMonths" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+            Financial Closing Month for Snapshot
+          </label>
+          <input type="range" id="cutoffMonth" min="1" max="12" value="6" step="1" oninput="updateCutoffLabel(); calculateRevenue();" class="w-full accent-slate-800 cursor-pointer">
+          <div class="flex justify-between items-center text-xs mt-1 text-slate-600">
+            <span id="lblCutoffDisplay">Closing Snapshot: Month 6</span>
+            <span class="font-semibold text-brand-700" id="cutoffDateDisplay">June 2025</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Summary & Dynamic Amortization Table (7 cols) -->
+      <div class="lg:col-span-7 space-y-6">
+        
+        <!-- Executive KPI Cards -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+          <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+            <p id="kpiRecRev" class="text-xs font-medium text-slate-500">Recognized Revenue (YTD)</p>
+            <p id="valRecognizedRev" class="text-lg sm:text-xl font-bold text-slate-900 mt-1">SAR 69,000</p>
+            <span id="badgeRevPct" class="text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded mt-1 inline-block">57.5% Realized</span>
+          </div>
+          <div class="bg-white border border-amber-200 bg-amber-50/20 rounded-xl p-4 shadow-sm">
+            <p id="kpiDefRev" class="text-xs font-medium text-amber-900 font-semibold">Contract Liability (Deferred)</p>
+            <p id="valDeferredRev" class="text-lg sm:text-xl font-bold text-amber-700 mt-1">SAR 51,000</p>
+            <span id="badgeLiabilityType" class="text-[10px] font-semibold text-amber-800 bg-amber-100 px-1.5 py-0.5 rounded mt-1 inline-block">Unearned Revenue</span>
+          </div>
+          <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm col-span-2 sm:col-span-1">
+            <p id="kpiVatPayable" class="text-xs font-medium text-slate-500">Total ZATCA VAT (15%)</p>
+            <p id="valVatBilled" class="text-lg sm:text-xl font-bold text-indigo-700 mt-1">SAR 18,000</p>
+            <span id="subVatDiff" class="text-[10px] font-medium text-slate-500 mt-1 block">VAT on billed advances</span>
+          </div>
+        </div>
+
+        <!-- Financial Journal Entries Box (IFRS vs Cash/Tax) -->
+        <div class="bg-slate-900 text-white rounded-2xl p-5 shadow-md">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-3">
+            <h4 id="jeHeading" class="text-sm font-bold text-emerald-400 flex items-center gap-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+              IFRS 15 Standard Journal Entries (Snapshot Month)
+            </h4>
+            <span class="text-[11px] text-slate-400 font-mono">Standard SOCPA</span>
+          </div>
+          <div class="space-y-2 text-xs font-mono">
+            <div class="flex justify-between py-1 border-b border-slate-800/60">
+              <span class="text-slate-300">Dr. Contract Liability (Deferred Revenue)</span>
+              <span id="jeMonthlyDr" class="text-emerald-400 font-bold">SAR 8,500</span>
+            </div>
+            <div class="flex justify-between py-1 border-b border-slate-800/60 pl-4">
+              <span class="text-slate-400">Cr. Revenue (P&amp;L - Over Time Performance)</span>
+              <span id="jeMonthlyCr" class="text-emerald-400 font-bold">SAR 8,500</span>
+            </div>
+            <div class="text-[11px] text-slate-400 font-sans mt-2 pt-1">
+              <span class="text-amber-300 font-semibold">* Note for Tax & Zakat:</span> VAT is due immediately upon issuance of the tax invoice or receipt of advance cash (whichever occurs first under ZATCA Executive Regulations), independent of IFRS 15 deferred amortization.
+            </div>
+          </div>
+        </div>
+
+        <!-- Monthly Amortization Table -->
+        <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+          <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between flex-wrap gap-2">
+            <h4 id="tblHeader" class="font-bold text-sm text-slate-900">Full Contract Monthly Recognition Schedule</h4>
+            <div class="flex items-center gap-2">
+              <button onclick="exportCSV()" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-50 text-slate-700 flex items-center gap-1 transition">
+                <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                <span id="btnExportCsv">Export CSV</span>
+              </button>
+              <button onclick="window.print()" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 flex items-center gap-1 transition">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                <span id="btnPrint">Print / PDF</span>
+              </button>
+            </div>
+          </div>
+          <div class="overflow-x-auto max-h-72 overflow-y-auto text-xs">
+            <table class="w-full text-left border-collapse" id="amortTable">
+              <thead class="bg-slate-50 text-slate-700 font-semibold sticky top-0 border-b border-slate-200">
+                <tr>
+                  <th class="py-2.5 px-3">Period</th>
+                  <th class="py-2.5 px-3 text-right">Billed Amount</th>
+                  <th class="py-2.5 px-3 text-right">Point-in-Time</th>
+                  <th class="py-2.5 px-3 text-right">Over Time Rev</th>
+                  <th class="py-2.5 px-3 text-right text-emerald-700">Total Rev (P&amp;L)</th>
+                  <th class="py-2.5 px-3 text-right text-amber-700">Deferred Rev (BS)</th>
+                </tr>
+              </thead>
+              <tbody id="tableBody" class="divide-y divide-slate-100 text-slate-700 font-mono">
+                <!-- Rendered dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Regulatory Bilingual Disclaimer -->
+        <div class="bg-amber-50 border-l-4 border-amber-500 p-4 rounded-r-xl text-xs text-amber-900 leading-relaxed">
+          <p class="font-bold mb-1">Bilingual Compliance & Audit Disclaimer / إخلاء مسؤولية تنظيمي ومحاسبي:</p>
+          <p id="disclaimerTextEn">This tool provides financial estimates based on IFRS 15 (Revenue from Contracts with Customers) as endorsed by the Saudi Organization for Chartered and Professional Accountants (SOCPA) and ZATCA VAT regulations. All computations are for operational guidance only and do not replace formal independent audit certification, statutory tax returns, or customized accounting policies.</p>
+          <p id="disclaimerTextAr" class="mt-1 text-amber-800 text-[11px]">هذه الأداة تقدم حسابات تقديرية وفق المعيار الدولي للتقرير المالي IFRS 15 المعتمد من الهيئة السعودية للمراجعين والمحاسبين (SOCPA) ولوائح هيئة الزكاة والضريبة والجمارك (ZATCA). النتائج استرشادية ولا تغني عن الاستشارة المحاسبية المستقلة أو التدقيق المالي المعتمد.</p>
+        </div>
+
+        <!-- High Converting CTA Card -->
+        <div class="bg-gradient-to-r from-emerald-600 via-teal-700 to-slate-900 text-white rounded-2xl p-6 shadow-xl relative overflow-hidden">
+          <div class="relative z-10 sm:flex items-center justify-between gap-6">
+            <div class="space-y-2 mb-4 sm:mb-0">
+              <span class="bg-white/20 text-white text-[10px] font-bold px-2 py-0.5 rounded tracking-wide uppercase">Corporate Finance Edition</span>
+              <h3 id="ctaBannerTitle" class="text-lg sm:text-xl font-black text-white leading-tight">Get the Complete Automated Excel &amp; VBA Model</h3>
+              <p id="ctaBannerDesc" class="text-xs text-emerald-100 max-w-md">Includes 5-step IFRS 15 contract assessment, multi-currency unearned revenue roll-forward schedules, automatic SOCPA journal entries, and ZATCA Phase 2 e-invoicing VAT reconciliation.</p>
+            </div>
+            <div class="shrink-0 text-center sm:text-right">
+              <a href="https://gumroad.com" target="_blank" rel="noopener noreferrer" class="inline-block bg-white hover:bg-emerald-50 text-slate-900 font-extrabold px-5 py-3 rounded-xl shadow-lg hover:shadow-xl transition transform active:scale-95 text-xs sm:text-sm">
+                <span id="ctaBtnText">Download Master Model ($29)</span>
+              </a>
+              <span class="block text-[10px] text-emerald-200 mt-1">Instant Download • XLSX + VBA Macro</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- SEO Pillar Article, Formula Guide & FAQ Section (800+ Words) -->
+    <section class="mt-16 bg-white border border-slate-200 rounded-3xl p-6 sm:p-10 shadow-sm">
+      <article class="prose prose-slate max-w-none text-slate-700 space-y-8">
+        
+        <div class="border-b border-slate-200 pb-6">
+          <h2 id="guideMainTitle" class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">IFRS 15 Revenue Recognition & Contract Liabilities in Saudi Arabia: The Complete Accounting & ZATCA Guide</h2>
+          <p class="text-sm text-slate-500 mt-2">Comprehensive operational handbook for CFOs, financial controllers, auditors, and SaaS/contracting firms operating under SOCPA governance.</p>
+        </div>
+
+        <!-- Section 1 -->
+        <div class="space-y-4">
+          <h3 class="text-xl font-bold text-slate-900">1. Understanding IFRS 15 under Saudi Organization for Chartered and Professional Accountants (SOCPA)</h3>
+          <p class="text-sm leading-relaxed text-slate-600">
+            Since the Kingdom of Saudi Arabia fully transitioned to International Financial Reporting Standards (IFRS) as endorsed by <strong>SOCPA (الهيئة السعودية للمراجعين والمحاسبين)</strong>, all commercial entities—from publicly traded companies on Tadawul to mid-market limited liability companies (LLCs)—are legally mandated to recognize revenue under <strong>IFRS 15: Revenue from Contracts with Customers</strong>. The core principle of IFRS 15 is that an entity recognizes revenue to depict the transfer of promised goods or services to customers in an amount that reflects the consideration to which the entity expects to be entitled in exchange for those goods or services.
+          </p>
+          <p class="text-sm leading-relaxed text-slate-600">
+            In common Saudi B2B sectors—including enterprise SaaS subscriptions, IT managed services, facility management, annual maintenance contracts (AMC), construction subcontracts, and professional retainers—customers frequently pay upfront annual fees or quarterly advances. Under historical cash or legacy accounting methods, companies often erroneously recognized revenue upon issuing the tax invoice or cashing the client's cheque. Under IFRS 15, receiving cash or issuing a tax invoice prior to performing the service creates a <strong>Contract Liability (التزام العقد / إيرادات مؤجلة غير مكتسبة)</strong> on the Statement of Financial Position (Balance Sheet), which cannot touch the Statement of Profit or Loss (Income Statement) until performance obligations are satisfied.
+          </p>
+        </div>
+
+        <!-- Section 2: The 5-Step Model -->
+        <div class="space-y-4">
+          <h3 class="text-xl font-bold text-slate-900">2. The Five-Step Model Required by SOCPA & External Auditors</h3>
+          <div class="grid grid-cols-1 md:grid-cols-5 gap-3 text-xs">
+            <div class="p-3.5 bg-slate-50 border border-slate-200 rounded-xl">
+              <span class="font-bold text-brand-700 text-sm block mb-1">Step 1</span>
+              <p class="font-semibold text-slate-900">Identify the Contract</p>
+              <p class="text-slate-500 mt-1">Enforceable agreement signed in Qiwa, Etimad, or standard B2B commercial agreement with commercial substance.</p>
+            </div>
+            <div class="p-3.5 bg-slate-50 border border-slate-200 rounded-xl">
+              <span class="font-bold text-brand-700 text-sm block mb-1">Step 2</span>
+              <p class="font-semibold text-slate-900">Identify Obligations</p>
+              <p class="text-slate-500 mt-1">Distinct goods or services promised (e.g., initial software setup vs. 12-month cloud hosting license).</p>
+            </div>
+            <div class="p-3.5 bg-slate-50 border border-slate-200 rounded-xl">
+              <span class="font-bold text-brand-700 text-sm block mb-1">Step 3</span>
+              <p class="font-semibold text-slate-900">Determine Price</p>
+              <p class="text-slate-500 mt-1">Transaction price excluding sales taxes (15% ZATCA VAT) and net of customer prompt-payment discounts.</p>
+            </div>
+            <div class="p-3.5 bg-slate-50 border border-slate-200 rounded-xl">
+              <span class="font-bold text-brand-700 text-sm block mb-1">Step 4</span>
+              <p class="font-semibold text-slate-900">Allocate Price</p>
+              <p class="text-slate-500 mt-1">Allocate transaction price to each performance obligation based on relative Standalone Selling Prices (SSP).</p>
+            </div>
+            <div class="p-3.5 bg-slate-50 border border-slate-200 rounded-xl">
+              <span class="font-bold text-brand-700 text-sm block mb-1">Step 5</span>
+              <p class="font-semibold text-slate-900">Recognize Revenue</p>
+              <p class="text-slate-500 mt-1">Recognize when (or as) the entity satisfies performance obligations: "Point-in-Time" or "Over Time".</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 3: The Critical Disconnect Between IFRS 15 and ZATCA VAT -->
+        <div class="space-y-4">
+          <h3 class="text-xl font-bold text-slate-900">3. The Critical Disconnect: IFRS 15 Revenue vs. ZATCA Tax Invoicing (VAT)</h3>
+          <p class="text-sm leading-relaxed text-slate-600">
+            One of the highest audit failure and penalty risks for Saudi businesses arises from confusing <strong>VAT Tax Point (تاريخ استحقاق ضريبة القيمة المضافة)</strong> with <strong>IFRS 15 Accounting Revenue Recognition</strong>:
+          </p>
+          <ul class="list-disc pl-5 text-sm space-y-2 text-slate-600">
+            <li>
+              <strong>Under ZATCA Value Added Tax Executive Regulations (Article 23):</strong> The tax point triggers on the earliest of three events: (1) The date the tax invoice is issued (e.g., via Phase 2 Integration FATOORA), (2) The date payment/advance is received in bank accounts, or (3) The date goods or services are delivered. If a company issues an annual tax invoice of SAR 120,000 + 15% VAT (SAR 18,000) on January 1st, the full SAR 18,000 output VAT must be declared and remitted on the January/Q1 ZATCA return.
+            </li>
+            <li>
+              <strong>Under IFRS 15 / SOCPA Accounting Rules:</strong> The SAR 120,000 invoice amount is credited to <em>Contract Liabilities / Unearned Deferred Revenue</em>. Only the monthly amortized portion (e.g., SAR 10,000) is credited to <em>Sales Revenue</em> in the January P&amp;L.
+            </li>
+            <li>
+              <strong>Zakat Implications:</strong> Unearned revenue represents a short-term liability. For general Zakat filing purposes, advance receipts from customers affect the net working capital and adjusted net financing pool. Failure to properly classify deferred revenue vs accrued revenue leads to erroneous Zakat assessments and ZATCA fines.
+            </li>
+          </ul>
+        </div>
+
+        <!-- Section 4: Mathematical Formula -->
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-6 space-y-3">
+          <h3 class="text-lg font-bold text-slate-900">Mathematical Formulas Utilized in this Calculator</h3>
+          <div class="font-mono text-xs text-slate-700 bg-white p-4 rounded-xl border border-slate-200 space-y-2">
+            <div><strong>1. Standalone Allocation:</strong> Allocated Price<sub>POB(i)</sub> = Total Transaction Price &times; [ SSP<sub>(i)</sub> / &sum; SSP ]</div>
+            <div><strong>2. Point-in-Time Immediate Revenue:</strong> Rev<sub>Setup</sub> = Allocated Price<sub>Upfront</sub> recognized in Period 1</div>
+            <div><strong>3. Continuous Straight-Line Monthly Revenue:</strong> Rev<sub>Monthly</sub> = (Total Transaction Price &minus; Rev<sub>Setup</sub>) / Contract Duration (Months)</div>
+            <div><strong>4. Ending Contract Liability:</strong> Deferred Revenue<sub>(t)</sub> = Total Billed to Date<sub>(t)</sub> &minus; Total Cumulative Recognized Revenue<sub>(t)</sub></div>
+            <div><strong>5. ZATCA Output VAT:</strong> VAT Due<sub>(t)</sub> = Total Invoiced Amount<sub>(t)</sub> &times; 15%</div>
+          </div>
+        </div>
+
+        <!-- Section 5: FAQs -->
+        <div class="space-y-4">
+          <h3 class="text-xl font-bold text-slate-900">Frequently Asked Questions (IFRS 15 in Saudi Arabia)</h3>
+          <div class="space-y-3">
+            <details class="group bg-slate-50 p-4 rounded-xl border border-slate-200 transition">
+              <summary class="font-bold text-sm text-slate-800 cursor-pointer list-none flex justify-between items-center">
+                <span>What is the difference between "Contract Liability" and "Deferred Revenue"?</span>
+                <span class="text-slate-400 group-open:rotate-180 transition">&darr;</span>
+              </summary>
+              <p class="text-xs text-slate-600 mt-2 leading-relaxed">Under IFRS 15, the official standard terminology is "Contract Liability" (التزام العقد), defined as an entity's obligation to transfer goods or services to a customer for which the entity has received consideration from the customer. In conventional Saudi chart of accounts and legacy ERPs, this is commonly labeled "Deferred Revenue" (إيرادات مؤجلة) or "Unearned Income" (إيرادات غير مكتسبة). Both terms represent the exact same balance sheet credit item.</p>
+            </details>
+            <details class="group bg-slate-50 p-4 rounded-xl border border-slate-200 transition">
+              <summary class="font-bold text-sm text-slate-800 cursor-pointer list-none flex justify-between items-center">
+                <span>Does ZATCA accept IFRS 15 deferred revenue for corporate income tax declarations?</span>
+                <span class="text-slate-400 group-open:rotate-180 transition">&darr;</span>
+              </summary>
+              <p class="text-xs text-slate-600 mt-2 leading-relaxed">Yes. For mixed-ownership or foreign-owned entities subject to Saudi Corporate Income Tax (20%), taxable income starts from the audited financial statements prepared under SOCPA/IFRS standards. However, ZATCA tax auditors closely scrutinize revenue recognition timing to ensure that revenue is not artificially deferred across fiscal years to depress corporate tax liability.</p>
+            </details>
+            <details class="group bg-slate-50 p-4 rounded-xl border border-slate-200 transition">
+              <summary class="font-bold text-sm text-slate-800 cursor-pointer list-none flex justify-between items-center">
+                <span>How should contract fulfillment costs (e.g., sales commissions) be treated under IFRS 15?</span>
+                <span class="text-slate-400 group-open:rotate-180 transition">&darr;</span>
+              </summary>
+              <p class="text-xs text-slate-600 mt-2 leading-relaxed">Under IFRS 15.91, incremental costs of obtaining a contract (such as sales commissions paid to Saudi BDMs) that are expected to be recovered must be capitalized as an asset (Contract Asset / Capitalized Acquisition Cost) and amortized systematically over the contract duration, matching the revenue recognition schedule.</p>
+            </details>
+          </div>
+        </div>
+
+      </article>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 py-6 mt-12 text-center text-xs text-slate-500">
+    <div class="max-w-7xl mx-auto px-4">
+      <p>© 2025 Saudi Corporate Financial Tools • SOCPA & ZATCA IFRS 15 Recognition Suite</p>
+      <p class="text-[11px] text-slate-400 mt-1">Designed for Saudi Financial Directors, Accountants, and Operations Leaders.</p>
+    </div>
+  </footer>
+
+  <!-- Application Logic JavaScript -->
+  <script>
+    let currentLang = 'en';
+
+    const translations = {
+      en: {
+        langLabel: 'العربية',
+        brandTitle: 'IFRS 15 Deferred Revenue & Contract Liability Tool',
+        brandSubtitle: 'SOCPA & ZATCA Aligned Corporate Amortization Engine',
+        topPromoText: 'Complete Saudi SOCPA/IFRS 15 Automated Revenue Model & Journal Entries Template (Excel + VBA)',
+        topCtaText: 'Get Template ($29)',
+        introHeading: 'SOCPA-Endorsed IFRS 15 Contract Liability & Advance Payment Schedule',
+        introDesc: 'Easily apportion multi-element transaction prices (SaaS, service maintenance, hardware + SLA, professional retainers) over time or point-in-time, calculate monthly unearned revenue balance sheets, and reconcile timing differences against ZATCA standard 15% VAT tax invoices.',
+        formHeader: 'Contract & Recognition Parameters',
+        lblContractValue: 'Total Contract Value (Exclusive of VAT)',
+        subContractValue: 'Fixed transaction price allocated across obligations.',
+        lblStartDate: 'Service Start Date',
+        lblDuration: 'Contract Term (Months)',
+        lblPobTitle: 'Performance Obligations Split',
+        lblUpfrontPoint: 'Point-in-Time / Setup (Initial Delivery)',
+        subPobSplit: 'IFRS 15 requires allocating transaction prices between separate deliverables (e.g., initial onboarding vs. monthly continuous subscription).',
+        lblBillingMode: 'ZATCA Tax Invoicing / Billing Cycle',
+        subBillingMode: 'Determines VAT collection date under ZATCA rules vs accounting revenue recognition timing.',
+        lblReportMonths: 'Financial Closing Month for Snapshot',
+        kpiRecRev: 'Recognized Revenue (YTD)',
+        kpiDefRev: 'Contract Liability (Deferred)',
+        kpiVatPayable: 'Total ZATCA VAT (15%)',
+        subVatDiff: 'VAT on billed advances',
+        jeHeading: 'IFRS 15 Standard Journal Entries (Snapshot Month)',
+        tblHeader: 'Full Contract Monthly Recognition Schedule',
+        btnExportCsv: 'Export CSV',
+        btnPrint: 'Print / PDF',
+        ctaBannerTitle: 'Get the Complete Automated Excel & VBA Model',
+        ctaBannerDesc: 'Includes 5-step IFRS 15 contract assessment, multi-currency unearned revenue roll-forward schedules, automatic SOCPA journal entries, and ZATCA Phase 2 e-invoicing VAT reconciliation.',
+        ctaBtnText: 'Download Master Model ($29)',
+        monthLabel: 'Month'
+      },
+      ar: {
+        langLabel: 'English',
+        brandTitle: 'حاسبة الإيرادات المؤجلة والتزامات العقود وفق IFRS 15',
+        brandSubtitle: 'محرك إهلاك الإيرادات المتوافق مع معايير الهيئة السعودية للمحاسبين (SOCPA) وهيئة الزكاة',
+        topPromoText: 'نموذج إكسل وماكرو فيجوال بيسك المتقدم لإدارة إيرادات عقود IFRS 15 والقيود المحاسبية الآلية ($29)',
+        topCtaText: 'تحميل النموذج ($29)',
+        introHeading: 'جدول إهلاك التزامات العقود والدفعات المقدمة المعتمد من SOCPA',
+        introDesc: 'توزيع أسعار المعاملات المركبة (الاشتراكات السنوية، البرمجيات السحابية SaaS، عقود الصيانة والتشغيل) بين الاعتراف الفوري وعبر الزمن، وحساب رصيد الإيرادات غير المكتسبة والربط مع التوقيت الضريبي لفواتير ضريبة القيمة المضافة 15%.',
+        formHeader: 'بيانات العقد وقواعد الاعتراف بالإيراد',
+        lblContractValue: 'إجمالي قيمة العقد (غير شامل الضريبة)',
+        subContractValue: 'سعر المعاملة الصافي المخصص عبر التزامات الأداء.',
+        lblStartDate: 'تاريخ بدء الخدمة / العقد',
+        lblDuration: 'مدة العقد (بالأشهر)',
+        lblPobTitle: 'توزيع التزامات الأداء (POBs)',
+        lblUpfrontPoint: 'الاعتراف في نقطة زمنية محددة (إعداد أولي / تسليم فوري)',
+        subPobSplit: 'يتطلب المعيار فصل التزامات الأداء المتميزة وتوزيع السعر عليها وفق سعر البيع المستقل.',
+        lblBillingMode: 'دورة إصدار الفواتير الضريبية (ZATCA)',
+        subBillingMode: 'تحدد تاريخ استحقاق ضريبة القيمة المضافة وفق نظام الزكاة مقابل توقيت الاعتراف المحاسبي.',
+        lblReportMonths: 'شهر الإقفال المالي للعرض الإجمالي',
+        kpiRecRev: 'الإيراد المعترف به (حتى تاريخه)',
+        kpiDefRev: 'التزام العقد (إيراد مؤجل)',
+        kpiVatPayable: 'إجمالي ضريبة ZATCA (15%)',
+        subVatDiff: 'ضريبة القيمة المضافة على الدفعات المفوترة',
+        jeHeading: 'القيود اليومية المحاسبية المعتمدة (لشهر الإقفال)',
+        tblHeader: 'جدول استحقاق وإهلاك الإيرادات الشهري الكامل',
+        btnExportCsv: 'تصدير كملف CSV',
+        btnPrint: 'طباعة / حفظ PDF',
+        ctaBannerTitle: 'احصل على نموذج الإكسل الشامل والماكرو الآلي المتكامل',
+        ctaBannerDesc: 'يتضمن تقييم الخطوات الخمس لـ IFRS 15، وجداول الترحيل متعددة العملات للإيرادات المؤجلة، وتوليد قيود اليومية المحاسبية والربط مع الفاتورة الإلكترونية المرحلة الثانية.',
+        ctaBtnText: 'تحميل النموذج الاحترافي ($29)',
+        monthLabel: 'الشهر'
+      }
+    };
+
+    function formatSAR(num) {
+      return 'SAR ' + Math.round(num).toLocaleString('en-US');
+    }
+
+    function updateSlider() {
+      const val = document.getElementById('upfrontRatio').value;
+      const contractVal = parseFloat(document.getElementById('contractValue').value) || 0;
+      const upfrontSAR = (contractVal * val) / 100;
+      
+      document.getElementById('upfrontPercentBadge').innerText = (currentLang === 'ar' ? 'فوري: ' : 'Upfront: ') + val + '%';
+      document.getElementById('upfrontAmountDisplay').innerText = formatSAR(upfrontSAR);
+    }
+
+    function updateCutoffLabel() {
+      const months = parseInt(document.getElementById('durationMonths').value) || 12;
+      const slider = document.getElementById('cutoffMonth');
+      if (parseInt(slider.value) > months) {
+        slider.value = months;
+      }
+      slider.max = months;
+      
+      const currentCutoff = parseInt(slider.value);
+      const startVal = document.getElementById('startDate').value;
+      const startDate = startVal ? new Date(startVal) : new Date();
+      const targetDate = new Date(startDate.getFullYear(), startDate.getMonth() + currentCutoff - 1, 1);
+      const monthStr = targetDate.toLocaleDateString(currentLang === 'ar' ? 'ar-SA' : 'en-US', { month: 'short', year: 'numeric' });
+      
+      document.getElementById('lblCutoffDisplay').innerText = (currentLang === 'ar' ? 'لقطة الإقفال: الشهر ' : 'Closing Snapshot: Month ') + currentCutoff;
+      document.getElementById('cutoffDateDisplay').innerText = monthStr;
+    }
+
+    let globalSchedule = [];
+
+    function calculateRevenue() {
+      const contractVal = Math.max(0, parseFloat(document.getElementById('contractValue').value) || 0);
+      const duration = Math.max(1, parseInt(document.getElementById('durationMonths').value) || 12);
+      const upfrontRatio = (parseFloat(document.getElementById('upfrontRatio').value) || 0) / 100;
+      const billingMode = document.getElementById('billingMode').value;
+      
+      const slider = document.getElementById('cutoffMonth');
+      if (parseInt(slider.max) !== duration) {
+        slider.max = duration;
+        if (parseInt(slider.value) > duration) slider.value = duration;
+      }
+      const cutoff = parseInt(slider.value);
+      updateCutoffLabel();
+
+      const upfrontTotal = contractVal * upfrontRatio;
+      const overTimeTotal = contractVal - upfrontTotal;
+      const monthlyOverTime = overTimeTotal / duration;
+
+      // Generate billing milestones per month
+      let billingSchedule = new Array(duration).fill(0);
+      if (billingMode === 'upfront_full') {
+        billingSchedule[0] = contractVal;
+      } else if (billingMode === 'semi_annual') {
+        billingSchedule[0] = contractVal / 2;
+        if (duration >= 6) {
+          billingSchedule[Math.min(6, duration - 1)] = contractVal / 2;
+        } else {
+          billingSchedule[0] = contractVal;
+        }
+      } else if (billingMode === 'quarterly') {
+        const quarterCount = Math.ceil(duration / 3);
+        const installment = contractVal / quarterCount;
+        for (let m = 0; m < duration; m += 3) {
+          billingSchedule[m] = installment;
+        }
+      } else if (billingMode === 'monthly') {
+        const monthlyBill = contractVal / duration;
+        for (let m = 0; m < duration; m++) {
+          billingSchedule[m] = monthlyBill;
+        }
+      }
+
+      // Build Monthly Ledger
+      globalSchedule = [];
+      let cumBilled = 0;
+      let cumRecognized = 0;
+
+      const startVal = document.getElementById('startDate').value;
+      const startDate = startVal ? new Date(startVal) : new Date();
+
+      const tbody = document.getElementById('tableBody');
+      tbody.innerHTML = '';
+
+      for (let i = 1; i <= duration; i++) {
+        const periodDate = new Date(startDate.getFullYear(), startDate.getMonth() + (i - 1), 1);
+        const periodName = periodDate.toLocaleDateString(currentLang === 'ar' ? 'ar-SA' : 'en-US', { month: 'short', year: 'numeric' });
+        
+        const billedThisMonth = billingSchedule[i - 1] || 0;
+        cumBilled += billedThisMonth;
+
+        const pointInTimeRev = (i === 1) ? upfrontTotal : 0;
+        const overTimeRev = monthlyOverTime;
+        const totalMonthRev = pointInTimeRev + overTimeRev;
+        cumRecognized += totalMonthRev;
+
+        const deferredRevEnd = Math.max(0, cumBilled - cumRecognized);
+        const vatBilled = billedThisMonth * 0.15;
+
+        globalSchedule.push({
+          month: i,
+          periodName: periodName,
+          billed: billedThisMonth,
+          pointInTime: pointInTimeRev,
+          overTime: overTimeRev,
+          totalRev: totalMonthRev,
+          cumRecognized: cumRecognized,
+          cumBilled: cumBilled,
+          deferredEnd: deferredRevEnd,
+          vatBilled: vatBilled
+        });
+
+        const isCutoff = (i === cutoff);
+        const row = document.createElement('tr');
+        row.className = isCutoff ? 'bg-emerald-50/70 font-bold border-l-4 border-brand-600' : 'hover:bg-slate-50';
+        
+        row.innerHTML = `
+          <td class="py-2.5 px-3">${(currentLang === 'ar' ? 'الشهر ' : 'M')}${i} <span class="text-[10px] text-slate-500 font-sans">(${periodName})</span></td>
+          <td class="py-2.5 px-3 text-right">${formatSAR(billedThisMonth)}</td>
+          <td class="py-2.5 px-3 text-right text-slate-600">${formatSAR(pointInTimeRev)}</td>
+          <td class="py-2.5 px-3 text-right text-slate-600">${formatSAR(overTimeRev)}</td>
+          <td class="py-2.5 px-3 text-right font-bold text-emerald-700">${formatSAR(totalMonthRev)}</td>
+          <td class="py-2.5 px-3 text-right font-bold text-amber-700">${formatSAR(deferredRevEnd)}</td>
+        `;
+        tbody.appendChild(row);
+      }
+
+      // Populate Snapshot KPIs
+      const snapshot = globalSchedule[cutoff - 1] || globalSchedule[0];
+      document.getElementById('valRecognizedRev').innerText = formatSAR(snapshot.cumRecognized);
+      document.getElementById('valDeferredRev').innerText = formatSAR(snapshot.deferredEnd);
+      
+      const pctRecognized = contractVal > 0 ? ((snapshot.cumRecognized / contractVal) * 100).toFixed(1) : 0;
+      document.getElementById('badgeRevPct').innerText = `${pctRecognized}% ${currentLang === 'ar' ? 'محقق' : 'Realized'}`;
+      
+      const totalVat = snapshot.cumBilled * 0.15;
+      document.getElementById('valVatBilled').innerText = formatSAR(totalVat);
+
+      // Journal Entries for the snapshot month
+      document.getElementById('jeMonthlyDr').innerText = formatSAR(snapshot.totalRev);
+      document.getElementById('jeMonthlyCr').innerText = formatSAR(snapshot.totalRev);
+    }
+
+    function toggleLanguage() {
+      currentLang = (currentLang === 'en') ? 'ar' : 'en';
+      document.body.dir = (currentLang === 'ar') ? 'rtl' : 'ltr';
+
+      const t = translations[currentLang];
+      document.getElementById('langLabel').innerText = t.langLabel;
+      document.getElementById('brandTitle').innerText = t.brandTitle;
+      document.getElementById('brandSubtitle').innerText = t.brandSubtitle;
+      document.getElementById('topPromoText').innerText = t.topPromoText;
+      document.getElementById('topCtaText').innerText = t.topCtaText;
+      document.getElementById('introHeading').innerText = t.introHeading;
+      document.getElementById('introDesc').innerText = t.introDesc;
+      document.getElementById('formHeader').innerText = t.formHeader;
+      document.getElementById('lblContractValue').innerText = t.lblContractValue;
+      document.getElementById('subContractValue').innerText = t.subContractValue;
+      document.getElementById('lblStartDate').innerText = t.lblStartDate;
+      document.getElementById('lblDuration').innerText = t.lblDuration;
+      document.getElementById('lblPobTitle').innerText = t.lblPobTitle;
+      document.getElementById('lblUpfrontPoint').innerText = t.lblUpfrontPoint;
+      document.getElementById('subPobSplit').innerText = t.subPobSplit;
+      document.getElementById('lblBillingMode').innerText = t.lblBillingMode;
+      document.getElementById('subBillingMode').innerText = t.subBillingMode;
+      document.getElementById('lblReportMonths').innerText = t.lblReportMonths;
+      document.getElementById('kpiRecRev').innerText = t.kpiRecRev;
+      document.getElementById('kpiDefRev').innerText = t.kpiDefRev;
+      document.getElementById('kpiVatPayable').innerText = t.kpiVatPayable;
+      document.getElementById('subVatDiff').innerText = t.subVatDiff;
+      document.getElementById('jeHeading').innerText = t.jeHeading;
+      document.getElementById('tblHeader').innerText = t.tblHeader;
+      document.getElementById('btnExportCsv').innerText = t.btnExportCsv;
+      document.getElementById('btnPrint').innerText = t.btnPrint;
+      document.getElementById('ctaBannerTitle').innerText = t.ctaBannerTitle;
+      document.getElementById('ctaBannerDesc').innerText = t.ctaBannerDesc;
+      document.getElementById('ctaBtnText').innerText = t.ctaBtnText;
+
+      updateSlider();
+      calculateRevenue();
+    }
+
+    function exportCSV() {
+      if (!globalSchedule || globalSchedule.length === 0) return;
+      let csvContent = 'data:text/csv;charset=utf-8,';
+      csvContent += 'Period,Period Name,Billed Amount (SAR),Point-in-Time Rev (SAR),Over-Time Rev (SAR),Total Recognized Rev (SAR),Cumulative Recognized (SAR),Deferred Revenue Liability (SAR),Output VAT 15% (SAR)\n';
+      
+      globalSchedule.forEach(item => {
+        csvContent += `${item.month},"${item.periodName}",${item.billed},${item.pointInTime},${item.overTime},${item.totalRev},${item.cumRecognized},${item.deferredEnd},${item.vatBilled}\n`;
+      });
+
+      const encodedUri = encodeURI(csvContent);
+      const link = document.createElement('a');
+      link.setAttribute('href', encodedUri);
+      link.setAttribute('download', 'IFRS15_Deferred_Revenue_Schedule_Saudi.csv');
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    // Initial calculation on load
+    window.onload = function() {
+      updateSlider();
+      calculateRevenue();
+    };
+  </script>
+</body>
+</html>
