@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Saudi Ajeer Temporary Work Permit & Contract Labor Cost Calculator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    [dir="rtl"] body, [dir="rtl"] { font-family: 'Cairo', sans-serif; }
+    .tab-active { border-color: #059669; color: #059669; background-color: #ecfdf5; }
+    @media print {
+      .no-print { display: none !important; }
+      .print-shadow { box-shadow: none !important; border: 1px solid #e5e7eb !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen">
+
+  <!-- Top Banner Sticky CTA -->
+  <div class="no-print sticky top-0 z-50 bg-emerald-900 text-white shadow-md text-xs sm:text-sm py-2 px-4">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span class="bg-emerald-500 text-slate-950 font-bold px-2 py-0.5 rounded text-[11px] uppercase tracking-wide">Pro B2B Tool</span>
+        <span data-i18n="bannerText">Need offline multi-project staffing sheets? Get the Automated Excel & VBA Master Template</span>
+      </div>
+      <a href="https://gumroad.com" target="_blank" rel="noopener" class="bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold px-3 py-1 rounded transition whitespace-nowrap shadow-sm text-xs">
+        <span data-i18n="bannerBtn">Get Template ($29)</span> &rarr;
+      </a>
+    </div>
+  </div>
+
+  <!-- Header Navigation -->
+  <header class="bg-white border-b border-slate-200 py-4 px-4 sm:px-6">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div>
+        <div class="flex items-center gap-2">
+          <div class="h-8 w-8 rounded-lg bg-emerald-600 flex items-center justify-center text-white font-black text-lg">A</div>
+          <h1 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight" data-i18n="appTitle">Saudi Ajeer & Temporary Labor Cost Calculator</h1>
+        </div>
+        <p class="text-xs text-slate-500 mt-0.5" data-i18n="appSub">Compliant with Qiwa Ajeer System, MHRSD regulations, GOSI & 15% ZATCA VAT</p>
+      </div>
+      <button id="langToggle" class="border border-slate-300 hover:border-slate-400 text-slate-700 font-semibold text-xs px-3 py-1.5 rounded-lg flex items-center gap-1.5 bg-slate-50 transition shadow-sm">
+        <span id="langLabel">العربية</span>
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"></path></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content Layout -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- Form Column -->
+      <div class="lg:col-span-7 space-y-6">
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 sm:p-6">
+          <h2 class="text-base font-bold text-slate-900 pb-3 border-b border-slate-100 flex items-center justify-between">
+            <span data-i18n="secContract">Contract & Staffing Parameters</span>
+            <span class="text-xs font-normal text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded" data-i18n="badgeMhrsd">MHRSD & Qiwa Rules</span>
+          </h2>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="lblSector">Industry Sector / Permit Scope</label>
+              <select id="sectorType" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none bg-white">
+                <option value="contracting" data-i18n="optCont">Construction & General Contracting (إعارة أجير)</option>
+                <option value="services" data-i18n="optServ">Corporate & Business Services</option>
+                <option value="hospitality" data-i18n="optHosp">Hospitality, Retail & Events (موسمي)</option>
+                <option value="healthcare" data-i18n="optHealth">Healthcare & Specialized Medical</option>
+                <option value="logistics" data-i18n="optLog">Logistics, Warehousing & Fleet</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="lblWorkers">Number of Leased Workers</label>
+              <input type="number" id="workerCount" min="1" max="500" value="5" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="lblDuration">Contract Duration (Months)</label>
+              <input type="number" id="contractMonths" min="1" max="24" value="6" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+              <span class="text-[11px] text-slate-400" data-i18n="hintMonths">Ajeer permits are issued in 1 to 12-month increments.</span>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="lblBaseWage">Monthly Base Salary per Worker (SAR)</label>
+              <input type="number" id="baseSalary" min="1000" step="100" value="3500" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="lblAllowances">Monthly Allowances (Housing + Transp.) (SAR)</label>
+              <input type="number" id="allowanceMonthly" min="0" step="50" value="1000" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="lblOvertime">Est. Monthly Overtime (Hours / Worker)</label>
+              <input type="number" id="overtimeHours" min="0" max="100" value="15" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+              <span class="text-[11px] text-slate-400" data-i18n="hintOvertime">Calculated at 150% standard hourly wage (Article 107).</span>
+            </div>
+          </div>
+
+          <h3 class="text-sm font-bold text-slate-900 pt-5 mt-5 border-t border-slate-100" data-i18n="secCompliance">Compliance, Platform & Markups</h3>
+          
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="lblAjeerFee">Qiwa Ajeer Monthly Notice Fee (SAR)</label>
+              <input type="number" id="ajeerMonthlyFee" min="0" step="5" value="165" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+              <span class="text-[11px] text-slate-400" data-i18n="hintAjeerFee">Official Qiwa document fee (~150-175 SAR/month).</span>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="lblGosiHazard">GOSI Hazard Coverage (Occupational Hazard %)</label>
+              <input type="number" id="gosiRate" min="0" max="10" step="0.1" value="2.0" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+              <span class="text-[11px] text-slate-400" data-i18n="hintGosi">Standard Saudi GOSI hazard premium is 2.0%.</span>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="lblInsurance">Monthly Insurance & Medical CHI (SAR/mo)</label>
+              <input type="number" id="insuranceMonthly" min="0" step="25" value="125" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="lblAgencyMarkup">Provider Admin Overhead & Profit Margin (%)</label>
+              <input type="number" id="agencyMarkup" min="0" max="100" step="0.5" value="18.0" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+            </div>
+          </div>
+
+          <div class="mt-4 p-3 bg-slate-50 border border-slate-200 rounded-lg flex items-center justify-between text-xs">
+            <div class="flex items-center gap-2">
+              <input type="checkbox" id="includeVat" checked class="rounded text-emerald-600 focus:ring-emerald-500 w-4 h-4">
+              <label for="includeVat" class="font-medium text-slate-700" data-i18n="lblApplyVat">Apply Saudi Standard 15% VAT on Commercial Invoicing</label>
+            </div>
+            <span class="font-bold text-slate-900">15% ZATCA</span>
+          </div>
+        </div>
+
+        <!-- Action Controls -->
+        <div class="flex flex-wrap gap-3 no-print">
+          <button id="printSummary" class="px-4 py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold rounded-lg shadow-sm flex items-center gap-2 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+            <span data-i18n="btnPrint">Print / Save Formal PDF</span>
+          </button>
+          <button id="exportCsv" class="px-4 py-2 border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold rounded-lg shadow-sm flex items-center gap-2 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+            <span data-i18n="btnCsv">Export Billing CSV</span>
+          </button>
+          <button id="resetForm" class="px-3 py-2 text-slate-500 hover:text-slate-800 text-xs font-medium ml-auto transition" data-i18n="btnReset">Reset Defaults</button>
+        </div>
+      </div>
+
+      <!-- Summary / Outputs Column -->
+      <div class="lg:col-span-5 space-y-6">
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 sm:p-6 print-shadow">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+            <h2 class="text-base font-bold text-slate-900" data-i18n="secSummary">Quotation & Cost Breakdown</h2>
+            <span class="text-[11px] font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded" id="workersSummaryBadge">5 Workers &bull; 6 Mo</span>
+          </div>
+
+          <!-- Big Figures -->
+          <div class="grid grid-cols-2 gap-3 my-4">
+            <div class="p-3 bg-emerald-50 border border-emerald-100 rounded-lg">
+              <p class="text-[11px] text-emerald-800 font-semibold uppercase tracking-wider" data-i18n="cardMonthlyInvoice">Monthly Total Invoice</p>
+              <p class="text-xl font-black text-emerald-950 mt-1" id="displayMonthlyInvoice">SAR 0.00</p>
+              <p class="text-[10px] text-emerald-700 mt-0.5" data-i18n="cardInclVat">Includes Margin & 15% VAT</p>
+            </div>
+            <div class="p-3 bg-slate-900 text-white rounded-lg">
+              <p class="text-[11px] text-slate-400 font-medium uppercase tracking-wider" data-i18n="cardGrandTotal">Full Contract Value</p>
+              <p class="text-xl font-black text-amber-400 mt-1" id="displayGrandTotal">SAR 0.00</p>
+              <p class="text-[10px] text-slate-400 mt-0.5" id="displayTermSubtitle">6-Month Total</p>
+            </div>
+          </div>
+
+          <!-- Line Item Audit Table -->
+          <div class="space-y-2.5 text-xs border-t border-slate-100 pt-3 text-slate-600">
+            <div class="flex justify-between py-1">
+              <span data-i18n="liBaseSalary">Base Wage Subtotal (per worker):</span>
+              <span class="font-semibold text-slate-800" id="liBase">SAR 0.00</span>
+            </div>
+            <div class="flex justify-between py-1">
+              <span data-i18n="liAllowances">Housing & Transport Allowance:</span>
+              <span class="font-semibold text-slate-800" id="liAllowance">SAR 0.00</span>
+            </div>
+            <div class="flex justify-between py-1">
+              <span data-i18n="liOvertime">Estimated Overtime (1.5x rate):</span>
+              <span class="font-semibold text-slate-800" id="liOvertime">SAR 0.00</span>
+            </div>
+            <div class="flex justify-between py-1 text-emerald-800 font-medium bg-emerald-50/50 px-2 rounded">
+              <span data-i18n="liAjeerFee">Qiwa Ajeer Notice Document Fee:</span>
+              <span class="font-bold" id="liAjeer">SAR 0.00</span>
+            </div>
+            <div class="flex justify-between py-1">
+              <span data-i18n="liGosiInsurance">GOSI Hazard & Health Insurance:</span>
+              <span class="font-semibold text-slate-800" id="liGosiIns">SAR 0.00</span>
+            </div>
+            <div class="flex justify-between py-1 border-t border-slate-200 font-bold text-slate-900 pt-2">
+              <span data-i18n="liDirectCost">Net Monthly Direct Cost (per worker):</span>
+              <span id="liDirectCost">SAR 0.00</span>
+            </div>
+            <div class="flex justify-between py-1 text-slate-700">
+              <span data-i18n="liAgencyMarkup">Provider Management Margin:</span>
+              <span class="font-semibold text-emerald-600" id="liMarkup">SAR 0.00</span>
+            </div>
+            <div class="flex justify-between py-1 font-bold text-slate-900">
+              <span data-i18n="liBillRateWorker">Monthly Bill Rate (excl. VAT / worker):</span>
+              <span id="liBillRate">SAR 0.00</span>
+            </div>
+            <div class="flex justify-between py-1 text-slate-500">
+              <span data-i18n="liVatAmount">Monthly ZATCA VAT (15%):</span>
+              <span class="font-semibold text-slate-700" id="liVat">SAR 0.00</span>
+            </div>
+          </div>
+
+          <!-- Saudization / Nitaqat Advisory Card -->
+          <div class="mt-4 p-3 bg-blue-50 border border-blue-200 rounded-lg text-xs text-blue-900">
+            <div class="flex items-center gap-1.5 font-bold mb-1">
+              <svg class="w-4 h-4 text-blue-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+              <span data-i18n="saudizationNoticeTitle">Qiwa Ajeer Saudization & Nitaqat Impact</span>
+            </div>
+            <p class="text-[11px] leading-relaxed text-blue-800" data-i18n="saudizationNoticeText">
+              Under Saudi MHRSD regulations, workers loaned via Ajeer contracting permits count toward the headcount of the borrowing establishment for inspection and compliance if loan duration exceeds statutory thresholds, while payroll remains documented on Qiwa.
+            </p>
+          </div>
+
+          <!-- Gumroad Up-Sell Card inside Summary -->
+          <div class="mt-4 bg-gradient-to-br from-amber-50 to-orange-50 border border-amber-200 rounded-lg p-3.5 no-print">
+            <div class="flex items-center justify-between">
+              <div>
+                <h4 class="text-xs font-bold text-amber-900" data-i18n="upsellTitle">Need Automated Staffing & Payroll Invoicing?</h4>
+                <p class="text-[11px] text-amber-800 mt-0.5" data-i18n="upsellDesc">Get our complete Excel & VBA Multi-Client Labor Master Template ($29).</p>
+              </div>
+              <a href="https://gumroad.com" target="_blank" rel="noopener" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-3 py-1.5 rounded text-xs transition shadow-sm whitespace-nowrap ml-2" data-i18n="upsellBtn">
+                Get Now
+              </a>
+            </div>
+          </div>
+
+          <!-- Visible Legal Disclaimer -->
+          <div class="mt-4 pt-3 border-t border-slate-200 text-[10px] text-slate-400 leading-normal" data-i18n="disclaimerText">
+            <strong>Notice:</strong> Calculations generated by this tool are operational estimates based on prevailing MHRSD, Qiwa, and ZATCA guidelines. Actual monthly bills are subject to specific commercial agreements, shifting Qiwa platform tariff tiers, worker job titles, and bilateral contractual covenants.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SEO Comprehensive Guide & FAQ (800+ Words) -->
+    <section class="mt-12 bg-white rounded-xl shadow-sm border border-slate-200 p-6 sm:p-8 space-y-8 no-print">
+      <div>
+        <h2 class="text-xl sm:text-2xl font-black text-slate-900 mb-4" data-i18n="guideTitle">Comprehensive Guide to Saudi Ajeer Contracts, Temporary Labor Permits & Statutory Cost Modeling</h2>
+        <p class="text-sm text-slate-600 leading-relaxed" data-i18n="guideP1">
+          In the Kingdom of Saudi Arabia, outsourcing manpower, sharing expatriate employees, and mobilizing seasonal staffing are strictly governed by the Ministry of Human Resources and Social Development (MHRSD) through the <strong>Qiwa Ajeer platform</strong>. Designed to curb illegal informal subcontracting (Tasattur) and regulate labor supply, Ajeer permits provide the legal framework under <em>Saudi Labor Law Article 39</em> for an organization to lease, borrow, or contract labor from another licensed commercial establishment without transferring full permanent sponsorship (Kafala). Understanding the holistic financial and compliance structure of an Ajeer engagement is critical for financial controllers, procurement directors, and HR operations.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="p-4 rounded-lg bg-slate-50 border border-slate-200">
+          <h3 class="text-sm font-bold text-slate-900 mb-2" data-i18n="hKeyCostComponents">Primary Cost Components of Ajeer Manpower Supply</h3>
+          <ul class="text-xs text-slate-600 space-y-2 list-disc list-inside leading-relaxed">
+            <li><strong class="text-slate-800">Base Wage & Living Allowances:</strong> Direct contract salaries, housing allowances (commonly 25% of basic salary or company provided), and local transportation.</li>
+            <li><strong class="text-slate-800">Qiwa Ajeer Document Fee:</strong> The statutory notice authorization fee charged by Qiwa per worker, typically running between SAR 150 to SAR 175 per calendar month depending on agreement classification.</li>
+            <li><strong class="text-slate-800">GOSI Occupational Hazards:</strong> Mandatory 2% contributory payment to the General Organization for Social Insurance (GOSI) covering occupational injuries and hazards.</li>
+            <li><strong class="text-slate-800">Mandatory CHI Health Insurance:</strong> Minimum Council of Cooperative Health Insurance (CHI) coverage allocated on an amortized monthly basis per deployed headcount.</li>
+            <li><strong class="text-slate-800">Overtime Calculations (Article 107):</strong> Premium pay mandated at 100% of standard hourly base plus 50% extra (1.5x) for work surpassing 48 standard weekly hours.</li>
+            <li><strong class="text-slate-800">Agency Administration & Margin:</strong> Commercial provider markup spanning recruitment recovery, visa amortizations, and risk buffers.</li>
+            <li><strong class="text-slate-800">ZATCA Standard VAT (15%):</strong> Mandatory value-added tax applied to the total gross invoice value for business-to-business labor supply.</li>
+          </ul>
+        </div>
+
+        <div class="p-4 rounded-lg bg-slate-50 border border-slate-200">
+          <h3 class="text-sm font-bold text-slate-900 mb-2" data-i18n="hFormulaStructure">Mathematical Formula Breakdown</h3>
+          <div class="text-xs text-slate-700 font-mono space-y-1.5 bg-white p-3 rounded border border-slate-200">
+            <p><strong>Overtime Hourly Rate</strong> = (Base Salary / 240 hrs) &times; 1.5</p>
+            <p><strong>Direct Labor Cost</strong> = Base Wage + Allowance + Overtime Cost</p>
+            <p><strong>Compliance Cost</strong> = Ajeer Fee + (Base Wage &times; GOSI%) + Insurance</p>
+            <p><strong>Unit Cost to Provider</strong> = Direct Labor + Compliance Cost</p>
+            <p><strong>Unit Bill Rate (Excl. VAT)</strong> = Unit Cost &times; (1 + Margin%)</p>
+            <p><strong>Total Monthly Invoice</strong> = (Unit Bill Rate &times; Headcount) &times; 1.15</p>
+            <p><strong>Full Contract Value</strong> = Monthly Invoice &times; Duration (Months)</p>
+          </div>
+          <p class="text-xs text-slate-500 mt-2" data-i18n="formulaNote">The 240 hours divisor reflects the statutory 8-hour workday over 30 days pursuant to official MHRSD interpretations for overtime standard calculations.</p>
+        </div>
+      </div>
+
+      <div>
+        <h3 class="text-base font-bold text-slate-900 mb-3" data-i18n="hLegalFramework">Qiwa Compliance, Ajeer Permit Types & Nitaqat Rules</h3>
+        <p class="text-xs text-slate-600 leading-relaxed mb-3" data-i18n="guideLegalP1">
+          Ajeer accommodates distinct business models within the Kingdom: <strong>Labor Loaning (إعارة أجير)</strong> between entities in the same corporate group or authorized sectors (like contracting and healthcare), <strong>Direct Contracting Services</strong> for sub-contractor arrangements on client work sites, and <strong>Seasonal/Temporary Event Permits</strong> utilized for temporary surges like Hajj, Riyadh Season, or exhibition projects. An expatriate employee cannot legally commence physical work at a third-party establishment without an active, validated Ajeer notice printed and presented upon labor inspection.
+        </p>
+        <p class="text-xs text-slate-600 leading-relaxed" data-i18n="guideLegalP2">
+          Crucially, organizations must monitor their <em>Nitaqat (Saudization)</em> tiers before requesting or accepting Ajeer transfers. Both the lending establishment (المنشأة المعيرة) and receiving entity (المنشأة المستعيرة) must maintain a Green or Platinum Nitaqat rating, hold valid Commercial Registrations (CR), and have compliant Wage Protection System (WPS / Mudad) records. If a lending company falls into Red or Yellow tiers, Qiwa automatically revokes the permit renewal privileges.
+        </p>
+      </div>
+
+      <!-- Detailed FAQ Section -->
+      <div class="border-t border-slate-200 pt-6">
+        <h3 class="text-lg font-bold text-slate-900 mb-4" data-i18n="faqTitle">Frequently Asked Questions (FAQ)</h3>
+        
+        <div class="space-y-4 text-xs">
+          <div class="p-3.5 bg-slate-50 rounded-lg border border-slate-200">
+            <p class="font-bold text-slate-900" data-i18n="faq1Q">Who is responsible for paying the worker's base salary and GOSI?</p>
+            <p class="text-slate-600 mt-1 leading-relaxed" data-i18n="faq1A">Under Saudi Labor regulations, the primary sponsor (lending employer) remains legally bound to pay the worker's salary through the Wage Protection System (WPS/Mudad) and settle official monthly GOSI contributions. The host entity reimburses these direct payroll and statutory charges through the commercial monthly contract invoice.</p>
+          </div>
+
+          <div class="p-3.5 bg-slate-50 rounded-lg border border-slate-200">
+            <p class="font-bold text-slate-900" data-i18n="faq2Q">Is VAT applicable to Ajeer subcontracted labor invoices?</p>
+            <p class="text-slate-600 mt-1 leading-relaxed" data-i18n="faq2A">Yes. According to the Zakat, Tax and Customs Authority (ZATCA), the provision of contracted labor and personnel leasing constitutes a taxable supply of commercial services subject to the standard 15% VAT rate, which must be clearly declared on compliant ZATCA Phase 2 e-invoices.</p>
+          </div>
+
+          <div class="p-3.5 bg-slate-50 rounded-lg border border-slate-200">
+            <p class="font-bold text-slate-900" data-i18n="faq3Q">What is the maximum allowed duration for an Ajeer loan contract?</p>
+            <p class="text-slate-600 mt-1 leading-relaxed" data-i18n="faq3A">Standard Ajeer permits are issued for periods varying between 1 and 12 months. Most permits can be renewed sequentially provided both companies remain in satisfactory Nitaqat tiers and do not exceed statutory quota limits (normally capped at 20% to 30% of total workforce depending on commercial activity).</p>
+          </div>
+
+          <div class="p-3.5 bg-slate-50 rounded-lg border border-slate-200">
+            <p class="font-bold text-slate-900" data-i18n="faq4Q">What are the penalties for working at another site without an Ajeer permit?</p>
+            <p class="text-slate-600 mt-1 leading-relaxed" data-i18n="faq4A">Violating Article 39 of the Saudi Labor Law by employing third-party expatriates without an active Ajeer notice incurs severe penalties from MHRSD labor inspectors. Fines can reach SAR 20,000 to SAR 50,000 per unauthorized worker, coupled with potential suspension of Qiwa recruitment services for the host firm.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200 bg-white py-6 mt-12 text-center text-xs text-slate-500">
+    <div class="max-w-7xl mx-auto px-4">
+      <p>&copy; <span id="currentYear"></span> Saudi B2B Operations Engine &bull; Qiwa, MHRSD & ZATCA Aligned Modeling</p>
+    </div>
+  </footer>
+
+  <!-- Calculation & Bilingual Logic Script -->
+  <script>
+    const translations = {
+      en: {
+        bannerText: "Need offline multi-project staffing sheets? Get the Automated Excel & VBA Master Template",
+        bannerBtn: "Get Template ($29)",
+        appTitle: "Saudi Ajeer & Temporary Labor Cost Calculator",
+        appSub: "Compliant with Qiwa Ajeer System, MHRSD regulations, GOSI & 15% ZATCA VAT",
+        secContract: "Contract & Staffing Parameters",
+        badgeMhrsd: "MHRSD & Qiwa Rules",
+        lblSector: "Industry Sector / Permit Scope",
+        optCont: "Construction & General Contracting (إعارة أجير)",
+        optServ: "Corporate & Business Services",
+        optHosp: "Hospitality, Retail & Events (موسمي)",
+        optHealth: "Healthcare & Specialized Medical",
+        optLog: "Logistics, Warehousing & Fleet",
+        lblWorkers: "Number of Leased Workers",
+        lblDuration: "Contract Duration (Months)",
+        hintMonths: "Ajeer permits are issued in 1 to 12-month increments.",
+        lblBaseWage: "Monthly Base Salary per Worker (SAR)",
+        lblAllowances: "Monthly Allowances (Housing + Transp.) (SAR)",
+        lblOvertime: "Est. Monthly Overtime (Hours / Worker)",
+        hintOvertime: "Calculated at 150% standard hourly wage (Article 107).",
+        secCompliance: "Compliance, Platform & Markups",
+        lblAjeerFee: "Qiwa Ajeer Monthly Notice Fee (SAR)",
+        hintAjeerFee: "Official Qiwa document fee (~150-175 SAR/month).",
+        lblGosiHazard: "GOSI Hazard Coverage (Occupational Hazard %)",
+        hintGosi: "Standard Saudi GOSI hazard premium is 2.0%.",
+        lblInsurance: "Monthly Insurance & Medical CHI (SAR/mo)",
+        lblAgencyMarkup: "Provider Admin Overhead & Profit Margin (%)",
+        lblApplyVat: "Apply Saudi Standard 15% VAT on Commercial Invoicing",
+        btnPrint: "Print / Save Formal PDF",
+        btnCsv: "Export Billing CSV",
+        btnReset: "Reset Defaults",
+        secSummary: "Quotation & Cost Breakdown",
+        cardMonthlyInvoice: "Monthly Total Invoice",
+        cardInclVat: "Includes Margin & 15% VAT",
+        cardGrandTotal: "Full Contract Value",
+        liBaseSalary: "Base Wage Subtotal (per worker):",
+        liAllowances: "Housing & Transport Allowance:",
+        liOvertime: "Estimated Overtime (1.5x rate):",
+        liAjeerFee: "Qiwa Ajeer Notice Document Fee:",
+        liGosiInsurance: "GOSI Hazard & Health Insurance:",
+        liDirectCost: "Net Monthly Direct Cost (per worker):",
+        liAgencyMarkup: "Provider Management Margin:",
+        liBillRateWorker: "Monthly Bill Rate (excl. VAT / worker):",
+        liVatAmount: "Monthly ZATCA VAT (15%):",
+        saudizationNoticeTitle: "Qiwa Ajeer Saudization & Nitaqat Impact",
+        saudizationNoticeText: "Under Saudi MHRSD regulations, workers loaned via Ajeer contracting permits count toward the headcount of the borrowing establishment for inspection and compliance if loan duration exceeds statutory thresholds, while payroll remains documented on Qiwa.",
+        upsellTitle: "Need Automated Staffing & Payroll Invoicing?",
+        upsellDesc: "Get our complete Excel & VBA Multi-Client Labor Master Template ($29).",
+        upsellBtn: "Get Now",
+        disclaimerText: "Notice: Calculations generated by this tool are operational estimates based on prevailing MHRSD, Qiwa, and ZATCA guidelines. Actual monthly bills are subject to specific commercial agreements, shifting Qiwa platform tariff tiers, worker job titles, and bilateral contractual covenants.",
+        guideTitle: "Comprehensive Guide to Saudi Ajeer Contracts, Temporary Labor Permits & Statutory Cost Modeling",
+        guideP1: "In the Kingdom of Saudi Arabia, outsourcing manpower, sharing expatriate employees, and mobilizing seasonal staffing are strictly governed by the Ministry of Human Resources and Social Development (MHRSD) through the Qiwa Ajeer platform. Designed to curb illegal informal subcontracting (Tasattur) and regulate labor supply, Ajeer permits provide the legal framework under Saudi Labor Law Article 39 for an organization to lease, borrow, or contract labor from another licensed commercial establishment without transferring full permanent sponsorship (Kafala). Understanding the holistic financial and compliance structure of an Ajeer engagement is critical for financial controllers, procurement directors, and HR operations.",
+        hKeyCostComponents: "Primary Cost Components of Ajeer Manpower Supply",
+        hFormulaStructure: "Mathematical Formula Breakdown",
+        formulaNote: "The 240 hours divisor reflects the statutory 8-hour workday over 30 days pursuant to official MHRSD interpretations for overtime standard calculations.",
+        hLegalFramework: "Qiwa Compliance, Ajeer Permit Types & Nitaqat Rules",
+        guideLegalP1: "Ajeer accommodates distinct business models within the Kingdom: Labor Loaning (إعارة أجير) between entities in the same corporate group or authorized sectors (like contracting and healthcare), Direct Contracting Services for sub-contractor arrangements on client work sites, and Seasonal/Temporary Event Permits utilized for temporary surges like Hajj, Riyadh Season, or exhibition projects. An expatriate employee cannot legally commence physical work at a third-party establishment without an active, validated Ajeer notice printed and presented upon labor inspection.",
+        guideLegalP2: "Crucially, organizations must monitor their Nitaqat (Saudization) tiers before requesting or accepting Ajeer transfers. Both the lending establishment (المنشأة المعيرة) and receiving entity (المنشأة المستعيرة) must maintain a Green or Platinum Nitaqat rating, hold valid Commercial Registrations (CR), and have compliant Wage Protection System (WPS / Mudad) records. If a lending company falls into Red or Yellow tiers, Qiwa automatically revokes the permit renewal privileges.",
+        faqTitle: "Frequently Asked Questions (FAQ)",
+        faq1Q: "Who is responsible for paying the worker's base salary and GOSI?",
+        faq1A: "Under Saudi Labor regulations, the primary sponsor (lending employer) remains legally bound to pay the worker's salary through the Wage Protection System (WPS/Mudad) and settle official monthly GOSI contributions. The host entity reimburses these direct payroll and statutory charges through the commercial monthly contract invoice.",
+        faq2Q: "Is VAT applicable to Ajeer subcontracted labor invoices?",
+        faq2A: "Yes. According to the Zakat, Tax and Customs Authority (ZATCA), the provision of contracted labor and personnel leasing constitutes a taxable supply of commercial services subject to the standard 15% VAT rate, which must be clearly declared on compliant ZATCA Phase 2 e-invoices.",
+        faq3Q: "What is the maximum allowed duration for an Ajeer loan contract?",
+        faq3A: "Standard Ajeer permits are issued for periods varying between 1 and 12 months. Most permits can be renewed sequentially provided both companies remain in satisfactory Nitaqat tiers and do not exceed statutory quota limits (normally capped at 20% to 30% of total workforce depending on commercial activity).",
+        faq4Q: "What are the penalties for working at another site without an Ajeer permit?",
+        faq4A: "Violating Article 39 of the Saudi Labor Law by employing third-party expatriates without an active Ajeer notice incurs severe penalties from MHRSD labor inspectors. Fines can reach SAR 20,000 to SAR 50,000 per unauthorized worker, coupled with potential suspension of Qiwa recruitment services for the host firm."
+      },
+      ar: {
+        bannerText: "هل تحتاج لجداول احتساب متعددة المشاريع أوفلاين؟ احصل على نموذج إكسل وVBA الاحترافي الكامل",
+        bannerBtn: "احصل على القالب ($29)",
+        appTitle: "حاسبة تكاليف عقود وتصاريح منصة أجير وتأجير العمالة المؤقتة",
+        appSub: "متوافقة مع منصة قوى (أجير)، أنظمة وزارة الموارد البشرية، التأمينات وضريبة القيمة المضافة 15%",
+        secContract: "معايير العقد والكوادر المستأجرة",
+        badgeMhrsd: "أنظمة قوى والموارد البشرية",
+        lblSector: "القطاع الاقتصادي / نطاق التصريح",
+        optCont: "المقاولات العامة والإنشاءات (إعارة أجير)",
+        optServ: "الخدمات المساندة وقطاع الأعمال",
+        optHosp: "الضيافة والفعاليات والتجزئة (موسمي)",
+        optHealth: "الرعاية الصحية والكوادر الطبية",
+        optLog: "النقل وسلاسل الإمداد والمستودعات",
+        lblWorkers: "عدد العمالة المستعارة / المؤجرة",
+        lblDuration: "مدة العقد (بالأشهر)",
+        hintMonths: "تصدر تصاريح أجير بفترات تتراوح من شهر حتى 12 شهراً.",
+        lblBaseWage: "الراتب الأساسي الشهري للعامل (ر.س)",
+        lblAllowances: "البدلات الشهرية (سكن + نقل) (ر.س)",
+        lblOvertime: "ساعات العمل الإضافي التقديرية (شهرياً/عامل)",
+        hintOvertime: "تحتسب بنسبة 150% من الأجر الأساسي للساعة (مادة 107).",
+        secCompliance: "الامتثال، رسوم المنصة والهامش الربحي",
+        lblAjeerFee: "رسوم إشعار منصة قوى أجير شهرياً (ر.س)",
+        hintAjeerFee: "رسوم توثيق الإشعار عبر قوى (~150 إلى 175 ر.س شهرياً).",
+        lblGosiHazard: "نسبة المخاطر المهنية بالتأمينات الاجتماعية (%)",
+        hintGosi: "اشتراك فرع الأخطار المهنية المعتمد بالتأمينات 2.0%.",
+        lblInsurance: "التأمين الصحي ومجلس الضمان (شهرياً/عامل)",
+        lblAgencyMarkup: "هامش الإدارة والأرباح للجهة المؤجرة (%)",
+        lblApplyVat: "تطبيق ضريبة القيمة المضافة 15% على الفاتورة التجارية",
+        btnPrint: "طباعة / حفظ تقرير رسمي PDF",
+        btnCsv: "تصدير الفاتورة إلى CSV",
+        btnReset: "إعادة الضبط",
+        secSummary: "ملخص عرض السعر وتفصيل التكاليف",
+        cardMonthlyInvoice: "إجمالي الفاتورة الشهرية",
+        cardInclVat: "شاملة الهامش والضريبة 15%",
+        cardGrandTotal: "إجمالي قيمة العقد الكاملة",
+        liBaseSalary: "إجمالي الراتب الأساسي (للعامل الواحد):",
+        liAllowances: "بدل السكن والمواصلات:",
+        liOvertime: "الأجر الإضافي التقديري (1.5x):",
+        liAjeerFee: "رسوم إشعار أجير قوى شهرياً:",
+        liGosiInsurance: "الأخطار المهنية والتأمين الطبي:",
+        liDirectCost: "صافي التكلفة المباشرة شهرياً (للعامل):",
+        liAgencyMarkup: "هامش الإدارة والمخاطر:",
+        liBillRateWorker: "سعر الفوترة الشهري للعامل (غير شامل الضريبة):",
+        liVatAmount: "ضريبة القيمة المضافة شهرياً (15%):",
+        saudizationNoticeTitle: "تأثير إشعار أجير على نسب التوطين ونطاقات",
+        saudizationNoticeText: "وفقاً للائحة التنفيذية لوزارة الموارد البشرية، فإن العمالة المعارة عبر عقود خدمات أجير تُحتسب في حساب التوطين والرقابة التفتيشية للمنشأة المستفيدة بعد تجاوز المدد المحددة، مع بقاء التزام حماية الأجور والرواتب مسجلاً عبر قوى.",
+        upsellTitle: "هل تدير فوترة متعددة المقاولين وكشوف أجور دورية؟",
+        upsellDesc: "احصل على قالب الإكسل المتقدم المؤتمت كلياً مع أكواد VBA لحسابات التكلفة والفوترة ($29).",
+        upsellBtn: "شراء الآن",
+        disclaimerText: "إخلاء مسؤولية: الحسابات الواردة هي مخرجات تقديرية مبنية على لوائح وزارة الموارد البشرية ومنصة قوى وهيئة الزكاة والضريبة والجمارك. تخضع الفواتير الرسمية للاتفاقيات الموقعة وتصنيفات المهن المعارة لدى منصة قوى.",
+        guideTitle: "الدليل الشامل لعقود منصة أجير، تصاريح العمل المؤقت وهيكلة التكاليف التعاقدية في السعودية",
+        guideP1: "تعتبر إعارة وتأجير الكوادر البشرية ونقل الخدمات المؤقتة في المملكة العربية السعودية من العمليات الخاضعة لإشراف تنظيمي صارم من وزارة الموارد البشرية والتنمية الاجتماعية عبر منصة قوى (نظام أجير). أُنشئ نظام أجير لتمكين المنشآت من الاستفادة من العمالة الفائضة وتفادي التستر التجاري ومخالفات المادة 39 من نظام العمل السعودي دون الحاجة لنقل الكفالة بصفة دائمة. ويعد استيعاب عناصر التكلفة المباشرة وغير المباشرة ركيزة أساسية لمديري المشتريات، المديرين الماليين وفرق الموارد البشرية.",
+        hKeyCostComponents: "عناصر التكلفة الأساسية في عقود إعارة العمالة (أجير)",
+        hFormulaStructure: "المعادلات الحسابية لتسعير وتكاليف عقود العمالة",
+        formulaNote: "معدل قسمة الـ 240 ساعة يمثل 8 ساعات عمل يومياً على مدار 30 يوماً حسب التطبيقات المعيارية للمادة 107 من نظام العمل السعودي.",
+        hLegalFramework: "الامتثال لمنصة قوى، أنواع تصاريح أجير واشتراطات نطاقات",
+        guideLegalP1: "تشمل منصة أجير نماذج عمل متنوعة: إعارة العمالة بين المنشآت في الأنشطة المتماثلة، عقود الخدمات المباشرة للمقاولين داخل مواقع العملاء، وتصاريح العمل المؤقت والموسمي في الفعاليات ومواسم الحج والعمرة. ويُحظر نظاماً تواجد أي عامل وافد بمقر منشأة أخرى دون حمل تصريح إشعار أجير ساري المفعول تفادياً للغرامات.",
+        guideLegalP2: "يجب على المنشأة المعيرة والمنشأة المستعيرة البقاء ضمن النطاق الأخضر أو البلاتيني في برنامج نطاقات، وتوثيق سجلات حماية الأجور في منصة مُدد. إذا انخفض تصنيف المنشأة إلى النطاق الأحمر أو الأصفر تفقد حق إصدار وتجديد إشعارات أجير بصورة آلية عبر قوى.",
+        faqTitle: "الأسئلة الشائعة حول منصة أجير وتأجير الكوادر",
+        faq1Q: "من الملزم نظاماً بسداد أجر العامل واشتراكات التأمينات؟",
+        faq1A: "تظل المنشأة الأساسية (المعيرة/الكفيل) مسؤولة قانوناً عن صرف رواتب العمالة عبر نظام حماية الأجور (مُدد) ودفع فواتير التأمينات الاجتماعية (GOSI)، بينما تقوم المنشأة المستفيدة بسداد إجمالي التكاليف والهامش المتفق عليه بموجب فواتير شهرية تعاقدية.",
+        faq2Q: "هل تُفرض ضريبة القيمة المضافة 15% على فواتير إعارة العمالة؟",
+        faq2A: "نعم، تُعد خدمات توفير وتأجير العمالة المؤقتة توريداً لخدمات خاضعة لضريبة القيمة المضافة بالنسبة الأساسية 15% وتلتزم المنشأة المزودة بإصدار فواتير إلكترونية معتمدة عبر منظومة (فاتورة / زاتكا).",
+        faq3Q: "ما هو الحد الأقصى لمدة تصريح أجير بين الشركات؟",
+        faq3A: "تصدر تصاريح إعارة أجير لمدد تبدأ من شهر وتصل إلى 12 شهراً قابلة للتجديد، شريطة عدم تجاوز النسب القصوى المصرح بها للعمالة المعارة بالمنشأة وفق اشتراطات وزارة الموارد البشرية.",
+        faq4Q: "ما هي عقوبة تشغيل عمالة تابعة لشركة أخرى دون تصريح أجير؟",
+        faq4A: "يُعتبر العمل دون إشعار أجير مخالفة صريحة للمادة 39 من نظام العمل السعودي وتصل العقوبات إلى غرامات مالية تتراوح بين 20,000 و50,000 ريال عن كل عامل مخالف، إلى جانب إيقاف خدمات الاستقدام عن المنشأة المخالفة."
+      }
+    };
+
+    let currentLang = 'en';
+
+    function updateLanguage(lang) {
+      currentLang = lang;
+      const htmlTag = document.documentElement;
+      htmlTag.setAttribute('lang', lang);
+      htmlTag.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
+      
+      document.getElementById('langLabel').textContent = lang === 'ar' ? 'English' : 'العربية';
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (translations[lang][key]) {
+          el.textContent = translations[lang][key];
+        }
+      });
+
+      calculateLabor();
+    }
+
+    document.getElementById('langToggle').addEventListener('click', () => {
+      updateLanguage(currentLang === 'en' ? 'ar' : 'en');
+    });
+
+    // Calculation Engine
+    function formatSAR(val) {
+      return 'SAR ' + Number(val).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function calculateLabor() {
+      const workerCount = Math.max(1, parseInt(document.getElementById('workerCount').value) || 1);
+      const months = Math.max(1, parseInt(document.getElementById('contractMonths').value) || 1);
+      const baseSalary = Math.max(0, parseFloat(document.getElementById('baseSalary').value) || 0);
+      const allowances = Math.max(0, parseFloat(document.getElementById('allowanceMonthly').value) || 0);
+      const otHours = Math.max(0, parseFloat(document.getElementById('overtimeHours').value) || 0);
+      const ajeerFee = Math.max(0, parseFloat(document.getElementById('ajeerMonthlyFee').value) || 0);
+      const gosiRate = Math.max(0, parseFloat(document.getElementById('gosiRate').value) || 0) / 100;
+      const insuranceMonthly = Math.max(0, parseFloat(document.getElementById('insuranceMonthly').value) || 0);
+      const markupRate = Math.max(0, parseFloat(document.getElementById('agencyMarkup').value) || 0) / 100;
+      const includeVat = document.getElementById('includeVat').checked;
+
+      // Overtime Rate: Base Salary / 240 hrs standard * 1.5
+      const hourlyRate = baseSalary > 0 ? (baseSalary / 240) : 0;
+      const otMonthlyCost = otHours * (hourlyRate * 1.5);
+
+      // Direct compensation per worker
+      const directCompensation = baseSalary + allowances + otMonthlyCost;
+
+      // Compliance & Statutory per worker
+      const gosiCost = baseSalary * gosiRate;
+      const complianceCost = ajeerFee + gosiCost + insuranceMonthly;
+
+      // Net Cost to Provider per worker / month
+      const totalDirectCostPerWorker = directCompensation + complianceCost;
+
+      // Provider Margin
+      const markupPerWorker = totalDirectCostPerWorker * markupRate;
+      
+      // Monthly bill rate per worker (excl VAT)
+      const billRatePerWorker = totalDirectCostPerWorker + markupPerWorker;
+
+      // Monthly subtotal before VAT for all workers
+      const monthlySubtotalAll = billRatePerWorker * workerCount;
+
+      // 15% ZATCA VAT
+      const vatAmountMonthly = includeVat ? (monthlySubtotalAll * 0.15) : 0;
+      const monthlyTotalInvoice = monthlySubtotalAll + vatAmountMonthly;
+
+      // Grand total contract value
+      const grandTotalContract = monthlyTotalInvoice * months;
+
+      // Update DOM
+      document.getElementById('displayMonthlyInvoice').textContent = formatSAR(monthlyTotalInvoice);
+      document.getElementById('displayGrandTotal').textContent = formatSAR(grandTotalContract);
+      
+      const termSubText = currentLang === 'ar' 
+        ? `إجمالي مدة العقد (${months} أشهر لعدد ${workerCount} عمال)` 
+        : `${months}-Month Total for ${workerCount} Worker(s)`;
+      document.getElementById('displayTermSubtitle').textContent = termSubText;
+
+      document.getElementById('workersSummaryBadge').textContent = 
+        currentLang === 'ar' ? `${workerCount} عمال • ${months} شهر` : `${workerCount} Workers • ${months} Mo`;
+
+      document.getElementById('liBase').textContent = formatSAR(baseSalary);
+      document.getElementById('liAllowance').textContent = formatSAR(allowances);
+      document.getElementById('liOvertime').textContent = formatSAR(otMonthlyCost);
+      document.getElementById('liAjeer').textContent = formatSAR(ajeerFee);
+      document.getElementById('liGosiIns').textContent = formatSAR(gosiCost + insuranceMonthly);
+      document.getElementById('liDirectCost').textContent = formatSAR(totalDirectCostPerWorker);
+      document.getElementById('liMarkup').textContent = formatSAR(markupPerWorker);
+      document.getElementById('liBillRate').textContent = formatSAR(billRatePerWorker);
+      document.getElementById('liVat').textContent = formatSAR(vatAmountMonthly);
+
+      return {
+        workerCount,
+        months,
+        baseSalary,
+        allowances,
+        otMonthlyCost,
+        ajeerFee,
+        gosiCost,
+        insuranceMonthly,
+        totalDirectCostPerWorker,
+        markupPerWorker,
+        billRatePerWorker,
+        monthlySubtotalAll,
+        vatAmountMonthly,
+        monthlyTotalInvoice,
+        grandTotalContract
+      };
+    }
+
+    // Input Listeners
+    const inputIds = [
+      'sectorType', 'workerCount', 'contractMonths', 'baseSalary',
+      'allowanceMonthly', 'overtimeHours', 'ajeerMonthlyFee', 'gosiRate',
+      'insuranceMonthly', 'agencyMarkup', 'includeVat'
+    ];
+
+    inputIds.forEach(id => {
+      const el = document.getElementById(id);
+      el.addEventListener('input', calculateLabor);
+      el.addEventListener('change', calculateLabor);
+    });
+
+    // Reset Button
+    document.getElementById('resetForm').addEventListener('click', () => {
+      document.getElementById('workerCount').value = 5;
+      document.getElementById('contractMonths').value = 6;
+      document.getElementById('baseSalary').value = 3500;
+      document.getElementById('allowanceMonthly').value = 1000;
+      document.getElementById('overtimeHours').value = 15;
+      document.getElementById('ajeerMonthlyFee').value = 165;
+      document.getElementById('gosiRate').value = 2.0;
+      document.getElementById('insuranceMonthly').value = 125;
+      document.getElementById('agencyMarkup').value = 18.0;
+      document.getElementById('includeVat').checked = true;
+      calculateLabor();
+    });
+
+    // Print
+    document.getElementById('printSummary').addEventListener('click', () => {
+      window.print();
+    });
+
+    // CSV Export
+    document.getElementById('exportCsv').addEventListener('click', () => {
+      const res = calculateLabor();
+      const rows = [
+        ["Saudi Ajeer Temporary Work Permit Quotation Export"],
+        ["Generated On", new Date().toISOString()],
+        ["Parameter / Cost Component", "Amount (SAR / Unit)"],
+        ["Worker Count", res.workerCount],
+        ["Contract Duration (Months)", res.months],
+        ["Monthly Base Wage per Worker", res.baseSalary],
+        ["Monthly Allowances per Worker", res.allowances],
+        ["Estimated Overtime per Worker", res.otMonthlyCost.toFixed(2)],
+        ["Qiwa Ajeer Monthly Notice Fee", res.ajeerFee],
+        ["GOSI Hazard + Insurance per Worker", (res.gosiCost + res.insuranceMonthly).toFixed(2)],
+        ["Direct Unit Cost to Provider", res.totalDirectCostPerWorker.toFixed(2)],
+        ["Provider Agency Markup", res.markupPerWorker.toFixed(2)],
+        ["Monthly Bill Rate per Worker (Excl. VAT)", res.billRatePerWorker.toFixed(2)],
+        ["Total Contract Monthly Subtotal", res.monthlySubtotalAll.toFixed(2)],
+        ["ZATCA 15% VAT Monthly", res.vatAmountMonthly.toFixed(2)],
+        ["Total Monthly Invoiced Amount", res.monthlyTotalInvoice.toFixed(2)],
+        ["Grand Total Contract Value", res.grandTotalContract.toFixed(2)]
+      ];
+
+      let csvContent = "data:text/csv;charset=utf-8," + rows.map(e => e.join(",")).join("\n");
+      const encodedUri = encodeURI(csvContent);
+      const link = document.createElement("a");
+      link.setAttribute("href", encodedUri);
+      link.setAttribute("download", `ajeer_labor_cost_estimate_${Date.now()}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    });
+
+    // Init
+    document.getElementById('currentYear').textContent = new Date().getFullYear();
+    calculateLabor();
+  </script>
+</body>
+</html>

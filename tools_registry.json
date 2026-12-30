@@ -726,5 +726,12 @@
     "title_ar": "حاسبة استرداد وعكس ضريبة القيمة المضافة للديون المعدومة - هيئة الزكاة والضريبة",
     "description_en": "Calculate ZATCA VAT bad debt relief deduction and subsequent cash recovery VAT reversal adjustments under Saudi VAT Law Article 40 regulations.",
     "date": "2026-12-29"
+  },
+  {
+    "slug": "saudi-ajeer-temporary-work-permit-and-labor-hire-calculator",
+    "title_en": "Saudi Ajeer Temporary Work Permit & Contract Labor Cost Calculator",
+    "title_ar": "حاسبة تكاليف عقود وتصاريح منصة أجير وتأجير العمالة المؤقتة",
+    "description_en": "Calculate total contract labor costs, Qiwa Ajeer permit fees, GOSI, accommodation, VAT, and agency markup for leased personnel under Saudi labor law.",
+    "date": "2026-12-30"
   }
 ]
