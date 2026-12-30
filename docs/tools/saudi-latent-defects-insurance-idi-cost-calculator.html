@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Saudi Inherent Defects Insurance (IDI) Calculator | حاسبة تأمين العيوب الخفية الإلزامي</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Cairo', 'Inter', sans-serif; }
+        .ltr-mode { font-family: 'Inter', 'Cairo', sans-serif; direction: ltr; text-align: left; }
+        .ltr-mode .rtl-only { display: none; }
+        .rtl-mode .ltr-only { display: none; }
+        @media print {
+            .no-print { display: none !important; }
+            .print-full { width: 100% !important; margin: 0 !important; box-shadow: none !important; }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 rtl-mode" id="pageBody">
+
+    <!-- Sticky CTA Banner -->
+    <div class="sticky top-0 z-50 bg-gradient-to-r from-emerald-900 via-slate-900 to-emerald-950 text-white px-4 py-2.5 shadow-md no-print border-b border-emerald-500/30">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm">
+            <div class="flex items-center gap-2">
+                <span class="bg-emerald-500 text-slate-950 font-bold px-2 py-0.5 rounded text-[11px] uppercase tracking-wider">B2B Pro</span>
+                <span class="rtl-only font-medium">احصل على حقيبة إكسيل الشاملة لحسابات تأمين العيوب الخفية (IDI)، فحص TIS، وجداول التدفق النقدي للمشاريع للمطورين والمقاولين ($29)</span>
+                <span class="ltr-only font-medium">Get the Complete Offline Automated Excel & VBA Master Template for IDI Insurance, TIS Audits & Cash Flows ($29)</span>
+            </div>
+            <div class="flex items-center gap-3">
+                <button onclick="toggleLanguage()" class="bg-slate-800 hover:bg-slate-700 text-emerald-400 font-semibold px-3 py-1 rounded border border-emerald-500/40 text-xs transition">
+                    <span class="rtl-only">English 🌐</span>
+                    <span class="ltr-only">العربية 🌐</span>
+                </button>
+                <a href="https://gumroad.com" target="_blank" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold px-4 py-1.5 rounded transition shadow text-xs">
+                    <span class="rtl-only">تحميل النموذج الاحترافي</span>
+                    <span class="ltr-only">Download Template ($29)</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <main class="max-w-7xl mx-auto px-4 py-8 sm:px-6 lg:px-8">
+        <!-- Header -->
+        <header class="mb-8 text-center sm:text-start border-b border-slate-200 pb-6">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div>
+                    <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 mb-2">
+                        <span class="rtl-only">كود البناء السعودي SBC &bull; وثيقة ساما الموحدة رقم 509</span>
+                        <span class="ltr-only">Saudi Building Code (SBC) &bull; SAMA Unified IDI Policy</span>
+                    </span>
+                    <h1 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 tracking-tight">
+                        <span class="rtl-only">حاسبة تأمين العيوب الخفية الإلزامي (IDI) وتكاليف الفاحص الفني (TIS)</span>
+                        <span class="ltr-only">Saudi Inherent Defects Insurance (IDI) & TIS Cost Calculator</span>
+                    </h1>
+                    <p class="mt-2 text-sm sm:text-base text-slate-600 max-w-3xl">
+                        <span class="rtl-only">تقدير رسوم وثيقة التأمين العشري ضد العيوب الخفية في الهيكل الإنشائي وعزل المياه، أتعاب الفاحص الفني المعتمد (TIS)، ورسوم الإشراف والضريبة لشهادة إتمام البناء (بلدي).</span>
+                        <span class="ltr-only">Estimate mandatory 10-year decennial latent defects insurance premiums, Technical Inspection Service (TIS) engineering fees, regulatory levies, and 15% VAT for Balady building occupancy certificates.</span>
+                    </p>
+                </div>
+                <div class="flex gap-2 self-center sm:self-start no-print">
+                    <button onclick="window.print()" class="inline-flex items-center gap-1.5 bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 px-3.5 py-2 rounded-lg text-sm font-semibold shadow-sm transition">
+                        🖨️ <span class="rtl-only">طباعة التقرير</span><span class="ltr-only">Print Report</span>
+                    </button>
+                    <button onclick="exportCSV()" class="inline-flex items-center gap-1.5 bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 px-3.5 py-2 rounded-lg text-sm font-semibold shadow-sm transition">
+                        📥 <span class="rtl-only">تصدير CSV</span><span class="ltr-only">Export CSV</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Calculator Workspace Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            
+            <!-- Inputs Form Column -->
+            <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-7">
+                <h2 class="text-lg font-bold text-slate-900 mb-5 flex items-center gap-2 border-b border-slate-100 pb-3">
+                    <span>⚙️</span>
+                    <span class="rtl-only">بيانات المشروع والقيمة الإنشائية التقديرية</span>
+                    <span class="ltr-only">Project Parameters & Structural Construction Value</span>
+                </h2>
+
+                <div class="space-y-5">
+                    <!-- Project Category -->
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">
+                            <span class="rtl-only">تصنيف ونوع المبنى (حسب إشغال كود البناء)</span>
+                            <span class="ltr-only">Building Occupancy & Project Category</span>
+                        </label>
+                        <select id="buildingType" onchange="calculateIDI()" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none font-medium">
+                            <option value="residential_standard">مباني سكنية خاصة / فلل عائلية (Residential Standard Villas)</option>
+                            <option value="residential_multi">عمائر سكنية متعددة الأدوار / شقق تمليك (Multi-Storey Residential)</option>
+                            <option value="commercial_retail" selected>مجمعات تجارية ومراكز تسوق (Commercial Retail & Malls)</option>
+                            <option value="office_towers">أبراج مكتبية وإدارية (High-Rise Office Towers)</option>
+                            <option value="logistics_warehouse">مستودعات وهناجر لوجستية مسبقة الصنع (Steel Warehouses & Logistics)</option>
+                            <option value="hospitality_health">فنادق ومنشآت صحية ومستشفيات (Hospitality & Healthcare)</option>
+                        </select>
+                    </div>
+
+                    <!-- Construction Cost Input -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1.5">
+                                <span class="rtl-only">التكلفة الإنشائية التقديرية (ريال سعودي)</span>
+                                <span class="ltr-only">Total Construction Cost (SAR)</span>
+                            </label>
+                            <div class="relative">
+                                <input type="number" id="totalCost" value="12000000" min="100000" step="50000" oninput="calculateIDI()" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm font-semibold focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                                <span class="absolute top-2.5 end-3 text-xs text-slate-400 font-bold">SAR</span>
+                            </div>
+                            <p class="text-[11px] text-slate-500 mt-1">
+                                <span class="rtl-only">*تكلفة الأعمال المدنية، الإنشائية، والتشطيبات باستثناء قيمة الأرض.</span>
+                                <span class="ltr-only">*Total superstructure & civil works, excluding land cost.</span>
+                            </p>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1.5">
+                                <span class="rtl-only">إجمالي مساحة المسطحات المبنية (م²)</span>
+                                <span class="ltr-only">Gross Built-Up Area - BUA (sqm)</span>
+                            </label>
+                            <div class="relative">
+                                <input type="number" id="bua" value="4500" min="50" step="50" oninput="calculateIDI()" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm font-semibold focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                                <span class="absolute top-2.5 end-3 text-xs text-slate-400 font-bold">m²</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Geotechnical / Foundation Risk Level -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1.5">
+                                <span class="rtl-only">طبيعة التربة والأساسات (Geotechnical Risk)</span>
+                                <span class="ltr-only">Soil & Foundation Complexity</span>
+                            </label>
+                            <select id="soilRisk" onchange="calculateIDI()" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none font-medium">
+                                <option value="standard">تربة صخرية / عادية مستقرة (Standard / Normal Risk)</option>
+                                <option value="medium" selected>تربة رملية / مياه جوفية متوسطة (Sandy / Moderate Table)</option>
+                                <option value="high">أرض سبخة / تجاويف كارستية / مياه مرتفعة (High Risk / Cavities)</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1.5">
+                                <span class="rtl-only">تغطية عوازل المياه والأسطح (Waterproofing)</span>
+                                <span class="ltr-only">Waterproofing Ingress Endorsement</span>
+                            </label>
+                            <select id="waterproofingOption" onchange="calculateIDI()" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none font-medium">
+                                <option value="included" selected>مشمولة (تغطية إلزامية شاملة لتسربات الأسطح والأقبية)</option>
+                                <option value="basic">الهيكل الإنشائي فقط بدون ملحق تسرب المياه الإضافي</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Number of Underground Basements & Contractor Tier -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1.5">
+                                <span class="rtl-only">عدد أدوار القبو تحت الأرض (Basements)</span>
+                                <span class="ltr-only">Underground Basement Levels</span>
+                            </label>
+                            <select id="basements" onchange="calculateIDI()" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none font-medium">
+                                <option value="0">لا يوجد قبو (أرضي ومكررات فما فوق)</option>
+                                <option value="1" selected>قبو واحد (1 Basement Level)</option>
+                                <option value="2">طابقين قبو فأكثر (2+ Deep Basements)</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1.5">
+                                <span class="rtl-only">تصنيف المقاول الرئيسي (MOMRAH Tier)</span>
+                                <span class="ltr-only">Main Contractor Classification Tier</span>
+                            </label>
+                            <select id="contractorTier" onchange="calculateIDI()" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none font-medium">
+                                <option value="tier1">مصنف درجة أولى أو ثانية (Class 1-2 Enterprise)</option>
+                                <option value="tier2" selected>مصنف درجة ثالثة أو رابعة (Class 3-4 Mid-tier)</option>
+                                <option value="unclassified">غير مصنف / مقاول عام ناشئ (Unclassified SME)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Deductible / Excess Option -->
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">
+                            <span class="rtl-only">مبلغ التحمل لكل مطالبة (Deductible / Excess)</span>
+                            <span class="ltr-only">Policy Deductible Per Inherent Defect Claim</span>
+                        </label>
+                        <div class="grid grid-cols-3 gap-3 text-xs">
+                            <label class="border rounded-lg p-2.5 flex items-center gap-2 cursor-pointer hover:bg-slate-50 transition">
+                                <input type="radio" name="deductible" value="25000" onchange="calculateIDI()" class="text-emerald-600 focus:ring-emerald-500">
+                                <span>25,000 SAR</span>
+                            </label>
+                            <label class="border rounded-lg p-2.5 flex items-center gap-2 cursor-pointer bg-emerald-50/50 border-emerald-300 transition">
+                                <input type="radio" name="deductible" value="50000" checked onchange="calculateIDI()" class="text-emerald-600 focus:ring-emerald-500">
+                                <span class="font-bold text-emerald-950">50,000 SAR (معياري)</span>
+                            </label>
+                            <label class="border rounded-lg p-2.5 flex items-center gap-2 cursor-pointer hover:bg-slate-50 transition">
+                                <input type="radio" name="deductible" value="100000" onchange="calculateIDI()" class="text-emerald-600 focus:ring-emerald-500">
+                                <span>100,000 SAR</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Results & Outputs Column -->
+            <div class="lg:col-span-5 space-y-6">
+                <!-- Main Summary Card -->
+                <div class="bg-slate-900 text-white rounded-2xl shadow-xl p-6 sm:p-7 border border-emerald-500/20 relative overflow-hidden">
+                    <div class="absolute -top-12 -left-12 w-40 h-40 bg-emerald-500/10 rounded-full blur-2xl pointer-events-none"></div>
+                    
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-4 mb-5">
+                        <div>
+                            <span class="text-[11px] text-emerald-400 font-bold uppercase tracking-wider">
+                                <span class="rtl-only">وثيقة 10 سنوات إلزامية</span>
+                                <span class="ltr-only">10-Year Decennial Coverage</span>
+                            </span>
+                            <h3 class="text-lg font-extrabold text-white">
+                                <span class="rtl-only">إجمالي تكلفة التأمين والفحص (شامل الضريبة)</span>
+                                <span class="ltr-only">Total IDI & TIS Cost (Inc. VAT)</span>
+                            </h3>
+                        </div>
+                        <span class="text-2xl">🏛️</span>
+                    </div>
+
+                    <!-- Big Number -->
+                    <div class="mb-6 bg-slate-800/80 rounded-xl p-4 border border-slate-700/60">
+                        <div class="text-3xl sm:text-4xl font-black text-emerald-400 tracking-tight font-mono" id="grandTotalDisplay">
+                            0.00 <span class="text-base font-normal text-slate-300">SAR</span>
+                        </div>
+                        <div class="text-xs text-slate-400 mt-1 flex justify-between">
+                            <span><span class="rtl-only">نسبة من قيمة المشروع:</span><span class="ltr-only">Cost % of Project:</span> <strong id="pctOfProject" class="text-slate-200 font-mono">0.00%</strong></span>
+                            <span><span class="rtl-only">تكلفة المتر المربع:</span><span class="ltr-only">Per sqm BUA:</span> <strong id="costPerSqm" class="text-slate-200 font-mono">0.00 SAR</strong></span>
+                        </div>
+                    </div>
+
+                    <!-- Breakdown Items -->
+                    <div class="space-y-3 text-xs sm:text-sm">
+                        <div class="flex justify-between items-center py-1.5 border-b border-slate-800/80">
+                            <span class="text-slate-300 flex items-center gap-1">
+                                <span>🛡️</span>
+                                <span class="rtl-only">قسط تأمين العيوب الخفية (IDI Premium):</span>
+                                <span class="ltr-only">IDI Base Insurance Premium:</span>
+                            </span>
+                            <span class="font-bold font-mono text-white" id="idiPremiumDisplay">0.00 SAR</span>
+                        </div>
+
+                        <div class="flex justify-between items-center py-1.5 border-b border-slate-800/80">
+                            <span class="text-slate-300 flex items-center gap-1">
+                                <span>🔍</span>
+                                <span class="rtl-only">أتعاب الفاحص الفني المعتمد (TIS Audit Fees):</span>
+                                <span class="ltr-only">Technical Inspection (TIS) Fees:</span>
+                            </span>
+                            <span class="font-bold font-mono text-white" id="tisFeesDisplay">0.00 SAR</span>
+                        </div>
+
+                        <div class="flex justify-between items-center py-1.5 border-b border-slate-800/80">
+                            <span class="text-slate-300 flex items-center gap-1">
+                                <span>📑</span>
+                                <span class="rtl-only">رسوم وثيقة وإشراف ساما والتسجيل:</span>
+                                <span class="ltr-only">SAMA Regulatory & Policy Fee:</span>
+                            </span>
+                            <span class="font-bold font-mono text-white" id="adminFeesDisplay">0.00 SAR</span>
+                        </div>
+
+                        <div class="flex justify-between items-center py-1.5 border-b border-slate-800/80">
+                            <span class="text-slate-400">
+                                <span class="rtl-only">إجمالي المبلغ قبل الضريبة (Net):</span>
+                                <span class="ltr-only">Subtotal (Before VAT):</span>
+                            </span>
+                            <span class="font-bold font-mono text-slate-300" id="subtotalDisplay">0.00 SAR</span>
+                        </div>
+
+                        <div class="flex justify-between items-center py-1.5 border-b border-slate-800/80">
+                            <span class="text-emerald-300 font-semibold">
+                                <span class="rtl-only">ضريبة القيمة المضافة 15% (VAT):</span>
+                                <span class="ltr-only">Value Added Tax (15% VAT):</span>
+                            </span>
+                            <span class="font-bold font-mono text-emerald-300" id="vatDisplay">0.00 SAR</span>
+                        </div>
+                    </div>
+
+                    <!-- Cashflow Milestone Payment Schedule -->
+                    <div class="mt-5 pt-4 border-t border-slate-800">
+                        <h4 class="text-xs font-bold text-slate-300 mb-2.5 flex items-center gap-1.5">
+                            <span>⏱️</span>
+                            <span class="rtl-only">جدول الدفعات المرحلية المقترحة (TIS & Insurer)</span>
+                            <span class="ltr-only">Phased Payment Milestone Tranches</span>
+                        </h4>
+                        <div class="grid grid-cols-3 gap-2 text-[11px] text-center font-mono">
+                            <div class="bg-slate-800/80 p-2 rounded border border-slate-700">
+                                <span class="text-slate-400 block text-[10px] mb-0.5">دفعة التعاقد (35%)</span>
+                                <span id="milestone1" class="font-bold text-white">0 SAR</span>
+                            </div>
+                            <div class="bg-slate-800/80 p-2 rounded border border-slate-700">
+                                <span class="text-slate-400 block text-[10px] mb-0.5">مرحلة الهيكل (45%)</span>
+                                <span id="milestone2" class="font-bold text-white">0 SAR</span>
+                            </div>
+                            <div class="bg-slate-800/80 p-2 rounded border border-slate-700">
+                                <span class="text-slate-400 block text-[10px] mb-0.5">شهادة الإشغال (20%)</span>
+                                <span id="milestone3" class="font-bold text-white">0 SAR</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Gumroad Master Kit CTA inside card -->
+                    <div class="mt-6 bg-gradient-to-br from-emerald-950 to-slate-900 border border-emerald-500/40 p-4 rounded-xl text-center">
+                        <p class="text-xs text-slate-200 mb-3">
+                            <span class="rtl-only">هل تدير محافظ عقارية ومشاريع إنشائية متعددة؟ حمل نموذج الإكسيل المتقدم مع التقييم الاكتواري والفاحص الفني</span>
+                            <span class="ltr-only">Managing high-capex developer portfolios? Get the Multi-Project IDI & TIS Cash Flow Excel Model.</span>
+                        </p>
+                        <a href="https://gumroad.com" target="_blank" class="inline-block w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold py-2.5 px-4 rounded-lg text-xs uppercase tracking-wider transition shadow-md">
+                            <span class="rtl-only">تحميل قالب إكسيل IDI الاحترافي ($29)</span>
+                            <span class="ltr-only">Download Pro IDI Master Excel ($29)</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Official Disclaimer -->
+                <div class="bg-amber-50 border-s-4 border-amber-500 p-4 rounded-r-xl text-xs text-amber-900">
+                    <div class="flex items-start gap-2">
+                        <span class="text-base">⚠️</span>
+                        <div class="leading-relaxed">
+                            <span class="rtl-only"><strong>إخلاء مسؤولية تنظيمي:</strong> هذه النتائج تمثل تقديرات معيارية مستندة إلى تسعيرات السوق المعتمدة لدى شركات التأمين السعودية المرخصة من هيئة التأمين (IA) وهيئة كود البناء السعودي (SBC). تختلف الأقساط النهائية بناءً على مراجعة الفاحص الفني (TIS)، تقرير فحص التربة، نوع نظام التدعيم، وتاريخ المقاول الإنشائي.</span>
+                            <span class="ltr-only"><strong>Regulatory Disclaimer:</strong> Outputs are standard indicative benchmarks based on Saudi Insurance Authority (IA) and SBC guidelines. Final underwriting quotes depend on approved Technical Inspection Service (TIS) audits, geotechnical soil borings, waterproofing specifications, and contractor track records.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Comprehensive SEO Content & Technical Guide Section -->
+        <section class="mt-16 bg-white rounded-2xl border border-slate-200 p-6 sm:p-10 shadow-sm">
+            <div class="max-w-4xl mx-auto space-y-10 text-slate-700 leading-relaxed text-sm sm:text-base">
+                
+                <div>
+                    <span class="text-xs font-bold uppercase text-emerald-600 tracking-wider block mb-1">
+                        <span class="rtl-only">دليل الامتثال الإنشائي والتنظيمي</span>
+                        <span class="ltr-only">Regulatory Construction Compliance Guide</span>
+                    </span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+                        <span class="rtl-only">الدليل الشامل لتأمين العيوب الخفية (IDI) وفحص المباني في المملكة العربية السعودية</span>
+                        <span class="ltr-only">Complete Technical Guide to Inherent Defects Insurance (IDI) in Saudi Arabia</span>
+                    </h2>
+                </div>
+
+                <div class="space-y-4">
+                    <h3 class="text-xl font-bold text-slate-900 border-s-4 border-emerald-500 ps-3">
+                        <span class="rtl-only">1. ما هو تأمين العيوب الخفية (Inherent Defects Insurance) ولماذا هو إلزامي؟</span>
+                        <span class="ltr-only">1. What is IDI (Decennial Inherent Defects Insurance) & Why is it Mandatory?</span>
+                    </h3>
+                    <p>
+                        <span class="rtl-only">يعد تأمين العيوب الخفية الإلزامي (IDI) وثيقة تأمين عشري (تمتد لعشر سنوات ميلادية تبدأ من تاريخ إصدار شهادة إشغال المبنى) تغطي الأضرار المادية التي تلحق بالمبنى والناتجة عن عيوب في الهيكل الإنشائي الحامل، الأساسات، الجدران الاستنادية، أو أنظمة العزل المائي للأقبية والأسطح. جاء تطبيق هذا التأمين بقرار مجلس الوزراء رقم (509) وتعديلاته وبإشراف هيئة التأمين، والبنك المركزي السعودي (ساما سابقاً)، واللجنة الوطنية لكود البناء السعودي ووزارة البلديات والإسكان. لا يمكن لأي مطور عقاري أو مقاول في المملكة إصدار رخصة البناء النهائية أو استخراج شهادة إتمام البناء (شهادة الإشغال) عبر منصة "بلدي" دون تقديم وثيقة تأمين عيوب خفية سارية مقترنة بتقرير فاحص فني معتمد (TIS).</span>
+                        <span class="ltr-only">Inherent Defects Insurance (IDI) is a statutory 10-year decennial liability policy covering structural failures, foundation collapse, load-bearing elements, and water infiltration resulting from latent design or material defects. Mandated by Saudi Council of Ministers Resolution No. 509, the Building Code Committee, and supervised by the Insurance Authority, issuance of municipal occupancy certificates on "Balady" strictly requires an active IDI policy coupled with certified Technical Inspection Service (TIS) compliance reports.</span>
+                    </p>
+                </div>
+
+                <div class="space-y-4">
+                    <h3 class="text-xl font-bold text-slate-900 border-s-4 border-emerald-500 ps-3">
+                        <span class="rtl-only">2. مكونات التكلفة الإجمالية: معادلة الحساب التفصيلية</span>
+                        <span class="ltr-only">2. Mathematical Pricing Formula & Cost Architecture</span>
+                    </h3>
+                    <p>
+                        <span class="rtl-only">تتوزع التكلفة الإجمالية لوثيقة التأمين على ثلاثة بنود رئيسية: قسط التأمين الصافي لشركة التأمين، أتعاب شركة الفحص الفني المعتمدة (TIS)، ورسوم الإشراف والضريبة، وتتم صياغة الحساب رياضياً كالتالي:</span>
+                        <span class="ltr-only">The total comprehensive fee is modeled via three major cost centers: base actuarial risk premium, accredited TIS audit inspection fees, and regulatory surcharges + VAT:</span>
+                    </p>
+                    <div class="bg-slate-900 text-emerald-400 p-5 rounded-xl font-mono text-xs sm:text-sm overflow-x-auto shadow-inner">
+                        <code>
+                            Total IDI Cost = [(Construction Cost × Base Rate × Soil Factor × Contractor Factor) + TIS Inspection Fees + Admin Surcharge] × 1.15 (VAT)
+                        </code>
+                    </div>
+                    <ul class="list-disc list-inside space-y-2 ps-2 text-sm text-slate-600">
+                        <li><strong><span class="rtl-only">قسط التأمين الأساسي (IDI Base Premium):</span><span class="ltr-only">Base Insurance Rate:</span></strong> <span class="rtl-only">يتراوح معيارياً بين 0.70% إلى 1.45% من إجمالي التكلفة الإنشائية طبقاً لنوع المبنى، واستخداماته، ووجود أقبية تسوية.</span><span class="ltr-only">Ranges between 0.70% to 1.45% of total structural capex based on occupancy and basement depth.</span></li>
+                        <li><strong><span class="rtl-only">أتعاب الفاحص الفني (TIS Fee):</span><span class="ltr-only">TIS Inspection Audit:</span></strong> <span class="rtl-only">تتراوح بين 0.35% و 0.75%، وهي مخصصة لشركة الفحص المستقلة المعتمدة (مثل Bureau Veritas, TÜV, وغيرها) لتنفيذ 4 إلى 8 زيارات تدقيق ميدانية إلزامية لموقع المشروع لفحص حديد التسليح، صب الخرسانات، وعوازل الرطوبة.</span><span class="ltr-only">0.35% to 0.75% retained for independent accredited inspection bodies conducting mandatory phase audits (soil, rebar, concrete pours, waterproofing).</span></li>
+                        <li><strong><span class="rtl-only">ضريبة القيمة المضافة (15% VAT):</span><span class="ltr-only">15% VAT:</span></strong> <span class="rtl-only">تفرض على إجمالي الأتعاب والوثيقة وتصدر بفاتورة ضريبية إلكترونية متوافقة مع منصة زاتكا (ZATCA Phase 2).</span><span class="ltr-only">Applies to the gross invoice with ZATCA Phase 2 compliant e-invoicing.</span></li>
+                    </ul>
+                </div>
+
+                <div class="space-y-4">
+                    <h3 class="text-xl font-bold text-slate-900 border-s-4 border-emerald-500 ps-3">
+                        <span class="rtl-only">3. مراحل التدقيق الفني (TIS) وإصدار شهادة الإشغال على منصة بلدي</span>
+                        <span class="ltr-only">3. TIS Milestone Audits & Balady Occupancy Workflow</span>
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-3 text-xs">
+                        <div class="bg-slate-50 border border-slate-200 p-4 rounded-xl">
+                            <span class="font-bold text-emerald-800 text-sm block mb-1">1. مرحلة التصميم</span>
+                            <p class="text-slate-600">مراجعة واعتماد المخططات الإنشائية والمعمارية وفحص تقرير جسات التربة قبل بدء الحفر.</p>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-200 p-4 rounded-xl">
+                            <span class="font-bold text-emerald-800 text-sm block mb-1">2. الأساسات والقبو</span>
+                            <p class="text-slate-600">التدقيق على صب القواعد، اللبشة، الجدران الاستنادية، واختبارات ضغط الخرسانة وعزل القبو.</p>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-200 p-4 rounded-xl">
+                            <span class="font-bold text-emerald-800 text-sm block mb-1">3. الهيكل والأسطح</span>
+                            <p class="text-slate-600">فحص الأعمدة، الأسقف، كمرات الجسور، واختبار الغمر المائي 72 ساعة لعوازل الأسطح.</p>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-200 p-4 rounded-xl">
+                            <span class="font-bold text-emerald-800 text-sm block mb-1">4. الشهادة والوثيقة</span>
+                            <p class="text-slate-600">إصدار تقرير الفاحص النهائي (FIR) وربطه إلكترونياً ببلدي لإصدار شهادة الإشغال وتفعيل البوليصة 10 سنوات.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- FAQ Accordion -->
+                <div class="space-y-4 pt-6 border-t border-slate-200">
+                    <h3 class="text-xl font-bold text-slate-900 mb-4">
+                        <span class="rtl-only">الأسئلة الشائعة حول تأمين العيوب الخفية (FAQ)</span>
+                        <span class="ltr-only">Frequently Asked Questions Regarding Saudi IDI Coverage</span>
+                    </h3>
+
+                    <div class="space-y-3">
+                        <details class="group bg-slate-50 rounded-xl p-4 border border-slate-200 transition">
+                            <summary class="font-bold text-slate-800 cursor-pointer flex justify-between items-center">
+                                <span class="rtl-only">من يدفع قيمة وثيقة تأمين العيوب الخفية: المطور العقاري أم المقاول؟</span>
+                                <span class="ltr-only">Who pays for IDI: The Real Estate Developer or Main Contractor?</span>
+                                <span class="text-emerald-600 group-open:rotate-180 transition-transform">▼</span>
+                            </summary>
+                            <p class="mt-3 text-xs sm:text-sm text-slate-600 leading-relaxed">
+                                <span class="rtl-only">نظاماً يقع الالتزام باستخراج الوثيقة على طالب رخصة البناء (المالك أو المطور العقاري)، ولكن في عقود المقاولات الموحدة (مثل FIDIC أو عقود تسليم مفتاح)، غالباً ما يُنص في جدول الكميات على قيام المقاول الرئيسي بسداد رسوم التأمين والفاحص الفني واحتسابها ضمن التكاليف العامة للمشروع، ويتم استردادها عبر المستخلصات الشهرية.</span>
+                                <span class="ltr-only">Legally, the building permit applicant (owner or developer) holds the statutory obligation. However, standard construction contracts (e.g. FIDIC EPC) commonly stipulate that the main contractor arranges and finances the TIS audit and insurance, recovering it under prelims bill items.</span>
+                            </p>
+                        </details>
+
+                        <details class="group bg-slate-50 rounded-xl p-4 border border-slate-200 transition">
+                            <summary class="font-bold text-slate-800 cursor-pointer flex justify-between items-center">
+                                <span class="rtl-only">ماذا يترتب على مخالفة عدم إشراك الفاحص الفني (TIS) أثناء مراحل الصب؟</span>
+                                <span class="ltr-only">What happens if concrete pours occur without prior TIS inspection?</span>
+                                <span class="text-emerald-600 group-open:rotate-180 transition-transform">▼</span>
+                            </summary>
+                            <p class="mt-3 text-xs sm:text-sm text-slate-600 leading-relaxed">
+                                <span class="rtl-only">إذا قام المقاول بصب الخرسانة أو تغطية الأساسات دون حضور مهندس الفاحص الفني المعتمد، يرفض الفاحص توقيع محضر المرحلة، مما يؤدي إلى رفض شركة التأمين إصدار شهادة استكمال التغطية، وبالتالي إيقاف منصة "بلدي" لإصدار شهادة إتمام البناء وإلزام المطور بإجراء اختبارات غير إتلافية مكلفة (NDT Testing / Core Tests) على نفقته الخاصة.</span>
+                                <span class="ltr-only">If structural elements are cast without TIS attendance, the inspection agency logs a Non-Conformance Report (NCR). The insurer will withhold final cover, preventing Balady from generating the occupancy certificate until non-destructive core load testing is completed.</span>
+                            </p>
+                        </details>
+
+                        <details class="group bg-slate-50 rounded-xl p-4 border border-slate-200 transition">
+                            <summary class="font-bold text-slate-800 cursor-pointer flex justify-between items-center">
+                                <span class="rtl-only">هل يشمل تأمين العيوب الخفية أعمال التشطيبات والديكور والمصاعد؟</span>
+                                <span class="ltr-only">Does IDI cover internal architectural finishes, lifts, and MEP?</span>
+                                <span class="text-emerald-600 group-open:rotate-180 transition-transform">▼</span>
+                            </summary>
+                            <p class="mt-3 text-xs sm:text-sm text-slate-600 leading-relaxed">
+                                <span class="rtl-only">لا. وثيقة IDI تغطي حصراً العيوب الجوهرية الإنشائية الحاملة (الهيكل الخرساني والحديد والأساسات والجدران الساندة) التي تؤثر على استقرار وثبات المبنى أو تشكل خطراً على السلامة، بالإضافة إلى عوازل المياه ضد التسرب الخارجي. التشطيبات الداخلية، الديكورات، المصاعد، وتمديدات التكييف تخضع لضمانات المقاول والتوريد العادية (Warranties) وليس لوثيقة IDI.</span>
+                                <span class="ltr-only">No. IDI is strictly limited to major structural load-bearing components and building envelope waterproofing whose structural failure threatens the integrity or stability of the premises. Fitouts, architectural finishes, lifts, and HVAC belong to contractor operational defect liability periods (DLP).</span>
+                            </p>
+                        </details>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+    </main>
+
+    <!-- JavaScript Calculation Engine -->
+    <script>
+        let currentLang = 'ar';
+
+        function toggleLanguage() {
+            const body = document.getElementById('pageBody');
+            if (currentLang === 'ar') {
+                currentLang = 'en';
+                body.classList.remove('rtl-mode');
+                body.classList.add('ltr-mode');
+                body.setAttribute('dir', 'ltr');
+                body.setAttribute('lang', 'en');
+            } else {
+                currentLang = 'ar';
+                body.classList.remove('ltr-mode');
+                body.classList.add('rtl-mode');
+                body.setAttribute('dir', 'rtl');
+                body.setAttribute('lang', 'ar');
+            }
+        }
+
+        function calculateIDI() {
+            const totalCost = parseFloat(document.getElementById('totalCost').value) || 0;
+            const bua = parseFloat(document.getElementById('bua').value) || 1;
+            const buildingType = document.getElementById('buildingType').value;
+            const soilRisk = document.getElementById('soilRisk').value;
+            const waterproofing = document.getElementById('waterproofingOption').value;
+            const basements = parseInt(document.getElementById('basements').value) || 0;
+            const contractorTier = document.getElementById('contractorTier').value;
+            
+            // Deductible
+            const deductibleRadio = document.querySelector('input[name="deductible"]:checked');
+            const deductible = deductibleRadio ? parseFloat(deductibleRadio.value) : 50000;
+
+            // Base IDI Rates depending on building category
+            let baseRate = 0.0095; // 0.95% default
+            let baseTisRate = 0.0045; // 0.45% default
+
+            switch (buildingType) {
+                case 'residential_standard':
+                    baseRate = 0.0080;
+                    baseTisRate = 0.0040;
+                    break;
+                case 'residential_multi':
+                    baseRate = 0.0105;
+                    baseTisRate = 0.0048;
+                    break;
+                case 'commercial_retail':
+                    baseRate = 0.0095;
+                    baseTisRate = 0.0045;
+                    break;
+                case 'office_towers':
+                    baseRate = 0.0125;
+                    baseTisRate = 0.0055;
+                    break;
+                case 'logistics_warehouse':
+                    baseRate = 0.0075;
+                    baseTisRate = 0.0038;
+                    break;
+                case 'hospitality_health':
+                    baseRate = 0.0118;
+                    baseTisRate = 0.0052;
+                    break;
+            }
+
+            // Multipliers
+            let soilMultiplier = 1.0;
+            if (soilRisk === 'medium') soilMultiplier = 1.08;
+            if (soilRisk === 'high') soilMultiplier = 1.22;
+
+            let basementMultiplier = 1.0;
+            if (basements === 1) basementMultiplier = 1.06;
+            if (basements >= 2) basementMultiplier = 1.15;
+
+            let contractorMultiplier = 1.0;
+            if (contractorTier === 'tier1') contractorMultiplier = 0.92;
+            if (contractorTier === 'tier2') contractorMultiplier = 1.00;
+            if (contractorTier === 'unclassified') contractorMultiplier = 1.12;
+
+            let waterproofingMultiplier = (waterproofing === 'included') ? 1.08 : 0.96;
+
+            // Deductible discount
+            let deductibleFactor = 1.0;
+            if (deductible === 25000) deductibleFactor = 1.04;
+            if (deductible === 100000) deductibleFactor = 0.94;
+
+            // Calculate IDI Premium
+            let calculatedIdiPremium = totalCost * baseRate * soilMultiplier * basementMultiplier * contractorMultiplier * waterproofingMultiplier * deductibleFactor;
+            
+            // Enforce minimum premium threshold (approx 18,000 SAR for regulated policies)
+            if (calculatedIdiPremium < 18000) calculatedIdiPremium = 18000;
+
+            // Calculate TIS Inspection Fees
+            let calculatedTisFees = totalCost * baseTisRate * (soilRisk === 'high' ? 1.15 : 1.0) * (basements >= 1 ? 1.08 : 1.0);
+            if (calculatedTisFees < 12000) calculatedTisFees = 12000;
+
+            // SAMA & Regulatory Administrative Policy Fee
+            let adminFee = 3500; // Flat standard policy registration fee
+            if (totalCost > 20000000) adminFee = 6500;
+
+            // Subtotals and VAT
+            const subtotal = calculatedIdiPremium + calculatedTisFees + adminFee;
+            const vat = subtotal * 0.15;
+            const grandTotal = subtotal + vat;
+
+            // Metrics
+            const pctOfCost = (grandTotal / totalCost) * 100;
+            const costPerSqmVal = grandTotal / (bua > 0 ? bua : 1);
+
+            // Milestone breakdown
+            const milestone1 = grandTotal * 0.35;
+            const milestone2 = grandTotal * 0.45;
+            const milestone3 = grandTotal * 0.20;
+
+            // Update UI elements
+            document.getElementById('grandTotalDisplay').innerHTML = `${grandTotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} <span class="text-base font-normal text-slate-300">SAR</span>`;
+            document.getElementById('idiPremiumDisplay').textContent = `${calculatedIdiPremium.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} SAR`;
+            document.getElementById('tisFeesDisplay').textContent = `${calculatedTisFees.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} SAR`;
+            document.getElementById('adminFeesDisplay').textContent = `${adminFee.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} SAR`;
+            document.getElementById('subtotalDisplay').textContent = `${subtotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} SAR`;
+            document.getElementById('vatDisplay').textContent = `${vat.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} SAR`;
+            
+            document.getElementById('pctOfProject').textContent = `${pctOfCost.toFixed(2)}%`;
+            document.getElementById('costPerSqm').textContent = `${costPerSqmVal.toFixed(2)} SAR/m²`;
+
+            document.getElementById('milestone1').textContent = `${Math.round(milestone1).toLocaleString('en-US')} SAR`;
+            document.getElementById('milestone2').textContent = `${Math.round(milestone2).toLocaleString('en-US')} SAR`;
+            document.getElementById('milestone3').textContent = `${Math.round(milestone3).toLocaleString('en-US')} SAR`;
+        }
+
+        function exportCSV() {
+            const totalCost = document.getElementById('totalCost').value;
+            const bua = document.getElementById('bua').value;
+            const idiPremium = document.getElementById('idiPremiumDisplay').textContent;
+            const tisFees = document.getElementById('tisFeesDisplay').textContent;
+            const adminFees = document.getElementById('adminFeesDisplay').textContent;
+            const subtotal = document.getElementById('subtotalDisplay').textContent;
+            const vat = document.getElementById('vatDisplay').textContent;
+            const grandTotal = document.getElementById('grandTotalDisplay').innerText.replace(/\n/g, ' ');
+
+            let csvContent = "data:text/csv;charset=utf-8,";
+            csvContent += "Parameter,Value\n";
+            csvContent += `Total Construction Cost (SAR),${totalCost}\n`;
+            csvContent += `Gross BUA (sqm),${bua}\n`;
+            csvContent += `IDI Base Insurance Premium,${idiPremium}\n`;
+            csvContent += `TIS Inspection Audit Fees,${tisFees}\n`;
+            csvContent += `SAMA Policy Admin Fee,${adminFees}\n`;
+            csvContent += `Subtotal Before VAT,${subtotal}\n`;
+            csvContent += `15% VAT,${vat}\n`;
+            csvContent += `Total Payable (Inc VAT),"${grandTotal}"\n`;
+
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", "saudi_idi_insurance_estimate.csv");
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // Run calculation on initial load
+        window.addEventListener('DOMContentLoaded', calculateIDI);
+    </script>
+</body>
+</html>

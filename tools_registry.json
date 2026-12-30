@@ -733,5 +733,12 @@
     "title_ar": "حاسبة تكاليف عقود وتصاريح منصة أجير وتأجير العمالة المؤقتة",
     "description_en": "Calculate total contract labor costs, Qiwa Ajeer permit fees, GOSI, accommodation, VAT, and agency markup for leased personnel under Saudi labor law.",
     "date": "2026-12-30"
+  },
+  {
+    "slug": "saudi-latent-defects-insurance-idi-cost-calculator",
+    "title_en": "Saudi Inherent Defects Insurance (IDI) & Building Inspection Cost Calculator",
+    "title_ar": "حاسبة تكلفة تأمين العيوب الخفية الإلزامي وفحص المباني (IDI) - كود البناء السعودي",
+    "description_en": "Calculate mandatory Saudi Inherent Defects Insurance (IDI) premiums, TIS engineering inspection fees, and 15% VAT for building permits under SBC.",
+    "date": "2026-12-30"
   }
 ]
