@@ -740,5 +740,12 @@
     "title_ar": "حاسبة تكلفة تأمين العيوب الخفية الإلزامي وفحص المباني (IDI) - كود البناء السعودي",
     "description_en": "Calculate mandatory Saudi Inherent Defects Insurance (IDI) premiums, TIS engineering inspection fees, and 15% VAT for building permits under SBC.",
     "date": "2026-12-30"
+  },
+  {
+    "slug": "saudi-customs-duty-drawback-and-re-export-calculator",
+    "title_en": "Saudi Customs Duty Drawback & Re-Export Refund Calculator",
+    "title_ar": "حاسبة استرداد الرسوم الجمركية وإعادة التصدير - الجمارك السعودية",
+    "description_en": "Calculate ZATCA customs duty refund, re-export drawback eligibility, VAT recovery, and net cash flow under GCC Common Customs Law & Saudi regulations.",
+    "date": "2026-12-31"
   }
 ]

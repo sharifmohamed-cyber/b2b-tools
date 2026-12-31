@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Saudi Customs Duty Drawback & Re-Export Refund Calculator | حاسبة استرداد الرسوم الجمركية</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Cairo', 'sans-serif'],
+                        cairo: ['Cairo', 'sans-serif'],
+                    },
+                    colors: {
+                        saudi: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            500: '#22c55e',
+                            700: '#15803d',
+                            800: '#166534',
+                            900: '#14532d',
+                        },
+                        customs: {
+                            50: '#f8fafc',
+                            100: '#f1f5f9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                            800: '#075985',
+                            900: '#0c4a6e',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .lang-ar { font-family: 'Cairo', sans-serif; }
+        [dir="rtl"] .ltr-only { direction: ltr; text-align: left; }
+        [dir="ltr"] .rtl-only { direction: rtl; text-align: right; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-customs-600 selection:text-white">
+
+    <!-- Sticky Upsell Banner -->
+    <div class="sticky top-0 z-50 bg-gradient-to-r from-customs-900 via-slate-900 to-saudi-900 text-white shadow-md border-b border-white/10 px-4 py-2.5">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm">
+            <div class="flex items-center gap-2">
+                <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-bold bg-amber-400 text-slate-950 uppercase tracking-wider">
+                    B2B Pro
+                </span>
+                <span class="hidden md:inline text-slate-200">
+                    Saudi Supply Chain & ZATCA Customs Duty Drawback Reconciler (Excel Model + Audit Log):
+                </span>
+                <span class="md:hidden font-medium text-slate-200">
+                    ZATCA Customs Drawback Excel:
+                </span>
+            </div>
+            <div class="flex items-center gap-3">
+                <a href="https://gumroad.com" target="_blank" rel="noopener" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold px-3 py-1 rounded shadow transition duration-150 inline-flex items-center gap-1.5">
+                    <span>Get Master VBA Template ($29)</span>
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                </a>
+                <button onclick="toggleLanguage()" id="langToggleBtn" class="bg-white/10 hover:bg-white/20 text-white px-2.5 py-1 rounded text-xs font-semibold border border-white/20 transition">
+                    العربية
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header class="bg-white border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <div class="flex items-center gap-2 mb-2">
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-customs-50 text-customs-700 border border-customs-200">
+                            GCC Common Customs Law (Articles 138-142)
+                        </span>
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                            ZATCA Compliant
+                        </span>
+                    </div>
+                    <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight" id="headerTitle">
+                        Saudi Customs Duty Drawback & Re-Export Calculator
+                    </h1>
+                    <p class="mt-1 text-sm text-slate-600 max-w-3xl" id="headerSub">
+                        Estimate refundable customs tariff duties, VAT adjustments, administrative deductions, and time-eligibility for re-exported shipments and inward processing manufacturing under ZATCA regulations.
+                    </p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="window.print()" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg border border-slate-300 transition">
+                        <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                        <span id="lblPrint">Print / Export PDF</span>
+                    </button>
+                    <button onclick="exportCSV()" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg border border-slate-300 transition">
+                        <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                        <span id="lblExportCSV">Export CSV</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Calculator Grid -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            
+            <!-- Inputs Section (7 Cols) -->
+            <section class="lg:col-span-7 space-y-6">
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+                    <h2 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3 mb-5 flex items-center justify-between">
+                        <span id="secInputDetails">Shipment & Customs Assessment Parameters</span>
+                        <span class="text-xs font-normal text-slate-500" id="lblCurrencyNote">Amounts in Saudi Riyal (SAR)</span>
+                    </h2>
+
+                    <div class="space-y-5">
+                        <!-- Drawback Regime -->
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5" id="lblRegime">
+                                Customs Drawback Regime / نوع الاسترداد أو الإجراء الجمركي
+                            </label>
+                            <select id="drawbackRegime" onchange="recalculate()" class="w-full rounded-lg border-slate-300 shadow-sm focus:border-customs-600 focus:ring-customs-600 text-sm py-2 px-3 bg-white border">
+                                <option value="reexport_unaltered" selected>Standard Re-Export (Unaltered State / إعادة تصدير بحالتها الأصلية - Art. 138)</option>
+                                <option value="inward_manufacturing">Inward Processing / Industrial Manufacturing Drawback (إدخال وتصنيع صناعي - Art. 140)</option>
+                                <option value="rejected_commercial">Rejection of Defective Goods (بضائع غير مطابقة للمواصفات ومرفوضة)</option>
+                                <option value="transit_reexport">Commercial Transshipment / Re-consigned Cargo</option>
+                            </select>
+                            <p class="mt-1 text-xs text-slate-500" id="descRegime">
+                                Unaltered goods must not have been commercially consumed in KSA and must be verifiable by customs serial/part numbers.
+                            </p>
+                        </div>
+
+                        <!-- CIF Import Value & Tariff -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1" id="lblCIF">
+                                    Original CIF Customs Value (SAR) / القيمة الجمركية سيف
+                                </label>
+                                <div class="relative rounded-md shadow-sm">
+                                    <div class="pointer-events-none absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 font-bold text-xs">
+                                        SAR
+                                    </div>
+                                    <input type="number" id="cifValue" value="250000" min="1" step="100" oninput="recalculate()" class="w-full rounded-lg border-slate-300 pl-12 pr-3 py-2 text-sm focus:border-customs-600 focus:ring-customs-600 border font-semibold text-slate-800">
+                                </div>
+                                <span class="text-[11px] text-slate-500" id="lblCIFHelp">Cost + Insurance + Freight as on Saudi Customs Bayan</span>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1" id="lblTariffRate">
+                                    Customs Duty Rate Paid (%) / نسبة الرسم الجمركي
+                                </label>
+                                <div class="relative rounded-md shadow-sm">
+                                    <input type="number" id="dutyRate" value="12" min="0" max="100" step="0.5" oninput="recalculate()" class="w-full rounded-lg border-slate-300 px-3 py-2 text-sm focus:border-customs-600 focus:ring-customs-600 border font-semibold text-slate-800">
+                                    <div class="pointer-events-none absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 font-bold text-xs">
+                                        %
+                                    </div>
+                                </div>
+                                <span class="text-[11px] text-slate-500" id="lblTariffHelp">Common Saudi rates: 5%, 7%, 10%, 12%, 15%, 20%</span>
+                            </div>
+                        </div>
+
+                        <!-- Portion Re-Exported & Scrap Rate -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1" id="lblReexportRatio">
+                                    Share of Shipment Re-Exported (%) / نسبة البضاعة المصدرة
+                                </label>
+                                <div class="relative rounded-md shadow-sm">
+                                    <input type="number" id="reexportRatio" value="100" min="1" max="100" step="1" oninput="recalculate()" class="w-full rounded-lg border-slate-300 px-3 py-2 text-sm focus:border-customs-600 focus:ring-customs-600 border font-semibold text-slate-800">
+                                    <div class="pointer-events-none absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 font-bold text-xs">
+                                        %
+                                    </div>
+                                </div>
+                                <span class="text-[11px] text-slate-500" id="lblRatioHelp">100% for complete parcel or partial lot</span>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1" id="lblScrap">
+                                    Industrial Wastage / Scrap Rate (%) / نسبة الهالك الصناعي
+                                </label>
+                                <div class="relative rounded-md shadow-sm">
+                                    <input type="number" id="scrapRate" value="0" min="0" max="50" step="0.5" oninput="recalculate()" class="w-full rounded-lg border-slate-300 px-3 py-2 text-sm focus:border-customs-600 focus:ring-customs-600 border font-semibold text-slate-800">
+                                    <div class="pointer-events-none absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 font-bold text-xs">
+                                        %
+                                    </div>
+                                </div>
+                                <span class="text-[11px] text-slate-500" id="lblScrapHelp">Scrap retained or unrecoverable in manufacturing</span>
+                            </div>
+                        </div>
+
+                        <!-- Time Elapsed & Non-Refundable Administrative Charges -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1" id="lblDaysElapsed">
+                                    Days Elapsed Since Import Bayan / المدة منذ الفسح (بالأيام)
+                                </label>
+                                <input type="number" id="daysElapsed" value="180" min="1" max="720" step="1" oninput="recalculate()" class="w-full rounded-lg border-slate-300 px-3 py-2 text-sm focus:border-customs-600 focus:ring-customs-600 border font-semibold text-slate-800">
+                                <span class="text-[11px] text-slate-500" id="lblDaysHelp">Statutory limit: 365 calendar days (1 year)</span>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1" id="lblAdminCharge">
+                                    Port/Inspection Service Fees (SAR) / أجور التفتيش والمناولة
+                                </label>
+                                <div class="relative rounded-md shadow-sm">
+                                    <div class="pointer-events-none absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 font-bold text-xs">
+                                        SAR
+                                    </div>
+                                    <input type="number" id="adminFees" value="1850" min="0" step="50" oninput="recalculate()" class="w-full rounded-lg border-slate-300 pl-12 pr-3 py-2 text-sm focus:border-customs-600 focus:ring-customs-600 border font-semibold text-slate-800">
+                                </div>
+                                <span class="text-[11px] text-slate-500" id="lblAdminHelp">Fasah, Mawani & inspection charges are non-refundable</span>
+                            </div>
+                        </div>
+
+                        <!-- VAT Treatment Option -->
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                            <div class="flex items-start">
+                                <div class="flex items-center h-5">
+                                    <input id="vatRegistered" type="checkbox" checked onchange="recalculate()" class="h-4 w-4 rounded border-slate-300 text-customs-600 focus:ring-customs-500">
+                                </div>
+                                <div class="ml-3 text-xs">
+                                    <label for="vatRegistered" class="font-bold text-slate-800" id="lblVatRegTitle">Company is ZATCA VAT Registered (15% Import VAT recovery mechanism)</label>
+                                    <p class="text-slate-500" id="lblVatRegDesc">If registered, 15% VAT paid at import is claimed via VAT Return (Box 8/9). The export is declared as zero-rated (0%), preserving cash flow.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </section>
+
+            <!-- Results Card (5 Cols) -->
+            <section class="lg:col-span-5 space-y-6">
+                <div class="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden sticky top-16">
+                    <!-- Status Bar -->
+                    <div id="statusBadge" class="px-6 py-3 bg-emerald-600 text-white font-bold text-sm flex items-center justify-between">
+                        <span id="statusTitle">ELIGIBLE FOR REFUND</span>
+                        <span id="statusDaysRemaining" class="text-xs font-medium bg-emerald-700/60 px-2 py-0.5 rounded">185 days left</span>
+                    </div>
+
+                    <div class="p-6 space-y-6">
+                        <div>
+                            <p class="text-xs font-bold text-slate-400 uppercase tracking-wider" id="lblNetRefundHeader">
+                                Estimated Net Customs Duty Refund
+                            </p>
+                            <div class="mt-1 flex items-baseline gap-2">
+                                <span class="text-4xl font-extrabold text-slate-900 tracking-tight" id="resNetDrawback">SAR 0</span>
+                            </div>
+                            <p class="text-xs text-slate-500 mt-1" id="resRefundNote">Direct cash credit from ZATCA Customs to corporate IBAN</p>
+                        </div>
+
+                        <!-- Breakdown Table -->
+                        <div class="border-t border-slate-100 pt-4 space-y-3 text-sm">
+                            <div class="flex justify-between text-slate-600">
+                                <span id="rowOriginalDutyPaid">Total Duty Paid at Inbound:</span>
+                                <span class="font-semibold text-slate-900" id="resDutyPaid">SAR 0</span>
+                            </div>
+                            <div class="flex justify-between text-slate-600">
+                                <span id="rowReexportedDutyShare">Pro-Rata Re-Export Duty Base:</span>
+                                <span class="font-semibold text-slate-900" id="resProRataDuty">SAR 0</span>
+                            </div>
+                            <div class="flex justify-between text-amber-700">
+                                <span id="rowScrapLoss">Less: Scrap / Wastage Forfeiture:</span>
+                                <span class="font-semibold text-amber-700" id="resScrapDeduction">- SAR 0</span>
+                            </div>
+                            <div class="flex justify-between text-rose-700">
+                                <span id="rowStatutoryFee">Customs Stamp / Admin Inspection:</span>
+                                <span class="font-semibold text-rose-700" id="resAdminFee">- SAR 0</span>
+                            </div>
+                            <div class="border-t border-slate-200 pt-2 flex justify-between font-bold text-slate-900">
+                                <span id="rowVatRecoveryTotal">Separate Import VAT Input Recovery (15%):</span>
+                                <span class="text-emerald-700" id="resVatRecovery">SAR 0</span>
+                            </div>
+                            <div class="border-t border-slate-200 pt-2 flex justify-between font-bold text-slate-900 text-base bg-slate-50 p-2.5 rounded-lg">
+                                <span id="rowTotalCashBenefit">Total Liquidity Recovery (Duty + VAT):</span>
+                                <span class="text-customs-700 font-extrabold" id="resTotalLiquidity">SAR 0</span>
+                            </div>
+                        </div>
+
+                        <!-- Warning Notice if overdue -->
+                        <div id="overdueNotice" class="hidden p-3.5 bg-rose-50 border border-rose-200 rounded-xl text-rose-800 text-xs">
+                            <strong>Warning:</strong> The duration exceeds 365 calendar days from inbound clearance. Under Article 138 of the GCC Unified Customs Law, refund claims submitted past 1 year are legally barred unless an exceptional ministerial waiver was granted prior to export.
+                        </div>
+
+                        <!-- Upsell Card Inside Results -->
+                        <div class="bg-gradient-to-br from-slate-900 to-customs-900 p-4 rounded-xl text-white shadow">
+                            <div class="flex items-center gap-2 mb-1.5">
+                                <span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-amber-400 text-slate-950 uppercase">Automated Excel Model</span>
+                            </div>
+                            <h4 class="text-sm font-bold text-white mb-1" id="cardCtaTitle">Saudi Customs & ZATCA Re-Export Audit Package</h4>
+                            <p class="text-xs text-slate-300 mb-3" id="cardCtaDesc">Includes multi-container batch reconciliation, Fasah Bayan number cross-reference, bill-of-materials scrap generator & automated refund claim dossier.</p>
+                            <a href="https://gumroad.com" target="_blank" rel="noopener" class="w-full block text-center bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold py-2.5 px-4 rounded-lg text-xs transition duration-150 shadow-md">
+                                Download Complete Offline Master Template ($29)
+                            </a>
+                        </div>
+
+                        <!-- Bilingual Disclaimer -->
+                        <div class="p-3 bg-amber-50 rounded-lg border border-amber-200 text-[11px] text-amber-900 space-y-1.5 leading-relaxed">
+                            <p><strong>Disclaimer / إخلاء مسؤولية:</strong> Calculations are automated estimates based on the GCC Common Customs Law (Articles 138-142) and ZATCA operational practice. Physical customs inspection, laboratory assay results, tariff classification reconciliations, and formal submission through the Fasah portal dictate final approved disbursements. Verify all filings with a licensed Saudi customs broker and tax counsel.</p>
+                            <p class="lang-ar" dir="rtl">تعد هذه النتائج تقديرية بناءً على نظام الجمارك الموحد لدول مجلس التعاون وضوابط هيئة الزكاة والضريبة والجمارك (زاتكا). يخضع القرار النهائي للمعاينة الجمركية ومطابقة الأرقام التسلسلية وإثبات خروج البضائع عبر المنفذ الجمركي.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Comprehensive SEO Guide & Technical Article -->
+        <article class="mt-16 bg-white border border-slate-200 rounded-2xl p-6 sm:p-10 shadow-sm">
+            <div class="max-w-4xl mx-auto space-y-10 text-slate-700 leading-relaxed text-sm sm:text-base">
+                
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-900 tracking-tight mb-4" id="artTitle">
+                        Comprehensive Guide to Customs Duty Drawback & Re-Export Refunds in Saudi Arabia (ZATCA)
+                    </h2>
+                    <p class="text-slate-600">
+                        For multinational corporations, regional trading hubs, industrial manufacturers, and procurement contractors operating across Saudi Arabia, international trade logistics involve substantial capital allocation toward customs tariffs and import Value Added Tax (VAT). Under the GCC Common Customs Law and operational circulars enforced by the Zakat, Tax and Customs Authority (ZATCA), businesses that re-export goods or incorporate imported raw components into exported manufactured commodities are entitled to recover duty tariffs under the Customs Duty Drawback and Temporary Admission schemes.
+                    </p>
+                </div>
+
+                <div>
+                    <h3 class="text-xl font-bold text-slate-900 mb-3" id="secArt1">
+                        1. Legal Framework: Articles 138–142 of the GCC Unified Customs Law
+                    </h3>
+                    <p class="mb-3">
+                        Customs duty drawback in the Kingdom is governed by specific statutory conditions established across Gulf Cooperation Council territories:
+                    </p>
+                    <ul class="list-disc pl-5 space-y-2 text-slate-600">
+                        <li><strong>Article 138 (Direct Re-export of Foreign Goods):</strong> Foreign goods upon which customs duties have been paid, if subsequently re-exported to a non-GCC country in their original unaltered physical state, are entitled to a refund of duty paid, provided that their physical identity can be verified through manufacturer serial numbers, seals, chassis numbers, or definitive marks registered in the initial inbound customs declaration (Bayan).</li>
+                        <li><strong>The 365-Day Limitation:</strong> The statutory application for duty drawback and the subsequent physical exit of the cargo must take place within one Gregorian year (365 calendar days) from the date of payment of customs duties or initial clearance. Late filings forfeit the entitlement entirely.</li>
+                        <li><strong>Article 140 (Inward Processing for Industrial Assembly):</strong> Industrial entities holding an active Ministry of Industry and Mineral Resources industrial license may claim duty drawbacks on raw materials and components imported under standard tariff schedules upon demonstrating that the finished manufactured product was exported within the permitted timeframe. A documented Bill of Materials (BOM) identifying wastage and scrap percentages must be filed with ZATCA.</li>
+                        <li><strong>Non-Exhaustion Principle:</strong> The imported goods must not have been utilized or rented locally within Saudi Arabia between import and re-export, except for testing or demonstration purposes where specifically authorized.</li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h3 class="text-xl font-bold text-slate-900 mb-3" id="secArt2">
+                        2. Mathematical Formula Breakdown for Duty Drawback
+                    </h3>
+                    <p class="mb-3">
+                        ZATCA Customs calculates eligible reimbursement on a pro-rata consignment basis deducting standard administrative expenses, scrap depreciation, and inspection surcharges:
+                    </p>
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 font-mono text-xs sm:text-sm text-slate-800 space-y-2">
+                        <div><strong>Base Customs Duty Paid</strong> = CIF Value (SAR) × Statutory HS Code Tariff Rate (%)</div>
+                        <div><strong>Pro-Rata Re-Export Duty</strong> = Base Customs Duty × (Re-Export Quantity / Inbound Quantity)</div>
+                        <div><strong>Scrap / Residue Adjustment</strong> = Pro-Rata Re-Export Duty × Scrap Rate (%)</div>
+                        <div><strong>Net Refundable Duty</strong> = MAX(0, Pro-Rata Re-Export Duty - Scrap Adjustment - Administrative Surcharges)</div>
+                        <div class="text-customs-700"><strong>Total Liquidity Benefit</strong> = Net Refundable Duty + Eligible Input VAT Recovered via Tax Return</div>
+                    </div>
+                </div>
+
+                <div>
+                    <h3 class="text-xl font-bold text-slate-900 mb-3" id="secArt3">
+                        3. Interaction Between Customs Duty Drawbacks and ZATCA VAT Returns
+                    </h3>
+                    <p class="mb-3">
+                        A frequent error made by finance controllers and logistics managers is confusing customs duty refunds with Value Added Tax (VAT). Under Saudi VAT regulations:
+                    </p>
+                    <ol class="list-decimal pl-5 space-y-2 text-slate-600">
+                        <li><strong>Import VAT (15%):</strong> Paid at port clearance directly to ZATCA Customs. For VAT-registered taxable persons, this 15% is not refunded through the customs duty drawback desk. Instead, it is treated as eligible input tax deductible in Box 8 and Box 9 of the monthly or quarterly ZATCA VAT Return.</li>
+                        <li><strong>Zero-Rated Outbound Supplies (0%):</strong> When the consignment is re-exported to an export market outside the GCC or subject to export customs verification, the outward commercial invoice is billed at 0% VAT under Article 32 of the Saudi VAT Executive Regulations, supported by the official Export Bayan and shipping bill of lading.</li>
+                        <li><strong>Non-Registered Entities:</strong> Entities not registered for VAT are generally unable to recover the 15% import VAT through the drawback mechanism, significantly raising the effective non-recoverable landed expense.</li>
+                    </ol>
+                </div>
+
+                <div>
+                    <h3 class="text-xl font-bold text-slate-900 mb-3" id="secArt4">
+                        4. Mandatory Document Checklist for Drawback Claims via Fasah
+                    </h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs sm:text-sm">
+                        <div class="p-4 rounded-xl border border-slate-200 bg-slate-50">
+                            <h4 class="font-bold text-slate-900 mb-2">Inbound Documentation (Clearance)</h4>
+                            <ul class="list-disc pl-4 space-y-1.5 text-slate-600">
+                                <li>Original Inbound Customs Bayan (بيان الاستيراد)</li>
+                                <li>SADAD Customs Tariff & VAT payment receipt</li>
+                                <li>Commercial Invoice stamped with CIF breakdown</li>
+                                <li>Certified Packing List with serial/chassis logs</li>
+                                <li>Certificate of Origin (COO)</li>
+                            </ul>
+                        </div>
+                        <div class="p-4 rounded-xl border border-slate-200 bg-slate-50">
+                            <h4 class="font-bold text-slate-900 mb-2">Outbound Documentation (Exit Port)</h4>
+                            <ul class="list-disc pl-4 space-y-1.5 text-slate-600">
+                                <li>Official Outbound Export Bayan (بيان إعادة التصدير)</li>
+                                <li>Exit Manifest / Sea Bill of Lading / Airway Bill (AWB)</li>
+                                <li>Customs Inspector Physical Verification Certificate</li>
+                                <li>Approved Manufacturer Bill of Materials (for inward manufacturing)</li>
+                                <li>Active Corporate Bank Account IBAN Certificate</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Frequently Asked Questions -->
+                <div>
+                    <h3 class="text-xl font-bold text-slate-900 mb-4" id="secFAQ">
+                        Frequently Asked Questions (FAQ)
+                    </h3>
+                    <div class="space-y-4">
+                        <div class="border border-slate-200 rounded-xl p-4">
+                            <h4 class="font-bold text-slate-900 mb-1.5">
+                                What happens if re-export happens at 370 days from the import date?
+                            </h4>
+                            <p class="text-slate-600 text-xs sm:text-sm">
+                                Under GCC Common Customs Law Article 138, the 365-day statutory window is rigid. Applications filed after 1 year are rejected by default. In exceptional force majeure circumstances, a formal petition may be submitted to the Governor of ZATCA before the expiration of the 365 days to request a discretionary temporary extension. Failure to secure prior approval results in permanent loss of refundable duties.
+                            </p>
+                        </div>
+
+                        <div class="border border-slate-200 rounded-xl p-4">
+                            <h4 class="font-bold text-slate-900 mb-1.5">
+                                Are port storage, demurrage, and customs inspection fees refundable?
+                            </h4>
+                            <p class="text-slate-600 text-xs sm:text-sm">
+                                No. Duty drawback applies exclusively to the ad-valorem customs tariffs levied on the CIF valuation. Handling charges levied by Mawani (Saudi Ports Authority), Fasah platform verification charges, container demurrage, terminal handling charges (THC), and lab analysis fees are service compensations and are non-refundable.
+                            </p>
+                        </div>
+
+                        <div class="border border-slate-200 rounded-xl p-4">
+                            <h4 class="font-bold text-slate-900 mb-1.5">
+                                Can an SME claim drawback if only 30% of an inbound container is re-exported?
+                            </h4>
+                            <p class="text-slate-600 text-xs sm:text-sm">
+                                Yes. Saudi Customs accepts partial duty drawback claims on a pro-rata basis. The applicant must submit a granular packing list identifying precisely which serial numbers or SKU units from the original inbound Bayan are being exported. The refund is calculated strictly against the proportional CIF share of the re-exported units.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </article>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 mt-16 py-8 text-center text-xs text-slate-500">
+        <div class="max-w-7xl mx-auto px-4 space-y-2">
+            <p>© <span id="currYear"></span> Saudi B2B Trade & Tax Operational Calculators. Engineered for corporate controllers and logistics managers.</p>
+            <p>Compliant with Saudi Zakat, Tax and Customs Authority (ZATCA) & GCC Unified Customs Framework.</p>
+        </div>
+    </footer>
+
+    <!-- Vanilla JavaScript Calculation Engine -->
+    <script>
+        let currentLang = 'en';
+
+        const i18n = {
+            en: {
+                toggleText: 'العربية',
+                headerTitle: 'Saudi Customs Duty Drawback & Re-Export Calculator',
+                headerSub: 'Estimate refundable customs tariff duties, VAT adjustments, administrative deductions, and time-eligibility for re-exported shipments and inward processing manufacturing under ZATCA regulations.',
+                lblPrint: 'Print / Export PDF',
+                lblExportCSV: 'Export CSV',
+                secInputDetails: 'Shipment & Customs Assessment Parameters',
+                lblCurrencyNote: 'Amounts in Saudi Riyal (SAR)',
+                lblRegime: 'Customs Drawback Regime / نوع الاسترداد أو الإجراء الجمركي',
+                descRegime: 'Unaltered goods must not have been commercially consumed in KSA and must be verifiable by customs serial/part numbers.',
+                lblCIF: 'Original CIF Customs Value (SAR) / القيمة الجمركية سيف',
+                lblCIFHelp: 'Cost + Insurance + Freight as on Saudi Customs Bayan',
+                lblTariffRate: 'Customs Duty Rate Paid (%) / نسبة الرسم الجمركي',
+                lblTariffHelp: 'Common Saudi rates: 5%, 7%, 10%, 12%, 15%, 20%',
+                lblReexportRatio: 'Share of Shipment Re-Exported (%) / نسبة البضاعة المصدرة',
+                lblRatioHelp: '100% for complete parcel or partial lot',
+                lblScrap: 'Industrial Wastage / Scrap Rate (%) / نسبة الهالك الصناعي',
+                lblScrapHelp: 'Scrap retained or unrecoverable in manufacturing',
+                lblDaysElapsed: 'Days Elapsed Since Import Bayan / المدة منذ الفسح (بالأيام)',
+                lblDaysHelp: 'Statutory limit: 365 calendar days (1 year)',
+                lblAdminCharge: 'Port/Inspection Service Fees (SAR) / أجور التفتيش والمناولة',
+                lblAdminHelp: 'Fasah, Mawani & inspection charges are non-refundable',
+                lblVatRegTitle: 'Company is ZATCA VAT Registered (15% Import VAT recovery mechanism)',
+                lblVatRegDesc: 'If registered, 15% VAT paid at import is claimed via VAT Return (Box 8/9). The export is declared as zero-rated (0%), preserving cash flow.',
+                lblNetRefundHeader: 'Estimated Net Customs Duty Refund',
+                resRefundNote: 'Direct cash credit from ZATCA Customs to corporate IBAN',
+                rowOriginalDutyPaid: 'Total Duty Paid at Inbound:',
+                rowReexportedDutyShare: 'Pro-Rata Re-Export Duty Base:',
+                rowScrapLoss: 'Less: Scrap / Wastage Forfeiture:',
+                rowStatutoryFee: 'Customs Stamp / Admin Inspection:',
+                rowVatRecoveryTotal: 'Separate Import VAT Input Recovery (15%):',
+                rowTotalCashBenefit: 'Total Liquidity Recovery (Duty + VAT):',
+                cardCtaTitle: 'Saudi Customs & ZATCA Re-Export Audit Package',
+                cardCtaDesc: 'Includes multi-container batch reconciliation, Fasah Bayan number cross-reference, bill-of-materials scrap generator & automated refund claim dossier.',
+                statusEligible: 'ELIGIBLE FOR REFUND',
+                statusIneligible: 'PERIOD EXPIRED (>365 DAYS)',
+                daysLeftText: 'days left until statutory deadline',
+                daysExpiredText: 'days overdue - Claim Barred'
+            },
+            ar: {
+                toggleText: 'English',
+                headerTitle: 'حاسبة استرداد الرسوم الجمركية وإعادة التصدير - الجمارك السعودية (زاتكا)',
+                headerSub: 'حساب مبالغ الرسوم الجمركية المستردة (الدروباك)، تسويات ضريبة القيمة المضافة 15%، واقتطاعات الفحص والفاقد الصناعي وفق نظام الجمارك الموحد.',
+                lblPrint: 'طباعة / حفظ تقرير PDF',
+                lblExportCSV: 'تصدير ملف CSV',
+                secInputDetails: 'بيانات الإرسالية والتقييم الجمركي',
+                lblCurrencyNote: 'المبالغ بالريال السعودي (SAR)',
+                lblRegime: 'نوع الاسترداد أو الإجراء الجمركي',
+                descRegime: 'يجب ألا تكون البضائع قد تم استهلاكها أو استخدامها تجارياً في المملكة، وأن تكون قابلة للمطابقة بأرقامها التسلسلية.',
+                lblCIF: 'القيمة الجمركية سيف (CIF) بالريال',
+                lblCIFHelp: 'تشمل قيمة البضاعة + التأمين + الشحن كما هي مدونة في البيان الجمركي',
+                lblTariffRate: 'نسبة الرسم الجمركي المدفوع (%)',
+                lblTariffHelp: 'الرسوم الشائعة في التعرفة السعودية: 5%، 7%، 10%، 12%، 15%، 20%',
+                lblReexportRatio: 'نسبة البضاعة المعاد تصديرها (%)',
+                lblRatioHelp: '100% للشحنة كاملة أو نسبة مئوية في حال التصدير الجزئي',
+                lblScrap: 'نسبة الهالك / الفاقد الصناعي (%)',
+                lblScrapHelp: 'تُخصم في حالات التصنيع والإدخال الصناعي',
+                lblDaysElapsed: 'المدة المنقضية منذ تاريخ الفسح (بالأيام)',
+                lblDaysHelp: 'المهلة النظامية القصوى: 365 يوماً تقويمياً (سنة ميلادية)',
+                lblAdminCharge: 'أجور التفتيش والمناولة غير المستردة (ريال)',
+                lblAdminHelp: 'أجور منصة فسح والموانئ والمناولة تعتبر أجور خدمات ولا تسترد',
+                lblVatRegTitle: 'المنشأة مسجلة في ضريبة القيمة المضافة (استرداد 15% عبر الإقرار)',
+                lblVatRegDesc: 'تُسترد ضريبة الاستيراد عبر الإقرار الضريبي (الخانة 8 و 9) ويُعامل التصدير كنسبة صفرية (0%) للحفاظ على السيولة.',
+                lblNetRefundHeader: 'صافي الرسوم الجمركية المستردة المتوقعة',
+                resRefundNote: 'إيداع نقدي مباشر من هيئة الزكاة والضريبة والجمارك في الآيبان البنكي',
+                rowOriginalDutyPaid: 'إجمالي الرسوم الجمركية المسددة عند الدخول:',
+                rowReexportedDutyShare: 'حصة البضاعة المعاد تصديرها من الرسوم:',
+                rowScrapLoss: 'يُخصم: فاقد الهالك الصناعي:',
+                rowStatutoryFee: 'أجور الفحص والخدمات الجمركية:',
+                rowVatRecoveryTotal: 'استرداد ضريبة القيمة المضافة 15% (عبر الإقرار):',
+                rowTotalCashBenefit: 'إجمالي استرداد السيولة النقدية (جمارك + ضريبة):',
+                cardCtaTitle: 'حقيبة التدقيق الجمركي وإعادة التصدير الشاملة',
+                cardCtaDesc: 'نموذج إكسل متقدم للربط بين بيانات فسح للاستيراد والتصدير، حساب فاقد التصنيع ومطابقة الشحنات المتعددة آلياً.',
+                statusEligible: 'مؤهل للاسترداد الجمركي',
+                statusIneligible: 'منتهية المهلة النظامية (> 365 يوم)',
+                daysLeftText: 'يوم متبقي على نهاية المهلة',
+                daysExpiredText: 'يوم تأخير - يسقط الحق في الاسترداد'
+            }
+        };
+
+        function formatSAR(num) {
+            return 'SAR ' + Number(num).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'en' ? 'ar' : 'en';
+            document.documentElement.setAttribute('dir', currentLang === 'ar' ? 'rtl' : 'ltr');
+            document.documentElement.setAttribute('lang', currentLang);
+            
+            if (currentLang === 'ar') {
+                document.body.classList.add('lang-ar');
+            } else {
+                document.body.classList.remove('lang-ar');
+            }
+
+            const texts = i18n[currentLang];
+            document.getElementById('langToggleBtn').textContent = texts.toggleText;
+            document.getElementById('headerTitle').textContent = texts.headerTitle;
+            document.getElementById('headerSub').textContent = texts.headerSub;
+            document.getElementById('lblPrint').textContent = texts.lblPrint;
+            document.getElementById('lblExportCSV').textContent = texts.lblExportCSV;
+            document.getElementById('secInputDetails').textContent = texts.secInputDetails;
+            document.getElementById('lblCurrencyNote').textContent = texts.lblCurrencyNote;
+            document.getElementById('lblRegime').textContent = texts.lblRegime;
+            document.getElementById('descRegime').textContent = texts.descRegime;
+            document.getElementById('lblCIF').textContent = texts.lblCIF;
+            document.getElementById('lblCIFHelp').textContent = texts.lblCIFHelp;
+            document.getElementById('lblTariffRate').textContent = texts.lblTariffRate;
+            document.getElementById('lblTariffHelp').textContent = texts.lblTariffHelp;
+            document.getElementById('lblReexportRatio').textContent = texts.lblReexportRatio;
+            document.getElementById('lblRatioHelp').textContent = texts.lblRatioHelp;
+            document.getElementById('lblScrap').textContent = texts.lblScrap;
+            document.getElementById('lblScrapHelp').textContent = texts.lblScrapHelp;
+            document.getElementById('lblDaysElapsed').textContent = texts.lblDaysElapsed;
+            document.getElementById('lblDaysHelp').textContent = texts.lblDaysHelp;
+            document.getElementById('lblAdminCharge').textContent = texts.lblAdminCharge;
+            document.getElementById('lblAdminHelp').textContent = texts.lblAdminHelp;
+            document.getElementById('lblVatRegTitle').textContent = texts.lblVatRegTitle;
+            document.getElementById('lblVatRegDesc').textContent = texts.lblVatRegDesc;
+            document.getElementById('lblNetRefundHeader').textContent = texts.lblNetRefundHeader;
+            document.getElementById('resRefundNote').textContent = texts.resRefundNote;
+            document.getElementById('rowOriginalDutyPaid').textContent = texts.rowOriginalDutyPaid;
+            document.getElementById('rowReexportedDutyShare').textContent = texts.rowReexportedDutyShare;
+            document.getElementById('rowScrapLoss').textContent = texts.rowScrapLoss;
+            document.getElementById('rowStatutoryFee').textContent = texts.rowStatutoryFee;
+            document.getElementById('rowVatRecoveryTotal').textContent = texts.rowVatRecoveryTotal;
+            document.getElementById('rowTotalCashBenefit').textContent = texts.rowTotalCashBenefit;
+            document.getElementById('cardCtaTitle').textContent = texts.cardCtaTitle;
+            document.getElementById('cardCtaDesc').textContent = texts.cardCtaDesc;
+
+            recalculate();
+        }
+
+        function recalculate() {
+            const cifValue = Math.max(0, parseFloat(document.getElementById('cifValue').value) || 0);
+            const dutyRate = Math.max(0, parseFloat(document.getElementById('dutyRate').value) || 0) / 100;
+            const reexportRatio = Math.min(100, Math.max(0, parseFloat(document.getElementById('reexportRatio').value) || 0)) / 100;
+            const scrapRate = Math.min(100, Math.max(0, parseFloat(document.getElementById('scrapRate').value) || 0)) / 100;
+            const daysElapsed = Math.max(0, parseInt(document.getElementById('daysElapsed').value) || 0);
+            const adminFees = Math.max(0, parseFloat(document.getElementById('adminFees').value) || 0);
+            const isVatRegistered = document.getElementById('vatRegistered').checked;
+            const regime = document.getElementById('drawbackRegime').value;
+
+            // 1. Inbound Calculations
+            const totalInboundDuty = cifValue * dutyRate;
+            const reexportedCIFBase = cifValue * reexportRatio;
+            const proRataDuty = totalInboundDuty * reexportRatio;
+
+            // 2. Adjustments
+            let effectiveScrap = 0;
+            if (regime === 'inward_manufacturing') {
+                effectiveScrap = proRataDuty * scrapRate;
+            }
+
+            // Under standard practice, port admin/inspection fees are non-refundable.
+            // If days > 365, claim is time-barred by GCC law.
+            const isEligible = daysElapsed <= 365;
+            
+            let netDrawback = 0;
+            if (isEligible) {
+                netDrawback = Math.max(0, proRataDuty - effectiveScrap);
+            } else {
+                netDrawback = 0;
+            }
+
+            // VAT Treatment (15% on imported goods value + customs duty)
+            const totalInboundVAT = (cifValue + totalInboundDuty) * 0.15;
+            const reexportedVATShare = totalInboundVAT * reexportRatio;
+            const vatRecovery = isVatRegistered ? reexportedVATShare : 0;
+
+            const totalLiquidityRecovery = netDrawback + vatRecovery;
+
+            // Update UI
+            document.getElementById('resDutyPaid').textContent = formatSAR(totalInboundDuty);
+            document.getElementById('resProRataDuty').textContent = formatSAR(proRataDuty);
+            document.getElementById('resScrapDeduction').textContent = '- ' + formatSAR(effectiveScrap);
+            document.getElementById('resAdminFee').textContent = '- ' + formatSAR(adminFees);
+            document.getElementById('resNetDrawback').textContent = formatSAR(netDrawback);
+            document.getElementById('resVatRecovery').textContent = formatSAR(vatRecovery);
+            document.getElementById('resTotalLiquidity').textContent = formatSAR(totalLiquidityRecovery);
+
+            const statusBadge = document.getElementById('statusBadge');
+            const statusTitle = document.getElementById('statusTitle');
+            const statusDaysRemaining = document.getElementById('statusDaysRemaining');
+            const overdueNotice = document.getElementById('overdueNotice');
+            const texts = i18n[currentLang];
+
+            if (isEligible) {
+                const remainingDays = 365 - daysElapsed;
+                statusBadge.className = 'px-6 py-3 bg-emerald-600 text-white font-bold text-sm flex items-center justify-between';
+                statusTitle.textContent = texts.statusEligible;
+                statusDaysRemaining.className = 'text-xs font-medium bg-emerald-700/60 px-2 py-0.5 rounded';
+                statusDaysRemaining.textContent = remainingDays + ' ' + texts.daysLeftText;
+                overdueNotice.classList.add('hidden');
+            } else {
+                const overdueDays = daysElapsed - 365;
+                statusBadge.className = 'px-6 py-3 bg-rose-600 text-white font-bold text-sm flex items-center justify-between';
+                statusTitle.textContent = texts.statusIneligible;
+                statusDaysRemaining.className = 'text-xs font-medium bg-rose-700/60 px-2 py-0.5 rounded';
+                statusDaysRemaining.textContent = overdueDays + ' ' + texts.daysExpiredText;
+                overdueNotice.classList.remove('hidden');
+            }
+        }
+
+        function exportCSV() {
+            const cif = document.getElementById('cifValue').value;
+            const rate = document.getElementById('dutyRate').value;
+            const ratio = document.getElementById('reexportRatio').value;
+            const days = document.getElementById('daysElapsed').value;
+            const dutyPaid = document.getElementById('resDutyPaid').textContent;
+            const netDrawback = document.getElementById('resNetDrawback').textContent;
+            const vatRecovery = document.getElementById('resVatRecovery').textContent;
+            const totalRecovery = document.getElementById('resTotalLiquidity').textContent;
+
+            const rows = [
+                ["Metric / Parameter", "Value"],
+                ["Import CIF Customs Value (SAR)", cif],
+                ["Customs Duty Rate (%)", rate + "%"],
+                ["Re-Export Share (%)", ratio + "%"],
+                ["Days Elapsed Since Clearance", days],
+                ["Total Customs Duty Paid (Inbound)", dutyPaid],
+                ["Net Customs Duty Drawback (Cash Refund)", netDrawback],
+                ["Import VAT Input Recovery via Return", vatRecovery],
+                ["Total Cash Liquidity Recovered", totalRecovery],
+                ["Statutory Regulatory Framework", "GCC Common Customs Law Articles 138-142 / ZATCA"]
+            ];
+
+            let csvContent = "data:text/csv;charset=utf-8,"
+                + rows.map(e => e.map(item => `"${item.toString().replace(/"/g, '""')}"`).join(",")).join("\n");
+
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", `zatca_customs_drawback_calculation_${new Date().toISOString().slice(0,10)}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // Init
+        document.getElementById('currYear').textContent = new Date().getFullYear();
+        recalculate();
+    </script>
+</body>
+</html>
