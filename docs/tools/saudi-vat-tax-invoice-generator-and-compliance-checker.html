@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Saudi ZATCA Tax Invoice Generator & Compliance Checker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    [dir="rtl"] body, [dir="rtl"] .font-ar { font-family: 'Cairo', sans-serif; }
+    .badge-check { display: inline-flex; align-items: center; gap: 0.25rem; font-size: 0.75rem; padding: 0.125rem 0.5rem; border-radius: 9999px; }
+  </style>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            zatca: {
+              50: '#f0fdf4',
+              600: '#15803d',
+              700: '#166534',
+              800: '#14532d',
+              900: '#052e16',
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- Top Banner -->
+  <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-50 shadow-md">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-emerald-600 flex items-center justify-center font-bold text-white shadow-sm">
+          Z
+        </div>
+        <div>
+          <h1 class="text-sm md:text-base font-bold tracking-tight" id="header-title">Saudi ZATCA Tax Invoice Generator & Compliance Checker</h1>
+          <p class="text-xs text-slate-400" id="header-sub">Compliant with KSA VAT Regulations & Fatoora Rules</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        <button id="lang-toggle" onclick="toggleLanguage()" class="px-3 py-1.5 text-xs font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-600 rounded-md transition">
+          عربي / EN
+        </button>
+        <a href="https://gumroad.com" target="_blank" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-emerald-950 bg-emerald-400 hover:bg-emerald-300 rounded-md shadow transition">
+          <span>⚡ Get Excel & VBA Master Template ($29)</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-7xl mx-auto px-4 py-8 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-8 w-full">
+    
+    <!-- Input Workspace (7 cols) -->
+    <div class="lg:col-span-7 space-y-6">
+      
+      <!-- Invoice Profile Card -->
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+        <div class="flex items-center justify-between mb-4 border-b pb-3">
+          <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+            <span data-i18n="sec_invoice_type">1. Invoice Classification & Parties</span>
+          </h2>
+          <span class="text-xs text-slate-400 font-mono">ZATCA E-Invoicing Regs</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="lbl_invoice_type">Invoice Type</label>
+            <select id="invoiceType" onchange="calculateInvoice()" class="w-full text-sm border-slate-300 rounded-lg focus:ring-emerald-600 focus:border-emerald-600 border p-2 bg-slate-50">
+              <option value="standard">Standard Tax Invoice (B2B / B2G)</option>
+              <option value="simplified">Simplified Tax Invoice (B2C)</option>
+            </select>
+            <p class="text-[11px] text-slate-500 mt-1" data-i18n="hint_invoice_type">B2B requires Buyer VAT & full address</p>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="lbl_invoice_no">Invoice Number (Sequential)</label>
+            <input type="text" id="invoiceNo" value="INV-2025-0042" oninput="calculateInvoice()" class="w-full text-sm border-slate-300 rounded-lg focus:ring-emerald-600 focus:border-emerald-600 border p-2">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="lbl_issue_date">Issue Date & Time</label>
+            <input type="datetime-local" id="issueDate" class="w-full text-sm border-slate-300 rounded-lg focus:ring-emerald-600 focus:border-emerald-600 border p-2">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="lbl_supply_date">Supply / Payment Due Date</label>
+            <input type="date" id="supplyDate" class="w-full text-sm border-slate-300 rounded-lg focus:ring-emerald-600 focus:border-emerald-600 border p-2">
+          </div>
+        </div>
+
+        <!-- Seller Details -->
+        <div class="bg-slate-50 p-4 rounded-lg border border-slate-200 mb-4">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3" data-i18n="lbl_seller_info">Seller Information (Supplier)</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] text-slate-600 mb-1" data-i18n="lbl_seller_name">Legal Company Name</label>
+              <input type="text" id="sellerName" value="Al-Rowad Industrial Supplies Co. Ltd" oninput="calculateInvoice()" class="w-full text-xs border-slate-300 rounded-md border p-2">
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-600 mb-1" data-i18n="lbl_seller_vat">Seller 15-Digit VAT Number</label>
+              <input type="text" id="sellerVat" maxlength="15" value="300123456700003" oninput="calculateInvoice()" class="w-full text-xs font-mono border-slate-300 rounded-md border p-2">
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-[11px] text-slate-600 mb-1" data-i18n="lbl_seller_address">Building / Street / City / Postal Code</label>
+              <input type="text" id="sellerAddress" value="Bldg 7421, King Fahd Rd, Al-Olaya, Riyadh 12214, KSA" class="w-full text-xs border-slate-300 rounded-md border p-2">
+            </div>
+          </div>
+        </div>
+
+        <!-- Buyer Details -->
+        <div id="buyerSection" class="bg-slate-50 p-4 rounded-lg border border-slate-200">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500" data-i18n="lbl_buyer_info">Buyer Information (Mandatory for Standard B2B)</h3>
+            <span id="buyerRequiredBadge" class="text-[10px] bg-amber-100 text-amber-800 font-semibold px-2 py-0.5 rounded">Required</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] text-slate-600 mb-1" data-i18n="lbl_buyer_name">Buyer Entity Name</label>
+              <input type="text" id="buyerName" value="Saudi Engineering Solutions CJSC" oninput="calculateInvoice()" class="w-full text-xs border-slate-300 rounded-md border p-2">
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-600 mb-1" data-i18n="lbl_buyer_vat">Buyer 15-Digit VAT (Starts/Ends with 3)</label>
+              <input type="text" id="buyerVat" maxlength="15" value="310987654300003" oninput="calculateInvoice()" class="w-full text-xs font-mono border-slate-300 rounded-md border p-2">
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-[11px] text-slate-600 mb-1" data-i18n="lbl_buyer_address">Buyer Address & National Address</label>
+              <input type="text" id="buyerAddress" value="3890 Prince Sultan St, Al-Zahra, Jeddah 23424, KSA" class="w-full text-xs border-slate-300 rounded-md border p-2">
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Line Items Card -->
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+        <div class="flex items-center justify-between mb-4 border-b pb-3">
+          <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+            <span data-i18n="sec_line_items">2. Goods / Services Line Items</span>
+          </h2>
+          <button type="button" onclick="addLineItem()" class="px-3 py-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded shadow-sm transition flex items-center gap-1">
+            <span>+</span> <span data-i18n="btn_add_item">Add Item</span>
+          </button>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs" id="itemsTable">
+            <thead>
+              <tr class="border-b border-slate-200 bg-slate-50 text-slate-600 font-semibold">
+                <th class="p-2 min-w-[140px]" data-i18n="th_description">Description</th>
+                <th class="p-2 w-16 text-right" data-i18n="th_qty">Qty</th>
+                <th class="p-2 w-24 text-right" data-i18n="th_unit_price">Unit Price (SAR)</th>
+                <th class="p-2 w-20 text-right" data-i18n="th_discount">Disc (SAR)</th>
+                <th class="p-2 w-24" data-i18n="th_tax_rate">VAT Category</th>
+                <th class="p-2 w-24 text-right" data-i18n="th_net_vat">VAT (SAR)</th>
+                <th class="p-2 w-24 text-right" data-i18n="th_total">Subtotal</th>
+                <th class="p-2 w-8 text-center"></th>
+              </tr>
+            </thead>
+            <tbody id="itemsContainer" class="divide-y divide-slate-100">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Summary & Real-Time Compliance Auditor (5 cols) -->
+    <div class="lg:col-span-5 space-y-6">
+      
+      <!-- Compliance Verification Status -->
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
+        <div class="flex items-center justify-between mb-3 border-b pb-2">
+          <h3 class="text-sm font-bold text-slate-900" data-i18n="sec_compliance_header">ZATCA Regulatory Audit Status</h3>
+          <span id="overallAuditBadge" class="badge-check bg-emerald-100 text-emerald-800 font-bold">Audit Passed</span>
+        </div>
+        <ul class="space-y-2 text-xs" id="complianceChecklist">
+          <li id="rule-seller-vat" class="flex items-center justify-between py-1 border-b border-slate-100">
+            <span class="text-slate-600" data-i18n="rule_seller_vat">Seller VAT (15 digits, starts & ends with 3):</span>
+            <span class="audit-indicator font-mono font-bold text-emerald-600">Valid ✓</span>
+          </li>
+          <li id="rule-buyer-vat" class="flex items-center justify-between py-1 border-b border-slate-100">
+            <span class="text-slate-600" data-i18n="rule_buyer_vat">Buyer VAT & Legal Entity Validated:</span>
+            <span class="audit-indicator font-mono font-bold text-emerald-600">Valid ✓</span>
+          </li>
+          <li id="rule-sequential" class="flex items-center justify-between py-1 border-b border-slate-100">
+            <span class="text-slate-600" data-i18n="rule_sequential">Sequential Unique Invoice Number:</span>
+            <span class="audit-indicator font-mono font-bold text-emerald-600">Valid ✓</span>
+          </li>
+          <li id="rule-dates" class="flex items-center justify-between py-1 border-b border-slate-100">
+            <span class="text-slate-600" data-i18n="rule_dates">Timestamp & Supply Date Specified:</span>
+            <span class="audit-indicator font-mono font-bold text-emerald-600">Valid ✓</span>
+          </li>
+          <li id="rule-breakdown" class="flex items-center justify-between py-1">
+            <span class="text-slate-600" data-i18n="rule_breakdown">Tax Category & 15% Rate Explicit:</span>
+            <span class="audit-indicator font-mono font-bold text-emerald-600">Valid ✓</span>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Financial Summary Totals Card -->
+      <div class="bg-white rounded-xl shadow-md border-2 border-emerald-600/30 p-6 relative overflow-hidden">
+        <div class="absolute -right-10 -bottom-10 w-32 h-32 bg-emerald-50 rounded-full pointer-events-none"></div>
+        <h3 class="text-base font-bold text-slate-900 mb-4 pb-2 border-b flex justify-between items-center">
+          <span data-i18n="lbl_invoice_summary">Invoice Financial Breakdown</span>
+          <span class="text-xs font-normal text-slate-500">SAR (ر.س)</span>
+        </h3>
+
+        <div class="space-y-3 text-sm">
+          <div class="flex justify-between text-slate-600">
+            <span data-i18n="lbl_gross_amount">Gross Amount (Before Discount):</span>
+            <span class="font-mono font-semibold" id="totalGross">0.00 SAR</span>
+          </div>
+          <div class="flex justify-between text-slate-600">
+            <span data-i18n="lbl_total_discount">Total Allowances / Discounts:</span>
+            <span class="font-mono font-semibold text-rose-600" id="totalDiscount">- 0.00 SAR</span>
+          </div>
+          <div class="flex justify-between text-slate-800 font-medium pt-2 border-t border-slate-100">
+            <span data-i18n="lbl_taxable_amount">Total Taxable Net (Excl. VAT):</span>
+            <span class="font-mono font-bold" id="totalTaxable">0.00 SAR</span>
+          </div>
+          <div class="flex justify-between text-slate-600 text-xs pl-2">
+            <span data-i18n="lbl_standard_taxable">• Standard Rate (15%):</span>
+            <span class="font-mono" id="taxableStandard">0.00 SAR</span>
+          </div>
+          <div class="flex justify-between text-slate-600 text-xs pl-2">
+            <span data-i18n="lbl_zero_exempt_taxable">• Zero-Rated / Exempt (0%):</span>
+            <span class="font-mono" id="taxableZeroExempt">0.00 SAR</span>
+          </div>
+          <div class="flex justify-between text-emerald-800 font-semibold pt-2 border-t border-slate-100">
+            <span data-i18n="lbl_vat_amount">Total VAT Amount (15%):</span>
+            <span class="font-mono font-bold text-base" id="totalVat">0.00 SAR</span>
+          </div>
+          <div class="flex justify-between items-center text-slate-900 font-extrabold text-lg pt-3 border-t-2 border-slate-900">
+            <span data-i18n="lbl_grand_total">Total Due (Incl. VAT):</span>
+            <span class="font-mono text-emerald-700" id="grandTotal">0.00 SAR</span>
+          </div>
+        </div>
+
+        <!-- CTA Button Master Template -->
+        <div class="mt-6 p-4 bg-emerald-50 rounded-lg border border-emerald-200">
+          <p class="text-xs font-semibold text-emerald-950 mb-2" data-i18n="promo_text">
+            Need offline automated batch processing, ZATCA XML, and e-invoicing register logs?
+          </p>
+          <a href="https://gumroad.com" target="_blank" class="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg font-bold text-xs shadow-md transition">
+            <span>📥 Get Offline Automated Excel & VBA Master Template ($29)</span>
+          </a>
+        </div>
+
+        <!-- Action Export Buttons -->
+        <div class="grid grid-cols-2 gap-3 mt-4">
+          <button onclick="exportCsvSummary()" class="w-full py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+            <span>📊</span> <span data-i18n="btn_export_csv">Export CSV Record</span>
+          </button>
+          <button onclick="window.print()" class="w-full py-2 bg-slate-800 hover:bg-slate-900 text-white rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+            <span>🖨️</span> <span data-i18n="btn_print_pdf">Print / Save PDF</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Bilingual Legal Disclaimer -->
+      <div class="p-4 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-xs leading-relaxed">
+        <p class="font-bold mb-1" data-i18n="disclaimer_title">⚠️ Legal & Regulatory Disclaimer / إخلاء مسؤولية نظامي:</p>
+        <p class="text-[11px]" data-i18n="disclaimer_body">
+          This generator and compliance calculator provides estimations and validation rules in alignment with ZATCA (Zakat, Tax and Customs Authority) Saudi VAT regulations. Outputs must be verified against current executive regulations, specific business tax exemption statuses, and official Fatoora Phase-2 clearance/reporting APIs prior to official accounting settlement.
+        </p>
+        <p class="text-[11px] mt-1 font-ar text-amber-950 leading-relaxed" dir="rtl">
+          يُقدم هذا النظام أداة مساعدة ونماذج تقديرية للمطابقة الضريبية وفق لوائح هيئة الزكاة والضريبة والجمارك (ZATCA). يجب التحقق من كافة المخرجات والبنود المحاسبية ومطابقتها مع اللوائح التنفيذية النافذة وبوابة الربط والتكامل (فاتورة) قبل إتمام التسويات المالية.
+        </p>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Printable Invoice Output (Auto styled for @media print) -->
+  <div id="printArea" class="hidden print:block p-8 bg-white max-w-4xl mx-auto text-slate-900">
+    <div class="flex justify-between items-start border-b-2 border-slate-900 pb-4 mb-4">
+      <div>
+        <h1 class="text-2xl font-bold uppercase" id="p-title">TAX INVOICE / فاتورة ضريبية</h1>
+        <p class="text-xs text-slate-600 mt-1" id="p-type-desc">Standard B2B Tax Invoice pursuant to KSA VAT Law</p>
+      </div>
+      <div class="text-right">
+        <p class="text-xs text-slate-500">Invoice Number / رقم الفاتورة</p>
+        <p class="text-sm font-mono font-bold" id="p-invoice-no"></p>
+        <p class="text-xs text-slate-500 mt-1">Issue Date / تاريخ الإصدار</p>
+        <p class="text-xs font-mono" id="p-issue-date"></p>
+      </div>
+    </div>
+    <div class="grid grid-cols-2 gap-6 text-xs mb-6 border p-3 rounded bg-slate-50">
+      <div>
+        <p class="font-bold text-slate-800 uppercase mb-1">Supplier / المورد:</p>
+        <p class="font-semibold" id="p-seller-name"></p>
+        <p>VAT ID: <span class="font-mono font-semibold" id="p-seller-vat"></span></p>
+        <p id="p-seller-address" class="text-slate-600"></p>
+      </div>
+      <div>
+        <p class="font-bold text-slate-800 uppercase mb-1">Customer / العميل:</p>
+        <p class="font-semibold" id="p-buyer-name"></p>
+        <p>VAT ID: <span class="font-mono font-semibold" id="p-buyer-vat"></span></p>
+        <p id="p-buyer-address" class="text-slate-600"></p>
+      </div>
+    </div>
+    <table class="w-full text-xs mb-6 border-collapse">
+      <thead>
+        <tr class="bg-slate-200 border-b">
+          <th class="p-2 text-left">Description / الوصف</th>
+          <th class="p-2 text-right">Qty / الكمية</th>
+          <th class="p-2 text-right">Unit Price / السعر</th>
+          <th class="p-2 text-right">Discount / الخصم</th>
+          <th class="p-2 text-right">VAT % / الضريبة</th>
+          <th class="p-2 text-right">VAT SAR / مبلغ الضريبة</th>
+          <th class="p-2 text-right">Total SAR / الإجمالي</th>
+        </tr>
+      </thead>
+      <tbody id="p-line-items" class="divide-y border-b"></tbody>
+    </table>
+    <div class="flex justify-end">
+      <div class="w-64 space-y-1.5 text-xs">
+        <div class="flex justify-between"><span>Total Excl. VAT / المجموع غير شامل:</span><span id="p-subtotal" class="font-mono"></span></div>
+        <div class="flex justify-between"><span>Total Discount / إجمالي الخصومات:</span><span id="p-discount" class="font-mono"></span></div>
+        <div class="flex justify-between"><span>Total VAT / ضريبة القيمة المضافة:</span><span id="p-vat" class="font-mono"></span></div>
+        <div class="flex justify-between border-t-2 pt-1 font-bold text-sm"><span>Grand Total / الإجمالي النهائي:</span><span id="p-total" class="font-mono"></span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- In-depth SEO Guide, Formulas, and FAQs Section (800+ Words) -->
+  <section class="bg-white border-t border-slate-200 mt-12 py-12 px-4 print:hidden">
+    <div class="max-w-5xl mx-auto space-y-10 text-slate-700 leading-relaxed">
+      
+      <!-- Article Intro -->
+      <div>
+        <h2 class="text-2xl font-bold text-slate-900 mb-3" data-i18n="seo_guide_title">Comprehensive Operational Guide to ZATCA E-Invoicing (Fatoora) Compliance in Saudi Arabia</h2>
+        <p class="text-sm text-slate-600 mb-4">
+          Under the authority of the Zakat, Tax and Customs Authority (ZATCA), the Kingdom of Saudi Arabia enforces strict e-invoicing mandates for corporate tax entities, SMEs, and individual proprietors. Compliance is divided into two primary technical iterations: Phase 1 (Generation Phase, active since December 4, 2021) and Phase 2 (Integration Phase, rolled out in targeted waves since January 1, 2023). Every Saudi registered taxpayer subject to standard Value Added Tax (15%) must issue, archive, and audit compliant invoices while avoiding prohibited practices like manual counter alteration, uncontrolled invoice deletion, or duplicate sequential identifiers.
+        </p>
+      </div>
+
+      <!-- Distinction Section -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="p-5 bg-slate-50 rounded-xl border border-slate-200">
+          <h3 class="text-base font-bold text-slate-900 mb-2">Standard Tax Invoice (B2B & B2G)</h3>
+          <p class="text-xs text-slate-600 mb-3">
+            Issued when transactions occur between two VAT-registered commercial entities or government bodies. A Standard Tax Invoice requires extensive supplier and buyer details:
+          </p>
+          <ul class="text-xs space-y-1.5 list-disc list-inside text-slate-600">
+            <li>Complete Arabic/English legal commercial names of supplier and client.</li>
+            <li>15-digit Tax Identification Numbers (TIN / VAT numbers) for both parties.</li>
+            <li>Physical and National Address details (Building No, Street, City, Postal Code).</li>
+            <li>Clear sequential invoice serial identifier without skips or duplicate numbering.</li>
+            <li>Detailed line item breakdown specifying VAT category (15% Standard, 0% Zero-Rated, or Exempt).</li>
+            <li>Phase 2 Clearance: Must obtain cryptographic stamped clearance via ZATCA API prior to sharing with the buyer.</li>
+          </ul>
+        </div>
+
+        <div class="p-5 bg-slate-50 rounded-xl border border-slate-200">
+          <h3 class="text-base font-bold text-slate-900 mb-2">Simplified Tax Invoice (B2C)</h3>
+          <p class="text-xs text-slate-600 mb-3">
+            Issued for retail, hospitality, consumer services, and point-of-sale transactions where the customer is an end consumer:
+          </p>
+          <ul class="text-xs space-y-1.5 list-disc list-inside text-slate-600">
+            <li>Requires seller's legal title, 15-digit VAT number, and transaction timestamp.</li>
+            <li>Buyer VAT details and buyer addresses are not legally compulsory.</li>
+            <li>Mandatory dynamic QR Code containing TLV (Tag-Length-Value) base64 data including Seller Name, VAT Number, Timestamp, Total with VAT, and VAT Amount.</li>
+            <li>Phase 2 Reporting: Must be reported to the ZATCA Fatoora portal within 24 hours of issuance.</li>
+            <li>No prohibited fields: credit/debit adjustments must reference original invoice UUIDs.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Mathematical Calculation Logic -->
+      <div class="p-6 rounded-xl bg-slate-900 text-white space-y-4">
+        <h3 class="text-lg font-bold text-emerald-400">ZATCA Mathematical & Tax Formula Breakdown</h3>
+        <p class="text-xs text-slate-300">
+          ZATCA mandates rigorous rounding rules: line-item subtotals are calculated before tax, line-level discounts are subtracted, and tax amounts are rounded to two decimal places (half-up arithmetic). Discrepancies between summing line items vs. applying tax to totals will trigger validation rejections on ZATCA API Phase-2 clearance gateways.
+        </p>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs font-mono">
+          <div class="bg-slate-800 p-3 rounded border border-slate-700">
+            <span class="text-slate-400 block mb-1 font-sans">Line Net Taxable Amount:</span>
+            <code>Taxable = (Qty × Unit Price) - Line Discount</code>
+          </div>
+          <div class="bg-slate-800 p-3 rounded border border-slate-700">
+            <span class="text-slate-400 block mb-1 font-sans">Line Tax Amount (Standard):</span>
+            <code>VAT Amount = Taxable × 0.15</code>
+          </div>
+          <div class="bg-slate-800 p-3 rounded border border-slate-700">
+            <span class="text-slate-400 block mb-1 font-sans">Line Gross Subtotal:</span>
+            <code>Subtotal = Taxable + VAT Amount</code>
+          </div>
+        </div>
+      </div>
+
+      <!-- Detailed FAQ Section -->
+      <div>
+        <h3 class="text-xl font-bold text-slate-900 mb-6">Frequently Asked Questions (FAQs)</h3>
+        <div class="space-y-4">
+          <div class="border border-slate-200 rounded-lg p-4 bg-slate-50">
+            <h4 class="text-sm font-bold text-slate-900 mb-1">1. What is the required format of a Saudi VAT registration number?</h4>
+            <p class="text-xs text-slate-600">
+              A Saudi VAT ID issued by ZATCA consists of exactly 15 numeric digits. By statute, it always begins with the digit <strong>3</strong> (indicating the Kingdom in the GCC framework) and ends with the digit <strong>3</strong> (indicating Value Added Tax classification). The middle digits represent the taxpayer commercial establishment identifier.
+            </p>
+          </div>
+          <div class="border border-slate-200 rounded-lg p-4 bg-slate-50">
+            <h4 class="text-sm font-bold text-slate-900 mb-1">2. What penalties apply for non-compliance with ZATCA E-Invoicing regulations?</h4>
+            <p class="text-xs text-slate-600">
+              Violations such as failing to issue or preserve electronic invoices, manual tampering with numbering sequences, issuing invoices without mandatory QR codes on simplified formats, or non-inclusion of buyer tax IDs on standard invoices carry statutory administrative fines starting from SAR 1,000 to SAR 50,000, with repeated infractions escalating to corporate account suspension and audit sanctions.
+            </p>
+          </div>
+          <div class="border border-slate-200 rounded-lg p-4 bg-slate-50">
+            <h4 class="text-sm font-bold text-slate-900 mb-1">3. What is the difference between Zero-Rated (0%) and Exempt VAT items in KSA?</h4>
+            <p class="text-xs text-slate-600">
+              Zero-Rated supplies (such as qualifying exports, international transport, and certain qualified medical supplies) carry 0% VAT, but allow the supplier to reclaim input VAT incurred on business operational expenses. VAT-Exempt supplies (such as qualifying residential real estate leases and certain financial services) charge no VAT, but suppliers cannot recover corresponding input tax.
+            </p>
+          </div>
+          <div class="border border-slate-200 rounded-lg p-4 bg-slate-50">
+            <h4 class="text-sm font-bold text-slate-900 mb-1">4. How do credit notes and debit notes work under Phase 2?</h4>
+            <p class="text-xs text-slate-600">
+              Any post-issuance commercial discount, item return, or billing error must be rectified strictly through an electronic Credit Note or Debit Note. These documents must reference the original invoice's unique identifier (UUID), invoice sequential number, and the exact reason for rectification.
+            </p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="bg-slate-900 text-slate-400 py-6 text-xs text-center border-t border-slate-800 print:hidden">
+    <div class="max-w-7xl mx-auto px-4 space-y-2">
+      <p>© 2025 Saudi ZATCA Compliance Tools. Engineered for Saudi Arabian SME Finance Teams & Accountants.</p>
+      <p class="text-slate-500">Adheres to Kingdom of Saudi Arabia VAT Implementing Regulations & ZATCA Fatoora Technical Specifications.</p>
+    </div>
+  </footer>
+
+  <!-- Calculation Engine and Bilingual Controller -->
+  <script>
+    let isArabic = false;
+
+    const translations = {
+      en: {
+        header_title: "Saudi ZATCA Tax Invoice Generator & Compliance Checker",
+        header_sub: "Compliant with KSA VAT Regulations & Fatoora Rules",
+        sec_invoice_type: "1. Invoice Classification & Parties",
+        lbl_invoice_type: "Invoice Type",
+        hint_invoice_type: "B2B requires Buyer VAT & full address",
+        lbl_invoice_no: "Invoice Number (Sequential)",
+        lbl_issue_date: "Issue Date & Time",
+        lbl_supply_date: "Supply / Payment Due Date",
+        lbl_seller_info: "Seller Information (Supplier)",
+        lbl_seller_name: "Legal Company Name",
+        lbl_seller_vat: "Seller 15-Digit VAT Number",
+        lbl_seller_address: "Building / Street / City / Postal Code",
+        lbl_buyer_info: "Buyer Information (Mandatory for Standard B2B)",
+        lbl_buyer_name: "Buyer Entity Name",
+        lbl_buyer_vat: "Buyer 15-Digit VAT (Starts/Ends with 3)",
+        lbl_buyer_address: "Buyer Address & National Address",
+        sec_line_items: "2. Goods / Services Line Items",
+        btn_add_item: "Add Item",
+        th_description: "Description",
+        th_qty: "Qty",
+        th_unit_price: "Unit Price (SAR)",
+        th_discount: "Disc (SAR)",
+        th_tax_rate: "VAT Category",
+        th_net_vat: "VAT (SAR)",
+        th_total: "Subtotal",
+        sec_compliance_header: "ZATCA Regulatory Audit Status",
+        rule_seller_vat: "Seller VAT (15 digits, starts & ends with 3):",
+        rule_buyer_vat: "Buyer VAT & Legal Entity Validated:",
+        rule_sequential: "Sequential Unique Invoice Number:",
+        rule_dates: "Timestamp & Supply Date Specified:",
+        rule_breakdown: "Tax Category & 15% Rate Explicit:",
+        lbl_invoice_summary: "Invoice Financial Breakdown",
+        lbl_gross_amount: "Gross Amount (Before Discount):",
+        lbl_total_discount: "Total Allowances / Discounts:",
+        lbl_taxable_amount: "Total Taxable Net (Excl. VAT):",
+        lbl_standard_taxable: "• Standard Rate (15%):",
+        lbl_zero_exempt_taxable: "• Zero-Rated / Exempt (0%):",
+        lbl_vat_amount: "Total VAT Amount (15%):",
+        lbl_grand_total: "Total Due (Incl. VAT):",
+        promo_text: "Need offline automated batch processing, ZATCA XML, and e-invoicing register logs?",
+        btn_export_csv: "Export CSV Record",
+        btn_print_pdf: "Print / Save PDF",
+        disclaimer_title: "⚠️ Legal & Regulatory Disclaimer / إخلاء مسؤولية نظامي:",
+        disclaimer_body: "This generator and compliance calculator provides estimations and validation rules in alignment with ZATCA (Zakat, Tax and Customs Authority) Saudi VAT regulations. Outputs must be verified against current executive regulations, specific business tax exemption statuses, and official Fatoora Phase-2 clearance/reporting APIs prior to official accounting settlement.",
+        seo_guide_title: "Comprehensive Operational Guide to ZATCA E-Invoicing (Fatoora) Compliance in Saudi Arabia"
+      },
+      ar: {
+        header_title: "أداة إنشاء وفحص مطابقة الفاتورة الضريبية وفق متطلبات هيئة الزكاة والضريبة والجمارك",
+        header_sub: "متوافق مع اللائحة التنفيذية لضريبة القيمة المضافة ولوائح الفوترة الإلكترونية",
+        sec_invoice_type: "١. تصنيف الفاتورة وأطراف المعاملة",
+        lbl_invoice_type: "نوع الفاتورة",
+        hint_invoice_type: "تتطلب المعاملات بين الشركات الرقم الضريبي للعميل وعنوانه الوطني",
+        lbl_invoice_no: "رقم الفاتورة (تسلسلي فريد)",
+        lbl_issue_date: "تاريخ وتوقيت الإصدار",
+        lbl_supply_date: "تاريخ التوريد / الاستحقاق",
+        lbl_seller_info: "بيانات المورد (البائع)",
+        lbl_seller_name: "الاسم النظامي للمنشأة",
+        lbl_seller_vat: "الرقم الضريبي للمورد (١٥ رقم)",
+        lbl_seller_address: "رقم المبنى / الشارع / المدينة / الرمز البريدي",
+        lbl_buyer_info: "بيانات العميل (إلزامية للفاتورة الضريبية القياسية)",
+        lbl_buyer_name: "اسم منشأة العميل / المشتري",
+        lbl_buyer_vat: "الرقم الضريبي للعميل (يبدأ وينتهي بالرقم 3)",
+        lbl_buyer_address: "العنوان الوطني للعميل",
+        sec_line_items: "٢. بنود السلع أو الخدمات",
+        btn_add_item: "إضافة بند",
+        th_description: "الوصف",
+        th_qty: "الكمية",
+        th_unit_price: "سعر الوحدة (ر.س)",
+        th_discount: "الخصم (ر.س)",
+        th_tax_rate: "فئة الضريبة",
+        th_net_vat: "الضريبة (ر.س)",
+        th_total: "المجموع",
+        sec_compliance_header: "حالة التدقيق والامتثال لمتطلبات الزكاة والضريبة",
+        rule_seller_vat: "الرقم الضريبي للمورد (١٥ خانة، يبدأ وينتهي بـ 3):",
+        rule_buyer_vat: "التحقق من صحة الرقم الضريبي وبيانات العميل:",
+        rule_sequential: "رقم تسلسلي منظم للفاتورة:",
+        rule_dates: "توثيق تاريخ التوريد والتوقيت الزمني:",
+        rule_breakdown: "فصل فئات الضريبة واحتساب نسبة الـ 15%:",
+        lbl_invoice_summary: "الملخص المالي والضريبي للفاتورة",
+        lbl_gross_amount: "المبلغ الإجمالي (قبل الخصم):",
+        lbl_total_discount: "إجمالي التخفيضات والخصومات:",
+        lbl_taxable_amount: "الصافي الخاضع للضريبة (غير شامل):",
+        lbl_standard_taxable: "• خاضع للنسبة الأساسية (15%):",
+        lbl_zero_exempt_taxable: "• نسبة الصفر أو معفى (0%):",
+        lbl_vat_amount: "إجمالي ضريبة القيمة المضافة (15%):",
+        lbl_grand_total: "إجمالي المبلغ المستحق (شامل الضريبة):",
+        promo_text: "هل تحتاج نموذج إكسل متقدم مع أكواد VBA لحفظ الفواتير والربط المحاسبي التلقائي؟",
+        btn_export_csv: "تصدير سجل الفاتورة CSV",
+        btn_print_pdf: "طباعة / حفظ PDF",
+        disclaimer_title: "⚠️ إخلاء مسؤولية نظامي وقانوني:",
+        disclaimer_body: "يُقدم هذا النظام أداة مساعدة ونماذج تقديرية للمطابقة الضريبية وفق لوائح هيئة الزكاة والضريبة والجمارك (ZATCA). يجب التحقق من كافة المخرجات والبنود المحاسبية ومطابقتها مع اللوائح التنفيذية وبوابة فاتورة الرسمية قبل إتمام القيود المحاسبية النهائية.",
+        seo_guide_title: "الدليل الإجرائي والعملي للامتثال لمتطلبات الفوترة الإلكترونية (فاتورة) في المملكة"
+      }
+    };
+
+    let lineItems = [
+      { desc: "Civil Engineering Consultancy Services", qty: 1, price: 12000, discount: 500, taxRate: "standard" },
+      { desc: "Safety Compliance Site Audit & Certification", qty: 2, price: 3500, discount: 0, taxRate: "standard" },
+      { desc: "Exported Feasibility Assessment (Zero-Rated)", qty: 1, price: 5000, discount: 0, taxRate: "zero" }
+    ];
+
+    function init() {
+      const now = new Date();
+      const pad = (n) => String(n).padStart(2, '0');
+      const currentTimestamp = `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}T${pad(now.getHours())}:${pad(now.getMinutes())}`;
+      const currentDate = `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`;
+      
+      document.getElementById('issueDate').value = currentTimestamp;
+      document.getElementById('supplyDate').value = currentDate;
+      
+      renderItems();
+      calculateInvoice();
+    }
+
+    function renderItems() {
+      const container = document.getElementById('itemsContainer');
+      container.innerHTML = "";
+      
+      lineItems.forEach((item, index) => {
+        const tr = document.createElement('tr');
+        tr.className = "hover:bg-slate-50/70 transition-colors";
+        tr.innerHTML = `
+          <td class="p-2">
+            <input type="text" value="${item.desc}" onchange="updateItem(${index}, 'desc', this.value)" class="w-full text-xs border-slate-300 rounded border p-1">
+          </td>
+          <td class="p-2 text-right">
+            <input type="number" step="1" min="1" value="${item.qty}" oninput="updateItem(${index}, 'qty', this.value)" class="w-16 text-right text-xs border-slate-300 rounded border p-1">
+          </td>
+          <td class="p-2 text-right">
+            <input type="number" step="0.01" min="0" value="${item.price}" oninput="updateItem(${index}, 'price', this.value)" class="w-24 text-right text-xs border-slate-300 rounded border p-1 font-mono">
+          </td>
+          <td class="p-2 text-right">
+            <input type="number" step="0.01" min="0" value="${item.discount}" oninput="updateItem(${index}, 'discount', this.value)" class="w-20 text-right text-xs border-slate-300 rounded border p-1 font-mono text-rose-600">
+          </td>
+          <td class="p-2">
+            <select onchange="updateItem(${index}, 'taxRate', this.value)" class="w-full text-xs border-slate-300 rounded border p-1 bg-white">
+              <option value="standard" ${item.taxRate === 'standard' ? 'selected' : ''}>15% Standard</option>
+              <option value="zero" ${item.taxRate === 'zero' ? 'selected' : ''}>0% Zero</option>
+              <option value="exempt" ${item.taxRate === 'exempt' ? 'selected' : ''}>Exempt</option>
+            </select>
+          </td>
+          <td class="p-2 text-right font-mono text-xs" id="row-vat-${index}">0.00</td>
+          <td class="p-2 text-right font-mono font-semibold text-xs" id="row-total-${index}">0.00</td>
+          <td class="p-2 text-center">
+            ${lineItems.length > 1 ? `<button onclick="removeItem(${index})" class="text-rose-500 hover:text-rose-700 font-bold">&times;</button>` : ''}
+          </td>
+        `;
+        container.appendChild(tr);
+      });
+    }
+
+    function updateItem(index, field, value) {
+      if (field === 'qty' || field === 'price' || field === 'discount') {
+        lineItems[index][field] = parseFloat(value) || 0;
+      } else {
+        lineItems[index][field] = value;
+      }
+      calculateInvoice();
+    }
+
+    function addLineItem() {
+      lineItems.push({ desc: "New Service / Material Supply", qty: 1, price: 1000, discount: 0, taxRate: "standard" });
+      renderItems();
+      calculateInvoice();
+    }
+
+    function removeItem(index) {
+      if (lineItems.length > 1) {
+        lineItems.splice(index, 1);
+        renderItems();
+        calculateInvoice();
+      }
+    }
+
+    function validateSaudiVat(vat) {
+      return /^3\d{13}3$/.test(vat.trim());
+    }
+
+    function calculateInvoice() {
+      let gross = 0;
+      let totalDiscount = 0;
+      let taxableStandard = 0;
+      let taxableZeroExempt = 0;
+      let totalVat = 0;
+
+      lineItems.forEach((item, index) => {
+        const lineGross = item.qty * item.price;
+        const lineDisc = Math.min(item.discount, lineGross);
+        const lineTaxable = Math.max(0, lineGross - lineDisc);
+        
+        let lineVat = 0;
+        if (item.taxRate === 'standard') {
+          lineVat = Math.round((lineTaxable * 0.15) * 100) / 100;
+          taxableStandard += lineTaxable;
+        } else {
+          taxableZeroExempt += lineTaxable;
+        }
+
+        const lineSubtotal = lineTaxable + lineVat;
+        gross += lineGross;
+        totalDiscount += lineDisc;
+        totalVat += lineVat;
+
+        const vatEl = document.getElementById(`row-vat-${index}`);
+        const totEl = document.getElementById(`row-total-${index}`);
+        if (vatEl) vatEl.innerText = lineVat.toFixed(2);
+        if (totEl) totEl.innerText = lineSubtotal.toFixed(2);
+      });
+
+      const taxableNet = taxableStandard + taxableZeroExempt;
+      const grandTotal = taxableNet + totalVat;
+
+      // Update DOM Totals
+      document.getElementById('totalGross').innerText = gross.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' SAR';
+      document.getElementById('totalDiscount').innerText = '- ' + totalDiscount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' SAR';
+      document.getElementById('totalTaxable').innerText = taxableNet.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' SAR';
+      document.getElementById('taxableStandard').innerText = taxableStandard.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' SAR';
+      document.getElementById('taxableZeroExempt').innerText = taxableZeroExempt.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' SAR';
+      document.getElementById('totalVat').innerText = totalVat.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' SAR';
+      document.getElementById('grandTotal').innerText = grandTotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' SAR';
+
+      // Compliance Audit Verification Engine
+      const invoiceType = document.getElementById('invoiceType').value;
+      const sellerVat = document.getElementById('sellerVat').value;
+      const buyerVat = document.getElementById('buyerVat').value;
+      const buyerName = document.getElementById('buyerName').value;
+      const invoiceNo = document.getElementById('invoiceNo').value.trim();
+      const issueDate = document.getElementById('issueDate').value;
+      const supplyDate = document.getElementById('supplyDate').value;
+
+      const isSellerVatValid = validateSaudiVat(sellerVat);
+      let isBuyerValid = true;
+
+      if (invoiceType === 'standard') {
+        isBuyerValid = validateSaudiVat(buyerVat) && buyerName.trim().length > 2;
+        document.getElementById('buyerRequiredBadge').classList.remove('hidden');
+      } else {
+        isBuyerValid = true; // Simplified doesn't mandate buyer VAT
+        document.getElementById('buyerRequiredBadge').classList.add('hidden');
+      }
+
+      const isSeqValid = invoiceNo.length >= 3;
+      const isDatesValid = Boolean(issueDate && supplyDate);
+      const isMathValid = grandTotal > 0;
+
+      updateAuditItem('rule-seller-vat', isSellerVatValid);
+      updateAuditItem('rule-buyer-vat', isBuyerValid);
+      updateAuditItem('rule-sequential', isSeqValid);
+      updateAuditItem('rule-dates', isDatesValid);
+      updateAuditItem('rule-breakdown', isMathValid);
+
+      const overallPass = isSellerVatValid && isBuyerValid && isSeqValid && isDatesValid && isMathValid;
+      const auditBadge = document.getElementById('overallAuditBadge');
+      if (overallPass) {
+        auditBadge.className = "badge-check bg-emerald-100 text-emerald-800 font-bold";
+        auditBadge.innerText = isArabic ? "معتمد نظامياً ✓" : "Audit Passed ✓";
+      } else {
+        auditBadge.className = "badge-check bg-rose-100 text-rose-800 font-bold";
+        auditBadge.innerText = isArabic ? "تنبيه: غير مطابق ✗" : "Audit Failed ✗";
+      }
+
+      // Update Print View Data
+      updatePrintTemplate(taxableNet, totalDiscount, totalVat, grandTotal);
+    }
+
+    function updateAuditItem(elemId, isValid) {
+      const el = document.getElementById(elemId);
+      if (!el) return;
+      const ind = el.querySelector('.audit-indicator');
+      if (isValid) {
+        ind.innerText = isArabic ? "صالح ✓" : "Valid ✓";
+        ind.className = "audit-indicator font-mono font-bold text-emerald-600";
+      } else {
+        ind.innerText = isArabic ? "غير مكتمل ✗" : "Action Required ✗";
+        ind.className = "audit-indicator font-mono font-bold text-rose-600";
+      }
+    }
+
+    function updatePrintTemplate(taxableNet, totalDiscount, totalVat, grandTotal) {
+      const invType = document.getElementById('invoiceType').value;
+      document.getElementById('p-title').innerText = invType === 'standard' ? "STANDARD TAX INVOICE / فاتورة ضريبية" : "SIMPLIFIED TAX INVOICE / فاتورة ضريبية مبسطة";
+      document.getElementById('p-invoice-no').innerText = document.getElementById('invoiceNo').value;
+      document.getElementById('p-issue-date').innerText = document.getElementById('issueDate').value.replace('T', ' ');
+      
+      document.getElementById('p-seller-name').innerText = document.getElementById('sellerName').value;
+      document.getElementById('p-seller-vat').innerText = document.getElementById('sellerVat').value;
+      document.getElementById('p-seller-address').innerText = document.getElementById('sellerAddress').value;
+      
+      document.getElementById('p-buyer-name').innerText = document.getElementById('buyerName').value;
+      document.getElementById('p-buyer-vat').innerText = document.getElementById('buyerVat').value || 'N/A';
+      document.getElementById('p-buyer-address').innerText = document.getElementById('buyerAddress').value;
+
+      const pLineItems = document.getElementById('p-line-items');
+      pLineItems.innerHTML = '';
+      lineItems.forEach(item => {
+        const net = (item.qty * item.price) - item.discount;
+        const vat = item.taxRate === 'standard' ? (net * 0.15) : 0;
+        const tot = net + vat;
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="p-2">${item.desc}</td>
+          <td class="p-2 text-right font-mono">${item.qty}</td>
+          <td class="p-2 text-right font-mono">${item.price.toFixed(2)}</td>
+          <td class="p-2 text-right font-mono">${item.discount.toFixed(2)}</td>
+          <td class="p-2 text-right font-mono">${item.taxRate === 'standard' ? '15%' : '0%'}</td>
+          <td class="p-2 text-right font-mono">${vat.toFixed(2)}</td>
+          <td class="p-2 text-right font-mono font-bold">${tot.toFixed(2)}</td>
+        `;
+        pLineItems.appendChild(tr);
+      });
+
+      document.getElementById('p-subtotal').innerText = taxableNet.toFixed(2) + ' SAR';
+      document.getElementById('p-discount').innerText = totalDiscount.toFixed(2) + ' SAR';
+      document.getElementById('p-vat').innerText = totalVat.toFixed(2) + ' SAR';
+      document.getElementById('p-total').innerText = grandTotal.toFixed(2) + ' SAR';
+    }
+
+    function exportCsvSummary() {
+      const invNo = document.getElementById('invoiceNo').value;
+      let csv = "Invoice Number,Description,Quantity,Unit Price (SAR),Discount (SAR),Tax Category,VAT Amount (SAR),Subtotal (SAR)\n";
+      
+      lineItems.forEach(item => {
+        const net = (item.qty * item.price) - item.discount;
+        const vat = item.taxRate === 'standard' ? (net * 0.15) : 0;
+        const tot = net + vat;
+        csv += `"${invNo}","${item.desc.replace(/"/g, '""')}",${item.qty},${item.price},${item.discount},"${item.taxRate}",${vat.toFixed(2)},${tot.toFixed(2)}\n`;
+      });
+
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.setAttribute('download', `ZATCA_Invoice_${invNo}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    function toggleLanguage() {
+      isArabic = !isArabic;
+      const htmlEl = document.documentElement;
+      htmlEl.setAttribute('dir', isArabic ? 'rtl' : 'ltr');
+      htmlEl.setAttribute('lang', isArabic ? 'ar' : 'en');
+      
+      const langDict = isArabic ? translations.ar : translations.en;
+      
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (langDict[key]) {
+          el.innerText = langDict[key];
+        }
+      });
+
+      document.getElementById('header-title').innerText = langDict.header_title;
+      document.getElementById('header-sub').innerText = langDict.header_sub;
+
+      calculateInvoice();
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>

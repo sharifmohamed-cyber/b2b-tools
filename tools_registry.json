@@ -747,5 +747,12 @@
     "title_ar": "حاسبة استرداد الرسوم الجمركية وإعادة التصدير - الجمارك السعودية",
     "description_en": "Calculate ZATCA customs duty refund, re-export drawback eligibility, VAT recovery, and net cash flow under GCC Common Customs Law & Saudi regulations.",
     "date": "2026-12-31"
+  },
+  {
+    "slug": "saudi-vat-tax-invoice-generator-and-compliance-checker",
+    "title_en": "Saudi ZATCA Phase 1 & 2 Tax Invoice Generator & Compliance Checker",
+    "title_ar": "أداة إنشاء وفحص مطابقة الفاتورة الضريبية وفق متطلبات هيئة الزكاة والضريبة والجمارك",
+    "description_en": "Generate compliant Saudi ZATCA B2B standard & B2C simplified tax invoices with instant VAT calculation, mandatory field validation, and CSV export.",
+    "date": "2026-12-31"
   }
 ]
