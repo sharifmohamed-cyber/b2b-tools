@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Saudi VAT Profit Margin Scheme Calculator | حاسبة ضريبة القيمة المضافة لسلع المستعملة</title>
+  <meta name="description" content="Calculate Saudi VAT (15%) under the ZATCA Profit Margin Scheme for qualified used goods, vehicles, antiques, and real estate. Accurate, fast, compliant." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            emerald: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46',
+              900: '#064e3b'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    [dir="rtl"] body, [dir="rtl"] * { font-family: 'Cairo', sans-serif; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    @media print {
+      .no-print { display: none !important; }
+      .print-shadow-none { box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- Top Banner for Digital Excel Tool -->
+  <aside class="no-print bg-gradient-to-r from-emerald-900 via-slate-900 to-emerald-900 text-white text-xs sm:text-sm py-2.5 px-4 shadow-md sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+      <div class="flex items-center gap-2 text-center sm:text-left">
+        <span class="bg-emerald-500 text-slate-900 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full">ZATCA Ready</span>
+        <span id="banner-text-en">Automate your entire Used Goods Fleet & Asset VAT accounting with offline audit logs.</span>
+        <span id="banner-text-ar" class="hidden">أتمتة محاسبة ضريبة القيمة المضافة لأسطول المستعمل والأصول بموجب هامش الربح فورياً.</span>
+      </div>
+      <a href="https://gumroad.com" target="_blank" rel="noopener" class="whitespace-nowrap bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-bold px-3 py-1 rounded text-xs transition duration-150 inline-flex items-center gap-1.5 shadow-sm">
+        <span id="banner-cta-en">Get Excel & VBA Master Template ($29)</span>
+        <span id="banner-cta-ar" class="hidden">احصل على قالب الإكسل المتقدم ($29)</span>
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+      </a>
+    </div>
+  </aside>
+
+  <!-- Header Navigation -->
+  <header class="bg-white border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between">
+      <div class="flex items-center space-x-3 rtl:space-x-reverse">
+        <div class="w-10 h-10 rounded-xl bg-emerald-600 flex items-center justify-center text-white font-bold text-xl shadow-inner">
+          % 
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold text-slate-900 leading-tight" id="header-title-en">Saudi Used Goods VAT Margin Calculator</h1>
+          <h1 class="text-lg sm:text-xl font-bold text-slate-900 leading-tight hidden" id="header-title-ar">حاسبة ضريبة القيمة المضافة لسلع المستعملة وهامش الربح</h1>
+          <p class="text-xs text-slate-500" id="header-sub-en">ZATCA Profit Margin Scheme (Art. 48) Compliance Engine</p>
+          <p class="text-xs text-slate-500 hidden" id="header-sub-ar">محرك التوافق مع لائحة هيئة الزكاة والضريبة والجمارك (المادة 48)</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        <button id="langToggle" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"></path></svg>
+          <span id="langLabel">عربي</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Application -->
+  <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
+    
+    <!-- Main Grid: Controls Left, Results Right -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      
+      <!-- Form Card -->
+      <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 space-y-6 print-shadow-none">
+        <div class="border-b border-slate-100 pb-4">
+          <h2 class="text-base sm:text-lg font-bold text-slate-900" id="form-header-en">Asset & Transaction Parameters</h2>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900 hidden" id="form-header-ar">بيانات الأصل والعملية التجارية</h2>
+          <p class="text-xs text-slate-500 mt-0.5" id="form-desc-en">Specify purchase and selling details to calculate eligible taxable profit margin.</p>
+          <p class="text-xs text-slate-500 mt-0.5 hidden" id="form-desc-ar">أدخل تفاصيل الشراء والبيع لتحديد هامش الربح الخاضع للضريبة المستحقة بدقة.</p>
+        </div>
+
+        <div class="space-y-4">
+          <!-- Asset Category -->
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5" id="lbl-asset-cat-en">Asset Classification</label>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5 hidden" id="lbl-asset-cat-ar">تصنيف الأصل المستعمل</label>
+            <select id="assetType" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600">
+              <option value="vehicle">Pre-owned Motor Vehicle (السيارات المستعملة)</option>
+              <option value="machinery">Heavy Machinery / Plant Equipment (المعدات والآليات)</option>
+              <option value="electronics">Commercial Tech & Electronics (الإلكترونيات والتقنية)</option>
+              <option value="collectible">Antiques, Art & Collectibles (التحف والمقتنيات الثمينة)</option>
+              <option value="other">Other Qualified Tangible Movable Goods (سلع منقولة أخرى)</option>
+            </select>
+          </div>
+
+          <!-- Eligibility Checklist Alerts -->
+          <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-4 text-xs text-amber-900 space-y-2">
+            <p class="font-bold flex items-center gap-1.5">
+              <svg class="w-4 h-4 text-amber-700 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path></svg>
+              <span id="warn-title-en">ZATCA Statutory Eligibility Prerequisite (Article 48)</span>
+              <span id="warn-title-ar" class="hidden">شروط استحقاق تطبيق هامش الربح وفق هيئة الزكاة (المادة 48)</span>
+            </p>
+            <ul class="list-disc list-inside space-y-1 text-slate-700 pl-1">
+              <li id="warn-p1-en">Acquired from non-taxable person (individual) or an exempt business.</li>
+              <li id="warn-p1-ar" class="hidden">تم شراؤها من شخص غير خاضع للضريبة (فرد طبيعي) أو منشأة مؤهلة.</li>
+              <li id="warn-p2-en">No input VAT was claimed or recoverable on the original acquisition purchase.</li>
+              <li id="warn-p2-ar" class="hidden">لم يتم استرداد أو خصم ضريبة مدخلات مسبقاً عند شراء هذه السلعة.</li>
+            </ul>
+          </div>
+
+          <!-- Input: Purchase Cost -->
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1" id="lbl-cost-en">Original Purchase Cost Paid (SAR)</label>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1 hidden" id="lbl-cost-ar">سعر الشراء الفعلي المدفوع (ريال)</label>
+            <div class="relative rounded-xl shadow-sm">
+              <input type="number" id="purchaseCost" min="0" step="any" value="45000" class="w-full rounded-xl border border-slate-300 py-2.5 px-3.5 pr-12 text-sm tabular-nums focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600" />
+              <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3.5 text-xs text-slate-400 font-semibold">SAR</div>
+            </div>
+            <p class="text-[11px] text-slate-500 mt-1" id="hint-cost-en">The total amount paid to purchase the good, excluding subsequent refurbishment costs.</p>
+            <p class="text-[11px] text-slate-500 mt-1 hidden" id="hint-cost-ar">إجمالي المبلغ المدفوع لشراء السلعة، دون احتساب تكاليف الإصلاح اللاحقة.</p>
+          </div>
+
+          <!-- Input: Selling Price Gross -->
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1" id="lbl-sale-en">Agreed Selling Price to Customer (Gross, SAR)</label>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1 hidden" id="lbl-sale-ar">سعر البيع الإجمالي المتفق عليه مع العميل (ريال)</label>
+            <div class="relative rounded-xl shadow-sm">
+              <input type="number" id="sellingPrice" min="0" step="any" value="60000" class="w-full rounded-xl border border-slate-300 py-2.5 px-3.5 pr-12 text-sm tabular-nums focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600" />
+              <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3.5 text-xs text-slate-400 font-semibold">SAR</div>
+            </div>
+            <p class="text-[11px] text-slate-500 mt-1" id="hint-sale-en">Full gross amount charged to the buyer (inclusive of the profit margin scheme VAT).</p>
+            <p class="text-[11px] text-slate-500 mt-1 hidden" id="hint-sale-ar">إجمالي المبلغ المحصل من المشتري (شاملاً ضريبة هامش الربح).</p>
+          </div>
+
+          <!-- Input: Incidental Direct Costs (Non-deductible from Margin under ZATCA rules) -->
+          <div>
+            <div class="flex justify-between items-center mb-1">
+              <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600" id="lbl-refurb-en">Direct Refurbishment / Inspection Costs (SAR, Optional)</label>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 hidden" id="lbl-refurb-ar">تكاليف الصيانة أو الفحص (اختياري)</label>
+              <span class="text-[10px] text-slate-400 font-medium" id="refurb-note-en">(Tracked for Net Margin only)</span>
+              <span class="text-[10px] text-slate-400 font-medium hidden" id="refurb-note-ar">(لحساب صافي أرباحك فقط)</span>
+            </div>
+            <div class="relative rounded-xl shadow-sm">
+              <input type="number" id="refurbCost" min="0" step="any" value="2500" class="w-full rounded-xl border border-slate-300 py-2.5 px-3.5 pr-12 text-sm tabular-nums focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600" />
+              <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3.5 text-xs text-slate-400 font-semibold">SAR</div>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-1" id="hint-refurb-en">*Note: Per ZATCA rules, repairs cannot increase purchase base when computing VAT margin.</p>
+            <p class="text-[11px] text-slate-400 mt-1 hidden" id="hint-refurb-ar">*تنبيه: لا يجوز نظاماً إضافة مصاريف الصيانة إلى تكلفة الشراء لتقليص الوعاء الضريبي.</p>
+          </div>
+
+          <!-- Standard Comparison Checkbox -->
+          <div class="pt-2">
+            <label class="inline-flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" id="compareStandard" checked class="w-4 h-4 rounded text-emerald-600 border-slate-300 focus:ring-emerald-500" />
+              <span class="text-xs text-slate-700 font-medium" id="chk-compare-en">Compare tax savings vs. Regular 15% VAT on Total Sales Price</span>
+              <span class="text-xs text-slate-700 font-medium hidden" id="chk-compare-ar">مقارنة الوفر الضريبي مع فرض ضريبة الـ 15% الكاملة على إجمالي السعر</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Action Toolbar -->
+        <div class="pt-4 border-t border-slate-100 flex flex-wrap items-center gap-3 no-print">
+          <button id="printSummaryBtn" class="px-4 py-2 text-xs font-semibold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 transition inline-flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+            <span id="btn-print-en">Print ZATCA Tax Summary</span>
+            <span id="btn-print-ar" class="hidden">طباعة ملخص الفاتورة الضريبية</span>
+          </button>
+          <button id="exportCsvBtn" class="px-4 py-2 text-xs font-semibold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 transition inline-flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+            <span id="btn-csv-en">Export Audit CSV</span>
+            <span id="btn-csv-ar" class="hidden">تصدير ملف الجرد (CSV)</span>
+          </button>
+          <button id="resetBtn" class="ml-auto text-xs text-slate-400 hover:text-slate-600 underline">
+            <span id="btn-reset-en">Reset Defaults</span>
+            <span id="btn-reset-ar" class="hidden">إعادة التعيين</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Output / Results Summary Card -->
+      <div class="lg:col-span-5 space-y-6">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-7 relative overflow-hidden print-shadow-none">
+          <div class="absolute top-0 right-0 w-32 h-32 bg-emerald-50 rounded-full blur-2xl -mr-10 -mt-10 pointer-events-none"></div>
+          
+          <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-5">
+            <span class="text-xs font-bold text-slate-400 tracking-wider uppercase" id="res-title-en">ZATCA Tax Assessment</span>
+            <span class="text-xs font-bold text-slate-400 tracking-wider uppercase hidden" id="res-title-ar">التقييم الضريبي المعتمد</span>
+            <span id="statusBadge" class="px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-100 text-emerald-800">Taxable Profit</span>
+          </div>
+
+          <!-- Primary Metric: VAT Payable -->
+          <div class="mb-6 bg-slate-50 border border-slate-200/80 rounded-xl p-4">
+            <span class="text-xs font-semibold text-slate-500 block mb-1" id="res-vat-due-en">VAT Due Under Margin Scheme (15/115)</span>
+            <span class="text-xs font-semibold text-slate-500 block mb-1 hidden" id="res-vat-due-ar">ضريبة القيمة المضافة المستحقة (15/115)</span>
+            <div class="flex items-baseline gap-2">
+              <span class="text-3xl sm:text-4xl font-extrabold text-emerald-600 tabular-nums" id="vatPayableVal">SAR 1,956.52</span>
+            </div>
+            <p class="text-[11px] text-slate-500 mt-1" id="vat-formula-hint">Tax formula: (Gross Profit Margin × 15) ÷ 115</p>
+          </div>
+
+          <!-- Line Item Financial Breakdown -->
+          <dl class="space-y-3 text-xs sm:text-sm">
+            <div class="flex justify-between py-1 border-b border-slate-100">
+              <dt class="text-slate-500" id="dt-selling-en">Selling Price (Gross)</dt>
+              <dt class="text-slate-500 hidden" id="dt-selling-ar">سعر البيع الشامل</dt>
+              <dd class="font-semibold text-slate-800 tabular-nums" id="summarySelling">SAR 60,000.00</dd>
+            </div>
+            <div class="flex justify-between py-1 border-b border-slate-100">
+              <dt class="text-slate-500" id="dt-purchase-en">Cost of Acquisition</dt>
+              <dt class="text-slate-500 hidden" id="dt-purchase-ar">تكلفة شراء الأصل</dt>
+              <dd class="font-semibold text-slate-800 tabular-nums" id="summaryPurchase">SAR 45,000.00</dd>
+            </div>
+            <div class="flex justify-between py-1 border-b border-slate-100">
+              <dt class="text-slate-500" id="dt-margin-en">Gross Margin (Inc. VAT)</dt>
+              <dt class="text-slate-500 hidden" id="dt-margin-ar">إجمالي هامش الربح</dt>
+              <dd class="font-semibold text-slate-800 tabular-nums" id="summaryGrossMargin">SAR 15,000.00</dd>
+            </div>
+            <div class="flex justify-between py-1 border-b border-slate-100">
+              <dt class="text-slate-500" id="dt-net-margin-en">Tax-Exclusive Margin Base</dt>
+              <dt class="text-slate-500 hidden" id="dt-net-margin-ar">وعاء الهامش الخاضع للضريبة</dt>
+              <dd class="font-semibold text-slate-800 tabular-nums" id="summaryTaxBase">SAR 13,043.48</dd>
+            </div>
+            <div class="flex justify-between py-1 border-b border-slate-100">
+              <dt class="text-slate-500" id="dt-dealernet-en">Net Trading Profit (After Repairs & Tax)</dt>
+              <dt class="text-slate-500 hidden" id="dt-dealernet-ar">صافي الربح التجاري بعد الصيانة والضريبة</dt>
+              <dd class="font-bold text-slate-900 tabular-nums" id="summaryDealerNet">SAR 10,543.48</dd>
+            </div>
+          </dl>
+
+          <!-- Comparison Section (Standard vs Margin) -->
+          <div id="savingsSection" class="mt-5 pt-4 border-t border-dashed border-slate-200">
+            <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 flex items-center justify-between text-xs">
+              <div>
+                <span class="text-emerald-900 font-bold block" id="sav-title-en">Estimated Tax Cash Savings:</span>
+                <span class="text-emerald-900 font-bold block hidden" id="sav-title-ar">الوفر النقدي للضريبة:</span>
+                <span class="text-emerald-700 text-[11px]" id="sav-desc-en">Compared to standard 15% VAT on total SAR 60,000</span>
+                <span class="text-emerald-700 text-[11px] hidden" id="sav-desc-ar">مقارنة بفرض 15% على كامل مبلغ البيع</span>
+              </div>
+              <span class="text-base font-extrabold text-emerald-700 tabular-nums" id="savingsVal">SAR 5,869.57</span>
+            </div>
+          </div>
+
+          <!-- ZATCA Invoicing Rule Note -->
+          <div class="mt-4 text-[11px] text-slate-500 bg-slate-50 p-2.5 rounded-lg border border-slate-200/60 leading-relaxed">
+            <strong class="text-slate-700" id="inv-rule-en">Mandatory ZATCA Invoicing Rule:</strong>
+            <strong class="text-slate-700 hidden" id="inv-rule-ar">تنبيه فواتير الزكاة الإلزامية:</strong>
+            <span id="inv-desc-en"> Invoices issued under the Profit Margin scheme must state: <em>"Tax charged under the profit margin scheme for second-hand goods"</em>. VAT amount MUST NOT be displayed separately to retail buyers.</span>
+            <span id="inv-desc-ar" class="hidden"> يجب الإشارة صراحة في الفاتورة إلى أن الضريبة احتسبت بموجب <em>"آلية هامش الربح للسلع المستعملة"</em>، ويحظر إظهار مبلغ الضريبة منفصلاً للعميل النهائي.</span>
+          </div>
+
+          <!-- Official Bilingual Legal Disclaimer -->
+          <div class="mt-5 pt-3 border-t border-slate-100 text-[10px] text-slate-400 text-justify leading-relaxed">
+            <p id="disclaimer-en"><strong>Disclaimer:</strong> This tool generates estimations based on ZATCA VAT Implementing Regulations (Article 48). Prior approval from ZATCA may be required before applying the profit margin scheme to certain operations. Verify with a licensed Saudi tax consultant.</p>
+            <p id="disclaimer-ar" class="hidden"><strong>إخلاء مسؤولية:</strong> تُعد نتائج هذه الحاسبة تقديرية استناداً للمادة 48 من اللائحة التنفيذية لضريبة القيمة المضافة. قد تتطلب بعض المنشآت إخطار أو موافقة هيئة الزكاة قبل تطبيق الآلية. يرجى مراجعة مستشار ضريبي معتمد.</p>
+          </div>
+
+          <!-- Paid Master Tool Sticky/Card CTA -->
+          <div class="mt-5 pt-4 border-t border-slate-200 no-print">
+            <a href="https://gumroad.com" target="_blank" rel="noopener" class="group block w-full text-center bg-slate-900 hover:bg-slate-800 text-white font-bold py-3 px-4 rounded-xl shadow-md transition duration-200">
+              <div class="flex items-center justify-center gap-2">
+                <svg class="w-4 h-4 text-emerald-400 group-hover:scale-110 transition-transform" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clip-rule="evenodd"></path></svg>
+                <span id="cta-btn-en">Download Offline Master Excel & Batch Tax Log ($29)</span>
+                <span id="cta-btn-ar" class="hidden">تحميل نموذج إكسل الشامل وسجل الفواتير الجماعي ($29)</span>
+              </div>
+              <span class="block text-[10px] text-slate-400 mt-0.5" id="cta-sub-en">Includes ZATCA Audit-Proof Templates & Automatic VAT Return Summaries</span>
+              <span class="block text-[10px] text-slate-400 mt-0.5 hidden" id="cta-sub-ar">يشمل قوالب فحص جاهزة لهيئة الزكاة وتقارير الإقرار الضريبي التلقائية</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Comprehensive In-Depth Guide & SEO Knowledge Base (800+ Words) -->
+    <section class="mt-16 bg-white rounded-2xl border border-slate-200 p-6 sm:p-10 shadow-sm">
+      <div class="max-w-4xl mx-auto space-y-10">
+        
+        <div>
+          <h2 class="text-2xl font-bold text-slate-900 tracking-tight" id="guide-h1-en">Comprehensive Guide: Saudi VAT Profit Margin Scheme for Used Goods</h2>
+          <h2 class="text-2xl font-bold text-slate-900 tracking-tight hidden" id="guide-h1-ar">دليل شامل: آلية احتساب ضريبة القيمة المضافة على هامش الربح للسلع المستعملة بالمملكة</h2>
+          <p class="mt-2 text-sm text-slate-600 leading-relaxed" id="guide-intro-en">
+            In conventional Value Added Tax (VAT) systems, applying a 15% standard rate to the total sales price of second-hand goods creates severe economic double-taxation. Under Saudi VAT Law, the Zakat, Tax and Customs Authority (ZATCA) addresses this issue through <strong>Article 48 of the VAT Implementing Regulations</strong>: The Profit Margin Scheme (نظام هامش الربح للسلع المستعملة). This guide explores eligibility, tax computation formulas, required documentation, and critical compliance hazards.
+          </p>
+          <p class="mt-2 text-sm text-slate-600 leading-relaxed hidden" id="guide-intro-ar">
+            في الأنظمة الضريبية التقليدية، يؤدي تطبيق نسبة 15% على كامل قيمة بيع السلع المستعملة إلى ازدواج ضريبي مجحف. لذا وفرت هيئة الزكاة والضريبة والجمارك (ZATCA) استناداً إلى <strong>المادة 48 من اللائحة التنفيذية لضريبة القيمة المضافة</strong> آلية "هامش الربح". يوضح هذا الدليل الموثق شروط الاستحقاق، المعادلات الحسابية، متطلبات الفوترة، ومخاطر الفحص الميداني.
+          </p>
+        </div>
+
+        <!-- Core Mechanism Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="p-5 bg-slate-50 rounded-xl border border-slate-200/70">
+            <h3 class="text-sm font-bold text-slate-800 uppercase tracking-wide" id="box1-h-en">What Qualifies as "Qualifying Used Goods"?</h3>
+            <h3 class="text-sm font-bold text-slate-800 uppercase tracking-wide hidden" id="box1-h-ar">ما هي السلع المستعملة المؤهلة؟</h3>
+            <p class="mt-2 text-xs text-slate-600 leading-relaxed" id="box1-t-en">
+              According to ZATCA guidelines, qualifying goods are tangible movable property suitable for further use in its current condition or after repair. This primarily covers:
+            </p>
+            <p class="mt-2 text-xs text-slate-600 leading-relaxed hidden" id="box1-t-ar">
+              وفقاً لأدلة هيئة الزكاة، تشمل السلع المؤهلة الأموال المنقولة المادية الصالحة لإعادة الاستخدام بحالتها الأصلية أو بعد صيانتها وتتضمن:
+            </p>
+            <ul class="mt-2 list-disc list-inside text-xs text-slate-600 space-y-1">
+              <li>Used cars, commercial trucks, and fleet equipment (السيارات والشاحنات المستعملة)</li>
+              <li>Industrial machinery and commercial manufacturing tools (الآلات والمعدات)</li>
+              <li>Collector items, antiques, artwork, and historical coins (التحف واللوحات الفنية)</li>
+              <li>Office technology, servers, and business appliances (الأجهزة والتقنية المكتبية)</li>
+            </ul>
+            <p class="mt-2 text-[11px] text-rose-600 font-semibold" id="box1-note-en">Exclusions: Precious metals, investment gold, bullion, and real estate properties are excluded from Article 48.</p>
+            <p class="mt-2 text-[11px] text-rose-600 font-semibold hidden" id="box1-note-ar">الاستثناءات: يُستثنى الذهب الاستثماري والسبائك والمعادن الثمينة والعقارات من هذه الآلية.</p>
+          </div>
+
+          <div class="p-5 bg-slate-50 rounded-xl border border-slate-200/70">
+            <h3 class="text-sm font-bold text-slate-800 uppercase tracking-wide" id="box2-h-en">Supplier Acquisition Eligibility</h3>
+            <h3 class="text-sm font-bold text-slate-800 uppercase tracking-wide hidden" id="box2-h-ar">شروط المورد ومصدر الشراء</h3>
+            <p class="mt-2 text-xs text-slate-600 leading-relaxed" id="box2-t-en">
+              The margin scheme can only be utilized if the goods were acquired from one of the following sources where input VAT was not charged:
+            </p>
+            <p class="mt-2 text-xs text-slate-600 leading-relaxed hidden" id="box2-t-ar">
+              لا يجوز تطبيق هامش الربح إلا إذا تم شراء السلعة المستعملة من مصادر لم تفرض ضريبة مدخلات يمكن خصمها، وتحديداً:
+            </p>
+            <ul class="mt-2 list-disc list-inside text-xs text-slate-600 space-y-1">
+              <li>A non-taxable individual consumer (e.g. citizen or resident private seller).</li>
+              <li>A business registered for VAT that applied the profit margin scheme on its sale to you.</li>
+              <li>A business that disposed of an exempt capital asset where input tax was never recovered.</li>
+            </ul>
+            <p class="mt-2 text-[11px] text-slate-500" id="box2-note-en">If you purchased an asset with standard 15% VAT and recovered that VAT, you CANNOT resell it under the Margin Scheme.</p>
+            <p class="mt-2 text-[11px] text-slate-500 hidden" id="box2-note-ar">إذا اشتريت أصلاً بفاتورة ضريبية اعتيادية 15% وخصمت الضريبة، لا يمكنك إعادة بيعه بهامش الربح.</p>
+          </div>
+        </div>
+
+        <!-- Mathematical Formula Section -->
+        <div class="space-y-4">
+          <h3 class="text-lg font-bold text-slate-900" id="sec-math-title-en">ZATCA Profit Margin Calculation Formula</h3>
+          <h3 class="text-lg font-bold text-slate-900 hidden" id="sec-math-title-ar">معادلة احتساب ضريبة هامش الربح المعتمدة</h3>
+          <div class="bg-slate-900 text-white rounded-xl p-5 font-mono text-xs sm:text-sm space-y-3">
+            <div class="text-emerald-400 font-bold">1. Gross Profit Margin = Selling Price (Gross) - Purchase Price</div>
+            <div class="text-slate-300">2. If Gross Profit Margin ≤ 0, then Payable VAT = SAR 0.00 (No VAT is payable on losses, but losses cannot offset other profits).</div>
+            <div class="text-emerald-400 font-bold">3. VAT Due to ZATCA = (Gross Profit Margin × 15) ÷ 115</div>
+            <div class="text-slate-300">4. Net Margin (Pre-Tax) = Gross Profit Margin - VAT Due</div>
+          </div>
+          <p class="text-xs text-slate-600 leading-relaxed" id="math-expl-en">
+            Notice the factor <strong>15 ÷ 115</strong>. Because the selling price negotiated with the buyer is legally treated as VAT-inclusive, the profit spread already contains the embedded tax component. Applying 15% directly on top would improperly overstate the tax burden.
+          </p>
+          <p class="text-xs text-slate-600 leading-relaxed hidden" id="math-expl-ar">
+            لاحظ تطبيق المعامل <strong>15 ÷ 115</strong>. نظراً لأن سعر البيع الإجمالي مع العميل يُعتبر شاملاً للضريبة نظاماً، فإن فارق الربح يتضمن الضريبة داخلياً، وبالتالي فإن ضرب الهامش في 15% مباشرة يعد خطأ حسابياً فادحاً يضخم التزامك الضريبي.
+          </p>
+        </div>
+
+        <!-- Invoicing & Audit Checklist -->
+        <div class="space-y-3">
+          <h3 class="text-lg font-bold text-slate-900" id="sec-inv-h-en">ZATCA Tax Invoicing & Record Keeping Requirements</h3>
+          <h3 class="text-lg font-bold text-slate-900 hidden" id="sec-inv-h-ar">متطلبات الفوترة والسجلات التوثيقية للفحص الضريبي</h3>
+          <p class="text-xs text-slate-600 leading-relaxed" id="sec-inv-p-en">
+            When selling goods under the profit margin scheme in Saudi Arabia, strict compliance rules govern commercial documentation:
+          </p>
+          <p class="text-xs text-slate-600 leading-relaxed hidden" id="sec-inv-p-ar">
+            عند إصدار الفواتير بموجب نظام هامش الربح، تفرض هيئة الزكاة والضريبة والجمارك التزامات شكلية وتوثيقية صارمة:
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
+            <div class="border border-slate-200 rounded-xl p-3.5 bg-slate-50">
+              <div class="font-bold text-xs text-slate-800 mb-1" id="inv-c1-h-en">No Disclosed VAT</div>
+              <div class="font-bold text-xs text-slate-800 mb-1 hidden" id="inv-c1-h-ar">حظر إظهار مبلغ الضريبة</div>
+              <p class="text-[11px] text-slate-500" id="inv-c1-p-en">The invoice must show the gross selling price only. It must NEVER state the explicit VAT amount separately, preventing business buyers from reclaiming it.</p>
+              <p class="text-[11px] text-slate-500 hidden" id="inv-c1-p-ar">يجب كتابة السعر الإجمالي فقط، ويحظر كتابة مبلغ الضريبة منفصلاً لمنع المشتري من خصمه كمدخلات.</p>
+            </div>
+            <div class="border border-slate-200 rounded-xl p-3.5 bg-slate-50">
+              <div class="font-bold text-xs text-slate-800 mb-1" id="inv-c2-h-en">Mandatory Citation</div>
+              <div class="font-bold text-xs text-slate-800 mb-1 hidden" id="inv-c2-h-ar">العبارة الإلزامية بالفاتورة</div>
+              <p class="text-[11px] text-slate-500" id="inv-c2-p-en">A clear statement must be printed: <em>"Tax invoiced under the Profit Margin Scheme for second-hand goods - Input VAT not recoverable"</em>.</p>
+              <p class="text-[11px] text-slate-500 hidden" id="inv-c2-p-ar">يجب تدوين عبارة: <em>"خاضع لآلية هامش الربح للسلع المستعملة - لا يحق للمشتري استرداد الضريبة"</em>.</p>
+            </div>
+            <div class="border border-slate-200 rounded-xl p-3.5 bg-slate-50">
+              <div class="font-bold text-xs text-slate-800 mb-1" id="inv-c3-h-en">Individual Asset Stock Book</div>
+              <div class="font-bold text-xs text-slate-800 mb-1 hidden" id="inv-c3-h-ar">سجل الجرد المنفصل</div>
+              <p class="text-[11px] text-slate-500" id="inv-c3-p-en">Taxpayers must maintain a stock register linking each asset's vehicle identification number (VIN) or serial number to its original purchase contract.</p>
+              <p class="text-[11px] text-slate-500 hidden" id="inv-c3-p-ar">الاحتفاظ بسجل مخزني يربط رقم هيكل المركبة (VIN) أو الرقم التسلسلي للأصل بعقد الشراء الأصلي.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Frequently Asked Questions -->
+        <div class="space-y-4 pt-4 border-t border-slate-200">
+          <h3 class="text-lg font-bold text-slate-900" id="faq-title-en">Frequently Asked Questions (FAQ)</h3>
+          <h3 class="text-lg font-bold text-slate-900 hidden" id="faq-title-ar">الأسئلة الشائعة حول ضريبة هامش الربح</h3>
+
+          <div class="space-y-3">
+            <details class="group border border-slate-200 rounded-xl p-4 bg-white hover:bg-slate-50 transition cursor-pointer">
+              <summary class="font-semibold text-xs sm:text-sm text-slate-800 list-none flex items-center justify-between">
+                <span id="q1-en">Can repair or refurbishment costs be deducted from the sales price to lower the VAT margin?</span>
+                <span id="q1-ar" class="hidden">هل يمكن خصم تكاليف الصيانة أو الإصلاح من سعر البيع لتقليص هامش الربح الخاضع للضريبة؟</span>
+                <span class="text-slate-400 group-open:rotate-180 transition-transform">▾</span>
+              </summary>
+              <p class="mt-2 text-xs text-slate-600 leading-relaxed" id="a1-en">
+                <strong>No.</strong> ZATCA regulations explicitly prohibit adding repairs, maintenance, cleaning, or transportation costs into the purchase price base when calculating taxable profit margin. However, you may deduct the VAT incurred on those third-party repair bills through your standard monthly or quarterly VAT return as allowable input VAT, provided you hold valid tax invoices from the workshops.
+              </p>
+              <p class="mt-2 text-xs text-slate-600 leading-relaxed hidden" id="a1-ar">
+                <strong>لا يجوز نظاماً.</strong> تمنع اللائحة إضافة مصاريف الصيانة أو الإصلاح أو النقل إلى ثمن الشراء لتخفيض الوعاء. ولكن يحق للمنشأة خصم ضريبة المدخلات المدفوعة على قطع الغيار والصيانة في إقرارها الضريبي الاعتيادي، شريطة حيازة فواتير ضريبية نظامية.
+              </p>
+            </details>
+
+            <details class="group border border-slate-200 rounded-xl p-4 bg-white hover:bg-slate-50 transition cursor-pointer">
+              <summary class="font-semibold text-xs sm:text-sm text-slate-800 list-none flex items-center justify-between">
+                <span id="q2-en">What happens if a used car is sold at a financial loss?</span>
+                <span id="q2-ar" class="hidden">ماذا يحدث في حال بيع السيارة المستعملة بخسارة مالية؟</span>
+                <span class="text-slate-400 group-open:rotate-180 transition-transform">▾</span>
+              </summary>
+              <p class="mt-2 text-xs text-slate-600 leading-relaxed" id="a2-en">
+                If the selling price is equal to or less than the acquisition cost, the gross margin is treated as zero (SAR 0.00), and no VAT is payable to ZATCA for that transaction. However, crucial caveat: <strong>losses cannot be carried over or offset against profitable sales of other used goods</strong>. Each item must be assessed independently.
+              </p>
+              <p class="mt-2 text-xs text-slate-600 leading-relaxed hidden" id="a2-ar">
+                إذا كان سعر البيع مساوياً لتكلفة الشراء أو أقل منها، يكون هامش الربح صفراً ولا تستحق أي ضريبة عن هذه العملية. لكن يُشترط التنبيه إلى أنه <strong>لا يجوز مقاصة الخسارة الناتجة عن أصل بأرباح مبيعات أصول أخرى</strong>، بل يعامل كل أصل بشكل منفصل ومستقل تماماً.
+              </p>
+            </details>
+
+            <details class="group border border-slate-200 rounded-xl p-4 bg-white hover:bg-slate-50 transition cursor-pointer">
+              <summary class="font-semibold text-xs sm:text-sm text-slate-800 list-none flex items-center justify-between">
+                <span id="q3-en">Can corporate buyers claim input tax on an invoice issued under the margin scheme?</span>
+                <span id="q3-ar" class="hidden">هل يحق للشركات المشترية استرداد ضريبة المدخلات من فاتورة هامش الربح؟</span>
+                <span class="text-slate-400 group-open:rotate-180 transition-transform">▾</span>
+              </summary>
+              <p class="mt-2 text-xs text-slate-600 leading-relaxed" id="a3-en">
+                <strong>No.</strong> A buyer who acquires an asset under the profit margin scheme is strictly barred from recovering any input VAT, even if the buyer is a 100% VAT-registered commercial enterprise. This is why the tax invoice must omit the separate VAT amount line item.
+              </p>
+              <p class="mt-2 text-xs text-slate-600 leading-relaxed hidden" id="a3-ar">
+                <strong>كلا، لا يحق لهم ذلك.</strong> يُحظر تماماً على المشتري استرداد أو خصم ضريبة المدخلات عن السلع المشتراة بموجب هامش الربح حتى لو كان المشتري شركة مسجلة بالضريبة، ولهذا السبب تحديداً تفرض الهيئة عدم إبراز قيمة الضريبة في الفاتورة الموجهة للعميل.
+              </p>
+            </details>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="mt-auto border-t border-slate-200 bg-white py-6 text-center text-xs text-slate-400">
+    <div class="max-w-7xl mx-auto px-4">
+      <p>© <span id="year"></span> Saudi Used Goods VAT Margin Engine. Compliant with ZATCA Tax Laws.</p>
+      <p class="mt-1 text-[11px]">Designed for Saudi Dealerships, Equipment Resellers, and Corporate Accounting Teams.</p>
+    </div>
+  </footer>
+
+  <!-- Calculation Engine Script -->
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // State Management
+    let currentLang = 'en';
+
+    const purchaseCostInput = document.getElementById('purchaseCost');
+    const sellingPriceInput = document.getElementById('sellingPrice');
+    const refurbCostInput = document.getElementById('refurbCost');
+    const compareStandardCheck = document.getElementById('compareStandard');
+
+    const vatPayableVal = document.getElementById('vatPayableVal');
+    const summarySelling = document.getElementById('summarySelling');
+    const summaryPurchase = document.getElementById('summaryPurchase');
+    const summaryGrossMargin = document.getElementById('summaryGrossMargin');
+    const summaryTaxBase = document.getElementById('summaryTaxBase');
+    const summaryDealerNet = document.getElementById('summaryDealerNet');
+    const statusBadge = document.getElementById('statusBadge');
+    const savingsSection = document.getElementById('savingsSection');
+    const savingsVal = document.getElementById('savingsVal');
+
+    function formatSAR(val) {
+      return 'SAR ' + Number(val).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function calculate() {
+      const cost = parseFloat(purchaseCostInput.value) || 0;
+      const sale = parseFloat(sellingPriceInput.value) || 0;
+      const refurb = parseFloat(refurbCostInput.value) || 0;
+
+      const grossMargin = sale - cost;
+
+      let vatDue = 0;
+      let taxBase = 0;
+      let isLoss = false;
+
+      if (grossMargin > 0) {
+        // VAT is 15/115 of the gross margin
+        vatDue = (grossMargin * 15) / 115;
+        taxBase = grossMargin - vatDue;
+        statusBadge.textContent = currentLang === 'en' ? 'Taxable Profit' : 'هامش ربح خاضع للضريبة';
+        statusBadge.className = 'px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-100 text-emerald-800';
+      } else {
+        vatDue = 0;
+        taxBase = 0;
+        isLoss = true;
+        statusBadge.textContent = currentLang === 'en' ? 'No Tax (Loss / Break-even)' : 'لا ضريبة (خسارة أو تعادل)';
+        statusBadge.className = 'px-2 py-0.5 rounded text-[11px] font-bold bg-amber-100 text-amber-800';
+      }
+
+      const dealerNetProfit = grossMargin - vatDue - refurb;
+
+      // Regular VAT calculation if 15% were charged on full sale price (Tax inclusive)
+      const standardVat = (sale * 15) / 115;
+      const taxSavings = Math.max(0, standardVat - vatDue);
+
+      // Render outputs
+      vatPayableVal.textContent = formatSAR(vatDue);
+      summarySelling.textContent = formatSAR(sale);
+      summaryPurchase.textContent = formatSAR(cost);
+      summaryGrossMargin.textContent = formatSAR(grossMargin);
+      summaryTaxBase.textContent = formatSAR(taxBase);
+      summaryDealerNet.textContent = formatSAR(dealerNetProfit);
+
+      if (dealerNetProfit < 0) {
+        summaryDealerNet.classList.add('text-rose-600');
+      } else {
+        summaryDealerNet.classList.remove('text-rose-600');
+      }
+
+      if (compareStandardCheck.checked) {
+        savingsSection.style.display = 'block';
+        savingsVal.textContent = formatSAR(taxSavings);
+      } else {
+        savingsSection.style.display = 'none';
+      }
+    }
+
+    // Event Listeners for live updates
+    [purchaseCostInput, sellingPriceInput, refurbCostInput, compareStandardCheck].forEach(elem => {
+      elem.addEventListener('input', calculate);
+      elem.addEventListener('change', calculate);
+    });
+
+    // Reset button
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      purchaseCostInput.value = '45000';
+      sellingPriceInput.value = '60000';
+      refurbCostInput.value = '2500';
+      compareStandardCheck.checked = true;
+      calculate();
+    });
+
+    // Print trigger
+    document.getElementById('printSummaryBtn').addEventListener('click', () => {
+      window.print();
+    });
+
+    // Export CSV
+    document.getElementById('exportCsvBtn').addEventListener('click', () => {
+      const cost = parseFloat(purchaseCostInput.value) || 0;
+      const sale = parseFloat(sellingPriceInput.value) || 0;
+      const refurb = parseFloat(refurbCostInput.value) || 0;
+      const margin = sale - cost;
+      const vat = margin > 0 ? (margin * 15) / 115 : 0;
+      const netMargin = margin > 0 ? margin - vat : 0;
+      const netProfit = margin - vat - refurb;
+      const assetType = document.getElementById('assetType').value;
+
+      const rows = [
+        ['Report', 'ZATCA VAT Profit Margin Calculation Summary'],
+        ['Date', new Date().toISOString().split('T')[0]],
+        ['Asset Classification', assetType],
+        ['Purchase Cost (SAR)', cost.toFixed(2)],
+        ['Gross Selling Price (SAR)', sale.toFixed(2)],
+        ['Gross Margin (SAR)', margin.toFixed(2)],
+        ['Taxable Net Margin Base (SAR)', netMargin.toFixed(2)],
+        ['VAT Payable 15/115 (SAR)', vat.toFixed(2)],
+        ['Refurbishment Costs (SAR)', refurb.toFixed(2)],
+        ['Dealer Net Profit (SAR)', netProfit.toFixed(2)],
+        ['Standard Full VAT Comparison (SAR)', ((sale * 15)/115).toFixed(2)],
+        ['Tax Savings Achieved (SAR)', Math.max(0, ((sale * 15)/115) - vat).toFixed(2)]
+      ];
+
+      let csvContent = 'data:text/csv;charset=utf-8,' + rows.map(e => e.join(',')).join('\n');
+      const encodedUri = encodeURI(csvContent);
+      const link = document.createElement('a');
+      link.setAttribute('href', encodedUri);
+      link.setAttribute('download', 'zatca_used_goods_vat_audit_' + new Date().toISOString().split('T')[0] + '.csv');
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    });
+
+    // Bilingual Toggle Logic
+    const langToggleBtn = document.getElementById('langToggle');
+    const langLabel = document.getElementById('langLabel');
+
+    function toggleLanguage() {
+      currentLang = currentLang === 'en' ? 'ar' : 'en';
+      document.documentElement.setAttribute('dir', currentLang === 'ar' ? 'rtl' : 'ltr');
+      document.documentElement.setAttribute('lang', currentLang);
+      langLabel.textContent = currentLang === 'en' ? 'عربي' : 'English';
+
+      // Toggle all en/ar pairs
+      const enElements = document.querySelectorAll('[id$="-en"]');
+      const arElements = document.querySelectorAll('[id$="-ar"]');
+
+      if (currentLang === 'ar') {
+        enElements.forEach(el => el.classList.add('hidden'));
+        arElements.forEach(el => el.classList.remove('hidden'));
+      } else {
+        enElements.forEach(el => el.classList.remove('hidden'));
+        arElements.forEach(el => el.classList.add('hidden'));
+      }
+      calculate();
+    }
+
+    langToggleBtn.addEventListener('click', toggleLanguage);
+
+    // Initial Calculation on load
+    calculate();
+  </script>
+</body>
+</html>
