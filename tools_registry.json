@@ -754,5 +754,12 @@
     "title_ar": "أداة إنشاء وفحص مطابقة الفاتورة الضريبية وفق متطلبات هيئة الزكاة والضريبة والجمارك",
     "description_en": "Generate compliant Saudi ZATCA B2B standard & B2C simplified tax invoices with instant VAT calculation, mandatory field validation, and CSV export.",
     "date": "2026-12-31"
+  },
+  {
+    "slug": "saudi-civil-defense-salama-license-and-safety-compliance-fee-calculator",
+    "title_en": "Saudi Civil Defense (Salama) License & Fire Safety Compliance Fee Calculator",
+    "title_ar": "حاسبة رسوم رخصة الدفاع المدني (بوابة سلامة) وتكاليف الامتثال للسلامة والوقاية",
+    "description_en": "Calculate Saudi Civil Defense (Salamah) licensing fees, accredited maintenance contracts, engineering reports, and safety compliance costs for SMEs.",
+    "date": "2027-01-01"
   }
 ]

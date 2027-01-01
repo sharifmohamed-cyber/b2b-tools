@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Saudi Civil Defense (Salama) License Fee Calculator | حاسبة رخصة الدفاع المدني</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#fff7ed',
+              100: '#ffedd5',
+              500: '#f97316',
+              600: '#ea580c',
+              700: '#c2410c',
+              800: '#9a3412',
+              900: '#7c2d12',
+            },
+            navy: {
+              800: '#0f172a',
+              900: '#020617',
+            }
+          },
+          fontFamily: {
+            cairo: ['Cairo', 'sans-serif'],
+            inter: ['Inter', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    .font-ar { font-family: 'Cairo', sans-serif; }
+    .font-en { font-family: 'Inter', sans-serif; }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: white !important; color: black !important; }
+      .print-shadow-none { box-shadow: none !important; border: 1px solid #e2e8f0 !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-ar transition-colors duration-200 antialiased selection:bg-brand-500 selection:text-white">
+
+  <!-- Top Notification / Sticky Promo Banner -->
+  <div class="no-print sticky top-0 z-50 bg-gradient-to-r from-navy-900 via-slate-900 to-navy-900 text-white border-b border-slate-700 shadow-lg px-4 py-2.5">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3 text-xs md:text-sm">
+      <div class="flex items-center gap-2">
+        <span class="bg-brand-600 text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider">B2B Compliance</span>
+        <span id="bannerText" class="font-medium">Saudi Salamah Platform &amp; Fire Safety Cost Auditor for Facilities</span>
+      </div>
+      <div class="flex items-center gap-3">
+        <a href="https://gumroad.com" target="_blank" rel="noopener" class="bg-brand-500 hover:bg-brand-600 active:scale-95 text-white font-bold px-3 py-1.5 rounded-md transition duration-150 inline-flex items-center gap-1.5 shadow">
+          <span id="bannerBtnText">Get Offline Master Excel Kit ($29)</span>
+          <svg class="w-4 h-4 rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+        </a>
+        <button id="langToggleBtn" class="border border-slate-600 hover:border-slate-400 text-slate-200 px-2.5 py-1 rounded text-xs transition duration-150">
+          English / عربي
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Container -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    
+    <!-- Header Title Area -->
+    <div class="text-center max-w-3xl mx-auto mb-8">
+      <div class="inline-flex items-center gap-2 bg-orange-100 text-brand-800 px-3.5 py-1 rounded-full text-xs font-bold mb-3 border border-orange-200">
+        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M12.395 2.553a1 1 0 00-1.45-.385c-.345.23-.614.558-.822.88-.316.492-.633.986-1.026 1.488C8.01 5.922 6.587 7.754 6.07 9.873a7.001 7.001 0 0013.918 2.062 6.974 6.974 0 00-1.74-4.664c-.752-.87-1.706-1.554-2.73-2.068a9.92 9.92 0 00-2.123-.65zM12 10a2 2 0 100 4 2 2 0 000-4z" clip-rule="evenodd"></path></svg>
+        <span id="taglineBadge">المديرية العامة للدفاع المدني - منصة سلامة</span>
+      </div>
+      <h1 id="mainHeading" class="text-2xl sm:text-3xl md:text-4xl font-extrabold text-navy-900 tracking-tight leading-snug mb-3">
+        حاسبة رسوم وتكاليف رخصة الدفاع المدني (بوابة سلامة)
+      </h1>
+      <p id="subHeading" class="text-slate-600 text-sm md:text-base leading-relaxed">
+        أداة مالية وتنظيمية لتقدير رسوم التراخيص الحكومية، عقود صيانة السلامة المعتمدة، كشوفات المكاتب الهندسية، وتجهيزات الإطفاء وفق كود البناء السعودي وأنظمة الدفاع المدني.
+      </p>
+    </div>
+
+    <!-- Calculator Grid: Input Form & Results -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start mb-12">
+      
+      <!-- Left Column: Inputs Form (7 Cols) -->
+      <div class="lg:col-span-7 bg-white rounded-2xl p-6 sm:p-7 shadow-sm border border-slate-200">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-6">
+          <h2 id="inputSectionTitle" class="text-lg font-bold text-navy-900 flex items-center gap-2">
+            <span class="p-1.5 bg-brand-50 text-brand-600 rounded-lg">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+            </span>
+            بيانات المنشأة ومتطلبات الترخيص
+          </h2>
+          <button id="resetFormBtn" type="button" class="text-xs text-slate-500 hover:text-brand-600 font-semibold underline">
+            إعادة ضبط
+          </button>
+        </div>
+
+        <form id="safetyCalcForm" class="space-y-5">
+          
+          <!-- Activity Risk Category -->
+          <div>
+            <label id="labelRiskCat" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1.5">
+              درجة خطورة النشاط (Risk Level Classification)
+            </label>
+            <select id="riskLevel" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm font-semibold text-slate-800 focus:ring-2 focus:ring-brand-500 focus:outline-none transition">
+              <option value="low" selected>منخفض الخطورة (Low Risk) - مكاتب، عيادات بسيطة، متاجر ملابس وتجزئة عادية</option>
+              <option value="medium">متوسط الخطورة (Medium Risk) - مطاعم بمطابخ، ورش، مستودعات عامة، فنادق صغيرة</option>
+              <option value="high">عالي الخطورة (High Risk) - مصانع، مستودعات مواد كيميائية/بلاستيك، أبراج، وقود، مستشفيات</option>
+            </select>
+            <p id="riskHint" class="text-[11px] text-slate-500 mt-1">
+              تحدد درجة الخطورة مسار التراخيص (فوري أم يحتاج زيارة ميدانية ومخططات سلامة معتمدة).
+            </p>
+          </div>
+
+          <!-- Facility Area (m2) & Number of Floors -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label id="labelArea" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1.5">
+                إجمالي مساحة المنشأة (م²)
+              </label>
+              <div class="relative">
+                <input type="number" id="totalArea" min="10" max="500000" value="250" step="10" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm font-semibold text-slate-800 focus:ring-2 focus:ring-brand-500 focus:outline-none pl-10">
+                <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-xs font-bold text-slate-400">م²</span>
+              </div>
+            </div>
+
+            <div>
+              <label id="labelFloors" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1.5">
+                عدد الطوابق / الأدوار
+              </label>
+              <input type="number" id="floorsCount" min="1" max="100" value="1" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm font-semibold text-slate-800 focus:ring-2 focus:ring-brand-500 focus:outline-none">
+            </div>
+          </div>
+
+          <!-- License Validity Period & Issuance Type -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label id="labelDuration" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1.5">
+                مدة الترخيص المطلوبة
+              </label>
+              <select id="licenseYears" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm font-semibold text-slate-800 focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                <option value="1" selected>سنة واحدة (1 Year)</option>
+                <option value="2">سنتان (2 Years)</option>
+                <option value="3">3 سنوات (3 Years)</option>
+              </select>
+            </div>
+
+            <div>
+              <label id="labelAppType" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1.5">
+                نوع الطلب (Issuance / Renewal)
+              </label>
+              <select id="appType" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm font-semibold text-slate-800 focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                <option value="new" selected>إصدار رخصة جديدة أول مرة (New License)</option>
+                <option value="renewal">تجديد رخصة سارية / منتهية (Renewal)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Safety Hardware & Extinguisher Density Estimate -->
+          <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+            <div class="flex items-center justify-between">
+              <span id="labelEquipToggle" class="text-xs sm:text-sm font-bold text-slate-800">تضمين تكلفة الأجهزة وطفايات الحريق المبدئية</span>
+              <label class="relative inline-flex items-center cursor-pointer">
+                <input type="checkbox" id="includeHardware" checked class="sr-only peer">
+                <div class="w-11 h-6 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-brand-600"></div>
+              </label>
+            </div>
+            <p id="equipHint" class="text-xs text-slate-500">
+              يحسب أوتوماتيكياً عدد الطفايات الموصى بها (طفايات بودرة 6 كجم / CO2)، كواشف الدخان، ولوحات مخارج الطوارئ المضيئة حسب المساحة.
+            </p>
+          </div>
+
+          <!-- Safety Engineering Consultation Tier Override -->
+          <div>
+            <label id="labelConsultingLevel" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1.5">
+              عقد فحص واعتماد المكتب الهندسي للسلامة (Engineering Office Report)
+            </label>
+            <select id="engineeringTier" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm font-semibold text-slate-800 focus:ring-2 focus:ring-brand-500 focus:outline-none">
+              <option value="standard" selected>التقدير الآلي الموصى به (Auto Suggested Standard)</option>
+              <option value="waived">إعفاء / تقرير متوفر مسبقاً (No Fee / Existing)</option>
+              <option value="comprehensive">دراسة هندسية متقدمة + مخططات كود البناء (Advanced SBC Plan)</option>
+            </select>
+          </div>
+
+        </form>
+      </div>
+
+      <!-- Right Column: Results & Cost Breakdown (5 Cols) -->
+      <div class="lg:col-span-5 space-y-6">
+        <div class="bg-white rounded-2xl p-6 sm:p-7 shadow-sm border border-slate-200 print-shadow-none relative overflow-hidden">
+          
+          <!-- Pathway Pill -->
+          <div class="flex items-center justify-between mb-4">
+            <span id="pathwayPill" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+              مسار فوري عبر سلامة (Instant License)
+            </span>
+            <span id="estDays" class="text-xs text-slate-500 font-semibold">الإنجاز: 1 - 2 يوم عمل</span>
+          </div>
+
+          <!-- Total Cost Display -->
+          <div class="bg-slate-900 text-white rounded-xl p-5 mb-5 shadow-inner">
+            <p id="resTotalLabel" class="text-xs font-medium text-slate-400 mb-1">إجمالي التكلفة التقديرية للترخيص والامتثال</p>
+            <div class="flex items-baseline gap-2">
+              <span id="totalEstimatedCost" class="text-3xl sm:text-4xl font-black text-brand-500 font-inter">0</span>
+              <span class="text-sm font-bold text-slate-300">ريال سعودي (SAR)</span>
+            </div>
+            <div class="mt-3 pt-3 border-t border-slate-800 flex justify-between items-center text-xs text-slate-300">
+              <span id="resAnnualLabel">المعدل السنوي التقديري للتجديد:</span>
+              <span id="annualAmortizedCost" class="font-bold font-inter text-orange-300">0 SAR / سنة</span>
+            </div>
+          </div>
+
+          <!-- Detailed Itemized Breakdown -->
+          <h3 id="breakdownHeader" class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">تفاصيل بنود التكلفة (Itemized Breakdown)</h3>
+          <div class="space-y-2.5 text-xs sm:text-sm text-slate-700 divide-y divide-slate-100">
+            
+            <div class="flex justify-between items-center pt-2">
+              <span id="itemGovFeeLabel" class="flex items-center gap-1 text-slate-600">
+                رسوم رخصة الدفاع المدني الحكومية:
+              </span>
+              <span id="valGovFee" class="font-bold font-inter text-slate-900">0 SAR</span>
+            </div>
+
+            <div class="flex justify-between items-center pt-2">
+              <span id="itemSalamaPortalLabel" class="text-slate-600">رسوم منصة سلامة الإلكترونية:</span>
+              <span id="valPortalFee" class="font-bold font-inter text-slate-900">0 SAR</span>
+            </div>
+
+            <div class="flex justify-between items-center pt-2">
+              <span id="itemMaintContractLabel" class="text-slate-600">عقد صيانة سلامة سنوي معتمد:</span>
+              <span id="valMaintContract" class="font-bold font-inter text-slate-900">0 SAR</span>
+            </div>
+
+            <div class="flex justify-between items-center pt-2">
+              <span id="itemEngCertLabel" class="text-slate-600">تقرير فني / شهادة مكتب هندسي للسلامة:</span>
+              <span id="valEngReport" class="font-bold font-inter text-slate-900">0 SAR</span>
+            </div>
+
+            <div class="flex justify-between items-center pt-2">
+              <span id="itemHardwareLabel" class="text-slate-600">تجهيزات السلامة والطفايات التقديرية:</span>
+              <span id="valHardware" class="font-bold font-inter text-slate-900">0 SAR</span>
+            </div>
+
+            <div class="flex justify-between items-center pt-2 text-slate-500">
+              <span id="itemVatLabel">ضريبة القيمة المضافة (15% على الخدمات الاستشارية):</span>
+              <span id="valVatServices" class="font-bold font-inter">0 SAR</span>
+            </div>
+
+          </div>
+
+          <!-- Mandatory Safety Requirements Highlights -->
+          <div class="mt-5 p-3.5 bg-orange-50/70 rounded-xl border border-orange-200 text-xs text-slate-700 space-y-1.5">
+            <p class="font-bold text-orange-950 flex items-center gap-1.5">
+              <svg class="w-4 h-4 text-brand-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path></svg>
+              <span id="reqSummaryTitle">الاشتراطات الفنية الموصى بها لمساحتك:</span>
+            </p>
+            <ul id="equipmentAdviceList" class="list-disc list-inside text-[11px] text-slate-600 space-y-1">
+              <li>عدد الطفايات الموصى بها: <span id="recExtinguishersCount" class="font-bold text-brand-700">2</span> طفاية (بودرة 6 كجم / CO2)</li>
+              <li>كواشف دخان وإنذار صوتي مستقل أو مربوط بلوحة تحكم رئيسية.</li>
+              <li>إضاءة طوارئ ولوحات خروج معتمدة (Emergency Lights &amp; Exit Signs).</li>
+            </ul>
+          </div>
+
+          <!-- Bilingual Legal Disclaimer Notice -->
+          <div class="mt-4 p-3 bg-slate-50 border border-slate-200 rounded-lg text-[11px] text-slate-500 leading-normal">
+            <span class="font-bold text-slate-700">تنويه نظامي / Legal Disclaimer:</span>
+            <span id="disclaimerText">
+              هذه النتائج والأرقام هي تقديرات استرشادية مبنية على لوائح الدفاع المدني السعودي وأسعار السوق لشركات السلامة المعتمدة. تختلف الرسوم الحكومية الدقيقة وتكلفة الصيانة بناءً على كود البناء المعتمد وتقرير الزيارة الميدانية لضباط السلامة واشتراطات الموقع الرسمية.
+            </span>
+          </div>
+
+          <!-- Action Buttons (Print / CSV) -->
+          <div class="no-print mt-5 grid grid-cols-2 gap-3">
+            <button id="printSummaryBtn" type="button" class="flex items-center justify-center gap-1.5 py-2.5 px-3 border border-slate-300 hover:bg-slate-50 text-slate-700 rounded-lg text-xs font-bold transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+              <span id="btnPrint">طباعة التقرير (Print)</span>
+            </button>
+            <button id="exportCsvBtn" type="button" class="flex items-center justify-center gap-1.5 py-2.5 px-3 border border-slate-300 hover:bg-slate-50 text-slate-700 rounded-lg text-xs font-bold transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+              <span id="btnCsv">تصدير CSV</span>
+            </button>
+          </div>
+
+          <!-- Gumroad Upsell Card Inside Results -->
+          <div class="no-print mt-5 pt-4 border-t border-slate-200">
+            <div class="bg-gradient-to-br from-brand-50 to-orange-100 p-4 rounded-xl border border-brand-200 text-center">
+              <h4 id="upsellCardTitle" class="text-xs font-extrabold text-navy-900 mb-1">
+                حقيبة إكسل المهنية الشاملة لإدارة تراخيص سلامة والدفاع المدني
+              </h4>
+              <p id="upsellCardDesc" class="text-[11px] text-slate-600 mb-3">
+                نموذج تفاعلي للأوفلاين (VBA &amp; Excel) يتضمن حصر طفايات الحريق، متابعة تواريخ التجديد لجميع الفروع، وتوليد طلبات عروض أسعار شركات السلامة.
+              </p>
+              <a href="https://gumroad.com" target="_blank" rel="noopener" class="w-full block bg-brand-600 hover:bg-brand-700 active:scale-95 text-white font-bold text-xs py-2 px-3 rounded-lg shadow transition">
+                <span id="btnBuyExcel">تحميل القالب الآلي المعتمد ($29) &larr;</span>
+              </a>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Comprehensive 800+ Word SEO Technical Guide & FAQs Section -->
+    <div class="no-print bg-white rounded-2xl p-6 sm:p-10 shadow-sm border border-slate-200 mt-12 space-y-10 text-slate-700 leading-relaxed">
+      
+      <!-- Article Section 1 -->
+      <div>
+        <h2 id="guideH2_1" class="text-xl sm:text-2xl font-extrabold text-navy-900 mb-4 pb-2 border-b border-slate-200">
+          دليل إصدار وتجديد رخص الدفاع المدني عبر منصة سلامة في المملكة العربية السعودية
+        </h2>
+        <p class="mb-3 text-sm sm:text-base">
+          تعتبر رخصة الدفاع المدني (الترخيص الوقائي للسلامة) متطلباً قانونياً وسيادياً رئيسياً لممارسة أي نشاط تجاري أو صناعي أو خدمي داخل المملكة العربية السعودية. وترتبط هذه الرخصة بشكل وثيق بمنصة <strong>بلدي (وزارة البلديات والإسكان)</strong> والسجل التجاري في وزارة التجارة، حيث لا يمكن إصدار أو تجديد الرخصة البلدية للمنشأة دون الحصول على موافقة سارية وصريحة من <strong>المديرية العامة للدفاع المدني</strong> عبر بوابة <strong>سلامة (Salamah)</strong>.
+        </p>
+        <p class="text-sm sm:text-base">
+          مع إطلاق كود البناء السعودي (SBC 801 الخاص بالوقاية من الحريق)، تم تصنيف الأنشطة التجارية إلى مسارات تراخيص مختلفة وفقاً لحجم المساحة، نوع الإشغال، ودرجة الخطورة الكامنة في المنشأة. تهدف هذه المنظومة إلى حماية الأرواح والممتلكات، وتقليص البيروقراطية من خلال تحويل المنشآت منخفضة الخطورة إلى مسار الترخيص الفوري الإلكتروني.
+        </p>
+      </div>
+
+      <!-- Article Section 2: Formulas & Cost Matrix -->
+      <div>
+        <h3 id="guideH3_2" class="text-lg sm:text-xl font-bold text-navy-900 mb-3">
+          معادلات حساب الرسوم وتوزيع تكاليف الامتثال للسلامة الوقائية
+        </h3>
+        <p class="mb-3 text-sm sm:text-base">
+          تنقسم تكلفة الحصول على ترخيص الدفاع المدني إلى ثلاثة أوعية مالية رئيسية تلتزم المنشأة بسدادها لجهات حكومية وخاصة معتمدة:
+        </p>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 my-4">
+          <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+            <h4 class="font-bold text-sm text-navy-900 mb-1.5">1. الرسوم الحكومية المباشرة</h4>
+            <p class="text-xs text-slate-600">
+              تشمل رسم رخصة الدفاع المدني السنوي المقررة حسب الشريحة المساحية (تبدأ من 150 ريال للمساحات دون 150م² وتتدرج للمساحات الكبرى) بالإضافة إلى رسوم العمليات الإلكترونية لبوابة سلامة (115 إلى 230 ريال تشمل الضريبة).
+            </p>
+          </div>
+          <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+            <h4 class="font-bold text-sm text-navy-900 mb-1.5">2. عقد الصيانة المعتمد</h4>
+            <p class="text-xs text-slate-600">
+              وفق النظام، يجب إبرام عقد صيانة دوري مع شركة سلامة مرخصة ومعتمدة في بوابة سلامة لصيانة أجهزة الإطفاء والإنذار. تتراوح أسعار العقود السنوية من 600 - 1,200 ريال للمحلات الصغيرة، وتصل إلى 8,000+ ريال للمصانع والمستودعات.
+            </p>
+          </div>
+          <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+            <h4 class="font-bold text-sm text-navy-900 mb-1.5">3. الكشف الهندسي والأجهزة</h4>
+            <p class="text-xs text-slate-600">
+              المنشآت المتوسطة وعالية الخطورة تتطلب تقريراً فنياً من مكتب استشاري للسلامة للتحقق من المخارج والرش الآلي. بالإضافة إلى تكلفة توريد وصيانة طفايات البودرة وCO2، كواشف الدخان، ومصابيح الطوارئ.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Article Section 3: Risk Level Breakdown -->
+      <div>
+        <h3 id="guideH3_3" class="text-lg sm:text-xl font-bold text-navy-900 mb-3">
+          تصنيفات الخطورة في منصة سلامة ومسارات التراخيص
+        </h3>
+        <div class="overflow-x-auto">
+          <table class="min-w-full text-xs sm:text-sm text-right border border-slate-200 rounded-lg overflow-hidden">
+            <thead class="bg-slate-100 text-slate-800 font-bold border-b border-slate-200">
+              <tr>
+                <th class="py-3 px-4">مستوى الخطورة</th>
+                <th class="py-3 px-4">أمثلة الأنشطة التجارية</th>
+                <th class="py-3 px-4">نوع المسار في سلامة</th>
+                <th class="py-3 px-4">متطلبات الكشف الميداني</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200 text-slate-600">
+              <tr class="hover:bg-slate-50">
+                <td class="py-3 px-4 font-bold text-emerald-700">منخفض (Low Risk)</td>
+                <td class="py-3 px-4">مكاتب شركات، محلات تجزئة &lt; 150م²، وكالات دعاية، مغاسل ملابس</td>
+                <td class="py-3 px-4">رخصة فورية (خلال ساعات) عبر بوابة سلامة</td>
+                <td class="py-3 px-4">إقرار إلكتروني وتعهد بالاشتراطات دون كشف مسبق</td>
+              </tr>
+              <tr class="hover:bg-slate-50">
+                <td class="py-3 px-4 font-bold text-amber-700">متوسط (Medium Risk)</td>
+                <td class="py-3 px-4">مطاعم بمطابخ، ورش نجارة خفيفة، مدارس، مراكز تسوق 150-1000م²</td>
+                <td class="py-3 px-4">رخصة إلكترونية تتطلب عقد صيانة وشهادة فنية</td>
+                <td class="py-3 px-4">كشف عشوائي لاحق أو كشف مهندس معتمد</td>
+              </tr>
+              <tr class="hover:bg-slate-50">
+                <td class="py-3 px-4 font-bold text-rose-700">عالي (High Risk)</td>
+                <td class="py-3 px-4">محطات وقود، مصانع كيماويات، مستشفيات، أبراج فندقية، مستودعات بضائع</td>
+                <td class="py-3 px-4">مسار تدقيق هندسي ومخططات معتمدة مسبقة</td>
+                <td class="py-3 px-4">معاينة ميدانية إلزامية من ضباط الدفاع المدني قبل الإصدار</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- FAQ Section -->
+      <div>
+        <h3 id="faqHeading" class="text-lg sm:text-xl font-bold text-navy-900 mb-4">
+          الأسئلة الشائعة حول تراخيص الدفاع المدني ومنصة سلامة (FAQs)
+        </h3>
+        <div class="space-y-4 text-sm">
+          
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+            <h4 class="font-bold text-slate-800 mb-1">
+              س1: هل عقد الصيانة مع شركة سلامة إلزامي لجميع المحلات والشركات؟
+            </h4>
+            <p class="text-slate-600 text-xs sm:text-sm">
+              نعم، تلزم المديرية العامة للدفاع المدني المنشآت بتسجيل عقد صيانة إلكتروني نشط مع شركة مرخصة في بوابة سلامة، حيث تقوم شركة الصيانة برفع تقرير فني ربع سنوي أو سنوي يثبت كفاءة طفايات الحريق، شبكات الإنذار، ومضخات الرش.
+            </p>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+            <h4 class="font-bold text-slate-800 mb-1">
+              س2: ما هي عقوبة ممارسة النشاط بدون رخصة دفاع مدني أو رخصة منتهية؟
+            </h4>
+            <p class="text-slate-600 text-xs sm:text-sm">
+              وفق جدول مخالفات الدفاع المدني ولائحة الغرامات البلدية، تتراوح الغرامات من 5,000 ريال إلى 50,000 ريال بحسب مساحة المنشأة ونوع الخطر، مع إمكانية إغلاق المنشأة فورياً وتجميد السجل التجاري والرخصة البلدية لحين تصحيح الوضع الوقائي.
+            </p>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+            <h4 class="font-bold text-slate-800 mb-1">
+              س3: كيف يتم حساب عدد طفايات الحريق المطلوبة للمحل أو المستودع؟
+            </h4>
+            <p class="text-slate-600 text-xs sm:text-sm">
+              تنص القاعدة العامة لكود البناء السعودي على توفير طفاية حريق بودرة جافة (سعة 6 كجم) أو CO2 بحد أدنى لكل 100 إلى 150 متر مربع في الإشغالات العادية، بحيث لا تزيد المسافة المقطوعة للوصول إلى أقرب طفاية عن 15 متراً، مع ضرورة تعليقها على ارتفاع لا يتجاوز 1.5 متر من الأرض وتثبيت مؤشر ضغط صالح.
+            </p>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+            <h4 class="font-bold text-slate-800 mb-1">
+              س4: هل رسوم رخصة الدفاع المدني تخضع لضريبة القيمة المضافة؟
+            </h4>
+            <p class="text-slate-600 text-xs sm:text-sm">
+              الرسوم الحكومية السيادية المحصلة لحساب وزارة المالية معفاة من ضريبة القيمة المضافة. بينما تخضع رسوم بوابة سلامة الإلكترونية، وعقود شركات السلامة الخاصة، وأتعاب المكاتب الهندسية لضريبة القيمة المضافة بنسبة 15% وتصدر بها فواتير ضريبية نظامية مسجلة في هيئة الزكاة والضريبة والجمارك (ZATCA).
+            </p>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- Footer -->
+  <footer class="no-print border-t border-slate-200 bg-white py-8 text-center text-xs text-slate-500">
+    <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <p>© 2025 Saudi B2B Compliance Portal. كافة الحقوق محفوظة للمدقق التجاري السعودي.</p>
+      <div class="flex items-center gap-4">
+        <a href="#" class="hover:text-brand-600">شروط الاستخدام</a>
+        <a href="#" class="hover:text-brand-600">سياسة الخصوصية</a>
+        <a href="https://gumroad.com" target="_blank" class="font-bold text-brand-600 hover:text-brand-700">Excel Templates</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Calculation Engine and Bilingual Controller -->
+  <script>
+    let currentLang = 'ar';
+
+    const translations = {
+      ar: {
+        pageTitle: 'Saudi Civil Defense (Salama) License Fee Calculator | حاسبة رخصة الدفاع المدني',
+        bannerText: 'أداة تدقيق تكاليف تراخيص السلامة والدفاع المدني للشركات والمؤسسات (سلامة)',
+        bannerBtnText: 'قالب الإكسل الشامل للأوفلاين ($29)',
+        taglineBadge: 'المديرية العامة للدفاع المدني - منصة سلامة',
+        mainHeading: 'حاسبة رسوم وتكاليف رخصة الدفاع المدني (بوابة سلامة)',
+        subHeading: 'أداة مالية وتنظيمية لتقدير رسوم التراخيص الحكومية، عقود صيانة السلامة المعتمدة، كشوفات المكاتب الهندسية، وتجهيزات الإطفاء وفق كود البناء السعودي وأنظمة الدفاع المدني.',
+        inputSectionTitle: 'بيانات المنشأة ومتطلبات الترخيص',
+        resetFormBtn: 'إعادة ضبط',
+        labelRiskCat: 'درجة خطورة النشاط (Risk Level Classification)',
+        riskHint: 'تحدد درجة الخطورة مسار التراخيص (فوري أم يحتاج زيارة ميدانية ومخططات سلامة معتمدة).',
+        labelArea: 'إجمالي مساحة المنشأة (م²)',
+        labelFloors: 'عدد الطوابق / الأدوار',
+        labelDuration: 'مدة الترخيص المطلوبة',
+        labelAppType: 'نوع الطلب (Issuance / Renewal)',
+        labelEquipToggle: 'تضمين تكلفة الأجهزة وطفايات الحريق المبدئية',
+        equipHint: 'يحسب أوتوماتيكياً عدد الطفايات الموصى بها (طفايات بودرة 6 كجم / CO2)، كواشف الدخان، ولوحات مخارج الطوارئ المضيئة حسب المساحة.',
+        labelConsultingLevel: 'عقد فحص واعتماد المكتب الهندسي للسلامة (Engineering Office Report)',
+        resTotalLabel: 'إجمالي التكلفة التقديرية للترخيص والامتثال',
+        resAnnualLabel: 'المعدل السنوي التقديري للتجديد:',
+        breakdownHeader: 'تفاصيل بنود التكلفة (Itemized Breakdown)',
+        itemGovFeeLabel: 'رسوم رخصة الدفاع المدني الحكومية:',
+        itemSalamaPortalLabel: 'رسوم منصة سلامة الإلكترونية:',
+        itemMaintContractLabel: 'عقد صيانة سلامة سنوي معتمد:',
+        itemEngCertLabel: 'تقرير فني / شهادة مكتب هندسي للسلامة:',
+        itemHardwareLabel: 'تجهيزات السلامة والطفايات التقديرية:',
+        itemVatLabel: 'ضريبة القيمة المضافة (15% على الخدمات الاستشارية):',
+        reqSummaryTitle: 'الاشتراطات الفنية الموصى بها لمساحتك:',
+        disclaimerText: 'هذه النتائج والأرقام هي تقديرات استرشادية مبنية على لوائح الدفاع المدني السعودي وأسعار السوق لشركات السلامة المعتمدة. تختلف الرسوم الحكومية الدقيقة وتكلفة الصيانة بناءً على كود البناء المعتمد وتقرير الزيارة الميدانية لضباط السلامة واشتراطات الموقع الرسمية.',
+        btnPrint: 'طباعة التقرير (Print)',
+        btnCsv: 'تصدير CSV',
+        upsellCardTitle: 'حقيبة إكسل المهنية الشاملة لإدارة تراخيص سلامة والدفاع المدني',
+        upsellCardDesc: 'نموذج تفاعلي للأوفلاين (VBA & Excel) يتضمن حصر طفايات الحريق، متابعة تواريخ التجديد لجميع الفروع، وتوليد طلبات عروض أسعار شركات السلامة.',
+        btnBuyExcel: 'تحميل القالب الآلي المعتمد ($29) ←',
+        pathwayInstant: 'مسار فوري عبر سلامة (Instant License)',
+        pathwayInspection: 'مسار تدقيق ومعاينة ميدانية (Site Inspection Required)',
+        estInstantTime: 'الإنجاز المتوقع: 1 - 2 يوم عمل',
+        estAuditTime: 'الإنجاز المتوقع: 5 - 12 يوم عمل',
+        unitSar: 'ريال سعودي (SAR)',
+        unitYear: 'SAR / سنة'
+      },
+      en: {
+        pageTitle: 'Saudi Civil Defense (Salama) License Fee Calculator | Fire Safety Compliance',
+        bannerText: 'Saudi Salamah Portal & Fire Safety Compliance Cost Auditor for Businesses',
+        bannerBtnText: 'Get Offline Master Excel Kit ($29)',
+        taglineBadge: 'General Directorate of Civil Defense - Salamah Portal',
+        mainHeading: 'Saudi Civil Defense (Salama) License & Safety Fee Calculator',
+        subHeading: 'Estimate official government licensing fees, accredited maintenance contracts, engineering inspection reports, and fire prevention gear under SBC 801.',
+        inputSectionTitle: 'Facility Parameters & Licensing Scope',
+        resetFormBtn: 'Reset All',
+        labelRiskCat: 'Activity Risk Level Classification',
+        riskHint: 'Determines licensing pathway (instant digital issuance vs mandatory civil defense field inspection).',
+        labelArea: 'Total Built-up Facility Area (m²)',
+        labelFloors: 'Number of Floors / Levels',
+        labelDuration: 'License Validity Term',
+        labelAppType: 'Application Type',
+        labelEquipToggle: 'Include Initial Fire Fighting Equipment Cost',
+        equipHint: 'Automatically estimates recommended 6kg Powder/CO2 extinguishers, smoke detectors, and illuminated exit signs.',
+        labelConsultingLevel: 'Accredited Safety Engineering Office Report',
+        resTotalLabel: 'Total Estimated Initial Compliance Cost',
+        resAnnualLabel: 'Estimated Annual Amortized Renewal:',
+        breakdownHeader: 'Itemized Cost Breakdown',
+        itemGovFeeLabel: 'Government Civil Defense License Fee:',
+        itemSalamaPortalLabel: 'Salamah Electronic Portal Service Fee:',
+        itemMaintContractLabel: 'Accredited Annual Safety Maintenance Contract:',
+        itemEngCertLabel: 'Technical Safety Engineering Report:',
+        itemHardwareLabel: 'Estimated Fire Extinguishers & Basic Hardware:',
+        itemVatLabel: 'VAT (15% on Private Subcontracted Services):',
+        reqSummaryTitle: 'Recommended Technical Scope for Your Space:',
+        disclaimerText: 'These results are indicative financial estimations based on Saudi Civil Defense schedules and market rates from licensed contractors. Exact fees and safety measures depend on Saudi Building Code (SBC) occupancy classification and official site inspection reports.',
+        btnPrint: 'Print Summary (PDF)',
+        btnCsv: 'Export CSV',
+        upsellCardTitle: 'Offline Master Excel & VBA Civil Defense Licensing Toolkit',
+        upsellCardDesc: 'Automated macro-enabled spreadsheet with fire extinguisher asset register, multi-branch renewal calendar, and RFP quote comparison for safety contractors.',
+        btnBuyExcel: 'Download Offline Excel Suite ($29) →',
+        pathwayInstant: 'Instant Salamah Digital Issuance (No Pre-Visit)',
+        pathwayInspection: 'Civil Defense Site Inspection Required',
+        estInstantTime: 'Est. Turnaround: 1 - 2 Business Days',
+        estAuditTime: 'Est. Turnaround: 5 - 12 Business Days',
+        unitSar: 'SAR',
+        unitYear: 'SAR / year'
+      }
+    };
+
+    function calculateSafetyCost() {
+      const risk = document.getElementById('riskLevel').value;
+      const area = Math.max(10, parseFloat(document.getElementById('totalArea').value) || 0);
+      const floors = Math.max(1, parseInt(document.getElementById('floorsCount').value) || 1);
+      const years = parseInt(document.getElementById('licenseYears').value) || 1;
+      const appType = document.getElementById('appType').value;
+      const includeHardware = document.getElementById('includeHardware').checked;
+      const engTier = document.getElementById('engineeringTier').value;
+
+      // 1. Government Civil Defense License Fee (Base on area brackets)
+      let baseGovAnnualFee = 0;
+      if (area <= 150) {
+        baseGovAnnualFee = 150;
+      } else if (area <= 500) {
+        baseGovAnnualFee = 350;
+      } else if (area <= 1500) {
+        baseGovAnnualFee = 750;
+      } else if (area <= 5000) {
+        baseGovAnnualFee = 1600;
+      } else {
+        baseGovAnnualFee = 2800 + Math.floor((area - 5000) / 1000) * 200;
+      }
+
+      // Additional floor factor if multi-story
+      if (floors > 2) {
+        baseGovAnnualFee += (floors - 2) * 100;
+      }
+
+      // Multiplied by requested validity years
+      const totalGovFee = baseGovAnnualFee * years;
+
+      // 2. Salamah Portal Service Processing Fee (approx. 150 SAR + 15% VAT = 172.50 SAR, or 230 SAR per application)
+      let portalFee = 200;
+      if (appType === 'renewal') portalFee = 150;
+
+      // 3. Accredited Annual Maintenance Contract Fee (Private safety contractor)
+      // Depends on risk and area size
+      let baseMaintAnnual = 0;
+      if (risk === 'low') {
+        baseMaintAnnual = area <= 150 ? 700 : (area <= 500 ? 1200 : 2200);
+      } else if (risk === 'medium') {
+        baseMaintAnnual = area <= 150 ? 1400 : (area <= 500 ? 2500 : 4500);
+      } else { // High risk
+        baseMaintAnnual = area <= 150 ? 2800 : (area <= 500 ? 4800 : (area <= 2000 ? 8500 : 14000));
+      }
+      const totalMaintContract = baseMaintAnnual * years;
+
+      // 4. Engineering Consultant Safety Report / Certificate
+      let engReportFee = 0;
+      if (engTier === 'waived') {
+        engReportFee = 0;
+      } else if (engTier === 'comprehensive') {
+        engReportFee = area <= 500 ? 3000 : (area <= 2000 ? 6500 : 12000);
+      } else {
+        // standard auto suggestion
+        if (risk === 'low') {
+          engReportFee = area <= 150 ? 0 : 750;
+        } else if (risk === 'medium') {
+          engReportFee = area <= 500 ? 1500 : 3000;
+        } else {
+          engReportFee = area <= 500 ? 3500 : 6500;
+        }
+      }
+      // For renewals, if standard, engineering report is often not needed or only re-endorsement (50%)
+      if (appType === 'renewal' && engTier === 'standard') {
+        engReportFee = Math.round(engReportFee * 0.4);
+      }
+
+      // 5. Fire Fighting Equipment & Extinguisher Cost (Initial setup)
+      let hardwareCost = 0;
+      let extinguisherCount = Math.max(1, Math.ceil(area / 100));
+      if (floors > 1) {
+        // At least 1 per floor minimum
+        extinguisherCount = Math.max(extinguisherCount, floors * 2);
+      }
+      
+      if (includeHardware) {
+        // Cost per 6kg ABC powder approx 140 SAR, CO2 220 SAR, plus bracket & certification stamp
+        const avgExtinguisherUnit = 175;
+        const smokeDetectors = Math.ceil(area / 60) * 90;
+        const exitSigns = Math.max(2, floors * 2) * 160;
+        hardwareCost = (extinguisherCount * avgExtinguisherUnit) + smokeDetectors + exitSigns;
+        
+        // If renewal, usually recharge / inspection rather than full buy (~25%)
+        if (appType === 'renewal') {
+          hardwareCost = Math.round(hardwareCost * 0.30);
+        }
+      }
+
+      // 6. VAT on private sector services (Maint contract + Engineering report + Hardware + Portal)
+      // Note: Gov fee is 0% VAT. Maintenance, Engineering, Hardware, Portal are taxable @ 15%
+      const taxableSubtotal = totalMaintContract + engReportFee + hardwareCost + portalFee;
+      const vatAmount = taxableSubtotal * 0.15;
+
+      const grandTotal = totalGovFee + portalFee + totalMaintContract + engReportFee + hardwareCost + vatAmount;
+      const annualAmortized = grandTotal / years;
+
+      // Determine Pathway
+      const isInstant = (risk === 'low' && area <= 300);
+      const pathwayPill = document.getElementById('pathwayPill');
+      const estDays = document.getElementById('estDays');
+      const t = translations[currentLang];
+
+      if (isInstant) {
+        pathwayPill.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200';
+        pathwayPill.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> ${t.pathwayInstant}`;
+        estDays.textContent = t.estInstantTime;
+      } else {
+        pathwayPill.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300';
+        pathwayPill.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-600 animate-pulse"></span> ${t.pathwayInspection}`;
+        estDays.textContent = t.estAuditTime;
+      }
+
+      // Update DOM with localized numbers
+      const fmt = (num) => Math.round(num).toLocaleString('en-US');
+      document.getElementById('totalEstimatedCost').textContent = fmt(grandTotal);
+      document.getElementById('annualAmortizedCost').textContent = `${fmt(annualAmortized)} ${t.unitYear}`;
+      document.getElementById('valGovFee').textContent = `${fmt(totalGovFee)} SAR`;
+      document.getElementById('valPortalFee').textContent = `${fmt(portalFee)} SAR`;
+      document.getElementById('valMaintContract').textContent = `${fmt(totalMaintContract)} SAR`;
+      document.getElementById('valEngReport').textContent = `${fmt(engReportFee)} SAR`;
+      document.getElementById('valHardware').textContent = `${fmt(hardwareCost)} SAR`;
+      document.getElementById('valVatServices').textContent = `${fmt(vatAmount)} SAR`;
+
+      // Recommendations
+      document.getElementById('recExtinguishersCount').textContent = extinguisherCount;
+    }
+
+    function toggleLanguage(lang) {
+      currentLang = lang;
+      const htmlEl = document.documentElement;
+      const isAr = (lang === 'ar');
+
+      htmlEl.setAttribute('lang', lang);
+      htmlEl.setAttribute('dir', isAr ? 'rtl' : 'ltr');
+      document.body.className = isAr ? 'bg-slate-50 text-slate-800 font-ar transition-colors duration-200 antialiased selection:bg-brand-500 selection:text-white' : 'bg-slate-50 text-slate-800 font-en transition-colors duration-200 antialiased selection:bg-brand-500 selection:text-white';
+
+      const t = translations[lang];
+      document.title = t.pageTitle;
+      document.getElementById('bannerText').textContent = t.bannerText;
+      document.getElementById('bannerBtnText').textContent = t.bannerBtnText;
+      document.getElementById('taglineBadge').textContent = t.taglineBadge;
+      document.getElementById('mainHeading').textContent = t.mainHeading;
+      document.getElementById('subHeading').textContent = t.subHeading;
+      document.getElementById('inputSectionTitle').innerHTML = `
+        <span class="p-1.5 bg-brand-50 text-brand-600 rounded-lg">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+        </span> ${t.inputSectionTitle}`;
+      document.getElementById('resetFormBtn').textContent = t.resetFormBtn;
+      document.getElementById('labelRiskCat').textContent = t.labelRiskCat;
+      document.getElementById('riskHint').textContent = t.riskHint;
+      document.getElementById('labelArea').textContent = t.labelArea;
+      document.getElementById('labelFloors').textContent = t.labelFloors;
+      document.getElementById('labelDuration').textContent = t.labelDuration;
+      document.getElementById('labelAppType').textContent = t.labelAppType;
+      document.getElementById('labelEquipToggle').textContent = t.labelEquipToggle;
+      document.getElementById('equipHint').textContent = t.equipHint;
+      document.getElementById('labelConsultingLevel').textContent = t.labelConsultingLevel;
+      document.getElementById('resTotalLabel').textContent = t.resTotalLabel;
+      document.getElementById('resAnnualLabel').textContent = t.resAnnualLabel;
+      document.getElementById('breakdownHeader').textContent = t.breakdownHeader;
+      document.getElementById('itemGovFeeLabel').textContent = t.itemGovFeeLabel;
+      document.getElementById('itemSalamaPortalLabel').textContent = t.itemSalamaPortalLabel;
+      document.getElementById('itemMaintContractLabel').textContent = t.itemMaintContractLabel;
+      document.getElementById('itemEngCertLabel').textContent = t.itemEngCertLabel;
+      document.getElementById('itemHardwareLabel').textContent = t.itemHardwareLabel;
+      document.getElementById('itemVatLabel').textContent = t.itemVatLabel;
+      document.getElementById('reqSummaryTitle').textContent = t.reqSummaryTitle;
+      document.getElementById('disclaimerText').textContent = t.disclaimerText;
+      document.getElementById('btnPrint').textContent = t.btnPrint;
+      document.getElementById('btnCsv').textContent = t.btnCsv;
+      document.getElementById('upsellCardTitle').textContent = t.upsellCardTitle;
+      document.getElementById('upsellCardDesc').textContent = t.upsellCardDesc;
+      document.getElementById('btnBuyExcel').textContent = t.btnBuyExcel;
+
+      calculateSafetyCost();
+    }
+
+    // Event Listeners
+    document.addEventListener('DOMContentLoaded', () => {
+      calculateSafetyCost();
+
+      const inputs = ['riskLevel', 'totalArea', 'floorsCount', 'licenseYears', 'appType', 'includeHardware', 'engineeringTier'];
+      inputs.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.addEventListener('input', calculateSafetyCost);
+          el.addEventListener('change', calculateSafetyCost);
+        }
+      });
+
+      document.getElementById('langToggleBtn').addEventListener('click', () => {
+        toggleLanguage(currentLang === 'ar' ? 'en' : 'ar');
+      });
+
+      document.getElementById('resetFormBtn').addEventListener('click', () => {
+        document.getElementById('riskLevel').value = 'low';
+        document.getElementById('totalArea').value = '250';
+        document.getElementById('floorsCount').value = '1';
+        document.getElementById('licenseYears').value = '1';
+        document.getElementById('appType').value = 'new';
+        document.getElementById('includeHardware').checked = true;
+        document.getElementById('engineeringTier').value = 'standard';
+        calculateSafetyCost();
+      });
+
+      document.getElementById('printSummaryBtn').addEventListener('click', () => {
+        window.print();
+      });
+
+      document.getElementById('exportCsvBtn').addEventListener('click', () => {
+        const risk = document.getElementById('riskLevel').value;
+        const area = document.getElementById('totalArea').value;
+        const totalCost = document.getElementById('totalEstimatedCost').textContent.replace(/,/g, '');
+        const gov = document.getElementById('valGovFee').textContent;
+        const maint = document.getElementById('valMaintContract').textContent;
+        const eng = document.getElementById('valEngReport').textContent;
+        const hardware = document.getElementById('valHardware').textContent;
+        const vat = document.getElementById('valVatServices').textContent;
+
+        const csvRows = [
+          ['Parameter / Item', 'Value (SAR)'],
+          ['Risk Category', risk],
+          ['Total Built-up Area (sqm)', area],
+          ['Civil Defense Gov Fee', gov],
+          ['Salamah Maintenance Contract', maint],
+          ['Engineering Office Technical Report', eng],
+          ['Safety Hardware / Extinguishers', hardware],
+          ['VAT 15%', vat],
+          ['Total Estimated Compliance Cost', totalCost]
+        ];
+
+        const csvContent = 'data:text/csv;charset=utf-8,﻿' + csvRows.map(e => e.join(',')).join('\n');
+        const encodedUri = encodeURI(csvContent);
+        const link = document.createElement('a');
+        link.setAttribute('href', encodedUri);
+        link.setAttribute('download', `Civil_Defense_Salama_Cost_${area}sqm.csv`);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      });
+    });
+  </script>
+</body>
+</html>
