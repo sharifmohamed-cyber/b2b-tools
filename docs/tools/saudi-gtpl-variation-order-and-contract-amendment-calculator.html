@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>حاسبة أوامر التغيير والتعديلات التعاقدية (GTPL)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            cairo: ['Cairo', 'sans-serif'],
+            inter: ['Inter', 'sans-serif']
+          },
+          colors: {
+            emerald: {
+              850: '#064e3b',
+              950: '#022c22'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Cairo', sans-serif; }
+    html[dir="ltr"] body { font-family: 'Inter', sans-serif; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col justify-between">
+
+  <!-- Top Banner -->
+  <aside class="bg-slate-900 text-amber-300 text-xs sm:text-sm py-2 px-4 text-center border-b border-amber-500/30 sticky top-0 z-50 shadow">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-center gap-2">
+      <span class="font-bold bg-amber-500 text-slate-950 text-xs px-2 py-0.5 rounded" data-en="GTPL Compliance" data-ar="نظام المنافسات">نظام المنافسات</span>
+      <span data-en="Ensure compliance with GTPL Articles 68 &amp; 69 (10% Maximum Increase &amp; 20% Decrease Limit)." data-ar="تحقق من الامتثال للمادتين 68 و69 من نظام المنافسات (سقف الزيادة 10% والإنقاص 20%).">تحقق من الامتثال للمادتين 68 و69 من نظام المنافسات (سقف الزيادة 10% والإنقاص 20%).</span>
+      <a href="https://gumroad.com" target="_blank" class="underline text-white font-semibold hover:text-amber-200 transition ml-2" data-en="Get Master GTPL Excel Model ($29)" data-ar="تحميل حزمة إكسيل ونماذج GTPL التعاقدية (29$)">تحميل حزمة إكسيل ونماذج GTPL التعاقدية (29$) &larr;</a>
+    </div>
+  </aside>
+
+  <!-- Header Navigation -->
+  <header class="bg-white border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-emerald-700 flex items-center justify-center text-white font-bold text-xl shadow">
+          VO
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold text-slate-900 leading-tight" data-en="Saudi GTPL Variation Order Cap Calculator" data-ar="حاسبة سقوف أوامر التغيير والتعديلات (GTPL)">حاسبة سقوف أوامر التغيير والتعديلات (GTPL)</h1>
+          <p class="text-xs text-slate-500" data-en="Saudi Government Tender &amp; Procurement Law Compliance Engine" data-ar="نظام المنافسات والمشتريات الحكومية ولائحته التنفيذية">نظام المنافسات والمشتريات الحكومية ولائحته التنفيذية</p>
+        </div>
+      </div>
+      <button id="langToggleBtn" class="border border-slate-300 hover:bg-slate-100 text-slate-700 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+        <span id="langLabel">English</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-grow">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- Form Panel -->
+      <div class="lg:col-span-7 space-y-6">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+          <h2 class="text-base sm:text-lg font-bold text-slate-900 mb-4 pb-2 border-b border-slate-100 flex items-center gap-2">
+            <svg class="w-5 h-5 text-emerald-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+            <span data-en="Contract &amp; Variation Order Inputs" data-ar="بيانات العقد وأمر التغيير المطروح">بيانات العقد وأمر التغيير المطروح</span>
+          </h2>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <!-- Original Contract Value -->
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-slate-700 mb-1" data-en="Original Contract Value (SAR - Excl. VAT)" data-ar="قيمة العقد الأصلية (ريال - غير شاملة الضريبة)">
+                قيمة العقد الأصلية (ريال - غير شاملة الضريبة)
+              </label>
+              <div class="relative">
+                <input type="number" id="origContractValue" value="10000000" min="0" step="1000" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-sm font-semibold text-slate-900 focus:ring-2 focus:ring-emerald-500 focus:outline-none tabular-nums" />
+                <span class="absolute inset-y-0 ltr:right-3 rtl:left-3 flex items-center text-xs text-slate-400 font-bold pointer-events-none" data-en="SAR" data-ar="ر.س">ر.س</span>
+              </div>
+              <p class="text-[11px] text-slate-400 mt-1" data-en="Initial contract sum awarded on Etimad portal" data-ar="إجمالي قيمة العقد المعتمدة أساساً في منصة اعتماد">إجمالي قيمة العقد المعتمدة أساساً في منصة اعتماد</p>
+            </div>
+
+            <!-- Prior Approved Additions -->
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1" data-en="Prior Approved Additions (SAR)" data-ar="أوامر إضافة سابقة معتمدة (ريال)">
+                أوامر إضافة سابقة معتمدة (ريال)
+              </label>
+              <input type="number" id="priorAdditions" value="400000" min="0" step="1000" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-sm font-semibold text-slate-900 focus:ring-2 focus:ring-emerald-500 focus:outline-none tabular-nums" />
+              <p class="text-[11px] text-slate-400 mt-1" data-en="Cumulative increases approved to date" data-ar="مجموع قيم الإضافات السابقة الصادرة">مجموع قيم الإضافات السابقة الصادرة</p>
+            </div>
+
+            <!-- Prior Approved Deductions -->
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1" data-en="Prior Approved Deductions (SAR)" data-ar="أوامر تخفيض/إنقاص سابقة (ريال)">
+                أوامر تخفيض/إنقاص سابقة (ريال)
+              </label>
+              <input type="number" id="priorDeductions" value="0" min="0" step="1000" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-sm font-semibold text-slate-900 focus:ring-2 focus:ring-emerald-500 focus:outline-none tabular-nums" />
+              <p class="text-[11px] text-slate-400 mt-1" data-en="Cumulative scope reductions to date" data-ar="مجموع قيم البنود الملغاة أو المخفضة">مجموع قيم البنود الملغاة أو المخفضة</p>
+            </div>
+
+            <!-- Variation Order Nature -->
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1" data-en="Proposed Order Action" data-ar="نوع أمر التغيير المقترح">
+                نوع أمر التغيير المقترح
+              </label>
+              <select id="voActionType" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-sm font-semibold text-slate-900 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                <option value="add" selected data-en="Addition / Quantity Increase (+)" data-ar="أمر إضافة / زيادة كميات (+)">أمر إضافة / زيادة كميات (+)</option>
+                <option value="deduct" data-en="Omission / Quantity Decrease (-)" data-ar="أمر إنقاص / إلغاء بنود (-)">أمر إنقاص / إلغاء بنود (-)</option>
+              </select>
+            </div>
+
+            <!-- Proposed VO Amount -->
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1" data-en="Proposed VO Value (SAR)" data-ar="قيمة أمر التغيير الحالي (ريال)">
+                قيمة أمر التغيير الحالي (ريال)
+              </label>
+              <div class="relative">
+                <input type="number" id="currentVoAmount" value="500000" min="0" step="1000" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-sm font-semibold text-slate-900 focus:ring-2 focus:ring-emerald-500 focus:outline-none tabular-nums" />
+                <span class="absolute inset-y-0 ltr:right-3 rtl:left-3 flex items-center text-xs text-slate-400 font-bold pointer-events-none" data-en="SAR" data-ar="ر.س">ر.س</span>
+              </div>
+            </div>
+
+            <!-- Contract Duration & Time Extension -->
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1" data-en="Original Duration (Days)" data-ar="مدة العقد الأصلية (أيام)">
+                مدة العقد الأصلية (أيام)
+              </label>
+              <input type="number" id="origDurationDays" value="365" min="1" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-sm font-semibold text-slate-900 focus:ring-2 focus:ring-emerald-500 focus:outline-none tabular-nums" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1" data-en="Requested Time Extension (Days)" data-ar="التمديد الزمني المطلوب (أيام)">
+                التمديد الزمني المطلوب (أيام)
+              </label>
+              <input type="number" id="requestedDaysExtension" value="30" min="0" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-sm font-semibold text-slate-900 focus:ring-2 focus:ring-emerald-500 focus:outline-none tabular-nums" />
+            </div>
+
+            <!-- Performance Bond Percentage -->
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-slate-700 mb-1" data-en="Final Performance Guarantee Rate (%)" data-ar="نسبة الضمان النهائي المطلوب (%)">
+                نسبة الضمان النهائي المطلوب (%)
+              </label>
+              <div class="flex items-center gap-4">
+                <input type="number" id="lgPercentage" value="5.0" min="0" max="15" step="0.1" class="w-32 px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-sm font-semibold text-slate-900 focus:ring-2 focus:ring-emerald-500 focus:outline-none tabular-nums" />
+                <span class="text-xs text-slate-500" data-en="Standard GTPL rate is 5% of final contract price." data-ar="المعيار النظامي هو 5% من إجمالي قيمة العقد النهائية.">المعيار النظامي هو 5% من إجمالي قيمة العقد النهائية.</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="mt-6 pt-4 border-t border-slate-100 flex flex-wrap items-center gap-3">
+            <button type="button" id="exportCsvBtn" class="px-4 py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold rounded-lg shadow transition flex items-center gap-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+              <span data-en="Export Audit CSV" data-ar="تصدير تقرير CSV">تصدير تقرير CSV</span>
+            </button>
+            <button type="button" id="printSummaryBtn" class="px-4 py-2 border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-semibold rounded-lg transition flex items-center gap-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+              <span data-en="Print / Save PDF" data-ar="طباعة / حفظ PDF">طباعة / حفظ PDF</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Results Panel -->
+      <div class="lg:col-span-5 space-y-6">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+          <h3 class="text-base font-bold text-slate-900 mb-3 flex items-center justify-between">
+            <span data-en="GTPL Compliance Determination" data-ar="قرار الامتثال لنظام المنافسات">قرار الامتثال لنظام المنافسات</span>
+            <span id="complianceBadge" class="px-2.5 py-1 rounded-full text-xs font-bold">--</span>
+          </h3>
+
+          <!-- Progress Bars -->
+          <div class="space-y-4 mb-6">
+            <!-- Addition Cap Progress -->
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1">
+                <span data-en="Cumulative Increase (Max +10% Allowed)" data-ar="إجمالي الزيادات التراكمية (الحد الأقصى +10%)">إجمالي الزيادات التراكمية (الحد الأقصى +10%)</span>
+                <span id="additionPercentageDisplay" class="tabular-nums">0.00% / 10.00%</span>
+              </div>
+              <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                <div id="additionProgressBar" class="h-full transition-all duration-300 bg-emerald-600" style="width: 0%"></div>
+              </div>
+              <p id="additionRemainingText" class="text-[11px] text-slate-500 mt-1"></p>
+            </div>
+
+            <!-- Deduction Cap Progress -->
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1">
+                <span data-en="Cumulative Decrease (Max -20% Allowed)" data-ar="إجمالي التخفيضات التراكمية (الحد الأقصى -20%)">إجمالي التخفيضات التراكمية (الحد الأقصى -20%)</span>
+                <span id="deductionPercentageDisplay" class="tabular-nums">0.00% / 20.00%</span>
+              </div>
+              <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                <div id="deductionProgressBar" class="h-full transition-all duration-300 bg-blue-600" style="width: 0%"></div>
+              </div>
+              <p id="deductionRemainingText" class="text-[11px] text-slate-500 mt-1"></p>
+            </div>
+          </div>
+
+          <!-- Breakdown Table -->
+          <div class="bg-slate-50 rounded-xl p-4 border border-slate-100 space-y-2.5 text-xs text-slate-700">
+            <div class="flex justify-between">
+              <span data-en="Revised Total Contract Sum" data-ar="إجمالي قيمة العقد المعدلة:">إجمالي قيمة العقد المعدلة:</span>
+              <span id="revisedContractSum" class="font-bold text-slate-900 tabular-nums">0.00 ر.س</span>
+            </div>
+            <div class="flex justify-between">
+              <span data-en="Net Cumulative Financial Variance" data-ar="صافي الفارق المالي التراكمي:">صافي الفارق المالي التراكمي:</span>
+              <span id="netVarianceDisplay" class="font-semibold tabular-nums">0.00 ر.س</span>
+            </div>
+            <div class="flex justify-between">
+              <span data-en="Original Performance Bond" data-ar="قيمة الضمان الابتدائي/النهائي السابق:">قيمة الضمان الابتدائي/النهائي السابق:</span>
+              <span id="origLgValue" class="tabular-nums">0.00 ر.س</span>
+            </div>
+            <div class="flex justify-between">
+              <span data-en="New Required Performance Bond" data-ar="قيمة الضمان النهائي المعدل المطلوب:">قيمة الضمان النهائي المعدل المطلوب:</span>
+              <span id="revisedLgValue" class="font-bold text-slate-900 tabular-nums">0.00 ر.س</span>
+            </div>
+            <div class="flex justify-between pt-1 border-t border-slate-200">
+              <span data-en="Performance Bond Adjustment (Top-up)" data-ar="تعديل الضمان (مطلوب زيادته بمقدار):">تعديل الضمان (مطلوب زيادته بمقدار):</span>
+              <span id="lgDifferential" class="font-bold text-emerald-800 tabular-nums">0.00 ر.س</span>
+            </div>
+            <div class="flex justify-between pt-1 border-t border-slate-200">
+              <span data-en="Statutory Benchmark Time Extension" data-ar="التمديد الزمني النسبي المقترح:">التمديد الزمني النسبي المقترح:</span>
+              <span id="proportionalTimeDisplay" class="font-semibold text-slate-900 tabular-nums">0 يوم</span>
+            </div>
+          </div>
+
+          <!-- Authority Level Notification -->
+          <div id="authorityNotification" class="mt-4 p-3 rounded-lg text-xs leading-relaxed border"></div>
+
+          <!-- CTA Box -->
+          <div class="mt-5 p-4 rounded-xl bg-gradient-to-br from-slate-900 to-emerald-950 text-white shadow-md">
+            <div class="flex items-start gap-3">
+              <span class="text-2xl">📊</span>
+              <div>
+                <h4 class="text-sm font-bold text-amber-300" data-en="Automated Etimad GTPL Master Spreadsheet" data-ar="نموذج الإكسيل الشامل لإدارة وتدقيق عقود إعتماد">نموذج الإكسيل الشامل لإدارة وتدقيق عقود إعتماد</h4>
+                <p class="text-[11px] text-slate-300 mt-1 leading-normal" data-en="Includes IPC payment certificate reconciliations, advance payment deduction schedules, liquidated damages audit, and GTPL variation order logs with dynamic alert macros." data-ar="يشمل مستخلصات الدفعات IPC، استهلاك الدفعة المقدمة، غرامات التأخير وحساب سقف أوامر التغيير التلقائي بصيغ جاهزة.">يشمل مستخلصات الدفعات IPC، استهلاك الدفعة المقدمة، غرامات التأخير وحساب سقف أوامر التغيير التلقائي بصيغ جاهزة.</p>
+                <a href="https://gumroad.com" target="_blank" class="mt-3 inline-block bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold px-3 py-1.5 rounded-md transition shadow">
+                  <span data-en="Download Master Excel Template ($29)" data-ar="تحميل ملف الإكسيل الاحترافي الكامل (29$)">تحميل ملف الإكسيل الاحترافي الكامل (29$) &rarr;</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Disclaimer -->
+        <div class="p-3.5 bg-amber-50 border border-amber-200 rounded-xl text-amber-900 text-[11px] leading-relaxed">
+          <p class="font-bold mb-0.5" data-en="Bilingual Legal Disclaimer:" data-ar="إخلاء مسؤولية نظامي:">إخلاء مسؤولية نظامي:</p>
+          <p data-en="Outputs generated by this calculator are automated computational estimates for preliminary planning and contract auditing. GTPL Articles 68, 69, and 70 impose nuanced restrictions on re-pricing, balance item reallocations, and Ministry of Finance approvals. Always verify with certified Saudi procurement legal advisors and the official Etimad regulations before approving change orders." data-ar="النتائج الصادرة عن هذه الحاسبة هي تقديرات حسابية استرشادية للتدقيق وإدارة العقود. تخضع أوامر التغيير للأحكام التفصيلية للمادتين 68 و69 من نظام المنافسات والمشتريات الحكومية ولائحته التنفيذية وقرارات وزارة المالية وتعديل الأسعار الأحادية. يُرجى مراجعة المستشار القانوني ولجنة فحص العروض قبل اعتماد أوامر التغيير النهائية.">النتائج الصادرة عن هذه الحاسبة هي تقديرات حسابية استرشادية للتدقيق وإدارة العقود. تخضع أوامر التغيير للأحكام التفصيلية للمادتين 68 و69 من نظام المنافسات والمشتريات الحكومية ولائحته التنفيذية وقرارات وزارة المالية وتعديل الأسعار الأحادية. يُرجى مراجعة المستشار القانوني ولجنة فحص العروض قبل اعتماد أوامر التغيير النهائية.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Comprehensive In-Depth Guide & SEO Section -->
+    <section class="mt-12 bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-10 space-y-8 text-slate-700 leading-relaxed text-sm">
+      <div>
+        <h2 class="text-xl font-bold text-slate-900 mb-3" data-en="Operational Framework: Saudi Government Tender &amp; Procurement Law (GTPL) Variation Orders" data-ar="الإطار النظامي: أوامر التغيير والتعديل في نظام المنافسات والمشتريات الحكومية السعودي">الإطار النظامي: أوامر التغيير والتعديل في نظام المنافسات والمشتريات الحكومية السعودي</h2>
+        <p class="text-xs sm:text-sm text-slate-600 mb-4" data-en="In the Kingdom of Saudi Arabia, government procurement contracts awarded through the Etimad portal operate under the strict governance of the Government Tender and Procurement Law (Royal Decree No. M/128 dated 13/11/1440H and its implementing regulations). One of the most critical operational flashpoints for contractors, project management consultants (PMOs), and government contracting entities involves executing Variation Orders (أوامر التغيير) and scope amendments without violating statutory thresholds." data-ar="تخضع كافة المشاريع والعقود العامة في المملكة العربية السعودية المبرمة عبر منصة اعتماد لأحكام نظام المنافسات والمشتريات الحكومية الجديد (الصادر بالمرسوم الملكي رقم م/128 وتاريخ 13/11/1440هـ) ولائحته التنفيذية. وتُعد مسألة إصدار أوامر التغيير والتعديل على نطاق الأعمال من أهم المسائل الحساسة لمديري المشاريع (PMO) والمقاولين والجهات الحكومية لضمان عدم تجاوز السقوف النظامية المقررة.">تخضع كافة المشاريع والعقود العامة في المملكة العربية السعودية المبرمة عبر منصة اعتماد لأحكام نظام المنافسات والمشتريات الحكومية الجديد (الصادر بالمرسوم الملكي رقم م/128 وتاريخ 13/11/1440هـ) ولائحته التنفيذية. وتُعد مسألة إصدار أوامر التغيير والتعديل على نطاق الأعمال من أهم المسائل الحساسة لمديري المشاريع (PMO) والمقاولين والجهات الحكومية لضمان عدم تجاوز السقوف النظامية المقررة.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="p-5 bg-slate-50 rounded-xl border border-slate-200">
+          <h3 class="text-base font-bold text-slate-900 mb-2 flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+            <span data-en="Article 69: The 10% Addition Cap (أمر الإضافة)" data-ar="المادة 69: سقف الزيادة والإضافة (10%)">المادة 69: سقف الزيادة والإضافة (10%)</span>
+          </h3>
+          <p class="text-xs text-slate-600 leading-normal" data-en="According to Article 69 of the GTPL, a government entity may issue variation orders to increase the quantities or scope of works provided that the total cumulative increase does not exceed 10% of the original contract value. Furthermore, the variation must be directly necessary for the proper completion of the contracted works and must remain within the same general scope of the original tender." data-ar="تنص المادة التاسعة والستون من النظام على أنه يجوز للجهة الحكومية زيادة التزامات المتعاقد بالزيادة في أعمال العقد بما لا يتجاوز (10%) من قيمته الإجمالية الأصلية. ويشترط أن تكون هذه الأعمال الإضافية ضرورية لإتمام المشروع ومتسقة مع طبيعة العقد ومحله، وأن يتوفر لها الاعتماد المالي اللازم.">تنص المادة التاسعة والستون من النظام على أنه يجوز للجهة الحكومية زيادة التزامات المتعاقد بالزيادة في أعمال العقد بما لا يتجاوز (10%) من قيمته الإجمالية الأصلية. ويشترط أن تكون هذه الأعمال الإضافية ضرورية لإتمام المشروع ومتسقة مع طبيعة العقد ومحله، وأن يتوفر لها الاعتماد المالي اللازم.</p>
+        </div>
+
+        <div class="p-5 bg-slate-50 rounded-xl border border-slate-200">
+          <h3 class="text-base font-bold text-slate-900 mb-2 flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-blue-600"></span>
+            <span data-en="Article 69: The 20% Deduction Cap (أمر التخفيض)" data-ar="المادة 69: سقف الإنقاص والتخفيض (20%)">المادة 69: سقف الإنقاص والتخفيض (20%)</span>
+          </h3>
+          <p class="text-xs text-slate-600 leading-normal" data-en="The law permits the government entity to decrease the contract quantities and scope up to a statutory ceiling of 20% of the initial contract sum. Deductions beyond 20% cannot be unilaterally imposed on the contractor without a negotiated formal addendum and potential compensation for unamortized site mobilization expenses and overheads." data-ar="يجوز للجهة الحكومية إنقاص التزامات المتعاقد وتخفيض كميات العقد بما لا يتجاوز (20%) من قيمته الإجمالية. ولا يجوز للجهة إلغاء أو إنقاص ما يتجاوز هذه النسبة بإرادتها المنفردة دون موافقة كتابية صريحة من المقاول، مع مراعاة حقه في التعويض عن التكاليف المباشرة المهدورة أو التجهيزات الموقعية غير المستردة.">يجوز للجهة الحكومية إنقاص التزامات المتعاقد وتخفيض كميات العقد بما لا يتجاوز (20%) من قيمته الإجمالية. ولا يجوز للجهة إلغاء أو إنقاص ما يتجاوز هذه النسبة بإرادتها المنفردة دون موافقة كتابية صريحة من المقاول، مع مراعاة حقه في التعويض عن التكاليف المباشرة المهدورة أو التجهيزات الموقعية غير المستردة.</p>
+        </div>
+      </div>
+
+      <!-- Detailed Formula Breakdown -->
+      <div class="space-y-4">
+        <h3 class="text-base font-bold text-slate-900" data-en="Mathematical Audit Formulas Applied" data-ar="المعادلات الرياضية والتدقيقية المطبقة بالحاسبة">المعادلات الرياضية والتدقيقية المطبقة بالحاسبة</h3>
+        <div class="bg-slate-900 text-slate-200 p-4 rounded-xl font-mono text-xs space-y-2 overflow-x-auto">
+          <p>1. Cumulative Additions Ratio (%) = [(Total Additions to Date + Proposed Addition) / Original Contract Value] &times; 100</p>
+          <p>2. Cumulative Deductions Ratio (%) = [(Total Deductions to Date + Proposed Deduction) / Original Contract Value] &times; 100</p>
+          <p>3. Revised Contract Value (SAR) = Original Contract Sum + Total Additions - Total Deductions</p>
+          <p>4. Performance Bond Required (SAR) = Revised Contract Value &times; Performance Guarantee Rate (Default 5%)</p>
+          <p>5. Bond Differential / Top-up = Max(0, Revised Performance Bond - Original Performance Bond)</p>
+          <p>6. Proportional Time Extension (Days) &asymp; (Proposed Addition Amount / Revised Contract Value) &times; Original Duration</p>
+        </div>
+      </div>
+
+      <!-- Frequently Asked Questions -->
+      <div>
+        <h3 class="text-base font-bold text-slate-900 mb-4" data-en="Frequently Asked Questions (FAQ) on Saudi GTPL Variation Orders" data-ar="الأسئلة الشائعة حول أوامر التغيير بنظام المنافسات">الأسئلة الشائعة حول أوامر التغيير بنظام المنافسات</h3>
+        
+        <div class="space-y-4">
+          <div class="border-b border-slate-200 pb-3">
+            <h4 class="font-bold text-slate-800 text-xs sm:text-sm mb-1" data-en="Can the 10% variation cap be exceeded under any circumstances?" data-ar="هل يمكن تجاوز سقف الزيادة البالغ 10% في أي حال من الأحوال؟">هل يمكن تجاوز سقف الزيادة البالغ 10% في أي حال من الأحوال؟</h4>
+            <p class="text-xs text-slate-600" data-en="Under the standard authority of the Head of the Contracting Entity or Minister, no. Any amendment exceeding the 10% positive threshold is legally invalid unless exceptional pre-approval is obtained from the Saudi Ministry of Finance or council of ministers under exceptional public interest justifications." data-ar="وفقاً لصلاحيات رئيس الجهة أو الوزير المختص، لا يمكن تجاوز نسبة الـ 10%. وإذا اقتضت الضرورة القصوى تنفيذ أعمال تتجاوز هذا السقف، فيلزم نظاماً الرفع لوزارة المالية لأخذ الموافقة المسبقة والاستثنائية، أو طرح الأعمال الزائدة في منافسة عامة مستقلة منعاً لمخالفة قواعد المنافسة العادلة.">وفقاً لصلاحيات رئيس الجهة أو الوزير المختص، لا يمكن تجاوز نسبة الـ 10%. وإذا اقتضت الضرورة القصوى تنفيذ أعمال تتجاوز هذا السقف، فيلزم نظاماً الرفع لوزارة المالية لأخذ الموافقة المسبقة والاستثنائية، أو طرح الأعمال الزائدة في منافسة عامة مستقلة منعاً لمخالفة قواعد المنافسة العادلة.</p>
+          </div>
+
+          <div class="border-b border-slate-200 pb-3">
+            <h4 class="font-bold text-slate-800 text-xs sm:text-sm mb-1" data-en="Must the contractor supply an updated Performance Bond when a variation is approved?" data-ar="هل يلزم المقاول بتقديم ملحق زيادة للضمان النهائي عند صدور أمر الإضافة؟">هل يلزم المقاول بتقديم ملحق زيادة للضمان النهائي عند صدور أمر الإضافة؟</h4>
+            <p class="text-xs text-slate-600" data-en="Yes. Under the GTPL Executive Regulations, whenever a contract value increases, the contractor is legally obligated to submit an amended letter of guarantee (LG) or top-up guarantee matching the revised contract sum at the agreed rate (typically 5%) within a statutory window before payment on new variations is disbursed." data-ar="نعم، تلزم اللائحة التنفيذية لنظام المنافسات المتعاقد بتقديم ملحق للضمان النهائي المصرفي بما يغطي الزيادة التي طرأت على قيمة العقد (بنسبة 5% من قيمة الزيادة) ليكون الضمان سارياً ومغطياً لإجمالي القيمة التعاقدية المعدلة حتى موعد الاستلام النهائي.">نعم، تلزم اللائحة التنفيذية لنظام المنافسات المتعاقد بتقديم ملحق للضمان النهائي المصرفي بما يغطي الزيادة التي طرأت على قيمة العقد (بنسبة 5% من قيمة الزيادة) ليكون الضمان سارياً ومغطياً لإجمالي القيمة التعاقدية المعدلة حتى موعد الاستلام النهائي.</p>
+          </div>
+
+          <div class="border-b border-slate-200 pb-3">
+            <h4 class="font-bold text-slate-800 text-xs sm:text-sm mb-1" data-en="How does a variation order affect the contract completion deadline and delay fines?" data-ar="كيف يؤثر أمر التغيير على مدة العقد واحتساب غرامات التأخير؟">كيف يؤثر أمر التغيير على مدة العقد واحتساب غرامات التأخير؟</h4>
+            <p class="text-xs text-slate-600" data-en="If a variation order introduces new quantities or requires critical path activities that cannot be absorbed within the original schedule, the contractor is entitled to a proportionate and justified time extension under Article 74. Failure of the entity to award extension for positive variations invalidates unilateral imposition of delay fines during the affected operational window." data-ar="إذا كان أمر التغيير يتضمن أعمالاً تقع على المسار الحرج (Critical Path) أو تتطلب وقتاً إضافياً للتنفيذ، فيحق للمتعاقد طلب تمديد زمني متناسب وفق المادة 74 من النظام. وتعديل المدة نظاماً يمنع احتساب غرامات التأخير التعسفية خلال فترة التمديد المعتمدة.">إذا كان أمر التغيير يتضمن أعمالاً تقع على المسار الحرج (Critical Path) أو تتطلب وقتاً إضافياً للتنفيذ، فيحق للمتعاقد طلب تمديد زمني متناسب وفق المادة 74 من النظام. وتعديل المدة نظاماً يمنع احتساب غرامات التأخير التعسفية خلال فترة التمديد المعتمدة.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-slate-900 text-slate-400 py-6 text-xs text-center border-t border-slate-800 mt-12">
+    <div class="max-w-7xl mx-auto px-4 space-y-2">
+      <p data-en="Built for Saudi Government Procurement Officers, Etimad Bidders, Project Managers &amp; Quantity Surveyors." data-ar="مخصص لمديري المشتريات الحكومية، مقاولي منصة اعتماد، والمهندسين ومديري المشاريع بالمملكة.">مخصص لمديري المشتريات الحكومية، مقاولي منصة اعتماد، والمهندسين ومديري المشاريع بالمملكة.</p>
+      <p class="text-slate-500">&copy; <span id="currentYear"></span> GTPL Compliance Tools. All Rights Reserved.</p>
+    </div>
+  </footer>
+
+  <!-- Script Engine -->
+  <script>
+    // Set current year
+    document.getElementById('currentYear').textContent = new Date().getFullYear();
+
+    // Language Toggle State
+    let currentLang = 'ar';
+
+    const langLabels = {
+      ar: { toggle: 'English', dir: 'rtl' },
+      en: { toggle: 'العربية', dir: 'ltr' }
+    };
+
+    function toggleLanguage() {
+      currentLang = currentLang === 'ar' ? 'en' : 'ar';
+      document.documentElement.setAttribute('dir', langLabels[currentLang].dir);
+      document.documentElement.setAttribute('lang', currentLang);
+      document.getElementById('langLabel').textContent = langLabels[currentLang].toggle;
+      
+      // Translate elements with data-en and data-ar
+      document.querySelectorAll('[data-en]').forEach(el => {
+        const text = el.getAttribute(`data-${currentLang}`);
+        if (text) {
+          if (el.tagName === 'INPUT' && el.getAttribute('type') === 'button') {
+            el.value = text;
+          } else {
+            el.innerHTML = text;
+          }
+        }
+      });
+
+      // Re-run calculations to update localized status texts
+      calculateGTPL();
+    }
+
+    document.getElementById('langToggleBtn').addEventListener('click', toggleLanguage);
+
+    // Calculation Engine
+    function formatSAR(val) {
+      return new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(val) + (currentLang === 'ar' ? ' ر.س' : ' SAR');
+    }
+
+    function calculateGTPL() {
+      const origValue = parseFloat(document.getElementById('origContractValue').value) || 0;
+      const priorAdds = parseFloat(document.getElementById('priorAdditions').value) || 0;
+      const priorDeds = parseFloat(document.getElementById('priorDeductions').value) || 0;
+      const voAction = document.getElementById('voActionType').value;
+      const currentVo = parseFloat(document.getElementById('currentVoAmount').value) || 0;
+      const origDays = parseFloat(document.getElementById('origDurationDays').value) || 1;
+      const requestedDays = parseFloat(document.getElementById('requestedDaysExtension').value) || 0;
+      const lgRate = parseFloat(document.getElementById('lgPercentage').value) || 5.0;
+
+      let totalAdditions = priorAdds;
+      let totalDeductions = priorDeds;
+
+      if (voAction === 'add') {
+        totalAdditions += currentVo;
+      } else {
+        totalDeductions += currentVo;
+      }
+
+      const additionPercent = origValue > 0 ? (totalAdditions / origValue) * 100 : 0;
+      const deductionPercent = origValue > 0 ? (totalDeductions / origValue) * 100 : 0;
+
+      const revisedValue = origValue + totalAdditions - totalDeductions;
+      const netVariance = totalAdditions - totalDeductions;
+      const origLg = (origValue * lgRate) / 100;
+      const revisedLg = (revisedValue * lgRate) / 100;
+      const lgDiff = Math.max(0, revisedLg - origLg);
+
+      // Benchmark Proportional Time: (Current VO / Original Value) * Duration
+      const proportionalDays = voAction === 'add' && origValue > 0 ? Math.round((currentVo / origValue) * origDays) : 0;
+
+      // Update Progress Displays
+      document.getElementById('additionPercentageDisplay').textContent = `${additionPercent.toFixed(2)}% / 10.00%`;
+      document.getElementById('deductionPercentageDisplay').textContent = `${deductionPercent.toFixed(2)}% / 20.00%`;
+
+      const addBar = document.getElementById('additionProgressBar');
+      const addClamped = Math.min(100, (additionPercent / 10) * 100);
+      addBar.style.width = `${addClamped}%`;
+
+      if (additionPercent > 10.0001) {
+        addBar.className = 'h-full transition-all duration-300 bg-rose-600';
+      } else if (additionPercent >= 8.5) {
+        addBar.className = 'h-full transition-all duration-300 bg-amber-500';
+      } else {
+        addBar.className = 'h-full transition-all duration-300 bg-emerald-600';
+      }
+
+      const dedBar = document.getElementById('deductionProgressBar');
+      const dedClamped = Math.min(100, (deductionPercent / 20) * 100);
+      dedBar.style.width = `${dedClamped}%`;
+
+      if (deductionPercent > 20.0001) {
+        dedBar.className = 'h-full transition-all duration-300 bg-rose-600';
+      } else {
+        dedBar.className = 'h-full transition-all duration-300 bg-blue-600';
+      }
+
+      // Remaining capacities
+      const maxAllowedAdd = origValue * 0.10;
+      const remainingAddCapacity = Math.max(0, maxAllowedAdd - totalAdditions);
+      const maxAllowedDed = origValue * 0.20;
+      const remainingDedCapacity = Math.max(0, maxAllowedDed - totalDeductions);
+
+      const addTextEl = document.getElementById('additionRemainingText');
+      const dedTextEl = document.getElementById('deductionRemainingText');
+
+      if (currentLang === 'ar') {
+        addTextEl.textContent = additionPercent > 10 
+          ? `تجاوز السقف النظامي للإضافة بمقدار: ${formatSAR(totalAdditions - maxAllowedAdd)}` 
+          : `المتبقي من سقف الزيادة المسموح به: ${formatSAR(remainingAddCapacity)}`;
+        dedTextEl.textContent = deductionPercent > 20 
+          ? `تجاوز السقف النظامي للتخفيض بمقدار: ${formatSAR(totalDeductions - maxAllowedDed)}` 
+          : `المتبقي من سقف التخفيض المتاح: ${formatSAR(remainingDedCapacity)}`;
+      } else {
+        addTextEl.textContent = additionPercent > 10 
+          ? `Exceeded 10% statutory cap by: ${formatSAR(totalAdditions - maxAllowedAdd)}` 
+          : `Remaining increase capacity: ${formatSAR(remainingAddCapacity)}`;
+        dedTextEl.textContent = deductionPercent > 20 
+          ? `Exceeded 20% statutory ceiling by: ${formatSAR(totalDeductions - maxAllowedDed)}` 
+          : `Remaining deduction headroom: ${formatSAR(remainingDedCapacity)}`;
+      }
+
+      // Table outputs
+      document.getElementById('revisedContractSum').textContent = formatSAR(revisedValue);
+      const netEl = document.getElementById('netVarianceDisplay');
+      netEl.textContent = (netVariance >= 0 ? '+' : '') + formatSAR(netVariance);
+      netEl.className = netVariance >= 0 ? 'font-semibold tabular-nums text-emerald-700' : 'font-semibold tabular-nums text-slate-700';
+
+      document.getElementById('origLgValue').textContent = formatSAR(origLg);
+      document.getElementById('revisedLgValue').textContent = formatSAR(revisedLg);
+      document.getElementById('lgDifferential').textContent = formatSAR(lgDiff);
+      document.getElementById('proportionalTimeDisplay').textContent = `${proportionalDays} ${currentLang === 'ar' ? 'يوم' : 'Days'}`;
+
+      // Compliance Status & Authority Notification
+      const badge = document.getElementById('complianceBadge');
+      const authNotif = document.getElementById('authorityNotification');
+
+      let isAddViolation = additionPercent > 10.001;
+      let isDedViolation = deductionPercent > 20.001;
+
+      if (isAddViolation || isDedViolation) {
+        badge.textContent = currentLang === 'ar' ? 'غير مطابق للنظام (تجاوز السقف)' : 'NON-COMPLIANT (Cap Breached)';
+        badge.className = 'px-2.5 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800 border border-rose-300';
+
+        authNotif.className = 'mt-4 p-3 rounded-lg text-xs leading-relaxed border bg-rose-50 border-rose-200 text-rose-900';
+        authNotif.innerHTML = currentLang === 'ar'
+          ? '<strong>تحذير نظامي:</strong> التعديل المقترح يتجاوز الحدود القصوى المنصوص عليها في المادة 69 من نظام المنافسات والمشتريات الحكومية (سقف +10% للإضافات أو -20% للإنقاص). لا يملك رئيس الجهة صلاحية اعتماد هذا التعديل مباشرة، ويتطلب الأمر موافقة استثنائية مسبقة من وزارة المالية أو طرح عقد جديد.'
+          : '<strong>Statutory Violation Warning:</strong> The proposed variation exceeds the statutory limits specified under Article 69 of the GTPL (+10% addition or -20% reduction cap). The Head of Entity lacks authority to approve this order unilaterally; it mandates exceptional pre-approval from the Ministry of Finance.';
+      } else if (additionPercent >= 9.0) {
+        badge.textContent = currentLang === 'ar' ? 'مطابق - اقتراب من الحد الأقصى' : 'COMPLIANT (Near Cap)';
+        badge.className = 'px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300';
+
+        authNotif.className = 'mt-4 p-3 rounded-lg text-xs leading-relaxed border bg-amber-50 border-amber-200 text-amber-900';
+        authNotif.innerHTML = currentLang === 'ar'
+          ? '<strong>تنبيه:</strong> أمر التغيير يقع ضمن الصلاحيات النظامية لرئيس الجهة الحكومية أو المفوض، ولكنه يقترب جداً من سقف 10% النهائي. يرجى توثيق الاعتمادات المالية المسبقة وتجهيز ملحق زيادة الضمان النهائي.'
+          : '<strong>Advisory Notice:</strong> The variation order is within the statutory approval authority of the Head of the Contracting Entity, but approaches the 10% maximum ceiling. Ensure budget allocation and guarantee top-up are locked before issuance.';
+      } else {
+        badge.textContent = currentLang === 'ar' ? 'مطابق تماماً للنظام' : 'FULLY COMPLIANT';
+        badge.className = 'px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300';
+
+        authNotif.className = 'mt-4 p-3 rounded-lg text-xs leading-relaxed border bg-emerald-50 border-emerald-200 text-emerald-900';
+        authNotif.innerHTML = currentLang === 'ar'
+          ? '<strong>حالة الصلاحية:</strong> يقع أمر التغيير بالكامل ضمن النطاق النظامي المسموح به لرئيس الجهة الحكومية أو من يفوضه (وفق المادتين 68 و69 ولائحتهما التنفيذية).' 
+          : '<strong>Authority Approval:</strong> The proposed order is fully compliant within the statutory threshold authorized for the Head of the Government Entity (under GTPL Articles 68 &amp; 69).';
+      }
+    }
+
+    // Input event listeners
+    const inputs = ['origContractValue', 'priorAdditions', 'priorDeductions', 'voActionType', 'currentVoAmount', 'origDurationDays', 'requestedDaysExtension', 'lgPercentage'];
+    inputs.forEach(id => {
+      document.getElementById(id).addEventListener('input', calculateGTPL);
+      document.getElementById(id).addEventListener('change', calculateGTPL);
+    });
+
+    // CSV Export
+    document.getElementById('exportCsvBtn').addEventListener('click', () => {
+      const origValue = document.getElementById('origContractValue').value;
+      const priorAdds = document.getElementById('priorAdditions').value;
+      const priorDeds = document.getElementById('priorDeductions').value;
+      const action = document.getElementById('voActionType').value;
+      const currentVo = document.getElementById('currentVoAmount').value;
+      const revisedSum = document.getElementById('revisedContractSum').textContent;
+      const addPerc = document.getElementById('additionPercentageDisplay').textContent;
+      const dedPerc = document.getElementById('deductionPercentageDisplay').textContent;
+      const lgDifferential = document.getElementById('lgDifferential').textContent;
+
+      let csvContent = "data:text/csv;charset=utf-8,";
+      csvContent += "Parameter,Value\n";
+      csvContent += `Original Contract Value (SAR),${origValue}\n`;
+      csvContent += `Prior Cumulative Additions (SAR),${priorAdds}\n`;
+      csvContent += `Prior Cumulative Deductions (SAR),${priorDeds}\n`;
+      csvContent += `Proposed Order Action,${action}\n`;
+      csvContent += `Proposed Order Amount (SAR),${currentVo}\n`;
+      csvContent += `Addition Ratio vs 10% Cap,${addPerc}\n`;
+      csvContent += `Deduction Ratio vs 20% Cap,${dedPerc}\n`;
+      csvContent += `Revised Total Contract Sum,${revisedSum.replace(/,/g, '')}\n`;
+      csvContent += `Required Performance Bond Differential,${lgDifferential.replace(/,/g, '')}\n`;
+
+      const encodedUri = encodeURI(csvContent);
+      const link = document.createElement("a");
+      link.setAttribute("href", encodedUri);
+      link.setAttribute("download", `saudi_gtpl_variation_order_audit_${new Date().toISOString().slice(0,10)}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    });
+
+    // Print Handler
+    document.getElementById('printSummaryBtn').addEventListener('click', () => {
+      window.print();
+    });
+
+    // Initial Execution
+    calculateGTPL();
+  </script>
+</body>
+</html>

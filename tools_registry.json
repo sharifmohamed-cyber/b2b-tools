@@ -768,5 +768,12 @@
     "title_ar": "حاسبة ضريبة القيمة المضافة لسلع المستعملة وهامش الربح",
     "description_en": "Calculate ZATCA 15% VAT on eligible used goods under the profit margin scheme. Avoid overpaying tax on total sales price for qualifying second-hand assets.",
     "date": "2027-01-01"
+  },
+  {
+    "slug": "saudi-gtpl-variation-order-and-contract-amendment-calculator",
+    "title_en": "Saudi GTPL Variation Order & Contract Amendment Cap Calculator",
+    "title_ar": "حاسبة أوامر التغيير والتعديلات التعاقدية وفق نظام المنافسات والمشتريات الحكومية",
+    "description_en": "Calculate Saudi GTPL variation order caps, 10% addition and 20% deduction statutory limits, revised contract sums, and performance bond adjustments.",
+    "date": "2027-01-02"
   }
 ]
